@@ -211,8 +211,13 @@ function absolutize(html: string, lab: Lab) {
   const raw = `https://raw.githubusercontent.com/${SITE.handle}/${lab.name}/${lab.branch}/`;
   const blob = `${lab.url}/blob/${lab.branch}/`;
   const rel = (u: string) => !/^(?:[a-z]+:|#|\/\/)/i.test(u);
+  const file = (u: string) => (rel(u) ? raw + u.replace(/^\.?\//, '') : u.replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/(.+)$/, 'https://raw.githubusercontent.com/$1/$2'));
   return html
-    .replace(/(<img[^>]*?\ssrc=")([^"]+)"/gi, (m, a, u) => (rel(u) ? `${a}${raw}${u.replace(/^\.?\//, '')}"` : m))
+    // Images and <picture> sources: relative paths and github.com/blob links point at the raw file.
+    .replace(/(<(?:img|video|source)[^>]*?\ssrc=")([^"]+)"/gi, (m, a, u) => `${a}${file(u)}"`)
+    .replace(/(\ssrcset=")([^"]+)"/gi, (m, a, list) => `${a}${list.split(',').map((p: string) => { const [u, ...d] = p.trim().split(/\s+/); return [file(u), ...d].join(' '); }).join(', ')}"`)
+    // Light/dark diagram variants follow the site's theme switch rather than the system setting.
+    .replace(/<source([^>]*?)\smedia="\(prefers-color-scheme:\s*(dark|light)\)"/gi, '<source$1 data-scheme="$2" media="(prefers-color-scheme: $2)"')
     .replace(/(<a[^>]*?\shref=")([^"]+)"/gi, (m, a, u) =>
       rel(u) ? `${a}${u.startsWith('/') ? 'https://github.com' + u : blob + u.replace(/^\.\//, '')}"` : m)
     .replace(/<a /g, '<a rel="noopener" ');
