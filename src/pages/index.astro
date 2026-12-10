@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import Globe from '../components/Globe.astro';
+import LabRow from '../components/LabRow.astro';
+import { DOMAINS } from '../data/site';
+import { getData } from '../lib/github';
+import { getPosts, fmt, readingTime } from '../lib/posts';
+
+const { labs, profile } = await getData();
+const recent = [...labs].sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 6);
+const posts = (await getPosts()).slice(0, 4);
+const groups = DOMAINS.map((d) => ({ ...d, labs: labs.filter((l) => l.domain === d.id).slice(0, 6), total: labs.filter((l) => l.domain === d.id).length })).filter((g) => g.total);
+---
+<Base overlay>
+  <Globe labs={labs} profile={profile} />
+
+  <div class="wrap">
+    <section class="band side" aria-label="Latest labs and writing">
+      <div class="panel">
+        <div class="head"><h2>Shipped lately</h2><a href="/labs/?sort=new">All labs</a></div>
+        <div class="rows">{recent.map((l) => <LabRow lab={l} meta="date" />)}</div>
+      </div>
+      <div class="panel">
+        <div class="head"><h2>Writing</h2><a href="/blog/">All posts</a></div>
+        {posts.length ? (
+          <div class="rows">
+            {posts.map((p, i) => (
+              <a class={i === 0 ? 'feat' : 'row'} href={`/blog/${p.id}/`}>
+                {i === 0 ? (
+                  <><time datetime={p.data.date.toISOString()}>{fmt(p.data.date)}, {readingTime(p.body)} min read{p.data.draft && ', draft'}</time><h3>{p.data.title}</h3><p>{p.data.description}</p></>
+                ) : (
+                  <><div class="t">{p.data.title}</div><div class="d">{readingTime(p.body)} min read{p.data.draft && ', draft'}</div><div class="m"><b>{fmt(p.data.date, { month: 'short', day: 'numeric' })}</b></div></>
+                )}
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p class="empty">The first posts are on the way. Until then, <a href="/labs/">browse the labs</a>.</p>
+        )}
+      </div>
+    </section>
+
+    <section class="band topics" style="padding-top:0" aria-labelledby="topics">
+      <div class="head"><h2 id="topics">Every lab, by topic</h2><a href="/labs/">All {labs.length} labs</a></div>
+      <div class="idx">
+        {groups.map((g) => (
+          <div class="grp">
+            <h3><a href={`/labs/?topic=${g.id}`}><i class="dot" style={`--c:${g.color}`}></i>{g.name}<span>{g.total}</span></a></h3>
+            {g.labs.map((l) => <a class="li" href={`/labs/${l.slug}/`}>{l.name}<span>{l.stars > 0 && `${l.stars} ★`}</span></a>)}
+            {g.total > g.labs.length && <a class="li more" href={`/labs/?topic=${g.id}`}>{g.total - g.labs.length} more</a>}
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+.side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.side .head h2 { font-size: clamp(24px, 2.6vw, 30px); }
+.feat { display: block; position: relative; isolation: isolate; overflow: hidden; border-radius: 18px; padding: 22px; margin-bottom: 8px; text-decoration: none; background: #0d2244; box-shadow: inset 0 0 0 1px var(--line); }
+.feat::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(70% 90% at 100% 0%, rgba(43, 143, 214, .45), transparent 65%); }
+.feat time { color: var(--soft); font-size: 14px; }
+.feat h3 { font-size: 23px; font-weight: 800; margin: 8px 0; }
+.feat p { margin: 0; color: var(--soft); font-size: 15px; }
+.feat:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.idx { columns: 3 280px; column-gap: 40px; }
+.grp { break-inside: avoid; margin-bottom: 30px; }
+.grp h3 { font-size: 17px; letter-spacing: -.01em; margin-bottom: 6px; }
+.grp h3 a { display: flex; gap: 10px; align-items: center; text-decoration: none; }
+.grp h3 a:hover { color: var(--link); }
+.grp h3 span { margin-left: auto; color: var(--soft); font-weight: 500; font-size: 14px; font-variant-numeric: tabular-nums; }
+.li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; text-decoration: none; color: var(--soft); font-size: 15px; box-shadow: 0 1px 0 var(--line); transition: color .15s ease; overflow-wrap: anywhere; }
+.li:hover { color: var(--ink); }
+.li span { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.li.more { color: var(--link); box-shadow: none; }
+@media (max-width: 900px) { .side { grid-template-columns: 1fr; } }
+</style>

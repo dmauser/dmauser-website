@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preview J: Quiet</title>
+<meta name="claude:search" content="Preview of a minimal, premium personal site for a cloud networking engineer: a calm single column home page, a filterable labs index, writing and about pages, and a keyboard command palette that jumps to any lab, topic or post. Same type and colours as the lab page preview.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain and quiet; an engineer's index, not a pitch
+   IDEA: the whole site is one search away; a command palette is the navigation
+   PICTURE: no imagery; the lab list itself, with topic colour dots, is the picture
+   COLOUR and TYPE: cool paper, ink, one violet for focus and links (same as the lab page); Plus Jakarta Sans
+   LAYOUT: one 760px column, generous space, rows instead of cards, every page two clicks from any other */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#0e1116);--ink:light-dark(#12151b,#eef1f5);--soft:light-dark(#5a6372,#9aa4b5);--line:light-dark(#e3e6eb,#232832);--card:light-dark(#ffffff,#161a21);--v:light-dark(#5530c2,#a58bff);--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{margin:0;line-height:1.12;letter-spacing:-.022em;text-wrap:balance}
+p{text-wrap:pretty}
+.col{max-width:760px;margin:0 auto;padding:0 24px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+header.top .col{display:flex;align-items:center;gap:6px;min-height:68px}
+.me{font-weight:800;font-size:17px;margin-right:auto;padding:8px 0;white-space:nowrap}
+.nl{padding:8px 12px;border-radius:10px;font-weight:600;font-size:15px;color:var(--soft);transition:color .15s ease,background-color .15s ease}
+.nl:hover{color:var(--ink)}.nl[aria-current=page]{color:var(--ink);background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.sbtn{display:flex;align-items:center;gap:10px;margin-left:6px;min-height:40px;padding:0 8px 0 14px;border:0;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--line);color:var(--soft);font:500 15px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;transition:scale .12s ease,color .15s ease}
+.sbtn:hover{color:var(--ink)}.sbtn:active{scale:.97}
+kbd{font:600 12px "Plus Jakarta Sans",system-ui,sans-serif;padding:2px 7px;border-radius:7px;background:var(--bg);box-shadow:0 0 0 1px var(--line);color:var(--soft)}
+main{padding:56px 0 40px;min-height:70vh}
+.hero h1{font-size:clamp(34px,5.4vw,50px);font-weight:800;max-width:17ch}
+.hero p{color:var(--soft);font-size:19px;max-width:56ch;margin:18px 0 0}
+.find{display:flex;align-items:center;gap:12px;width:100%;margin-top:32px;min-height:60px;padding:0 14px 0 20px;border:0;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 12px 32px -18px rgba(20,24,40,.35);color:var(--soft);font:500 17px "Plus Jakarta Sans",system-ui,sans-serif;cursor:text;text-align:left;transition:box-shadow .2s ease}
+.find:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--v) 45%,var(--line)),0 12px 32px -18px rgba(20,24,40,.35)}
+.find span{margin-right:auto}
+.find svg{flex:none}
+.proof{margin:16px 0 0;font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}
+.proof b{color:var(--ink);font-weight:700}
+section{margin-top:72px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:14px}
+.sh h2{font-size:22px;font-weight:700}
+.sh a{font-size:15px;font-weight:600;color:var(--v)}
+.sh a:hover{text-decoration:underline;text-underline-offset:3px}
+.topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 28px}
+.topic{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 10px;margin:0 -10px;border-radius:12px;transition:background-color .15s ease}
+.topic:hover{background:var(--card)}
+.topic b{font-weight:600;margin-right:auto}
+.topic small{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.rows{display:grid}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:baseline;padding:16px 12px;margin:0 -12px;border-radius:14px;transition:background-color .15s ease}
+.row+.row{box-shadow:0 -1px 0 var(--line)}
+.row:hover{background:var(--card);box-shadow:none}.row:hover+.row{box-shadow:none}
+.row .t{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.row .d{grid-column:1;color:var(--soft);font-size:15px;line-height:1.5}
+.row .m{grid-row:1/span 2;grid-column:2;align-self:center;text-align:right;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .m b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+.row .badge{font-size:12px;font-weight:600;color:var(--v);background:color-mix(in srgb,var(--v) 12%,transparent);padding:1px 8px;border-radius:99px}
+.post{grid-template-columns:96px minmax(0,1fr)}
+.post .dt{grid-row:1/span 2;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;padding-top:2px}
+.post .d{grid-column:2}
+.ph h1{font-size:clamp(32px,4.6vw,44px);font-weight:800}
+.ph p{color:var(--soft);margin:12px 0 0;max-width:58ch}
+.tools{display:grid;gap:14px;margin:32px 0 10px}
+.q{width:100%;min-height:52px;padding:0 16px;border:0;border-radius:14px;background:var(--card);box-shadow:0 0 0 1px var(--line);color:var(--ink);font:500 16px "Plus Jakarta Sans",system-ui,sans-serif}
+.q:focus{outline:none;box-shadow:0 0 0 2px var(--v)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 32px 2px 2px;mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+.chip{flex:none;display:flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border:0;border-radius:99px;background:transparent;box-shadow:0 0 0 1px var(--line);color:var(--soft);font:600 14px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;transition:background-color .15s ease,color .15s ease,scale .12s ease}
+.chip:active{scale:.97}.chip:hover{color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--soft);margin:18px 0 4px;font-variant-numeric:tabular-nums}
+.sort{display:flex;gap:2px}
+.sort button{border:0;background:none;color:var(--soft);font:600 14px "Plus Jakarta Sans",system-ui,sans-serif;min-height:36px;padding:0 10px;border-radius:9px;cursor:pointer}
+.sort button[aria-pressed=true]{color:var(--ink);background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.empty{padding:40px 0;color:var(--soft)}
+.yr{font-size:15px;font-weight:700;color:var(--soft);margin:40px 0 4px}
+.about p{font-size:18px;margin:0 0 18px;max-width:60ch}
+.about p.lead{font-size:21px;font-weight:600;line-height:1.5}
+.links{display:grid;margin-top:28px}
+.note{margin-top:64px;font-size:14px;color:var(--soft);padding:14px 16px;border-radius:12px;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+footer{padding:36px 0 52px;margin-top:40px;box-shadow:0 -1px 0 var(--line);display:flex;flex-wrap:wrap;gap:10px 24px;font-size:14px;color:var(--soft)}
+footer span{margin-right:auto}footer a:hover{color:var(--ink)}
+/* palette */
+dialog{width:min(640px,calc(100vw - 24px));max-height:min(560px,calc(100dvh - 96px));margin:12vh auto 0;padding:0;border:0;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 30px 80px -20px rgba(10,12,30,.45);overflow:hidden;display:none;flex-direction:column}
+dialog[open]{display:flex;animation:pop .2s var(--ease)}
+dialog::backdrop{background:rgba(14,17,26,.32);backdrop-filter:blur(3px);animation:fade .2s ease}
+@keyframes pop{from{opacity:0;scale:.97;translate:0 6px}}
+@keyframes fade{from{opacity:0}}
+.pin{display:flex;align-items:center;gap:12px;padding:0 18px;box-shadow:0 1px 0 var(--line)}
+.pin input{flex:1;min-height:60px;border:0;background:none;color:var(--ink);font:500 18px "Plus Jakarta Sans",system-ui,sans-serif;outline:none}
+.res{overflow-y:auto;padding:8px;overscroll-behavior:contain}
+.grp{font-size:13px;font-weight:600;color:var(--soft);padding:12px 12px 6px}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 12px;border-radius:12px;cursor:pointer}
+.opt[aria-selected=true]{background:color-mix(in srgb,var(--v) 11%,transparent)}
+.opt .ot{font-weight:600}.opt .os{color:var(--soft);font-size:14px;margin-left:auto;white-space:nowrap;padding-left:12px;font-variant-numeric:tabular-nums}
+.opt .oi{flex:none;width:9px;display:grid;place-items:center}
+.pfoot{display:flex;gap:16px;padding:10px 18px;font-size:13px;color:var(--soft);box-shadow:0 -1px 0 var(--line)}
+:focus-visible{outline:2px solid var(--v);outline-offset:3px}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+@media(max-width:640px){
+  body{font-size:16px}
+  .nl{padding:8px 8px;font-size:14px}.sbtn span,.sbtn kbd{display:none}.sbtn{padding:0 11px;margin-left:2px}
+  .topics{grid-template-columns:1fr}
+  .row{grid-template-columns:minmax(0,1fr)}.row .m{grid-row:auto;grid-column:1;text-align:left;align-self:start}.row .m b{display:inline;margin-right:8px}
+  .post{grid-template-columns:minmax(0,1fr)}.post .dt{grid-row:auto}.post .d{grid-column:1}
+  main{padding-top:36px}section{margin-top:56px}
+  dialog{margin-top:12px}.pfoot{display:none}
+}
+@media(prefers-reduced-motion:reduce){dialog[open],dialog::backdrop{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="col">
+  <a class="me" href="#/">Daniel Mauser</a>
+  <a class="nl" href="#/labs" data-r="labs">Labs</a><a class="nl" href="#/writing" data-r="writing">Writing</a><a class="nl" href="#/about" data-r="about">About</a>
+  <button class="sbtn" id="open" aria-label="Search the site"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>/</kbd></button>
+</div></header>
+<div class="col"><main id="view"></main>
+<footer><span>Daniel Mauser, Dallas, TX. Views are my own.</span><a href="https://github.com/dmauser">GitHub</a><a href="#">LinkedIn</a><a href="#">RSS</a></footer></div>
+
+<dialog id="pal" aria-label="Search the site">
+  <div class="pin"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="color:var(--soft)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="pq" placeholder="Search labs, topics and writing" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="pres" aria-autocomplete="list"></div>
+  <div class="res" id="pres" role="listbox"></div>
+  <div class="pfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>Enter</kbd> to open</span><span><kbd>Esc</kbd> to close</span></div>
+</dialog>
+
+<script>{
+const SITE={
+ domains:[["private","Private access","#a8124c"],["routing","Routing and Virtual WAN","#1a5a99"],["hybrid","Hybrid connectivity","#b25a00"],["dns","DNS","#0b6644"],["nva","Firewalls and NVAs","#5530c2"],["multi","Multicloud","#ad2328"],["ai","AI and tooling","#086b66"]],
+ labs:[["PrivateLink","Content and labs on Azure Private Link and private endpoints",316,"private","2025-02"],["opnazure","Deploy an OPNsense firewall VM on Azure with Bicep",185,"nva","2026-04"],["Lab","Networking labs, content and sample scripts",68,"ai","2024-11"],["azure-virtualwan","Azure Virtual WAN articles and labs",60,"routing","2026-10"],["azure-dns-private-resolver","Labs for Azure DNS Private Resolver",30,"dns","2026-01"],["azure-gateway-lb","Gateway Load Balancer with OPNsense firewalls in HA",26,"nva","2026-05"],["AzureVM-Router","Linux or Windows VM with IP forwarding, ready to route",18,"routing","2026-08"],["azure-vnet-encryption","Virtual network encryption lab",16,"private","2026-07"],["azure-expressroute","ExpressRoute articles and labs",15,"hybrid","2024-04"],["network-desk","20 specialist AI agents for cloud networking in Copilot CLI",13,"ai","2026-10"],["azure-routeserver","Azure Route Server labs",12,"routing","2024-10"],["azure-virtualwan-nexthop","Validating the Virtual WAN next hop IP feature",9,"routing","2025-06"],["azure-vpn-s2s-nat","Site-to-site VPN with NAT rules",8,"hybrid","2025-05"],["azure-hub-spoke","Labs and articles on hub and spoke",7,"routing","2026-06"],["gcp-network-base-lab","Base GCP lab: VPC, Ubuntu VM and Cloud Router",4,"multi","2026-06"],["azure-opnsense-labs","Templates and labs with OPNsense",1,"nva","2026-03"],["ms-foundry-secure-access","Securing access to Azure AI Foundry, three scenarios",2,"ai","2026-07"],["azure-er-scalablegw","ExpressRoute scalable gateway lab",1,"hybrid","2026-03"],["azure-nsp-lab","Network security perimeter lab",1,"private","2026-03"],["az-dnsruleset-failover","Measuring DNS Private Resolver with several forwarding targets",0,"dns","2026-08"],["azure-dnsresolver-failover","DNS resolver failover patterns",0,"dns","2026-10"],["azure-gcp-interconnect-lab","Private VM-to-VM between Azure and GCP over Cross-Cloud Interconnect",0,"multi","2026-12"],["azure-aws-interconnect-lab","Private VM-to-VM between Azure and AWS over AWS Interconnect",0,"multi","2026-09"],["finops-sre-agent-pack","FinOps skills and agents for Azure SRE Agent",1,"ai","2026-12"]],
+ posts:[["2026-11-18","Routing intent in Virtual WAN, one packet walk at a time","How traffic between spokes, branches and ExpressRoute actually flows once routing intent is on.",9],["2026-10-24","What I measured when DNS Private Resolver loses a target","Failover timings from a forwarding ruleset pointed at several DNS servers.",7],["2026-09-19","Azure to AWS, privately, for the price of a lunch","A minimum-cost lab for VM-to-VM traffic over AWS Interconnect multicloud.",11],["2026-05-10","OPNsense behind Gateway Load Balancer, in HA","Transparent inspection without touching your route tables.",8]]};
+const LABPAGE={opnazure:"https://claude.ai/artifact/3MWT3uzQaQ2QN6JnQc9Lx3"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=Object.fromEntries(SITE.domains.map(d=>[d[0],{name:d[1],c:d[2]}]));
+const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const ym=s=>{const[y,m]=s.split("-");return M[+m-1]+" "+y};
+const md=s=>{const[,m,d]=s.split("-");return M[+m-1]+" "+(+d)};
+const href=n=>LABPAGE[n]||"https://github.com/dmauser/"+n;
+const count=id=>SITE.labs.filter(l=>l[3]===id).length;
+const stars=n=>n===1?"1 star":n+" stars";
+
+const labRow=l=>`<a class="row" href="${esc(href(l[0]))}"><div class="t"><i class="dot" style="--c:${D[l[3]].c}" title="${esc(D[l[3]].name)}"></i>${esc(l[0])}${LABPAGE[l[0]]?'<span class="badge">Lab page</span>':''}</div><div class="d">${esc(l[1])}</div><div class="m"><b>${stars(l[2])}</b>${ym(l[4])}</div></a>`;
+const postRow=p=>`<a class="row post" href="#/writing"><div class="dt">${md(p[0])}</div><div class="t">${esc(p[1])}</div><div class="d">${esc(p[2])} ${p[3]} min read.</div></a>`;
+
+const V={
+home:()=>{const top=[...SITE.labs].sort((a,b)=>b[2]-a[2]).slice(0,5);return `
+<div class="hero">
+  <h1>Azure networking labs you can deploy in minutes.</h1>
+  <p>I'm Daniel, a Cloud Solution Engineer at Microsoft in Dallas. I build templates and write notes for the networks customers actually run: private endpoints, Virtual WAN, ExpressRoute, DNS and firewalls.</p>
+  <button class="find" data-open><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Find a lab, for example "ExpressRoute" or "DNS"</span><kbd>/</kbd></button>
+  <p class="proof"><b>84</b> repositories, <b>1,000+</b> stars and <b>669</b> followers on GitHub</p>
+</div>
+<section><div class="sh"><h2>Browse by topic</h2><a href="#/labs">All labs</a></div>
+  <div class="topics">${SITE.domains.map(d=>`<a class="topic" href="#/labs?t=${d[0]}"><i class="dot" style="--c:${d[2]}"></i><b>${esc(d[1])}</b><small>${count(d[0])}</small></a>`).join("")}</div></section>
+<section><div class="sh"><h2>Most starred</h2><a href="#/labs">See all ${SITE.labs.length}</a></div><div class="rows">${top.map(labRow).join("")}</div></section>
+<section><div class="sh"><h2>Recent writing</h2><a href="#/writing">All posts</a></div><div class="rows">${SITE.posts.slice(0,3).map(postRow).join("")}</div></section>
+<p class="note">Preview note: posts are samples. Lab rows open GitHub, except opnazure, which opens the lab page preview (I). On the real site every lab gets a page like that.</p>`},
+labs:(q)=>`
+<div class="ph"><h1>Labs</h1><p>Templates and step-by-step labs. Each one deploys into your own subscription, so you can test, break and learn safely.</p></div>
+<div class="tools"><input class="q" id="lq" type="search" placeholder="Filter by name or description" aria-label="Filter labs" value="${esc(q.get("q")||"")}">
+<div class="chips" role="group" aria-label="Topic"><button class="chip" data-t="" aria-pressed="${!q.get("t")}">All</button>${SITE.domains.map(d=>`<button class="chip" data-t="${d[0]}" aria-pressed="${q.get("t")===d[0]}"><i class="dot" style="--c:${d[2]}"></i>${esc(d[1])}</button>`).join("")}</div></div>
+<div class="bar"><span id="lc"></span><div class="sort" role="group" aria-label="Sort"><button data-s="stars" aria-pressed="true">Most starred</button><button data-s="new" aria-pressed="false">Recently updated</button></div></div>
+<div class="rows" id="ll"></div>`,
+writing:()=>{const by={};SITE.posts.forEach(p=>(by[p[0].slice(0,4)]??=[]).push(p));return `
+<div class="ph"><h1>Writing</h1><p>Notes from labs and customer work: what I tested, what I measured, and what surprised me. Posts here are samples.</p></div>
+${Object.keys(by).sort().reverse().map(y=>`<div class="yr">${y}</div><div class="rows">${by[y].map(postRow).join("")}</div>`).join("")}`},
+about:()=>`
+<div class="ph"><h1>About</h1></div>
+<div class="about" style="margin-top:28px">
+<p class="lead">I help customers design Azure networks, then turn what we learn into labs anyone can deploy.</p>
+<p>I'm a Cloud Solution Engineer at Microsoft, based in Dallas, Texas. Most of my work is private connectivity: Private Link, Virtual WAN, ExpressRoute, DNS and third-party firewalls, and lately Azure to AWS and GCP.</p>
+<p>Everything here is open source. If a lab breaks or a post is wrong, open an issue on GitHub and I'll fix it.</p>
+<div class="rows links">
+ <a class="row" href="https://github.com/dmauser"><div class="t">GitHub</div><div class="d">Labs, templates and issues</div><div class="m"><b>dmauser</b></div></a>
+ <a class="row" href="#"><div class="t">LinkedIn</div><div class="d">Work history and updates</div><div class="m"><b>Connect</b></div></a>
+ <a class="row" href="#"><div class="t">RSS</div><div class="d">New posts in your reader</div><div class="m"><b>Subscribe</b></div></a>
+</div></div>`};
+
+const view=document.getElementById("view");
+let sortBy="stars";
+function route(){
+  const h=location.hash.slice(1)||"/";const[path,qs]=h.split("?");const r=path.replace(/^\//,"")||"home";const q=new URLSearchParams(qs||"");
+  const name=V[r]?r:"home";
+  const paint=()=>{view.innerHTML=V[name](q);document.querySelectorAll(".nl").forEach(a=>a.dataset.r===name?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));if(name==="labs")labs(q);window.scrollTo(0,0)};
+  if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.startViewTransition(paint);else paint();
+}
+function labs(q){
+  let t=q.get("t")||"";const inp=document.getElementById("lq"),ll=document.getElementById("ll"),lc=document.getElementById("lc");
+  const draw=()=>{const s=inp.value.trim().toLowerCase();let L=SITE.labs.filter(l=>(!t||l[3]===t)&&(!s||(l[0]+" "+l[1]).toLowerCase().includes(s)));
+    L.sort(sortBy==="stars"?(a,b)=>b[2]-a[2]:(a,b)=>b[4].localeCompare(a[4]));
+    lc.textContent=L.length===1?"1 lab":L.length+" labs";
+    ll.innerHTML=L.length?L.map(labRow).join(""):`<p class="empty">No labs match "${esc(inp.value)}". Try a service name, like Route Server.</p>`};
+  inp.addEventListener("input",draw);
+  document.querySelector(".chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;t=b.dataset.t;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));history.replaceState(null,"","#/labs"+(t?"?t="+t:""));draw()});
+  document.querySelector(".sort").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sortBy=b.dataset.s;document.querySelectorAll(".sort button").forEach(c=>c.setAttribute("aria-pressed",c===b));draw()});
+  draw();
+}
+addEventListener("hashchange",route);route();
+
+/* palette */
+const pal=document.getElementById("pal"),pq=document.getElementById("pq"),pres=document.getElementById("pres");
+const ITEMS=[
+ ...[["Home","#/"],["Labs","#/labs"],["Writing","#/writing"],["About","#/about"]].map(p=>({g:"Pages",t:p[0],u:p[1],s:""})),
+ ...SITE.domains.map(d=>({g:"Topics",t:d[1],u:"#/labs?t="+d[0],s:count(d[0])+" labs",c:d[2]})),
+ ...SITE.labs.map(l=>({g:"Labs",t:l[0],u:href(l[0]),s:stars(l[2]),c:D[l[3]].c,k:l[1]+" "+D[l[3]].name})),
+ ...SITE.posts.map(p=>({g:"Writing",t:p[1],u:"#/writing",s:md(p[0])}))];
+let hits=[],cur=0;
+function search(){const s=pq.value.trim().toLowerCase();
+  hits=s?ITEMS.filter(i=>(i.t+" "+(i.k||"")).toLowerCase().includes(s)):[...ITEMS.filter(i=>i.g==="Pages"||i.g==="Topics"),...ITEMS.filter(i=>i.g==="Labs").slice(0,4)];
+  cur=0;let g="",h="";hits.forEach((i,n)=>{if(i.g!==g){g=i.g;h+=`<div class="grp">${g}</div>`}h+=`<div class="opt" role="option" id="o${n}" data-n="${n}" aria-selected="${n===0}"><span class="oi">${i.c?`<i class="dot" style="--c:${i.c}"></i>`:""}</span><span class="ot">${esc(i.t)}</span><span class="os">${esc(i.s)}</span></div>`});
+  pres.innerHTML=h||`<p class="grp">Nothing found for "${esc(pq.value)}".</p>`;pq.setAttribute("aria-activedescendant",hits.length?"o0":"")}
+function mark(n){cur=(n+hits.length)%hits.length;pres.querySelectorAll(".opt").forEach(o=>o.setAttribute("aria-selected",+o.dataset.n===cur));const el=document.getElementById("o"+cur);el&&el.scrollIntoView({block:"nearest"});pq.setAttribute("aria-activedescendant","o"+cur)}
+function go(n){const i=hits[n];if(!i)return;pal.close();if(i.u.startsWith("#"))location.hash=i.u.slice(1);else location.href=i.u}
+function openPal(){if(pal.open)return;pq.value="";search();pal.showModal();pq.focus()}
+pq.addEventListener("input",search);
+pq.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();mark(cur+1)}else if(e.key==="ArrowUp"){e.preventDefault();mark(cur-1)}else if(e.key==="Enter"){e.preventDefault();go(cur)}});
+pres.addEventListener("click",e=>{const o=e.target.closest(".opt");if(o)go(+o.dataset.n)});
+pres.addEventListener("mousemove",e=>{const o=e.target.closest(".opt");if(o&&+o.dataset.n!==cur)mark(+o.dataset.n)});
+pal.addEventListener("click",e=>{if(e.target===pal)pal.close()});
+document.getElementById("open").addEventListener("click",openPal);
+document.addEventListener("click",e=>{if(e.target.closest("[data-open]"))openPal()});
+addEventListener("keydown",e=>{const typing=/INPUT|TEXTAREA/.test(document.activeElement.tagName);if((e.key==="/"&&!typing)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k")){e.preventDefault();openPal()}});
+}</script>
+</body>
+</html>

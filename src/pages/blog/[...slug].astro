@@ -1,0 +1,70 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPosts, fmt, readingTime } from '../../lib/posts';
+import { getLabs } from '../../lib/github';
+import { domain } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const lab = post.data.lab ? (await getLabs()).find((l) => l.name === post.data.lab) : undefined;
+const all = await getPosts();
+const i = all.findIndex((p) => p.id === post.id);
+const newer = all[i - 1], older = all[i + 1];
+---
+<Base title={post.data.title} description={post.data.description} current="blog">
+  <article class="wrap post-wrap">
+    <a class="back" href="/blog/">All writing</a>
+    <header>
+      <p class="meta"><time datetime={post.data.date.toISOString()}>{fmt(post.data.date)}</time>, {readingTime(post.body)} min read{post.data.draft && <span class="draft">Draft: not published</span>}</p>
+      <h1>{post.data.title}</h1>
+      <p class="lede">{post.data.description}</p>
+    </header>
+    {lab && (
+      <a class="labcard" href={`/labs/${lab.slug}/`} style={`--c:${domain(lab.domain).deep}`}>
+        <small>Lab for this post</small><b>{lab.name}</b><span>{lab.description}</span>
+      </a>
+    )}
+    <div class="prose"><Content /></div>
+    <nav class="pn" aria-label="More posts">
+      {older ? <a href={`/blog/${older.id}/`}><small>Older</small>{older.data.title}</a> : <span></span>}
+      {newer && <a class="r" href={`/blog/${newer.id}/`}><small>Newer</small>{newer.data.title}</a>}
+    </nav>
+  </article>
+</Base>
+<style>
+.post-wrap { max-width: 760px; padding-top: 40px; }
+.back { color: var(--soft); text-decoration: none; font-weight: 600; font-size: 15px; }
+.back:hover { color: var(--ink); }
+header { margin: 26px 0 28px; }
+.meta { color: var(--soft); font-size: 15px; margin: 0; font-variant-numeric: tabular-nums; }
+.draft { margin-left: 10px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #2a2114; color: #ffcf8a; }
+h1 { font-size: clamp(34px, 5vw, 52px); font-weight: 800; margin: 12px 0 14px; }
+.lede { font-size: 20px; color: var(--soft); margin: 0; }
+.labcard { display: grid; gap: 4px; padding: 20px 22px; border-radius: 20px; background: var(--c); color: #fff; text-decoration: none; margin-bottom: 32px; transition: translate .25s var(--ease); }
+.labcard:hover { translate: 0 -2px; }
+.labcard small { font-size: 13px; font-weight: 600; opacity: .85; }
+.labcard b { font-size: 20px; }
+.labcard span { opacity: .9; font-size: 15px; }
+.prose { font-size: 18px; line-height: 1.75; }
+.prose :global(h2) { font-size: 28px; font-weight: 800; margin: 1.8em 0 .5em; }
+.prose :global(h3) { font-size: 21px; margin: 1.6em 0 .4em; }
+.prose :global(a) { color: var(--link); }
+.prose :global(blockquote) { margin: 1.4em 0; padding: 12px 18px; border-left: 3px solid #ffcf8a; background: #2a2114; color: #ffe3b8; border-radius: 0 12px 12px 0; }
+.prose :global(blockquote p) { margin: 0; }
+.prose :global(code) { font: 15px var(--mono); background: rgba(147, 166, 195, .14); padding: 2px 6px; border-radius: 6px; }
+.prose :global(pre) { padding: 16px 18px; border-radius: 14px; overflow-x: auto; font-size: 14px; line-height: 1.6; box-shadow: inset 0 0 0 1px var(--line); }
+.prose :global(pre code) { background: none; padding: 0; font-size: 14px; }
+.prose :global(table) { width: 100%; border-collapse: collapse; font-size: 16px; display: block; overflow-x: auto; }
+.prose :global(th), .prose :global(td) { padding: 10px 12px; text-align: left; box-shadow: inset 0 -1px 0 var(--line); }
+.prose :global(img) { border-radius: 14px; }
+.pn { display: flex; justify-content: space-between; gap: 16px; margin-top: 56px; padding-top: 24px; box-shadow: 0 -1px 0 var(--line); }
+.pn a { text-decoration: none; font-weight: 700; max-width: 46%; }
+.pn a:hover { color: var(--link); }
+.pn small { display: block; color: var(--soft); font-weight: 500; font-size: 14px; }
+.pn .r { text-align: right; margin-left: auto; }
+</style>

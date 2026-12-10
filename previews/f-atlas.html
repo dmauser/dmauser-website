@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preview F: Atlas</title>
+<meta name="claude:search" content="Homepage preview for a cloud networking engineer's portfolio shown as an atlas of architecture diagrams. Every lab is a coloured tile with its own line-drawn topology, sized by popularity in a bento grid, with topic filters, a writing strip and an about section. Looks like a design gallery of network diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a gallery curator: show the shape of each idea before the words
+   IDEA: an atlas of network architectures, one plate per lab
+   PICTURE: bento grid of colour plates, each with its own white line topology; the biggest projects get the biggest plates
+   COLOUR and TYPE: cool paper grey, ink, each plate in its domain colour; Plus Jakarta Sans 800 for display, 400-600 for text
+   LAYOUT: name and filters in one header row, atlas straight after, then writing strip, about, footer */
+:root{color-scheme:light dark;--bg:light-dark(#eceff3,#0e1116);--ink:light-dark(#12151b,#eef1f5);--soft:light-dark(#596273,#98a2b3);--line:light-dark(#d5dae2,#262c36);--card:light-dark(#ffffff,#171b22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{line-height:1.04;text-wrap:balance;margin:0;letter-spacing:-.025em}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(4vw,16px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;padding:20px 0}
+nav .me{font-weight:800;text-decoration:none;margin-right:auto;font-size:17px;letter-spacing:-.02em}
+nav a{text-decoration:none;color:var(--soft);font-weight:600;font-size:15px}nav a:hover{color:var(--ink)}
+.intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:end;padding:clamp(28px,6vw,72px) 0 28px}
+.intro h1{font-size:clamp(40px,6vw,76px);font-weight:800;letter-spacing:-.045em}
+.intro p{color:var(--soft);font-size:18px;margin:0 0 18px;max-width:42ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px "Plus Jakarta Sans",system-ui,sans-serif;padding:0 14px;border-radius:99px;cursor:pointer;min-height:40px}
+.chip i{width:9px;height:9px;border-radius:50%}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.atlas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(250px,auto);grid-auto-flow:dense;gap:14px;padding-bottom:24px}
+.plate{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:20px;border-radius:22px;background:var(--c);color:#fff;text-decoration:none;overflow:hidden;isolation:isolate;transition:transform .25s cubic-bezier(.2,.7,.3,1)}
+.plate:hover{transform:translateY(-4px)}
+.plate::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 80% at 100% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(180deg,transparent 40%,rgba(0,0,0,.22))}
+.plate.w2{grid-column:span 2}.plate.h2{grid-row:span 2}
+.plate svg{width:100%;height:auto;max-height:240px;flex:1}
+.plate.h2 svg{max-height:none}
+.plate .t{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.plate .dom{font-size:13px;font-weight:600;opacity:.85}
+.plate .st{font-size:13px;font-weight:700;background:rgba(255,255,255,.2);border-radius:99px;padding:3px 10px;white-space:nowrap;backdrop-filter:blur(4px)}
+.plate h3{font-size:21px;font-weight:700;overflow-wrap:anywhere}
+.plate.h2 h3{font-size:clamp(28px,3vw,40px);font-weight:800}
+.plate p{margin:6px 0 0;font-size:14px;opacity:.9;max-width:44ch}
+.band{padding:clamp(48px,7vw,96px) 0}
+.head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:baseline;margin-bottom:24px}
+.head h2{font-size:clamp(30px,3.6vw,46px);font-weight:800}.head a{color:var(--soft);font-weight:600}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.post{scroll-snap-align:start;display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:22px;padding:24px;text-decoration:none;min-height:260px;border:1px solid var(--line)}
+.post time{color:var(--soft);font-size:14px;font-weight:500}.post h3{font-size:23px;font-weight:700}.post p{margin:0;color:var(--soft);font-size:15px;flex:1}
+.post em{font-style:normal;font-weight:700;font-size:14px}
+.post:hover h3{text-decoration:underline;text-underline-offset:4px}
+.note{font-size:13px;color:var(--soft);margin-top:12px}
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start;background:var(--ink);color:var(--bg);border-radius:28px;padding:clamp(28px,5vw,64px)}
+.about h2{font-size:clamp(30px,3.6vw,46px);font-weight:800}
+.about p{font-size:18px;margin:0 0 14px;opacity:.85}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.nums b{display:block;font-size:clamp(36px,4vw,52px);font-weight:800;letter-spacing:-.04em;line-height:1}.nums span{opacity:.7;font-size:15px}
+footer{padding:32px 0 48px;color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;gap:12px 26px}
+footer span{margin-right:auto}footer a{text-decoration:none;font-weight:600}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media(max-width:1000px){.atlas{grid-template-columns:repeat(2,minmax(0,1fr))}.intro{grid-template-columns:1fr}}
+@media(max-width:560px){.atlas{grid-template-columns:1fr;grid-auto-rows:auto}.plate.w2{grid-column:auto}.plate.h2{grid-row:auto}.plate svg{max-height:170px}.about{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.plate{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="me" href="#">Daniel Mauser</a><a href="#atlas">Atlas</a><a href="#writing">Writing</a><a href="#about">About</a><a href="https://github.com/dmauser">GitHub</a></nav>
+<header class="intro">
+  <h1>An atlas of Azure network designs</h1>
+  <div><p>Each plate is a lab you can deploy. The bigger the plate, the more engineers have starred it.</p><div class="chips" id="chips"></div></div>
+</header>
+<section class="atlas" id="atlas" aria-live="polite"></section>
+<section class="band" id="writing">
+  <div class="head"><h2>Writing</h2><a href="#">All posts</a></div>
+  <div class="strip" id="posts"></div>
+  <p class="note">Sample post titles for the preview.</p>
+</section>
+<section class="about" id="about">
+  <div><h2>I'm Daniel, a Cloud Solution Engineer at Microsoft.</h2></div>
+  <div><p>I help customers design private, routable networks on Azure, and I publish every lab I build so others can rebuild it, test it and tear it down.</p>
+  <div class="nums"><div><b>84</b><span>public repos</span></div><div><b>1,000+</b><span>GitHub stars</span></div><div><b>669</b><span>followers</span></div><div><b>2016</b><span>publishing since</span></div></div></div>
+</section>
+<footer><span>Daniel Mauser · Dallas, TX. Views are my own.</span><a href="https://github.com/dmauser">GitHub</a><a href="#">LinkedIn</a><a href="#">RSS</a></footer>
+</div>
+<script>
+// Shared sample data pulled from github.com/dmauser (public repos, Dec 2026)
+window.SITE = {
+  name: "Daniel Mauser",
+  role: "Cloud Solution Engineer at Microsoft",
+  place: "Dallas, TX",
+  repos: 84, followers: 669,
+  domains: [
+    { id: "private", name: "Private access", color: "#ff2e7e" },
+    { id: "routing", name: "Routing & Virtual WAN", color: "#2b8fd6" },
+    { id: "hybrid", name: "Hybrid connectivity", color: "#f29b1d" },
+    { id: "dns", name: "DNS", color: "#19a974" },
+    { id: "nva", name: "Firewalls & NVAs", color: "#8a5cf6" },
+    { id: "multi", name: "Multicloud", color: "#e5484d" },
+    { id: "ai", name: "AI & tooling", color: "#0fb5ae" }
+  ],
+  labs: [
+    ["PrivateLink", "Content and labs on Azure Private Link and private endpoints", 316, "private", "2025-02"],
+    ["opnazure", "Deploy an OPNsense firewall VM on Azure with Bicep", 185, "nva", "2026-04"],
+    ["Lab", "Networking labs, content and sample scripts", 68, "ai", "2024-11"],
+    ["azure-virtualwan", "Azure Virtual WAN articles and labs", 60, "routing", "2026-10"],
+    ["azure-dns-private-resolver", "Labs for Azure DNS Private Resolver", 30, "dns", "2026-01"],
+    ["azure-gateway-lb", "Gateway Load Balancer with OPNsense firewalls in HA", 26, "nva", "2026-05"],
+    ["AzureVM-Router", "Linux or Windows VM with IP forwarding, ready to route", 18, "routing", "2026-08"],
+    ["azure-vnet-encryption", "Virtual network encryption lab", 16, "private", "2026-07"],
+    ["azure-expressroute", "ExpressRoute articles and labs", 15, "hybrid", "2024-04"],
+    ["network-desk", "20 specialist AI agents for cloud networking in Copilot CLI", 13, "ai", "2026-10"],
+    ["azure-routeserver", "Azure Route Server labs", 12, "routing", "2024-10"],
+    ["azure-virtualwan-nexthop", "Validating the Virtual WAN next hop IP feature", 9, "routing", "2025-06"],
+    ["azure-vpn-s2s-nat", "Site-to-site VPN with NAT rules", 8, "hybrid", "2025-05"],
+    ["azure-hub-spoke", "Labs and articles on hub and spoke", 7, "routing", "2026-06"],
+    ["gcp-network-base-lab", "Base GCP lab: VPC, Ubuntu VM and Cloud Router", 4, "multi", "2026-06"],
+    ["azure-opnsense-labs", "Templates and labs with OPNsense", 1, "nva", "2026-03"],
+    ["ms-foundry-secure-access", "Securing access to Azure AI Foundry, three scenarios", 2, "ai", "2026-07"],
+    ["azure-er-scalablegw", "ExpressRoute scalable gateway lab", 1, "hybrid", "2026-03"],
+    ["azure-nsp-lab", "Network security perimeter lab", 1, "private", "2026-03"],
+    ["az-dnsruleset-failover", "Measuring DNS Private Resolver with several forwarding targets", 0, "dns", "2026-08"],
+    ["azure-dnsresolver-failover", "DNS resolver failover patterns", 0, "dns", "2026-10"],
+    ["azure-gcp-interconnect-lab", "Private VM-to-VM between Azure and GCP over Cross-Cloud Interconnect", 0, "multi", "2026-12"],
+    ["azure-aws-interconnect-lab", "Private VM-to-VM between Azure and AWS over AWS Interconnect", 0, "multi", "2026-09"],
+    ["finops-sre-agent-pack", "FinOps skills and agents for Azure SRE Agent", 1, "ai", "2026-12"]
+  ],
+  posts: [
+    ["2026-11-18", "Routing intent in Virtual WAN, one packet walk at a time", "How traffic between spokes, branches and ExpressRoute actually flows once routing intent is on.", 9],
+    ["2026-10-24", "What I measured when DNS Private Resolver loses a target", "Failover timings from a forwarding ruleset pointed at several DNS servers.", 7],
+    ["2026-09-19", "Azure to AWS, privately, for the price of a lunch", "A minimum-cost lab for VM-to-VM traffic over AWS Interconnect multicloud.", 11],
+    ["2026-05-10", "OPNsense behind Gateway Load Balancer, in HA", "Transparent inspection without touching your route tables.", 8]
+  ]
+};
+</script>
+<script>{
+const S=window.SITE,D=S.domains,L=S.labs;let sel='';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dm=id=>D.find(d=>d.id===id);
+const deep={private:"#a8124c",routing:"#1a5a99",hybrid:"#8a4500",dns:"#0b6644",nva:"#5530c2",multi:"#ad2328",ai:"#086b66"};
+const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const st='stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+const node=(x,y,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`;
+const box=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" ${st}/>`;
+const dash='stroke-dasharray="4 6"';
+const draw={
+ private:h=>{const n=2+h%3;let s=box(14,22,92,96)+`<text x="24" y="40" fill="#fff" font-size="11" font-weight="600" opacity=".8">VNet</text>`;for(let i=0;i<n;i++){const y=56+i*(52/n);s+=node(48,y,5)+`<path d="M53 ${y}H140" ${st}/>`}s+=`<path d="M140 46v56" ${st}/><ellipse cx="168" cy="54" rx="20" ry="7" ${st}/><path d="M148 54v34c0 4 9 7 20 7s20-3 20-7V54" ${st}/>`+node(140,74,7);return s},
+ routing:h=>{const n=4+h%3;let s='';for(let i=0;i<n;i++){const a=i/n*6.283+.4,x=100+66*Math.cos(a),y=70+46*Math.sin(a);s+=`<path d="M100 70L${x} ${y}" ${st}/>`+box(x-11,y-9,22,18)}return s+`<circle cx="100" cy="70" r="16" fill="#fff"/><circle cx="100" cy="70" r="24" ${st} ${dash}/>`},
+ hybrid:h=>`<path d="M14 110V52l24-14 24 14v58z" ${st}/><path d="M28 110V82h20v28" ${st}/><path d="M62 70C100 52 120 52 146 62" ${st}/><path d="M62 92C100 104 120 104 146 88" ${st} ${dash}/><path d="M146 92a18 18 0 0 1 4-34 24 24 0 0 1 44 10 13 13 0 0 1-4 24z" ${st}/>`+node(62,70,5)+node(62,92,5)+`<text x="92" y="52" fill="#fff" font-size="11" font-weight="600" opacity=".85">ExpressRoute</text><text x="98" y="118" fill="#fff" font-size="11" font-weight="600" opacity=".85">VPN</text>`,
+ dns:h=>{let s=`<rect x="78" y="14" width="44" height="26" rx="13" fill="#fff"/><text x="100" y="31" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--c)">DNS</text>`;const n=3+h%2;for(let i=0;i<n;i++){const x=30+i*(140/(n-1));s+=`<path d="M100 40C100 70 ${x} 66 ${x} 92" ${st} ${i%2?dash:''}/>`+box(x-16,92,32,22)}return s},
+ nva:h=>`<path d="M10 70H52" ${st}/><path d="M148 70H190" ${st}/>`+box(52,48,26,44)+`<path d="M78 70L100 40M78 70l22 60" ${st}/>`+box(100,22,48,30)+box(100,88,48,30)+`<path d="M110 37h28M110 103h28" ${st} ${dash}/><path d="M148 37L170 70M148 103l22-33" ${st}/>`+node(170,70,6)+node(10,70,6),
+ multi:h=>`<circle cx="44" cy="76" r="30" ${st}/><circle cx="156" cy="44" r="26" ${st}/><circle cx="156" cy="106" r="20" ${st}/><path d="M74 72L130 50M72 86l64 16" ${st}/><text x="44" y="80" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Azure</text><text x="156" y="48" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">AWS</text><text x="156" y="110" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">GCP</text>`,
+ ai:h=>{let s='';const p=[[100,30],[44,64],[156,64],[70,112],[130,112]];p.forEach((a,i)=>p.forEach((b,j)=>{if(j>i&&(i+j+h)%3)s+=`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" ${st} opacity=".7"/>`}));p.forEach((a,i)=>s+=box(a[0]-14,a[1]-11,28,22)+node(a[0],a[1],i?3:5));return s}
+};
+const chips=document.getElementById('chips');
+function render(){
+  chips.innerHTML=`<button class="chip" aria-pressed="${!sel}" data-id="">All</button>`+D.map(d=>`<button class="chip" aria-pressed="${sel===d.id}" data-id="${d.id}"><i style="background:${d.color}"></i>${esc(d.name)}</button>`).join('');
+  const list=[...L].filter(l=>!sel||l[3]===sel).sort((a,b)=>b[2]-a[2]);
+  document.getElementById('atlas').innerHTML=list.map((l,i)=>{const d=dm(l[3]),big=!sel&&i===0,wide=!big&&l[2]>=25;
+   return `<a class="plate${big?' w2 h2':wide?' w2':''}" style="--c:${deep[l[3]]}" href="https://github.com/dmauser/${esc(l[0])}">
+   <div class="t"><span class="dom">${esc(d.name)}</span>${l[2]?`<span class="st">${l[2]} ★</span>`:`<span class="st">New</span>`}</div>
+   <svg viewBox="0 0 200 130" aria-hidden="true">${draw[l[3]](hash(l[0]))}</svg>
+   <div><h3>${esc(l[0])}</h3><p>${esc(l[1])}</p></div></a>`}).join('');
+}
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b){sel=b.dataset.id;render()}});
+document.getElementById('posts').innerHTML=S.posts.map(p=>`<a class="post" href="#"><time>${new Date(p[0]+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</time><h3>${esc(p[1])}</h3><p>${esc(p[2])}</p><em>${p[3]} min read</em></a>`).join('');
+render();
+}</script>
+</body>
+</html>

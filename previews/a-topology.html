@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preview A: Topology</title>
+<meta name="claude:search" content="Homepage preview for a cloud networking engineer's portfolio. The hero is an interactive hub-and-spoke network map where each spoke is a family of labs; clicking a spoke filters the lab list. Includes a blog list and about section. Resembles a network diagram on a pale ice background.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: confident engineer, few words, the work speaks
+   IDEA: the site behaves like a hub-and-spoke topology diagram
+   PICTURE: live SVG map, hub = Daniel, spokes = lab families, leaves = repos sized by stars
+   COLOUR and TYPE: ice ground, ink, one hot pink; Space Grotesk 500 + Inter
+   LAYOUT: map is the hero across full width, name set into its quiet corner; list follows the selection */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--soft:light-dark(#3d5a66,#9cc0cc);--line:light-dark(#b5d6e1,#174050);--card:light-dark(#ffffff,#0b2f3d);--hot:#ff2e7e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;font-weight:500;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding:20px 0}
+nav .me{font-family:"Space Grotesk";font-weight:600;font-size:18px;text-decoration:none;margin-right:auto}
+nav a{text-decoration:none;font-weight:500}nav a:hover{color:var(--hot)}
+.hero{position:relative}
+.intro{position:absolute;left:0;top:24px;max-width:400px;z-index:2}
+.intro h1{font-size:clamp(36px,5vw,52px)}
+.intro p{color:var(--soft);margin:16px 0 0;font-size:17px}
+.fig{position:relative;height:clamp(460px,58vw,620px)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig .sp{cursor:pointer}.fig .sp:focus{outline:none}.fig .sp:focus-visible circle.d{stroke:var(--hot);stroke-width:3}
+.stats{display:flex;gap:32px;margin-top:20px;font-size:14px;color:var(--soft)}.stats b{display:block;font:500 26px "Space Grotesk";color:var(--ink)}
+.band{padding:clamp(28px,4vw,64px) 0}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin-bottom:20px}
+.head h2{font-size:clamp(28px,3.4vw,40px)}
+.chip{border:1px solid var(--line);background:none;color:var(--ink);font:500 14px Inter;padding:10px 14px;border-radius:99px;cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.labs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));border-top:1px solid var(--line)}
+.lab{display:grid;grid-template-columns:12px 1fr auto;gap:4px 14px;padding:18px 4px;border-bottom:1px solid var(--line);text-decoration:none;align-items:start}
+.lab:hover h3{color:var(--hot)}
+.lab i{width:10px;height:10px;border-radius:50%;margin-top:7px}
+.lab h3{font-size:19px}.lab p{grid-column:2/4;margin:0;color:var(--soft);font-size:15px}
+.lab span{font-size:14px;color:var(--soft);white-space:nowrap}
+.posts{display:grid;gap:0}
+.post{display:grid;grid-template-columns:150px 1fr;gap:20px;padding:26px 0;border-top:1px solid var(--line);text-decoration:none}
+.post time{color:var(--soft);font-size:15px}.post h3{font-size:24px}.post p{margin:8px 0 0;color:var(--soft)}
+.post:hover h3{color:var(--hot)}
+.note{font-size:13px;color:var(--soft)}
+.about{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:start}
+.about p{font-size:18px;margin:0 0 14px}
+.links a{display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:500}.links a:hover{color:var(--hot)}
+footer{padding:32px 0 48px;color:var(--soft);font-size:14px}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+@media(max-width:760px){.intro{position:static;max-width:none;padding-top:8px}.fig{height:420px}.post{grid-template-columns:1fr;gap:4px}.about{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@keyframes grow{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:0}}
+.edge{stroke-dasharray:var(--l);animation:grow .9s ease-out both}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="me" href="#">Daniel Mauser</a><a href="#labs">Labs</a><a href="#writing">Writing</a><a href="#about">About</a><a href="https://github.com/dmauser">GitHub</a></nav>
+<section class="hero">
+  <div class="intro">
+    <h1>Azure networking, built and broken in the lab</h1>
+    <p>I'm a Cloud Solution Engineer at Microsoft. These are the labs, templates and notes I use to show how traffic really moves through Azure and beyond.</p>
+    <div class="stats"><div><b>84</b>public repos</div><div><b>1,000+</b>stars</div><div><b>669</b>followers</div></div>
+  </div>
+  <div class="fig" id="fig" aria-label="Map of lab families"><svg id="map" role="img"></svg></div>
+</section>
+<section class="band" id="labs">
+  <div class="head"><h2 id="lt">All labs</h2><div class="chips" id="chips"></div></div>
+  <div class="labs" id="list"></div>
+</section>
+<section class="band" id="writing">
+  <div class="head"><h2>Writing</h2><a href="#">All posts</a></div>
+  <div class="posts" id="posts"></div>
+  <p class="note">Sample post titles for the preview.</p>
+</section>
+<section class="band about" id="about">
+  <div><h2 style="font-size:clamp(28px,3.4vw,40px);margin-bottom:20px">About</h2>
+  <p>I help customers design private, routable, observable networks on Azure, from Private Link and DNS to Virtual WAN, ExpressRoute and third-party firewalls.</p>
+  <p>Every lab here deploys with a script or a Bicep template, so you can rebuild what I describe and test it yourself.</p></div>
+  <div class="links"><a href="https://github.com/dmauser">GitHub <span>dmauser</span></a><a href="#">LinkedIn <span>Daniel Mauser</span></a><a href="#">RSS feed <span>/rss.xml</span></a></div>
+</section>
+<footer>Daniel Mauser · Dallas, TX. Views are my own.</footer>
+</div>
+<script>
+// Shared sample data pulled from github.com/dmauser (public repos, Dec 2026)
+window.SITE = {
+  name: "Daniel Mauser",
+  role: "Cloud Solution Engineer at Microsoft",
+  place: "Dallas, TX",
+  repos: 84, followers: 669,
+  domains: [
+    { id: "private", name: "Private access", color: "#ff2e7e" },
+    { id: "routing", name: "Routing & Virtual WAN", color: "#2b8fd6" },
+    { id: "hybrid", name: "Hybrid connectivity", color: "#f29b1d" },
+    { id: "dns", name: "DNS", color: "#19a974" },
+    { id: "nva", name: "Firewalls & NVAs", color: "#8a5cf6" },
+    { id: "multi", name: "Multicloud", color: "#e5484d" },
+    { id: "ai", name: "AI & tooling", color: "#0fb5ae" }
+  ],
+  labs: [
+    ["PrivateLink", "Content and labs on Azure Private Link and private endpoints", 316, "private", "2025-02"],
+    ["opnazure", "Deploy an OPNsense firewall VM on Azure with Bicep", 185, "nva", "2026-04"],
+    ["Lab", "Networking labs, content and sample scripts", 68, "ai", "2024-11"],
+    ["azure-virtualwan", "Azure Virtual WAN articles and labs", 60, "routing", "2026-10"],
+    ["azure-dns-private-resolver", "Labs for Azure DNS Private Resolver", 30, "dns", "2026-01"],
+    ["azure-gateway-lb", "Gateway Load Balancer with OPNsense firewalls in HA", 26, "nva", "2026-05"],
+    ["AzureVM-Router", "Linux or Windows VM with IP forwarding, ready to route", 18, "routing", "2026-08"],
+    ["azure-vnet-encryption", "Virtual network encryption lab", 16, "private", "2026-07"],
+    ["azure-expressroute", "ExpressRoute articles and labs", 15, "hybrid", "2024-04"],
+    ["network-desk", "20 specialist AI agents for cloud networking in Copilot CLI", 13, "ai", "2026-10"],
+    ["azure-routeserver", "Azure Route Server labs", 12, "routing", "2024-10"],
+    ["azure-virtualwan-nexthop", "Validating the Virtual WAN next hop IP feature", 9, "routing", "2025-06"],
+    ["azure-vpn-s2s-nat", "Site-to-site VPN with NAT rules", 8, "hybrid", "2025-05"],
+    ["azure-hub-spoke", "Labs and articles on hub and spoke", 7, "routing", "2026-06"],
+    ["gcp-network-base-lab", "Base GCP lab: VPC, Ubuntu VM and Cloud Router", 4, "multi", "2026-06"],
+    ["azure-opnsense-labs", "Templates and labs with OPNsense", 1, "nva", "2026-03"],
+    ["ms-foundry-secure-access", "Securing access to Azure AI Foundry, three scenarios", 2, "ai", "2026-07"],
+    ["azure-er-scalablegw", "ExpressRoute scalable gateway lab", 1, "hybrid", "2026-03"],
+    ["azure-nsp-lab", "Network security perimeter lab", 1, "private", "2026-03"],
+    ["az-dnsruleset-failover", "Measuring DNS Private Resolver with several forwarding targets", 0, "dns", "2026-08"],
+    ["azure-dnsresolver-failover", "DNS resolver failover patterns", 0, "dns", "2026-10"],
+    ["azure-gcp-interconnect-lab", "Private VM-to-VM between Azure and GCP over Cross-Cloud Interconnect", 0, "multi", "2026-12"],
+    ["azure-aws-interconnect-lab", "Private VM-to-VM between Azure and AWS over AWS Interconnect", 0, "multi", "2026-09"],
+    ["finops-sre-agent-pack", "FinOps skills and agents for Azure SRE Agent", 1, "ai", "2026-12"]
+  ],
+  posts: [
+    ["2026-11-18", "Routing intent in Virtual WAN, one packet walk at a time", "How traffic between spokes, branches and ExpressRoute actually flows once routing intent is on.", 9],
+    ["2026-10-24", "What I measured when DNS Private Resolver loses a target", "Failover timings from a forwarding ruleset pointed at several DNS servers.", 7],
+    ["2026-09-19", "Azure to AWS, privately, for the price of a lunch", "A minimum-cost lab for VM-to-VM traffic over AWS Interconnect multicloud.", 11],
+    ["2026-05-10", "OPNsense behind Gateway Load Balancer, in HA", "Transparent inspection without touching your route tables.", 8]
+  ]
+};
+</script>
+<script>{
+const S=window.SITE,D=S.domains,L=S.labs;let sel=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dm=id=>D.find(d=>d.id===id);
+const svg=document.getElementById('map'),fig=document.getElementById('fig');
+function draw(){
+  const W=fig.clientWidth,H=fig.clientHeight,narrow=W<760;
+  const cx=narrow?W/2:W*.64,cy=narrow?H/2:H*.52,R=Math.min(narrow?W*.36:W*.26,H*.34),r2=narrow?34:56;
+  let e='',n='';
+  D.forEach((d,i)=>{
+    const a=-Math.PI/2+i*2*Math.PI/D.length,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+    const on=!sel||sel===d.id,op=on?1:.25,len=Math.hypot(x-cx,y-cy);
+    e+=`<line class="edge" style="--l:${len}" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${d.color}" stroke-width="2.5" opacity="${op}"/>`;
+    const kids=L.filter(l=>l[3]===d.id);
+    kids.forEach((k,j)=>{const b=a+(j-(kids.length-1)/2)*.32,lx=x+r2*Math.cos(b),ly=y+r2*Math.sin(b),rr=3+Math.sqrt(k[2])*.9;
+      e+=`<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="${d.color}" stroke-width="1" opacity="${op*.6}"/>`;
+      n+=`<circle cx="${lx}" cy="${ly}" r="${rr}" fill="${d.color}" opacity="${op}"><title>${esc(k[0])} (${k[2]} stars)</title></circle>`});
+    const tx=x+(Math.cos(a)>.2?18:Math.cos(a)<-.2?-18:0),ta=Math.cos(a)>.2?'start':Math.cos(a)<-.2?'end':'middle',ty=y+(Math.abs(Math.cos(a))<=.2?(Math.sin(a)<0?-r2-14:r2+24):-r2*.0-14);
+    n+=`<g class="sp" tabindex="0" role="button" aria-label="Show ${esc(d.name)} labs" data-id="${d.id}" opacity="${on?1:.45}">
+      <circle class="d" cx="${x}" cy="${y}" r="13" fill="var(--card)" stroke="${d.color}" stroke-width="3"/>
+      ${narrow?'':`<text x="${tx}" y="${ty}" text-anchor="${ta}" font-family="Space Grotesk" font-weight="500" font-size="15" fill="currentColor" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">${esc(d.name)}</text>`}</g>`;
+  });
+  n+=`<circle cx="${cx}" cy="${cy}" r="30" fill="var(--ink)"/><text x="${cx}" y="${cy+6}" text-anchor="middle" font-family="Space Grotesk" font-weight="600" font-size="17" fill="var(--bg)">DM</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.color='var(--ink)';svg.innerHTML=e+n;
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+function pick(id){sel=sel===id?null:id;draw();render()}
+svg.addEventListener('click',ev=>{const g=ev.target.closest('.sp');if(g)pick(g.dataset.id)});
+svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.sp');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(g.dataset.id)}});
+const chips=document.getElementById('chips');
+chips.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){sel=b.dataset.id||null;draw();render()}});
+function render(){
+  chips.innerHTML=`<button class="chip" aria-pressed="${!sel}" data-id="">All</button>`+D.map(d=>`<button class="chip" aria-pressed="${sel===d.id}" data-id="${d.id}">${esc(d.name)}</button>`).join('');
+  document.getElementById('lt').textContent=sel?dm(sel).name:'All labs';
+  document.getElementById('list').innerHTML=L.filter(l=>!sel||l[3]===sel).map(l=>`<a class="lab" href="https://github.com/dmauser/${esc(l[0])}"><i style="background:${dm(l[3]).color}"></i><h3>${esc(l[0])}</h3><span>${l[2]?l[2]+' ★':''}</span><p>${esc(l[1])}</p></a>`).join('');
+}
+document.getElementById('posts').innerHTML=S.posts.map(p=>`<a class="post" href="#"><time>${new Date(p[0]+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</time><div><h3>${esc(p[1])}</h3><p>${esc(p[2])}</p></div></a>`).join('');
+render();
+}</script>
+</body>
+</html>

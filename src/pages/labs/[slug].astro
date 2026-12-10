@@ -1,0 +1,236 @@
+---
+import Base from '../../layouts/Base.astro';
+import OpnazureDiagram from '../../components/OpnazureDiagram.astro';
+import { domain } from '../../data/site';
+import { DETAILS } from '../../data/lab-details';
+import { getLabs, getReadme, type Lab } from '../../lib/github';
+import { getPosts, readingTime } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const labs = await getLabs();
+  return labs.map((lab) => ({ params: { slug: lab.slug }, props: { lab } }));
+}
+
+const { lab } = Astro.props as { lab: Lab };
+const labs = await getLabs();
+const det = DETAILS[lab.name] ?? {};
+const d = domain(lab.domain);
+const readme = await getReadme(lab);
+const posts = (await getPosts()).filter((p) => p.data.lab === lab.name);
+const related = labs.filter((l) => l.domain === lab.domain && l.name !== lab.name).slice(0, 4);
+const month = (s: string) => new Date(s).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const plural = (n: number, w: string) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
+const title = det.title ?? lab.name;
+const summary = det.summary ?? lab.description;
+const toc = [
+  det.diagram && ['arch', 'Architecture'],
+  det.steps && ['deploy', 'Deploy'],
+  readme && ['guide', 'Guide'],
+  det.history && ['history', 'What changed'],
+  related.length && ['related', 'Related labs'],
+].filter(Boolean) as [string, string][];
+const facts: [string, string][] = [
+  ...(det.kind ? [['Type', det.kind] as [string, string]] : []),
+  ...(lab.language ? [['Language', lab.language] as [string, string]] : []),
+  ...(det.facts ?? []),
+  ...(lab.license ? [['License', lab.license] as [string, string]] : []),
+  ['Created', month(lab.created)],
+  ['Last updated', month(lab.updated)],
+];
+---
+<Base title={title} description={summary} current="labs">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/labs/">Labs</a><span aria-hidden="true">/</span><a href={`/labs/?topic=${d.id}`}>{d.name}</a><span aria-hidden="true">/</span><span aria-current="page">{lab.name}</span></nav>
+    <header class="plate" style={`--p:${d.deep}`}>
+      <div>
+        <div class="tag">{d.name}{det.kind && `, ${det.kind}`}</div>
+        <h1>{title}</h1>
+        <p>{summary}</p>
+        <div class="meta">
+          <span>{plural(lab.stars, 'star')}</span><span>{plural(lab.forks, 'fork')}</span>
+          {det.pills?.map((p) => <span>{p}</span>)}
+          {lab.language && !det.pills && <span>{lab.language}</span>}
+          <span>Updated {month(lab.updated)}</span>
+        </div>
+      </div>
+      <div class="acts">
+        {det.deployUrl && <a class="btn w" href={det.deployUrl}>Deploy to Azure</a>}
+        <a class:list={['btn', det.deployUrl ? 'g' : 'w']} href={lab.url}>{det.deployUrl ? 'View source on GitHub' : 'Open on GitHub'}</a>
+        {det.deployUrl ? <small>Opens the Azure portal deployment wizard</small> : <small>Clone it, then follow the README</small>}
+      </div>
+    </header>
+  </div>
+
+  {toc.length > 1 && <div class="toc"><div class="wrap">{toc.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}</div></div>}
+
+  <div class="wrap grid">
+    <div class="body">
+      {det.diagram === 'opnazure' && (
+        <section id="arch"><h2>What it builds</h2><p class="sub">Pick a scenario, then select any part of the diagram to see what it does.</p><OpnazureDiagram /></section>
+      )}
+      {det.steps && (
+        <section id="deploy">
+          <h2>Deploy it</h2>
+          <p class="sub">From an empty subscription to a working lab.</p>
+          <ol class="steps">
+            {det.steps.map((s) => (
+              <li><div>
+                <h3>{s.title}</h3><p>{s.text}</p>
+                {s.commands && (
+                  <div class="code" data-cmds={JSON.stringify(s.commands)}>
+                    <div class="cbar" role="group" aria-label="Shell">
+                      {s.commands.map((c, i) => <button aria-pressed={i === 0 ? 'true' : 'false'} data-i={i}>{c.label}</button>)}
+                      <button class="cp">Copy</button>
+                    </div>
+                    <pre><code>{s.commands[0].code}</code></pre>
+                  </div>
+                )}
+                {s.warn && <div class="warn">{s.warn}</div>}
+              </div></li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {readme && (
+        <section id="guide">
+          <h2>Guide</h2>
+          <p class="sub">From the repository README. <a href={`${lab.url}#readme`}>Read it on GitHub</a>.</p>
+          <article class="readme" set:html={readme} />
+        </section>
+      )}
+      {!readme && !det.steps && (
+        <section id="guide">
+          <h2>Get started</h2>
+          <ol class="steps">
+            <li><div><h3>Clone the lab</h3><div class="code"><div class="cbar"><button aria-pressed="true">Shell</button><button class="cp" data-copy={`git clone ${lab.url}`}>Copy</button></div><pre><code>git clone {lab.url}</code></pre></div></div></li>
+            <li><div><h3>Follow the README</h3><p>The full steps, scripts and diagrams are in the repository. <a href={`${lab.url}#readme`}>Open the README</a>.</p></div></li>
+            <li><div><h3>Clean up</h3><p>Delete the resource group when you're done so the lab stops costing money.</p></div></li>
+          </ol>
+        </section>
+      )}
+      {det.history && (
+        <section id="history">
+          <h2>What changed</h2>
+          <p class="sub">Recent releases from the repository changelog.</p>
+          <div class="hist">{det.history.map((h) => <div><b>{h.when}</b><ul>{h.items.map((i) => <li>{i}</li>)}</ul></div>)}</div>
+        </section>
+      )}
+      {related.length > 0 && (
+        <section id="related">
+          <h2>Related labs</h2>
+          <p class="sub">More in {d.name}.</p>
+          <div class="rel">{related.map((r) => <a class="tile" style={`--c:${domain(r.domain).deep}`} href={`/labs/${r.slug}/`}><small>{plural(r.stars, 'star')}</small><div><b>{r.name}</b><span>{r.description}</span></div></a>)}</div>
+        </section>
+      )}
+    </div>
+    <aside class="rail">
+      <div class="box"><h3>At a glance</h3><dl class="facts">{facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+        {lab.topics.length > 0 && <div class="topics">{lab.topics.slice(0, 8).map((t) => <span>{t}</span>)}</div>}
+      </div>
+      {posts.length > 0 && <div class="box"><h3>Read the write-up</h3>{posts.map((p) => <a class="read" href={`/blog/${p.id}/`}>{p.data.title}<small>{readingTime(p.body)} min read</small></a>)}</div>}
+      <div class="box"><h3>Get help</h3><a class="read" href={`${lab.url}/issues`}>Open an issue on GitHub<small>Questions and fixes are welcome</small></a></div>
+      {lab.homepage && <div class="box"><h3>Docs</h3><a class="read" href={lab.homepage}>{new URL(lab.homepage).hostname}</a></div>}
+    </aside>
+  </div>
+</Base>
+
+<style is:global>
+.crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; color: var(--soft); margin: 26px 0 14px; }
+.crumbs a { text-decoration: none; font-weight: 600; }
+.crumbs a:hover { color: var(--ink); }
+.plate { position: relative; border-radius: 28px; background: var(--p); color: #fff; padding: clamp(24px, 4vw, 48px); overflow: hidden; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: end; animation: plate-open .7s var(--ease) both; }
+.plate::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(90% 90% at 100% 0%, rgba(255, 255, 255, .22), transparent 55%), linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, .25)); }
+@keyframes plate-open { from { clip-path: inset(0 52% 38% 0 round 22px); } to { clip-path: inset(0 0 0 0 round 28px); } }
+.plate .tag { font-size: 14px; font-weight: 600; opacity: .85; }
+.plate h1 { font-size: clamp(36px, 5vw, 62px); font-weight: 800; margin: 10px 0 12px; overflow-wrap: anywhere; }
+.plate p { font-size: 18px; opacity: .92; margin: 0; max-width: 52ch; }
+.plate .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.plate .meta span { font-size: 14px; font-weight: 600; padding: 5px 12px; border-radius: 99px; background: rgba(255, 255, 255, .16); font-variant-numeric: tabular-nums; }
+.plate :focus-visible { outline-color: #fff; }
+.acts { display: flex; flex-direction: column; gap: 10px; }
+.btn { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 22px; border-radius: 14px; font-weight: 700; text-decoration: none; transition: scale .12s ease, background-color .15s ease; }
+.btn:active { scale: .97; }
+.btn.w { background: #fff; color: #12152b; }
+.btn.g { background: rgba(255, 255, 255, .14); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+.btn.g:hover { background: rgba(255, 255, 255, .22); }
+.acts small { opacity: .82; font-size: 13px; text-align: center; }
+.toc { position: sticky; top: 70px; z-index: 10; margin-top: 20px; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.toc .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
+.toc a { flex: none; padding: 8px 14px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 14px; color: var(--soft); transition: background-color .15s ease, color .15s ease; }
+.toc a:hover { background: var(--bg2); color: var(--ink); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; padding: 30px 0 60px; }
+.body section { margin-bottom: 56px; scroll-margin-top: 140px; }
+.body section > h2 { font-size: clamp(26px, 3vw, 34px); font-weight: 800; margin-bottom: 8px; }
+.body .sub { color: var(--soft); margin: 0 0 20px; max-width: 62ch; }
+.body .sub a, .steps a { color: var(--link); }
+ol.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: 14px; }
+ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; padding: 20px; border-radius: 20px; background: var(--bg2); box-shadow: inset 0 0 0 1px var(--line); }
+ol.steps > li::before { content: counter(s); width: 36px; height: 36px; border-radius: 12px; background: #5530c2; color: #fff; display: grid; place-items: center; font-weight: 800; }
+.steps h3 { font-size: 18px; font-weight: 700; margin: 6px 0; }
+.steps p { margin: 0 0 10px; color: var(--soft); font-size: 15px; }
+.code { border-radius: 12px; background: #040b18; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.cbar { display: flex; align-items: center; gap: 4px; padding: 6px 8px; background: #0a1529; }
+.cbar button { border: 0; background: none; color: var(--soft); font: 600 13px var(--font); padding: 0 10px; min-height: 32px; border-radius: 8px; cursor: pointer; }
+.cbar button[aria-pressed='true'] { background: #1a2a47; color: #fff; }
+.cbar .cp { margin-left: auto; color: #b9a6ff; }
+.code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: 13px/1.6 var(--mono); color: #e6ecf6; }
+.warn { margin-top: 10px; font-size: 14px; padding: 10px 14px; border-radius: 12px; background: #2a2114; color: #ffcf8a; }
+.hist { border-left: 2px solid var(--line); margin-left: 6px; padding-left: 22px; display: grid; gap: 18px; }
+.hist div { position: relative; }
+.hist div::before { content: ''; position: absolute; left: -29px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 3px #a58bff; }
+.hist ul { margin: 4px 0 0; padding-left: 18px; color: var(--soft); font-size: 15px; }
+.rel { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.tile { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 170px; padding: 18px; border-radius: 20px; background: var(--c); color: #fff; text-decoration: none; transition: translate .25s var(--ease); }
+.tile:hover { translate: 0 -3px; }
+.tile small { font-size: 13px; font-weight: 600; opacity: .85; }
+.tile b { display: block; font-size: 18px; overflow-wrap: anywhere; }
+.tile span { font-size: 14px; opacity: .9; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.rail { position: sticky; top: 130px; align-self: start; display: grid; gap: 14px; }
+.box { padding: 20px; border-radius: 20px; background: var(--bg2); box-shadow: inset 0 0 0 1px var(--line); }
+.box h3 { font-size: 15px; font-weight: 700; margin: 0 0 10px; letter-spacing: 0; }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; margin: 0; font-size: 14px; }
+.facts dt { color: var(--soft); }
+.facts dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.topics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.topics span { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: rgba(147, 166, 195, .12); color: var(--soft); }
+.box a.read { display: block; text-decoration: none; font-weight: 700; line-height: 1.35; }
+.box a.read + a.read { margin-top: 12px; }
+.box a.read:hover { color: var(--link); }
+.box a.read small { display: block; font-weight: 500; color: var(--soft); font-size: 13px; margin-top: 4px; }
+/* README from GitHub */
+.readme { font-size: 16px; line-height: 1.7; overflow-wrap: anywhere; }
+.readme h1, .readme h2, .readme h3, .readme h4 { margin: 1.6em 0 .5em; letter-spacing: -.02em; line-height: 1.2; }
+.readme h1 { font-size: 26px; } .readme h2 { font-size: 22px; } .readme h3 { font-size: 18px; }
+.readme > :first-child, .readme .markdown-heading:first-child h1 { margin-top: 0; }
+.readme a { color: var(--link); }
+.readme img { border-radius: 10px; background: #fff; }
+.readme a.anchor, .readme .octicon { display: none; }
+.readme code { font: 13.5px var(--mono); background: rgba(147, 166, 195, .14); padding: 2px 6px; border-radius: 6px; }
+.readme pre { background: #040b18; padding: 14px 16px; border-radius: 12px; overflow-x: auto; box-shadow: inset 0 0 0 1px var(--line); }
+.readme pre code { background: none; padding: 0; }
+.readme table { border-collapse: collapse; display: block; overflow-x: auto; font-size: 14px; }
+.readme th, .readme td { padding: 8px 12px; box-shadow: inset 0 -1px 0 var(--line); text-align: left; }
+.readme blockquote { margin: 1em 0; padding: 4px 16px; border-left: 3px solid var(--line); color: var(--soft); }
+.readme .markdown-alert { padding: 10px 16px; border-left: 3px solid var(--link); background: rgba(127, 180, 255, .08); border-radius: 0 10px 10px 0; margin: 1em 0; }
+@media (max-width: 980px) { .grid { grid-template-columns: 1fr; } .rail { position: static; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); } .plate { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .plate { animation: none; } }
+</style>
+
+<script>
+document.querySelectorAll<HTMLElement>('.code').forEach((box) => {
+  const cmds: { label: string; code: string }[] = box.dataset.cmds ? JSON.parse(box.dataset.cmds) : [];
+  const code = box.querySelector('code')!;
+  let cur = 0;
+  box.querySelector('.cbar')!.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button'); if (!b) return;
+    if (b.classList.contains('cp')) {
+      const text = b.dataset.copy ?? cmds[cur]?.code ?? code.textContent ?? '';
+      try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1600); } catch { b.textContent = 'Select to copy'; }
+      return;
+    }
+    if (!cmds.length || b.dataset.i === undefined) return;
+    cur = +b.dataset.i; code.textContent = cmds[cur].code;
+    box.querySelectorAll('[data-i]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  });
+});
+</script>

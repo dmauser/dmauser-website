@@ -1,0 +1,69 @@
+---
+// Interactive architecture for opnazure: switch scenarios, select a part to read what it does.
+---
+<div class="seg" role="group" aria-label="Scenario"><button aria-pressed="true" data-s="aa">Active-active</button><button aria-pressed="false" data-s="two">Two NICs</button></div>
+<div class="dia"><div class="sc"><svg id="opn-svg" viewBox="0 0 640 420" role="img" aria-label="Architecture diagram"></svg></div><div class="exp" id="opn-exp" aria-live="polite"></div></div>
+
+<style is:global>
+.seg { display: inline-flex; padding: 4px; border-radius: 14px; background: var(--bg2); box-shadow: inset 0 0 0 1px var(--line); margin-bottom: 16px; }
+.seg button { border: 0; background: none; color: var(--soft); font: 600 15px var(--font); padding: 0 16px; min-height: 40px; border-radius: 10px; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.seg button[aria-pressed='true'] { background: var(--ink); color: var(--bg); }
+.dia { display: grid; grid-template-columns: minmax(0, 1fr) 260px; border-radius: 24px; background: var(--bg2); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.dia .sc { overflow-x: auto; }
+.dia svg { width: 100%; height: auto; display: block; padding: 12px; view-transition-name: opn-dia; }
+.dia .part { cursor: pointer; }
+.dia .part rect { transition: stroke-width .15s ease, fill .15s ease; }
+.dia .part:focus { outline: none; }
+.dia .part.on rect, .dia .part:focus-visible rect { stroke-width: 3; fill: #241d4d; }
+.dia text { font: 600 13px var(--font); fill: var(--ink); }
+.dia text.s { font-weight: 500; font-size: 11.5px; fill: var(--soft); }
+.exp { padding: 22px; box-shadow: inset 1px 0 0 var(--line); }
+.exp h3 { font-size: 19px; font-weight: 700; margin: 4px 0 8px; }
+.exp p { margin: 0; color: var(--soft); font-size: 15px; }
+.exp .k { font-size: 13px; font-weight: 600; color: #b9a6ff; }
+.exp .hint { margin-top: 16px; font-size: 13px; }
+::view-transition-old(opn-dia), ::view-transition-new(opn-dia) { animation-duration: .28s; animation-timing-function: cubic-bezier(.23, 1, .32, 1); }
+@media (max-width: 700px) { .dia { grid-template-columns: 1fr; } .dia svg { min-width: 600px; } .exp { box-shadow: inset 0 1px 0 var(--line); } }
+</style>
+
+<script>
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+const parts: Record<string, [string, string, string]> = {
+  net: ['Internet', 'Inbound traffic', 'Users and the internet reach the firewall through a public IP.'],
+  elb: ['External load balancer', 'Public front end', 'Spreads inbound flows across both firewalls, with floating IP rules so port forwarding works without asymmetric routing.'],
+  pip: ['Public IP', 'Untrusted NIC', "Attached to the firewall's untrusted NIC for management and inbound traffic."],
+  fw1: ['OPNsense primary', 'FreeBSD 14.1 VM', 'Untrusted NIC in 10.0.0.0/24, trusted NIC in 10.0.1.0/24. Management on port 50443 in active-active.'],
+  fw2: ['OPNsense secondary', 'FreeBSD 14.1 VM', 'The second firewall of the pair. HA sync keeps rules and sessions in step. Management on port 50444.'],
+  fw: ['OPNsense', 'FreeBSD 14.1 VM', 'One VM with two NICs: untrusted (10.0.0.0/24) and trusted (10.0.1.0/24).'],
+  ilb: ['Internal load balancer', 'Trusted front end', 'The next hop for traffic leaving your workloads, so either firewall can handle it.'],
+  nsg: ['OPN-NSG', 'Network security group', 'Allows inbound SSH and HTTPS, associated with both subnets.'],
+  wl: ['Your workloads', 'Trusted side', 'Spokes or VMs that send their traffic through the firewall.'],
+};
+const box = (id: string, x: number, y: number, w: number, h: number) => { const [t, s] = parts[id]; return `<g class="part" tabindex="0" role="button" data-id="${id}" aria-label="${esc(t)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#0f2140" stroke="#a58bff" stroke-width="1.5"/><text x="${x + w / 2}" y="${y + h / 2 - 2}" text-anchor="middle">${esc(t)}</text><text class="s" x="${x + w / 2}" y="${y + h / 2 + 15}" text-anchor="middle">${esc(s)}</text></g>`; };
+const line = (d: string, dash = false) => `<path d="${d}" fill="none" stroke="#93a6c3" stroke-width="1.5" ${dash ? 'stroke-dasharray="5 6"' : ''}/>`;
+const zone = (x: number, y: number, w: number, h: number, label: string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="none" stroke="#2a3f63" stroke-width="1.5"/><text class="s" x="${x + 14}" y="${y + 22}">${esc(label)}</text>`;
+const S: Record<string, { first: string; svg: () => string; hint: string }> = {
+  aa: { first: 'fw1', hint: 'Active-active also supports an optional Windows management VM in its own subnet.', svg: () => zone(10, 96, 620, 170, 'VNet 10.0.0.0/16') + zone(24, 286, 600, 124, 'Trusted subnet 10.0.1.0/24') +
+    line('M320 62V120') + line('M320 168L170 196M320 168L470 196') + line('M170 244V318M470 244V318') + line('M232 220H408', true) + line('M170 360H262M470 360H378') +
+    box('net', 250, 14, 140, 48) + box('elb', 230, 120, 180, 48) + box('fw1', 90, 196, 160, 48) + box('fw2', 390, 196, 160, 48) + box('ilb', 262, 336, 116, 48) + box('wl', 470, 336, 140, 48) + box('nsg', 470, 108, 150, 44) + '<text class="s" x="320" y="212" text-anchor="middle">HA sync</text>' },
+  two: { first: 'fw', hint: 'Two NICs is the simplest scenario: one firewall, no load balancers.', svg: () => zone(10, 96, 620, 170, 'VNet 10.0.0.0/16') + zone(24, 286, 600, 124, 'Trusted subnet 10.0.1.0/24') +
+    line('M320 62V120') + line('M320 168V196') + line('M320 244V336') +
+    box('net', 250, 14, 140, 48) + box('pip', 240, 120, 160, 48) + box('fw', 230, 196, 180, 48) + box('wl', 250, 336, 140, 48) + box('nsg', 470, 108, 150, 44) },
+};
+let sc = 'aa', sel = 'fw1';
+const svg = document.getElementById('opn-svg')!, exp = document.getElementById('opn-exp')!;
+function draw() {
+  svg.innerHTML = S[sc].svg();
+  svg.querySelectorAll<SVGGElement>('.part').forEach((p) => p.classList.toggle('on', p.dataset.id === sel));
+  const [t, s, d] = parts[sel];
+  exp.innerHTML = `<div class="k">${esc(s)}</div><h3>${esc(t)}</h3><p>${esc(d)}</p><p class="hint">${esc(S[sc].hint)}</p>`;
+}
+svg.addEventListener('click', (e) => { const p = (e.target as Element).closest<SVGGElement>('.part'); if (p) { sel = p.dataset.id!; draw(); } });
+svg.addEventListener('keydown', (e) => { const p = (e.target as Element).closest<SVGGElement>('.part'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sel = p.dataset.id!; draw(); svg.querySelector<SVGGElement>(`[data-id="${sel}"]`)?.focus(); } });
+document.querySelector('.seg')!.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b || b.dataset.s === sc) return;
+  const go = () => { sc = b.dataset.s!; sel = S[sc].first; document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(); };
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go); else go();
+});
+draw();
+</script>

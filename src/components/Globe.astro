@@ -1,0 +1,175 @@
+---
+// Dotted globe with lab routes. Picking a route turns the globe to it and shows the lab.
+import { PLACES, ROUTES, domain } from '../data/site';
+import type { Lab, Profile } from '../lib/github';
+
+interface Props { labs: Lab[]; profile: Profile; }
+const { labs, profile } = Astro.props;
+const find = (n: string) => labs.find((l) => l.name === n);
+const routes = ROUTES.map((r) => {
+  const l = find(r.lab);
+  const d = domain(r.d);
+  return { ...r, color: d.color, dname: d.name, href: `/labs/${r.lab.toLowerCase()}/`, stars: l?.stars ?? 0,
+    path: r.legs.map(([a, b]) => `${PLACES[a][2]} to ${PLACES[b][2]}`) };
+});
+const first = routes[0];
+const num = (n: number) => n.toLocaleString('en-US');
+---
+<section class="hero" aria-label="Interactive globe of lab routes" data-routes={JSON.stringify(routes)} data-places={JSON.stringify(PLACES)}>
+  <div class="copy">
+    <h1>Networks that span regions, clouds and continents</h1>
+    <p>I'm a Cloud Solution Engineer at Microsoft. Each glowing route is a lab you can deploy. Pick one, or drag the globe.</p>
+    <p class="proof"><span><b>{num(profile.repos)}</b> public repositories</span><span><b>{num(profile.stars)}</b> stars</span><span><b>{num(profile.followers)}</b> followers</span></p>
+  </div>
+  <canvas aria-hidden="true"></canvas>
+  <aside class="card" aria-live="polite">
+    <div class="d"><i style={`background:${first.color}`}></i>{first.dname}</div>
+    <h2>{first.t}</h2>
+    <p>{first.p}</p>
+    <div class="path">{first.path.map((p, i) => <>{i > 0 && <br />}{p}</>)}</div>
+    <div><a href={first.href}>Open the lab</a><span class="s">{first.stars ? `${first.stars} stars` : 'New lab'}</span></div>
+  </aside>
+  <div class="picker"><div class="prow" role="group" aria-label="Choose a route">
+    {routes.map((r, i) => <button class="pk" aria-pressed={i === 0 ? 'true' : 'false'} data-id={r.id}><i style={`background:${r.color}`}></i>{r.t}</button>)}
+  </div></div>
+  <div class="hint">Drag to rotate. Regions are examples; every lab deploys to the region you choose.</div>
+</section>
+
+<style is:global>
+.hero { position: relative; height: max(700px, 100svh); overflow: hidden; background: radial-gradient(60% 50% at 62% 52%, #12305e 0%, transparent 70%); }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.hero canvas:active { cursor: grabbing; }
+.hero .copy { position: absolute; z-index: 2; left: max(4vw, 18px); top: 130px; max-width: 450px; pointer-events: none; }
+.hero .copy h1 { font-size: clamp(40px, 4.6vw, 60px); font-weight: 800; }
+.hero .copy p { color: var(--soft); font-size: 18px; margin: 18px 0 0; }
+.hero .copy .proof { font-size: 15px; font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.hero .copy .proof span { white-space: nowrap; }
+.hero .copy .proof b { color: var(--ink); font-size: 17px; margin-right: 4px; }
+.hero .picker { position: absolute; z-index: 2; left: 0; right: 0; bottom: 26px; padding: 0 max(4vw, 18px); }
+.hero .prow { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 10px; scrollbar-width: none; }
+.hero .pk { scroll-snap-align: start; flex: none; display: flex; gap: 10px; align-items: center; min-height: 48px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(13, 28, 54, .72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: var(--ink); font: 600 15px var(--font); cursor: pointer; box-shadow: inset 0 0 0 1px rgba(147, 166, 195, .22); transition: background-color .15s ease, box-shadow .15s ease, scale .12s ease; }
+.hero .pk:hover { background: rgba(23, 44, 80, .85); }
+.hero .pk:active { scale: .97; }
+.hero .pk i { width: 10px; height: 10px; border-radius: 50%; }
+.hero .pk[aria-pressed='true'] { background: rgba(238, 243, 251, .96); color: #071226; box-shadow: none; }
+.hero .card { position: absolute; z-index: 2; right: max(4vw, 18px); top: 140px; width: min(370px, calc(100% - 36px)); padding: 22px; border-radius: 20px; background: rgba(13, 28, 54, .8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(147, 166, 195, .2), 0 30px 60px -20px rgba(0, 0, 0, .6); }
+.hero .card .d { display: flex; gap: 8px; align-items: center; color: var(--soft); font-size: 14px; font-weight: 600; }
+.hero .card .d i { width: 9px; height: 9px; border-radius: 50%; }
+.hero .card h2 { font-size: 26px; font-weight: 800; margin: 10px 0 8px; }
+.hero .card p { color: var(--soft); margin: 0 0 16px; font-size: 15px; }
+.hero .card .path { font-size: 14px; margin-bottom: 16px; }
+.hero .card a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 12px; background: var(--ink); color: #071226; font-weight: 700; text-decoration: none; transition: scale .12s ease; }
+.hero .card a:active { scale: .97; }
+.hero .card .s { color: var(--soft); font-size: 14px; margin-left: 12px; font-variant-numeric: tabular-nums; }
+.hero .card.swap > * { animation: globe-in .32s var(--ease) both; }
+.hero .card.swap > *:nth-child(2) { animation-delay: 40ms; }
+.hero .card.swap > *:nth-child(3) { animation-delay: 80ms; }
+.hero .card.swap > *:nth-child(n + 4) { animation-delay: 120ms; }
+@keyframes globe-in { from { opacity: 0; translate: 0 6px; filter: blur(2px); } }
+.hero .hint { position: absolute; z-index: 2; right: max(4vw, 18px); bottom: 98px; color: var(--soft); font-size: 13px; max-width: 360px; text-align: right; }
+@media (max-width: 880px) {
+  .hero { height: auto; display: flex; flex-direction: column; padding-top: 70px; }
+  .hero .copy { position: static; max-width: none; padding: 26px max(4vw, 18px) 0; }
+  .hero canvas { position: relative; height: 400px; order: 1; }
+  .hero .picker { position: relative; bottom: auto; order: 2; }
+  .hero .card { position: relative; right: auto; top: auto; margin: 4px auto 20px; order: 3; }
+  .hero .hint { display: none; }
+}
+</style>
+
+<script>
+import { LAND } from '../scripts/land';
+
+type Route = { id: string; t: string; p: string; color: string; dname: string; href: string; stars: number; legs: string[][]; path: string[] };
+const hero = document.querySelector<HTMLElement>('.hero')!;
+const R: Route[] = JSON.parse(hero.dataset.routes!);
+const P: Record<string, [number, number, string]> = JSON.parse(hero.dataset.places!);
+const cv = hero.querySelector('canvas')!;
+const ctx = cv.getContext('2d')!;
+const card = hero.querySelector<HTMLElement>('.card')!;
+const prow = hero.querySelector<HTMLElement>('.prow')!;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rd = Math.PI / 180;
+let sel = R[0];
+let W = 0, H = 0, dpr = 1, rad = 0, cx = 0, cy = 0, lam = 96, phi = -24, tl = lam, tp = phi, idle = 0, t0 = performance.now();
+let drag: { x: number; y: number; l: number; p: number } | null = null;
+let visible = true;
+
+type V = [number, number, number];
+const v3 = (lat: number, lon: number): V => { lat *= rd; lon *= rd; return [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)]; };
+function size() {
+  const r = cv.getBoundingClientRect();
+  dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr;
+  const narrow = W < 880;
+  rad = Math.min(W * (narrow ? .44 : .32), H * (narrow ? .44 : .40)); cx = narrow ? W / 2 : W * .56; cy = H * .5;
+}
+function proj(v: V, s = 1): V {
+  const l = -lam * rd, p = -phi * rd; const [x, y, z] = v;
+  const x1 = x * Math.cos(l) - y * Math.sin(l), y1 = x * Math.sin(l) + y * Math.cos(l);
+  const x2 = x1 * Math.cos(p) + z * Math.sin(p), z2 = -x1 * Math.sin(p) + z * Math.cos(p);
+  return [cx + y1 * rad * s, cy - z2 * rad * s, x2];
+}
+const landV: V[] = []; for (let i = 0; i < LAND.length; i += 2) landV.push(v3(LAND[i + 1], LAND[i]));
+function slerp(a: V, b: V, t: number): V {
+  const d = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))); if (d < 1e-6) return a;
+  const s = Math.sin(d), k1 = Math.sin((1 - t) * d) / s, k2 = Math.sin(t * d) / s;
+  return [a[0] * k1 + b[0] * k2, a[1] * k1 + b[1] * k2, a[2] * k1 + b[2] * k2];
+}
+function frame(now: number) {
+  const dt = Math.min(50, now - t0); t0 = now;
+  if (!drag) { if (idle > 0) { lam += (tl - lam) * .08; phi += (tp - phi) * .08; idle -= dt; } else if (!still) { lam -= dt * .004; tl = lam; } }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(cx - rad * .3, cy - rad * .35, rad * .1, cx, cy, rad); g.addColorStop(0, '#16325e'); g.addColorStop(1, '#0a1830');
+  ctx.beginPath(); ctx.arc(cx, cy, rad, 0, 7); ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(127,180,255,.25)'; ctx.stroke();
+  ctx.fillStyle = '#7d9cc9';
+  for (const v of landV) { const [x, y, z] = proj(v); if (z > 0) { ctx.globalAlpha = .25 + z * .65; ctx.fillRect(x - 1.1, y - 1.1, 2.2, 2.2); } }
+  ctx.globalAlpha = 1;
+  for (const r of R) {
+    const on = r === sel;
+    for (const [a, b] of r.legs) {
+      const A = v3(P[a][0], P[a][1]), B = v3(P[b][0], P[b][1]), n = 60, dist = Math.acos(A[0] * B[0] + A[1] * B[1] + A[2] * B[2]), h = .12 + dist * .12;
+      ctx.beginPath(); let pen = false;
+      for (let i = 0; i <= n; i++) { const t = i / n, [x, y, z] = proj(slerp(A, B, t), 1 + h * Math.sin(Math.PI * t)); if (z > -.15) { pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; } else pen = false; }
+      ctx.strokeStyle = r.color; ctx.globalAlpha = on ? 1 : .28; ctx.lineWidth = on ? 2.4 : 1.4; ctx.shadowColor = r.color; ctx.shadowBlur = on ? 14 : 0; ctx.stroke(); ctx.shadowBlur = 0;
+      if (on && !still) { const t = (now / 1600) % 1, [x, y, z] = proj(slerp(A, B, t), 1 + h * Math.sin(Math.PI * t)); if (z > -.15) { ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill(); } }
+    }
+  }
+  ctx.globalAlpha = 1;
+  const used = new Set(sel.legs.flat());
+  const placed: [number, number][] = [];
+  for (const k in P) {
+    const [x, y, z] = proj(v3(P[k][0], P[k][1])); if (z <= 0) continue; const on = used.has(k);
+    ctx.beginPath(); ctx.arc(x, y, on ? 5 : 3, 0, 7); ctx.fillStyle = on ? '#fff' : 'rgba(238,243,251,.55)'; ctx.fill();
+    if (on && W > 520) {
+      // Put the label below the dot when another label is already close by.
+      const clash = placed.some(([px, py]) => Math.abs(px - x) < 130 && Math.abs(py - y) < 26);
+      const ly = clash ? y + 20 : y - 8; placed.push([x, ly]);
+      ctx.font = '600 13px Manrope,system-ui,sans-serif'; ctx.fillStyle = '#eef3fb'; ctx.shadowColor = '#071226'; ctx.shadowBlur = 6; ctx.fillText(P[k][2], x + 9, ly); ctx.shadowBlur = 0;
+    }
+  }
+  if (visible) requestAnimationFrame(frame);
+}
+function focus(r: Route) {
+  const keys = r.legs.flat(); let la = 0; const lo: number[] = [];
+  keys.forEach((k) => { la += P[k][0]; lo.push(P[k][1]); }); la /= keys.length;
+  const mx = Math.atan2(lo.reduce((s, x) => s + Math.sin(x * rd), 0), lo.reduce((s, x) => s + Math.cos(x * rd), 0)) / rd;
+  tl = mx; while (tl - lam > 180) tl -= 360; while (lam - tl > 180) tl += 360;
+  tp = Math.max(-40, Math.min(40, -la * .8)); idle = still ? 1 : 1600; if (still) { lam = tl; phi = tp; }
+}
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+function pick(r: Route) {
+  sel = r; focus(r);
+  prow.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === r.id)));
+  card.innerHTML = `<div class="d"><i style="background:${r.color}"></i>${esc(r.dname)}</div><h2>${esc(r.t)}</h2><p>${esc(r.p)}</p><div class="path">${r.path.map(esc).join('<br>')}</div><div><a href="${r.href}">Open the lab</a><span class="s">${r.stars ? r.stars + ' stars' : 'New lab'}</span></div>`;
+  card.classList.remove('swap'); void card.offsetWidth; card.classList.add('swap');
+}
+prow.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) pick(R.find((r) => r.id === b.dataset.id)!); });
+cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, l: lam, p: phi }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', (e) => { if (!drag) return; lam = drag.l - (e.clientX - drag.x) * .3; phi = Math.max(-60, Math.min(60, drag.p + (e.clientY - drag.y) * .3)); tl = lam; tp = phi; });
+cv.addEventListener('pointerup', () => { drag = null; idle = 4000; });
+new ResizeObserver(size).observe(cv); size();
+// Stop drawing when the globe is off screen, to save battery.
+new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) { t0 = performance.now(); requestAnimationFrame(frame); } }).observe(cv);
+focus(sel); lam = tl; phi = tp; requestAnimationFrame(frame);
+</script>

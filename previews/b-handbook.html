@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preview B: Field handbook</title>
+<meta name="claude:search" content="Homepage preview for a cloud networking engineer's portfolio laid out like a technical field handbook. A chapter sidebar groups labs by topic, a search box filters a lab index table, and a reading column lists blog posts in a serif face. Resembles product documentation sites.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise reference; reads like documentation you trust
+   IDEA: a field handbook, chapters by network domain, every lab indexed
+   PICTURE: the searchable lab index itself, top of page, working on load
+   COLOUR and TYPE: white, ink, one engineering blue, cable-colour dots per chapter; Source Serif 4 + Inter
+   LAYOUT: sticky chapter rail left, index centre, latest writing right; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#15202b,#e6edf3);--soft:light-dark(#5b6875,#98a6b3);--line:light-dark(#e3e8ee,#24303c);--tint:light-dark(#f3f6fa,#16212c);--blue:light-dark(#0b62d6,#5aa2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.bar{max-width:1320px;margin:0 auto;padding:12px max(3vw,16px);display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+.me{display:flex;gap:10px;align-items:center;text-decoration:none;font-weight:600;margin-right:auto}
+.me b{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--blue);color:#fff;font:600 15px "Source Serif 4"}
+.bar nav{display:flex;gap:20px}.bar nav a{text-decoration:none;font-weight:500;color:var(--soft)}.bar nav a:hover,.bar nav a.on{color:var(--ink)}
+.search{position:relative;flex:1 1 260px;max-width:380px}
+.search input{width:100%;font:16px Inter;padding:10px 12px 10px 36px;border:1px solid var(--line);border-radius:8px;background:var(--tint);color:var(--ink);min-height:44px}
+.search svg{position:absolute;left:11px;top:13px;color:var(--soft)}
+.grid{max-width:1320px;margin:0 auto;padding:0 max(3vw,16px);display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:40px}
+aside.rail{padding:28px 0;position:sticky;top:69px;align-self:start}
+.rail h4,.side h4{font:600 13px Inter;color:var(--soft);margin:0 0 10px}
+.rail button{display:flex;width:100%;gap:10px;align-items:center;background:none;border:0;color:var(--ink);font:15px Inter;padding:9px 10px;border-radius:6px;cursor:pointer;text-align:left;min-height:40px}
+.rail button:hover{background:var(--tint)}.rail button[aria-pressed=true]{background:var(--tint);font-weight:600;color:var(--blue)}
+.rail i{width:9px;height:9px;border-radius:50%;flex:none}.rail em{margin-left:auto;font-style:normal;color:var(--soft);font-size:13px}
+main{padding:32px 0 64px}
+.lede h1{font-size:clamp(32px,3.6vw,44px)}
+.lede p{font:19px/1.6 "Source Serif 4",Georgia,serif;color:var(--soft);max-width:62ch;margin:14px 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 32px}.meta span{background:var(--tint);border-radius:6px;padding:5px 10px;font-size:14px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font:600 13px Inter;color:var(--soft);padding:10px 12px;border-bottom:1px solid var(--line)}
+.tbl td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:hover td{background:var(--tint)}
+.tbl a{font-weight:600;text-decoration:none;color:var(--blue)}.tbl a:hover{text-decoration:underline}
+.tbl .n{text-align:right;white-space:nowrap;color:var(--soft)}
+.tag{display:inline-flex;gap:6px;align-items:center;white-space:nowrap;color:var(--soft);font-size:14px}.tag i{width:8px;height:8px;border-radius:50%}
+.empty{padding:28px 12px;color:var(--soft)}
+.side{padding:32px 0;border-left:1px solid var(--line);padding-left:28px}
+.post{display:block;text-decoration:none;padding:16px 0;border-bottom:1px solid var(--line)}
+.post time{font-size:13px;color:var(--soft)}.post h3{font-size:19px;margin:4px 0 6px}.post p{margin:0;font-size:14px;color:var(--soft)}
+.post:hover h3{color:var(--blue)}
+.note{font-size:13px;color:var(--soft)}
+.card{background:var(--tint);border-radius:10px;padding:18px;margin-top:28px;font-size:15px}
+.card h3{font-size:18px;margin-bottom:6px}.card a{color:var(--blue);font-weight:600}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+footer div{max-width:1320px;margin:0 auto;padding:24px max(3vw,16px);display:flex;flex-wrap:wrap;gap:12px 28px}
+footer a{text-decoration:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:1280px){.grid{grid-template-columns:210px minmax(0,1fr)}.side{grid-column:2;border:0;padding-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:0 32px}.side h4,.side .note,.side .card{grid-column:1/-1}#posts{display:contents}}
+@media(max-width:760px){.side{grid-column:1}}
+@media(max-width:760px){header{position:static}.grid{grid-template-columns:1fr;gap:0}aside.rail{position:static;padding:20px 0 0;display:flex;overflow-x:auto;gap:6px}.rail h4{display:none}.rail button{width:auto;flex:none;border:1px solid var(--line);white-space:nowrap}.rail em{margin-left:4px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="bar">
+  <a class="me" href="#"><b>DM</b>Daniel Mauser</a>
+  <label class="search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><input id="q" type="search" placeholder="Search labs, e.g. ExpressRoute, DNS, OPNsense" aria-label="Search labs"></label>
+  <nav><a class="on" href="#">Labs</a><a href="#writing">Writing</a><a href="#">About</a><a href="https://github.com/dmauser">GitHub</a></nav>
+</div></header>
+<div class="grid">
+  <aside class="rail"><h4>Chapters</h4><div id="rail" style="display:contents"></div></aside>
+  <main>
+    <div class="lede">
+      <h1>A field handbook for Azure networking</h1>
+      <p>Hands-on labs, deployable templates and write-ups from a Microsoft Cloud Solution Engineer. Each lab builds a real topology you can test, break and tear down.</p>
+    </div>
+    <div class="meta"><span>84 public repos</span><span>1,000+ stars</span><span>Bash, Bicep and PowerShell</span><span>Dallas, TX</span></div>
+    <table class="tbl stack">
+      <thead><tr><th>Lab</th><th>What it builds</th><th>Chapter</th><th class="n">Stars</th><th class="n">Updated</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </main>
+  <aside class="side" id="writing">
+    <h4>Latest writing</h4>
+    <div id="posts"></div>
+    <p class="note">Sample post titles for the preview.</p>
+    <div class="card"><h3>New to these labs?</h3>Start with <a href="https://github.com/dmauser/azure-hub-spoke">azure-hub-spoke</a>. Most other labs build on that base topology.</div>
+  </aside>
+</div>
+<footer><div><span>Daniel Mauser. Views are my own.</span><a href="https://github.com/dmauser">GitHub</a><a href="#">LinkedIn</a><a href="#">RSS</a></div></footer>
+<script>
+// Shared sample data pulled from github.com/dmauser (public repos, Dec 2026)
+window.SITE = {
+  name: "Daniel Mauser",
+  role: "Cloud Solution Engineer at Microsoft",
+  place: "Dallas, TX",
+  repos: 84, followers: 669,
+  domains: [
+    { id: "private", name: "Private access", color: "#ff2e7e" },
+    { id: "routing", name: "Routing & Virtual WAN", color: "#2b8fd6" },
+    { id: "hybrid", name: "Hybrid connectivity", color: "#f29b1d" },
+    { id: "dns", name: "DNS", color: "#19a974" },
+    { id: "nva", name: "Firewalls & NVAs", color: "#8a5cf6" },
+    { id: "multi", name: "Multicloud", color: "#e5484d" },
+    { id: "ai", name: "AI & tooling", color: "#0fb5ae" }
+  ],
+  labs: [
+    ["PrivateLink", "Content and labs on Azure Private Link and private endpoints", 316, "private", "2025-02"],
+    ["opnazure", "Deploy an OPNsense firewall VM on Azure with Bicep", 185, "nva", "2026-04"],
+    ["Lab", "Networking labs, content and sample scripts", 68, "ai", "2024-11"],
+    ["azure-virtualwan", "Azure Virtual WAN articles and labs", 60, "routing", "2026-10"],
+    ["azure-dns-private-resolver", "Labs for Azure DNS Private Resolver", 30, "dns", "2026-01"],
+    ["azure-gateway-lb", "Gateway Load Balancer with OPNsense firewalls in HA", 26, "nva", "2026-05"],
+    ["AzureVM-Router", "Linux or Windows VM with IP forwarding, ready to route", 18, "routing", "2026-08"],
+    ["azure-vnet-encryption", "Virtual network encryption lab", 16, "private", "2026-07"],
+    ["azure-expressroute", "ExpressRoute articles and labs", 15, "hybrid", "2024-04"],
+    ["network-desk", "20 specialist AI agents for cloud networking in Copilot CLI", 13, "ai", "2026-10"],
+    ["azure-routeserver", "Azure Route Server labs", 12, "routing", "2024-10"],
+    ["azure-virtualwan-nexthop", "Validating the Virtual WAN next hop IP feature", 9, "routing", "2025-06"],
+    ["azure-vpn-s2s-nat", "Site-to-site VPN with NAT rules", 8, "hybrid", "2025-05"],
+    ["azure-hub-spoke", "Labs and articles on hub and spoke", 7, "routing", "2026-06"],
+    ["gcp-network-base-lab", "Base GCP lab: VPC, Ubuntu VM and Cloud Router", 4, "multi", "2026-06"],
+    ["azure-opnsense-labs", "Templates and labs with OPNsense", 1, "nva", "2026-03"],
+    ["ms-foundry-secure-access", "Securing access to Azure AI Foundry, three scenarios", 2, "ai", "2026-07"],
+    ["azure-er-scalablegw", "ExpressRoute scalable gateway lab", 1, "hybrid", "2026-03"],
+    ["azure-nsp-lab", "Network security perimeter lab", 1, "private", "2026-03"],
+    ["az-dnsruleset-failover", "Measuring DNS Private Resolver with several forwarding targets", 0, "dns", "2026-08"],
+    ["azure-dnsresolver-failover", "DNS resolver failover patterns", 0, "dns", "2026-10"],
+    ["azure-gcp-interconnect-lab", "Private VM-to-VM between Azure and GCP over Cross-Cloud Interconnect", 0, "multi", "2026-12"],
+    ["azure-aws-interconnect-lab", "Private VM-to-VM between Azure and AWS over AWS Interconnect", 0, "multi", "2026-09"],
+    ["finops-sre-agent-pack", "FinOps skills and agents for Azure SRE Agent", 1, "ai", "2026-12"]
+  ],
+  posts: [
+    ["2026-11-18", "Routing intent in Virtual WAN, one packet walk at a time", "How traffic between spokes, branches and ExpressRoute actually flows once routing intent is on.", 9],
+    ["2026-10-24", "What I measured when DNS Private Resolver loses a target", "Failover timings from a forwarding ruleset pointed at several DNS servers.", 7],
+    ["2026-09-19", "Azure to AWS, privately, for the price of a lunch", "A minimum-cost lab for VM-to-VM traffic over AWS Interconnect multicloud.", 11],
+    ["2026-05-10", "OPNsense behind Gateway Load Balancer, in HA", "Transparent inspection without touching your route tables.", 8]
+  ]
+};
+</script>
+<script>{
+const S=window.SITE,D=S.domains,L=S.labs;let sel='',q='';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dm=id=>D.find(d=>d.id===id);
+const mon=s=>new Date(s+'-15T12:00').toLocaleDateString('en-US',{month:'short',year:'numeric'});
+function render(){
+  document.getElementById('rail').innerHTML=`<button aria-pressed="${!sel}" data-id=""><i style="background:var(--ink)"></i>All labs<em>${L.length}</em></button>`+D.map(d=>`<button aria-pressed="${sel===d.id}" data-id="${d.id}"><i style="background:${d.color}"></i>${esc(d.name)}<em>${L.filter(l=>l[3]===d.id).length}</em></button>`).join('');
+  const t=q.toLowerCase(),rows=L.filter(l=>(!sel||l[3]===sel)&&(!t||(l[0]+' '+l[1]+' '+dm(l[3]).name).toLowerCase().includes(t)));
+  document.getElementById('rows').innerHTML=rows.length?rows.map(l=>`<tr><td><a href="https://github.com/dmauser/${esc(l[0])}">${esc(l[0])}</a></td><td>${esc(l[1])}</td><td><span class="tag"><i style="background:${dm(l[3]).color}"></i>${esc(dm(l[3]).name)}</span></td><td class="n">${l[2]||''}</td><td class="n">${mon(l[4])}</td></tr>`).join(''):`<tr><td colspan="5" class="empty">No labs match “${esc(q)}”. Try a service name like Route Server or Private Link.</td></tr>`;
+}
+document.getElementById('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sel=b.dataset.id;render()}});
+document.getElementById('q').addEventListener('input',e=>{q=e.target.value;render()});
+document.getElementById('posts').innerHTML=S.posts.map(p=>`<a class="post" href="#"><time>${new Date(p[0]+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})} · ${p[3]} min read</time><h3>${esc(p[1])}</h3><p>${esc(p[2])}</p></a>`).join('');
+render();
+}</script>
+</body>
+</html>

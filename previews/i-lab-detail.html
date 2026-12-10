@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preview I: Lab page</title>
+<meta name="claude:search" content="Preview of a single lab page on a cloud networking engineer's portfolio, for an OPNsense firewall template on Azure. It has a deploy button, an interactive architecture diagram that switches between active-active and two-NIC scenarios, copyable setup commands, a release history and related labs. Product documentation style with a violet header plate.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a product page for a template: what it builds, how to run it, what changed
+   IDEA: the atlas plate opens up into the lab, like a tile expanding into its page
+   PICTURE: interactive architecture diagram; switch scenarios and the topology morphs, select a part to read what it does
+   COLOUR and TYPE: cool grey paper, ink, the lab's domain violet as the header plate; Plus Jakarta Sans
+   LAYOUT: plate header with actions, diagram with explainer, steps with copyable commands, facts rail, history, related labs */
+:root{color-scheme:light dark;--bg:light-dark(#eceff3,#0e1116);--ink:light-dark(#12151b,#eef1f5);--soft:light-dark(#545d6e,#9aa4b5);--line:light-dark(#d5dae2,#262c36);--card:light-dark(#ffffff,#171b22);--v:#5530c2;--v2:light-dark(#5530c2,#a58bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{line-height:1.06;text-wrap:balance;margin:0;letter-spacing:-.025em}
+p{text-wrap:pretty}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;padding:18px 0}
+nav .me{font-weight:800;text-decoration:none;margin-right:auto;font-size:17px}
+nav a{text-decoration:none;color:var(--soft);font-weight:600;font-size:15px;transition:color .15s ease}nav a:hover{color:var(--ink)}
+.crumbs{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--soft);margin:4px 0 14px}.crumbs a{text-decoration:none;font-weight:600}.crumbs a:hover{color:var(--ink)}
+.plate{position:relative;border-radius:28px;background:var(--v);color:#fff;padding:clamp(24px,4vw,48px);overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end;animation:open .7s cubic-bezier(.23,1,.32,1) both}
+.plate::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(90% 90% at 100% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(180deg,transparent 30%,rgba(0,0,0,.25))}
+@keyframes open{from{clip-path:inset(0 52% 38% 0 round 22px)}to{clip-path:inset(0 0 0 0 round 28px)}}
+.plate .tag{font-size:14px;font-weight:600;opacity:.85}
+.plate h1{font-size:clamp(38px,5vw,64px);font-weight:800;margin:10px 0 12px}
+.plate p{font-size:18px;opacity:.9;margin:0;max-width:48ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.meta span{font-size:14px;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.16);font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border-radius:14px;font-weight:700;text-decoration:none;border:0;cursor:pointer;font:700 16px "Plus Jakarta Sans",system-ui,sans-serif;transition:scale .12s ease,background-color .15s ease}
+.btn:active{scale:.97}
+.btn.w{background:#fff;color:#2c1878}.btn.g{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}.btn.g:hover{background:rgba(255,255,255,.22)}
+.acts small{opacity:.8;font-size:13px;text-align:center}
+.toc{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin-top:20px}
+.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.toc a{flex:none;padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px;color:var(--soft);transition:background-color .15s ease,color .15s ease}.toc a:hover{background:var(--card);color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:40px;padding:28px 0 72px}
+section{margin-bottom:56px}
+section>h2{font-size:clamp(26px,3vw,34px);font-weight:800;margin-bottom:8px}
+section>p.sub{color:var(--soft);margin:0 0 20px;max-width:62ch}
+.seg{display:inline-flex;padding:4px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:16px}
+.seg button{border:0;background:none;color:var(--soft);font:600 15px "Plus Jakarta Sans",system-ui,sans-serif;padding:0 16px;min-height:40px;border-radius:10px;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dia{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:0;border-radius:24px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.dia svg{width:100%;height:auto;display:block;padding:12px}
+.dia .part{cursor:pointer}.dia .part rect{transition:stroke-width .15s ease,fill .15s ease}
+.dia .part:focus{outline:none}.dia .part.on rect,.dia .part:focus-visible rect{stroke-width:3;fill:color-mix(in srgb,var(--v2) 14%,var(--card))}
+.dia text{font:600 13px "Plus Jakarta Sans",system-ui,sans-serif;fill:var(--ink)}.dia text.s{font-weight:500;font-size:11.5px;fill:var(--soft)}
+.exp{padding:22px;box-shadow:inset 1px 0 0 var(--line)}
+.exp h3{font-size:19px;font-weight:700;margin:4px 0 8px}.exp p{margin:0;color:var(--soft);font-size:15px}
+.exp .k{font-size:13px;font-weight:600;color:var(--v2)}
+.exp .hint{margin-top:16px;font-size:13px;color:var(--soft)}
+::view-transition-old(dia),::view-transition-new(dia){animation-duration:.28s;animation-timing-function:cubic-bezier(.23,1,.32,1)}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:14px}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px;padding:20px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+ol.steps>li::before{content:counter(s);width:36px;height:36px;border-radius:12px;background:var(--v);color:#fff;display:grid;place-items:center;font-weight:800}
+.steps h3{font-size:18px;font-weight:700;margin:6px 0 6px}.steps p{margin:0 0 10px;color:var(--soft);font-size:15px}
+.code{border-radius:12px;background:light-dark(#12151b,#0a0c10);color:#e6e9ef;overflow:hidden}
+.code .bar{display:flex;align-items:center;gap:4px;padding:6px 8px;background:light-dark(#1c2028,#14171d)}
+.code .bar button{border:0;background:none;color:#9aa4b5;font:600 13px "Plus Jakarta Sans",system-ui,sans-serif;padding:0 10px;min-height:32px;border-radius:8px;cursor:pointer}
+.code .bar button[aria-pressed=true]{background:#2a2f3a;color:#fff}
+.code .bar .cp{margin-left:auto;color:#c9b8ff}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.warn{margin-top:10px;font-size:14px;padding:10px 14px;border-radius:12px;background:light-dark(#fff4e5,#2a2114);color:light-dark(#7a4100,#ffcf8a)}
+.hist{border-left:2px solid var(--line);margin-left:6px;padding-left:22px;display:grid;gap:18px}
+.hist div{position:relative}.hist div::before{content:"";position:absolute;left:-29px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px var(--v2)}
+.hist b{font-weight:700}.hist ul{margin:4px 0 0;padding-left:18px;color:var(--soft);font-size:15px}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:170px;padding:18px;border-radius:20px;background:var(--c);color:#fff;text-decoration:none;transition:translate .25s cubic-bezier(.23,1,.32,1)}
+.tile:hover{translate:0 -3px}.tile small{font-size:13px;font-weight:600;opacity:.85}.tile b{font-size:18px;font-weight:700;overflow-wrap:anywhere}.tile span{font-size:14px;opacity:.9}
+aside.rail{position:sticky;top:76px;align-self:start;display:grid;gap:14px}
+.box{padding:20px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.box h3{font-size:15px;font-weight:700;margin:0 0 10px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:0;font-size:14px}
+.facts dt{color:var(--soft)}.facts dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.box a.read{display:block;text-decoration:none;font-weight:700;font-size:16px;line-height:1.3}.box a.read:hover{color:var(--v2)}
+.box .n{font-size:13px;color:var(--soft);margin-top:6px}
+footer{box-shadow:0 -1px 0 var(--line);padding:28px 0 44px;color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;gap:12px 26px}
+footer span{margin-right:auto}footer a{text-decoration:none}
+:focus-visible{outline:2px solid var(--v2);outline-offset:3px}
+.plate :focus-visible{outline-color:#fff}
+@media(max-width:980px){.grid{grid-template-columns:1fr}aside.rail{position:static;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}.plate{grid-template-columns:1fr}}
+.dia .sc{overflow-x:auto}
+@media(max-width:700px){.dia{grid-template-columns:1fr}.dia svg{min-width:600px}.exp{box-shadow:inset 0 1px 0 var(--line)}}
+@media(prefers-reduced-motion:reduce){.plate{animation:none}.tile,.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="me" href="#">Daniel Mauser</a><a href="#">Labs</a><a href="#">Writing</a><a href="#">About</a><a href="https://github.com/dmauser">GitHub</a></nav>
+<div class="crumbs"><a href="#">Labs</a><span aria-hidden="true">/</span><a href="#">Firewalls &amp; NVAs</a><span aria-hidden="true">/</span><span>opnazure</span></div>
+<header class="plate">
+  <div>
+    <div class="tag">Firewalls &amp; NVAs · Bicep template</div>
+    <h1>OPNsense firewall on Azure</h1>
+    <p>Deploys a FreeBSD VM and installs OPNsense silently, as a single firewall with two NICs or as an active-active pair behind Azure load balancers.</p>
+    <div class="meta"><span>185 stars</span><span>85 forks</span><span>OPNsense 26.1</span><span>FreeBSD 14.1</span><span>Updated Apr 2026</span></div>
+  </div>
+  <div class="acts">
+    <a class="btn w" href="https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2Fopnazure%2Fmaster%2FARM%2Fmain.json%3F/uiFormDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2Fopnazure%2Fmaster%2Fbicep%2FuiFormDefinition.json">Deploy to Azure</a>
+    <a class="btn g" href="https://github.com/dmauser/opnazure">View source on GitHub</a>
+    <small>Opens the Azure portal deployment wizard</small>
+  </div>
+</header>
+</div>
+<div class="toc"><div class="wrap"><a href="#arch">Architecture</a><a href="#deploy">Deploy</a><a href="#history">What changed</a><a href="#related">Related labs</a></div></div>
+<div class="wrap grid">
+<main>
+  <section id="arch">
+    <h2>What it builds</h2>
+    <p class="sub">Pick a scenario, then select any part of the diagram to see what it does.</p>
+    <div class="seg" role="group" aria-label="Scenario"><button aria-pressed="true" data-s="aa">Active-active</button><button aria-pressed="false" data-s="two">Two NICs</button></div>
+    <div class="dia"><div class="sc"><svg id="svg" viewBox="0 0 640 420" role="img" aria-label="Architecture diagram" style="view-transition-name:dia"></svg></div><div class="exp" id="exp" aria-live="polite"></div></div>
+  </section>
+  <section id="deploy">
+    <h2>Deploy it</h2>
+    <p class="sub">About three steps from an empty subscription to a firewall you can sign in to.</p>
+    <ol class="steps">
+      <li><div><h3>Accept the FreeBSD image terms</h3><p>Needed once per subscription, for the image from publisher thefreebsdfoundation.</p>
+        <div class="code"><div class="bar" role="group" aria-label="Shell"><button aria-pressed="true" data-t="cli">Azure CLI</button><button aria-pressed="false" data-t="ps">PowerShell</button><button class="cp" id="cp">Copy</button></div><pre id="cmd"></pre></div></div></li>
+      <li><div><h3>Run the deployment wizard</h3><p>Select Deploy to Azure above, choose active-active or two NICs, and use a new or existing VNet. The suggested address space is 10.0.0.0/16.</p></div></li>
+      <li><div><h3>Sign in and change the default password</h3><p>Browse to https://PublicIP. For active-active, the primary is on port 50443 and the secondary on 50444.</p>
+        <div class="warn">Change the default password on both firewalls and in the high availability settings before you do anything else.</div></div></li>
+    </ol>
+  </section>
+  <section id="history">
+    <h2>What changed</h2>
+    <p class="sub">Recent releases from the repository changelog.</p>
+    <div class="hist">
+      <div><b>March 2026</b><ul><li>OPNsense 26.1 is the default version</li><li>Azure Linux Agent 2.15.0.1</li><li>Fixed selecting an existing VNet in the wizard</li><li>WAN and LAN interfaces added to the dashboard</li></ul></div>
+      <div><b>March 2025</b><ul><li>OPNsense 25.1 is the default version</li><li>Azure Linux Agent 2.12.0.4</li></ul></div>
+      <div><b>August 2024</b><ul><li>FreeBSD 14.1</li><li>Fixed deploying into an existing VNet</li></ul></div>
+      <div><b>July 2024</b><ul><li>Serial Console support</li><li>FRR plugin installed by default</li></ul></div>
+    </div>
+  </section>
+  <section id="related">
+    <h2>Related labs</h2>
+    <p class="sub">Where people usually go next.</p>
+    <div class="rel" id="rel"></div>
+  </section>
+</main>
+<aside class="rail">
+  <div class="box"><h3>At a glance</h3><dl class="facts">
+    <dt>Language</dt><dd>Bicep</dd><dt>VNet</dt><dd>10.0.0.0/16</dd><dt>Untrusted subnet</dt><dd>10.0.0.0/24</dd><dt>Trusted subnet</dt><dd>10.0.1.0/24</dd><dt>NSG</dt><dd>OPN-NSG</dd><dt>CI checks</dt><dd>5 workflows</dd></dl></div>
+  <div class="box"><h3>Read the write-up</h3><a class="read" href="#">OPNsense behind Gateway Load Balancer, in HA</a><div class="n">8 min read · sample post</div></div>
+  <div class="box"><h3>Get help</h3><a class="read" href="https://github.com/dmauser/opnazure/issues">Open an issue on GitHub</a></div>
+</aside>
+</div>
+<div class="wrap"><footer><span>Daniel Mauser · Dallas, TX. Views are my own.</span><a href="https://github.com/dmauser">GitHub</a><a href="#">LinkedIn</a><a href="#">RSS</a></footer></div>
+<script>{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parts={
+ net:["Internet","Inbound traffic","Users and the internet reach the firewall through a public IP."],
+ elb:["External load balancer","Public front end","Spreads inbound flows across both firewalls, with floating IP rules so port forwarding works without asymmetric routing."],
+ pip:["Public IP","Untrusted NIC","Attached to the firewall's untrusted NIC for management and inbound traffic."],
+ fw1:["OPNsense primary","FreeBSD 14.1 VM","Untrusted NIC in 10.0.0.0/24, trusted NIC in 10.0.1.0/24. Management on port 50443 in active-active."],
+ fw2:["OPNsense secondary","FreeBSD 14.1 VM","The second firewall of the pair. HA sync keeps rules and sessions in step. Management on port 50444."],
+ fw:["OPNsense","FreeBSD 14.1 VM","One VM with two NICs: untrusted (10.0.0.0/24) and trusted (10.0.1.0/24)."],
+ ilb:["Internal load balancer","Trusted front end","The next hop for traffic leaving your workloads, so either firewall can handle it."],
+ nsg:["OPN-NSG","Network security group","Allows inbound SSH and HTTPS, associated with both subnets."],
+ wl:["Your workloads","Trusted side","Spokes or VMs that send their traffic through the firewall."],
+ mgmt:["Windows management VM","Optional","Can be added in a management subnet for administering the firewalls."]};
+const box=(id,x,y,w,h)=>{const[t,s]=parts[id];return `<g class="part" tabindex="0" role="button" data-id="${id}" aria-label="${esc(t)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="var(--card)" stroke="var(--v2)" stroke-width="1.5"/><text x="${x+w/2}" y="${y+h/2-2}" text-anchor="middle">${esc(t)}</text><text class="s" x="${x+w/2}" y="${y+h/2+15}" text-anchor="middle">${esc(s)}</text></g>`};
+const line=(d,dash)=>`<path d="${d}" fill="none" stroke="var(--soft)" stroke-width="1.5" ${dash?'stroke-dasharray="5 6"':''}/>`;
+const zone=(x,y,w,h,label)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="none" stroke="var(--line)" stroke-width="1.5"/><text class="s" x="${x+14}" y="${y+22}">${esc(label)}</text>`;
+const S={
+ aa:{first:"fw1",svg:()=>zone(10,96,620,170,"VNet 10.0.0.0/16")+zone(24,286,600,124,"Trusted subnet 10.0.1.0/24")+
+   line("M320 62V120")+line("M320 168L170 196M320 168L470 196")+line("M170 244V318M470 244V318")+line("M232 220H408",1)+line("M170 360H262M470 360H378")+
+   box("net",250,14,140,48)+box("elb",230,120,180,48)+box("fw1",90,196,160,48)+box("fw2",390,196,160,48)+box("ilb",262,336,116,48)+box("wl",470,336,140,48)+box("nsg",470,108,150,44)+`<text class="s" x="320" y="212" text-anchor="middle">HA sync</text>`},
+ two:{first:"fw",svg:()=>zone(10,96,620,170,"VNet 10.0.0.0/16")+zone(24,286,600,124,"Trusted subnet 10.0.1.0/24")+
+   line("M320 62V120")+line("M320 168V196")+line("M320 244V336")+
+   box("net",250,14,140,48)+box("pip",240,120,160,48)+box("fw",230,196,180,48)+box("wl",250,336,140,48)+box("nsg",470,108,150,44)}};
+let sc='aa',sel='fw1';
+const svg=document.getElementById('svg'),exp=document.getElementById('exp');
+function draw(){svg.innerHTML=S[sc].svg();svg.querySelectorAll('.part').forEach(p=>p.classList.toggle('on',p.dataset.id===sel));const[t,s,d]=parts[sel];exp.innerHTML=`<div class="k">${esc(s)}</div><h3>${esc(t)}</h3><p>${esc(d)}</p><p class="hint">${sc==='aa'?'Active-active also supports an optional Windows management VM in its own subnet.':'Two NICs is the simplest scenario: one firewall, no load balancers.'}</p>`}
+function choose(id){sel=id;draw()}
+svg.addEventListener('click',e=>{const p=e.target.closest('.part');if(p)choose(p.dataset.id)});
+svg.addEventListener('keydown',e=>{const p=e.target.closest('.part');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();choose(p.dataset.id);svg.querySelector(`[data-id="${p.dataset.id}"]`).focus()}});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.s===sc)return;
+  const go=()=>{sc=b.dataset.s;sel=S[sc].first;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(go);else go()});
+draw();
+const C={cli:"az vm image terms accept --urn thefreebsdfoundation:freebsd-14_1:14_1-release-amd64-gen2-zfs:14.1.0 -o none",ps:"Get-AzMarketplaceTerms -Publisher 'thefreebsdfoundation' -Product 'freebsd-14_1' -Name '14_1-release-amd64-gen2-zfs' -OfferType 'latest' | Set-AzMarketplaceTerms -Accept"};
+let t='cli';const cmd=document.getElementById('cmd');cmd.textContent=C.cli;
+document.querySelector('.code .bar').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='cp'){try{await navigator.clipboard.writeText(C[t]);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1600)}catch{b.textContent='Select to copy'}return}
+  t=b.dataset.t;cmd.textContent=C[t];document.querySelectorAll('.code .bar [data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const rel=[["azure-gateway-lb","Gateway Load Balancer with OPNsense in HA","26 stars","#5530c2"],["azure-opnsense-labs","Templates and labs with OPNsense","1 star","#5530c2"],["AzureVM-Router","VM with IP forwarding, ready to route","18 stars","#1a5a99"],["azure-virtualwan","Virtual WAN articles and labs","60 stars","#1a5a99"]];
+document.getElementById('rel').innerHTML=rel.map(r=>`<a class="tile" style="--c:${r[3]}" href="https://github.com/dmauser/${esc(r[0])}"><small>${esc(r[2])}</small><div><b>${esc(r[0])}</b><br><span>${esc(r[1])}</span></div></a>`).join('');
+}</script>
+</body>
+</html>

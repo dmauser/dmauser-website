@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, fmt, readingTime } from '../../lib/posts';
+
+const posts = await getPosts();
+const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
+---
+<Base title="Writing" description="Notes from Azure networking labs and customer work: what was tested, what was measured, and what was surprising." current="blog">
+  <div class="wrap narrow">
+    <div class="page-title">
+      <h1>Writing</h1>
+      <p>Notes from labs and customer work: what I tested, what I measured, and what surprised me. <a href="/rss.xml">Subscribe with RSS</a>.</p>
+    </div>
+    {posts.length === 0 && <p class="empty" style="margin-top:32px">The first posts are on the way. Until then, <a href="/labs/">browse the labs</a>.</p>}
+    {years.map((y) => (
+      <section>
+        <h2 class="yr">{y}</h2>
+        <div class="rows">
+          {posts.filter((p) => p.data.date.getUTCFullYear() === y).map((p) => (
+            <a class="row post" href={`/blog/${p.id}/`}>
+              <div class="dt">{fmt(p.data.date, { month: 'short', day: 'numeric' })}</div>
+              <div class="t">{p.data.title}{p.data.draft && <span class="draft">Draft</span>}</div>
+              <div class="d">{p.data.description} {readingTime(p.body)} min read.</div>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+.narrow { max-width: 860px; }
+.page-title a { color: var(--link); }
+.yr { font-size: 15px; color: var(--soft); letter-spacing: 0; margin: 40px 0 6px; }
+.post { grid-template-columns: 84px minmax(0, 1fr); }
+.post .dt { grid-row: 1 / span 2; color: var(--soft); font-size: 14px; padding-top: 3px; font-variant-numeric: tabular-nums; }
+.post .d { grid-column: 2; }
+.draft { margin-left: 4px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #2a2114; color: #ffcf8a; align-self: center; }
+@media (max-width: 640px) { .post { grid-template-columns: minmax(0, 1fr); } .post .dt { grid-row: auto; } .post .d { grid-column: 1; } }
+</style>

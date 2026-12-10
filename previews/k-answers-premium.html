@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preview K: Answers, premium</title>
+<meta name="claude:search" content="Homepage preview for a cloud networking engineer's portfolio. A dark hero asks what you are trying to connect; picking a goal re-tints the page and shows a coloured answer plate with the lab to start with, copyable steps, a small animated topology, related labs and reading. Below, recent labs and writing sit side by side.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a senior engineer at a whiteboard: "tell me what you need, here is where to start"
+   IDEA: the goal you pick colours the room; the answer arrives as a plate, like the lab page header
+   PICTURE: a small live topology in each answer, with one packet walking the path
+   COLOUR and TYPE: night ink stage, cool paper below, each goal its deep domain colour; Plus Jakarta Sans
+   LAYOUT: centred question and goals on the stage, answer card overlapping the edge, then labs and writing side by side */
+@property --g{syntax:"<color>";inherits:true;initial-value:#a8124c}
+:root{--bg:#eef1f5;--ink:#12151b;--soft:#566072;--line:#dde2e9;--card:#fff;--night:#0b0d18;--ease:cubic-bezier(.23,1,.32,1);--g:#a8124c;transition:--g .6s var(--ease)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
+p{text-wrap:pretty}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,18px)}
+/* stage */
+.stage{position:relative;background:var(--night);color:#fff;padding-bottom:150px;isolation:isolate;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:-20% -10% 0;z-index:-1;background:radial-gradient(48% 60% at 50% 18%,color-mix(in srgb,var(--g) 70%,transparent),transparent 70%),radial-gradient(30% 40% at 85% 80%,color-mix(in srgb,var(--g) 30%,transparent),transparent 70%)}
+.stage::after{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.2px);background-size:26px 26px;mask-image:linear-gradient(180deg,#000 30%,transparent 95%)}
+nav{display:flex;align-items:center;gap:6px;min-height:76px}
+nav .me{font-weight:800;font-size:17px;margin-right:auto;white-space:nowrap}
+nav .nl{padding:8px 12px;border-radius:10px;font-weight:600;font-size:15px;color:rgba(255,255,255,.72);transition:color .15s ease}
+nav .nl:hover{color:#fff}
+nav .gh{margin-left:8px;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);font-weight:600;font-size:15px;transition:background-color .15s ease,scale .12s ease}
+nav .gh:hover{background:rgba(255,255,255,.16)}nav .gh:active{scale:.97}
+.ask{text-align:center;padding:clamp(40px,7vw,84px) 0 0}
+.ask h1{font-size:clamp(40px,6.4vw,80px);font-weight:800;letter-spacing:-.04em;max-width:14ch;margin:0 auto}
+.ask p{color:rgba(255,255,255,.74);margin:18px auto 34px;max-width:54ch;font-size:19px}
+.box{display:block;position:relative;max-width:720px;margin:0 auto}
+.box input{width:100%;min-height:66px;padding:0 70px 0 58px;border:0;border-radius:18px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 20px 60px -20px rgba(0,0,0,.6);color:#fff;font:500 18px "Plus Jakarta Sans",system-ui,sans-serif;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:box-shadow .2s ease,background-color .2s ease}
+.box input::placeholder{color:rgba(255,255,255,.6)}
+.box input:focus{outline:none;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 0 0 4px color-mix(in srgb,var(--g) 45%,transparent)}
+.box svg{position:absolute;left:22px;top:23px;color:rgba(255,255,255,.7)}
+.box kbd{position:absolute;right:18px;top:20px;font:600 13px "Plus Jakarta Sans",system-ui,sans-serif;color:rgba(255,255,255,.7);padding:3px 9px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.goals{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:980px;margin:30px auto 0}
+.goal{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 18px 0 8px;border:0;border-radius:99px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);color:rgba(255,255,255,.88);font:600 15px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;transition:background-color .2s ease,box-shadow .2s ease,scale .12s ease,color .2s ease}
+.goal:hover{background:rgba(255,255,255,.13);color:#fff}.goal:active{scale:.97}
+.goal i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff}
+.goal[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+.proof{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;margin:40px 0 0;font-size:15px;color:rgba(255,255,255,.66);font-variant-numeric:tabular-nums}
+.proof b{color:#fff;font-weight:700;font-size:17px;margin-right:6px}
+/* answer */
+.ans{position:relative;z-index:2;margin-top:-110px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);border-radius:30px;background:var(--card);box-shadow:0 0 0 1px rgba(15,20,40,.06),0 40px 80px -40px rgba(15,20,40,.45);overflow:hidden}
+.plate{position:relative;background:var(--g);color:#fff;padding:clamp(26px,3.6vw,44px);isolation:isolate}
+.plate::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(90% 80% at 100% 0%,rgba(255,255,255,.2),transparent 55%),linear-gradient(180deg,transparent 40%,rgba(0,0,0,.22))}
+.plate .tag{font-size:14px;font-weight:600;opacity:.85}
+.plate h2{font-size:clamp(28px,3.3vw,42px);font-weight:800;margin:10px 0 12px}
+.plate>p{margin:0 0 26px;opacity:.9;max-width:46ch}
+.start{border-radius:20px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);padding:20px}
+.start .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 14px}
+.start .top a{font-size:21px;font-weight:800}.start .top a:hover{text-decoration:underline;text-underline-offset:4px}
+.start .top span{font-size:14px;opacity:.8;font-variant-numeric:tabular-nums}
+.start ol{list-style:none;margin:16px 0 0;padding:0;counter-reset:s;display:grid;gap:12px}
+.start li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;font-size:15px;align-items:start}
+.start li::before{content:counter(s);width:28px;height:28px;border-radius:9px;background:#fff;color:var(--g);display:grid;place-items:center;font-weight:800;font-size:14px}
+.cmd{display:flex;align-items:center;gap:8px;margin-top:8px;border-radius:12px;background:rgba(0,0,0,.28);padding:4px 4px 4px 12px}
+.cmd code{flex:1;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.cmd button{flex:none;border:0;min-height:34px;padding:0 12px;border-radius:9px;background:#fff;color:var(--ink);font:700 13px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;transition:scale .12s ease}
+.cmd button:active{scale:.97}
+.side{padding:clamp(22px,3vw,36px);display:grid;gap:22px;align-content:start}
+.topo{border-radius:20px;background:#f5f7fa;box-shadow:inset 0 0 0 1px var(--line)}
+.topo svg{display:block;width:100%;height:auto}
+.topo text{font:600 12px "Plus Jakarta Sans",system-ui,sans-serif;fill:var(--ink)}
+.side h3{font-size:15px;font-weight:700;margin:0 0 4px;color:var(--soft)}
+.list a{display:flex;align-items:center;gap:12px;min-height:46px;box-shadow:0 1px 0 var(--line);font-weight:600;transition:color .15s ease}
+.list a:hover{color:var(--g)}
+.list a span{margin-left:auto;font-size:14px;font-weight:500;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.list a.post{min-height:auto;padding:10px 0;display:block;box-shadow:none}
+.list a.post small{display:block;font-weight:500;color:var(--soft);font-size:14px;margin-top:2px}
+.none{grid-column:1/-1;padding:48px;text-align:center;color:var(--soft)}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.in{animation:in .4s var(--ease)}@keyframes in{from{opacity:0;translate:0 8px}}
+/* lower */
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:84px 0 40px}
+.panel{border-radius:28px;background:var(--card);box-shadow:0 0 0 1px rgba(15,20,40,.05),0 20px 50px -36px rgba(15,20,40,.4);padding:clamp(22px,3vw,34px)}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.ph h2{font-size:clamp(24px,2.6vw,30px);font-weight:800}
+.ph a{font-weight:600;font-size:15px;color:var(--soft)}.ph a:hover{color:var(--ink)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 18px;padding:16px 0;box-shadow:0 -1px 0 var(--line)}
+.item:first-of-type{box-shadow:none}
+.item b{display:flex;align-items:flex-start;gap:10px;font-weight:700;overflow-wrap:anywhere;transition:color .15s ease}
+.item:hover b{color:#5530c2}.item b .dot{margin-top:.5em}
+.item p{grid-column:1;margin:0;color:var(--soft);font-size:15px;line-height:1.5}
+.item time{grid-row:1/span 2;grid-column:2;align-self:start;font-size:14px;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums;padding-top:2px}
+.feat{display:block;border-radius:20px;background:var(--night);color:#fff;padding:24px;margin:8px 0 6px;position:relative;overflow:hidden;isolation:isolate}
+.feat::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 90% at 100% 0%,rgba(26,90,153,.7),transparent 65%)}
+.feat time{font-size:14px;opacity:.7}.feat h3{font-size:24px;font-weight:800;margin:8px 0 8px}.feat p{margin:0;opacity:.78;font-size:15px}
+.feat:hover h3{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.note{font-size:13px;color:var(--soft);margin:10px 0 0}
+footer{display:flex;flex-wrap:wrap;gap:10px 26px;padding:30px 0 50px;margin-top:30px;box-shadow:0 -1px 0 var(--line);color:var(--soft);font-size:14px}
+footer span{margin-right:auto}footer a:hover{color:var(--ink)}
+:focus-visible{outline:2px solid #5530c2;outline-offset:3px}
+.stage :focus-visible,.plate :focus-visible{outline-color:#fff}
+@media(max-width:960px){.ans{grid-template-columns:1fr}.lower{grid-template-columns:1fr}}
+@media(max-width:600px){nav .nl{padding:8px 7px;font-size:14px}nav .gh{display:none}.box kbd{display:none}.box input{padding-right:18px;font-size:16px}.goal{font-size:14px}.stage{padding-bottom:130px}.ask p{font-size:17px}}
+@media(prefers-reduced-motion:reduce){:root{transition:none}.in{animation:none}.goal,.cmd button{transition:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+ <div class="wrap">
+  <nav><a class="me" href="#">Daniel Mauser</a><a class="nl" href="#labs">Labs</a><a class="nl" href="#writing">Writing</a><a class="nl" href="#">About</a>
+   <a class="gh" href="https://github.com/dmauser"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>GitHub</a></nav>
+  <section class="ask">
+   <h1>What are you trying to connect?</h1>
+   <p>Pick a goal or describe it. You'll get the lab to start with, how to run it, and what to read next.</p>
+   <label class="box"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" aria-label="Describe what you want to build" placeholder="For example, private access to Storage from on-premises"><kbd>/</kbd></label>
+   <div class="goals" id="goals" role="group" aria-label="Goals"></div>
+   <div class="proof"><span><b>84</b>public repositories</span><span><b>1,000+</b>stars</span><span><b>669</b>followers</span><span><b>Microsoft</b>Cloud Solution Engineer</span></div>
+  </section>
+ </div>
+</div>
+<div class="wrap">
+ <section class="ans" id="ans" aria-live="polite"></section>
+ <div class="lower">
+  <section class="panel" id="labs">
+   <div class="ph"><h2>Shipped lately</h2><a href="https://github.com/dmauser?tab=repositories">All labs</a></div>
+   <div id="tl"></div>
+  </section>
+  <section class="panel" id="writing">
+   <div class="ph"><h2>Writing</h2><a href="#">All posts</a></div>
+   <div id="posts"></div>
+   <p class="note">Post titles are samples for the preview.</p>
+  </section>
+ </div>
+ <footer><span>Daniel Mauser, Dallas, TX. Views are my own.</span><a href="https://github.com/dmauser">GitHub</a><a href="#">LinkedIn</a><a href="#">RSS</a></footer>
+</div>
+<script>{
+const DOM={private:["Private access","#a8124c"],routing:["Routing and Virtual WAN","#1a5a99"],hybrid:["Hybrid connectivity","#8a4500"],dns:["DNS","#0b6644"],nva:["Firewalls and NVAs","#5530c2"],multi:["Multicloud","#ad2328"],ai:["AI and tooling","#086b66"]};
+const L=[["PrivateLink","Content and labs on Azure Private Link and private endpoints",316,"private","2025-02"],["opnazure","Deploy an OPNsense firewall VM on Azure with Bicep",185,"nva","2026-04"],["Lab","Networking labs, content and sample scripts",68,"ai","2024-11"],["azure-virtualwan","Azure Virtual WAN articles and labs",60,"routing","2026-10"],["azure-dns-private-resolver","Labs for Azure DNS Private Resolver",30,"dns","2026-01"],["azure-gateway-lb","Gateway Load Balancer with OPNsense firewalls in HA",26,"nva","2026-05"],["AzureVM-Router","Linux or Windows VM with IP forwarding, ready to route",18,"routing","2026-08"],["azure-vnet-encryption","Virtual network encryption lab",16,"private","2026-07"],["azure-expressroute","ExpressRoute articles and labs",15,"hybrid","2024-04"],["network-desk","20 specialist AI agents for cloud networking in Copilot CLI",13,"ai","2026-10"],["azure-routeserver","Azure Route Server labs",12,"routing","2024-10"],["azure-virtualwan-nexthop","Validating the Virtual WAN next hop IP feature",9,"routing","2025-06"],["azure-vpn-s2s-nat","Site-to-site VPN with NAT rules",8,"hybrid","2025-05"],["azure-hub-spoke","Labs and articles on hub and spoke",7,"routing","2026-06"],["gcp-network-base-lab","Base GCP lab: VPC, Ubuntu VM and Cloud Router",4,"multi","2026-06"],["azure-opnsense-labs","Templates and labs with OPNsense",1,"nva","2026-03"],["ms-foundry-secure-access","Securing access to Azure AI Foundry, three scenarios",2,"ai","2026-07"],["azure-er-scalablegw","ExpressRoute scalable gateway lab",1,"hybrid","2026-03"],["azure-nsp-lab","Network security perimeter lab",1,"private","2026-03"],["az-dnsruleset-failover","Measuring DNS Private Resolver with several forwarding targets",0,"dns","2026-08"],["azure-dnsresolver-failover","DNS resolver failover patterns",0,"dns","2026-10"],["azure-gcp-interconnect-lab","Private VM-to-VM between Azure and GCP over Cross-Cloud Interconnect",0,"multi","2026-12"],["azure-aws-interconnect-lab","Private VM-to-VM between Azure and AWS over AWS Interconnect",0,"multi","2026-09"],["finops-sre-agent-pack","FinOps skills and agents for Azure SRE Agent",1,"ai","2026-12"]];
+const P=[["2026-11-18","Routing intent in Virtual WAN, one packet walk at a time","How traffic between spokes, branches and ExpressRoute actually flows once routing intent is on.",9],["2026-10-24","What I measured when DNS Private Resolver loses a target","Failover timings from a forwarding ruleset pointed at several DNS servers.",7],["2026-09-19","Azure to AWS, privately, for the price of a lunch","A minimum-cost lab for VM-to-VM traffic over AWS Interconnect multicloud.",11],["2026-05-10","OPNsense behind Gateway Load Balancer, in HA","Transparent inspection without touching your route tables.",8]];
+const PAGE={opnazure:"https://claude.ai/artifact/3MWT3uzQaQ2QN6JnQc9Lx3"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lab=n=>L.find(l=>l[0]===n),href=n=>PAGE[n]||"https://github.com/dmauser/"+n;
+const M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],ym=s=>M[+s.slice(5,7)-1]+" "+s.slice(0,4),mdy=s=>M[+s.slice(5,7)-1]+" "+(+s.slice(8,10))+", "+s.slice(0,4);
+const I={
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ route:'<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5"/>',
+ build:'<path d="M4 20V8l6-3v15M10 20h10V10l-10-2"/><path d="M14 13h2M14 16h2"/>',
+ shield:'<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/>',
+ sign:'<path d="M12 3v18M6 7h11l2 2-2 2H6zM18 13H8l-2 2 2 2h10"/>',
+ cloud:'<path d="M7 18a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 9a4.5 4.5 0 0 1 0 9z"/>',
+ spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'};
+const icon=k=>`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+/* topology: nodes [id,label,x,y], edges [a,b,dashed], path for the packet */
+const G=[
+ {id:"pe",d:"private",ic:"lock",t:"Reach PaaS privately",h:"Keep Storage, SQL and Key Vault off the internet",p:"Private endpoints, DNS zones and network security perimeter, tested from spokes and on-premises.",start:"PrivateLink",also:["azure-nsp-lab","azure-dns-private-resolver","azure-vnet-encryption"],post:0,k:"private link endpoint paas storage sql key vault nsp perimeter",
+  n:[["a","Spoke VM",62,50],["b","Private endpoint",180,110],["c","Storage",298,50],["z","Private DNS zone",62,178]],e:[["a","b"],["b","c"],["z","b",1]],path:["a","b","c"]},
+ {id:"rt",d:"routing",ic:"route",t:"Route between spokes",h:"Make spokes talk through a hub you control",p:"Hub and spoke or Virtual WAN, with routing intent, Route Server and a VM router when you need one.",start:"azure-virtualwan",also:["azure-hub-spoke","azure-routeserver","azure-virtualwan-nexthop","AzureVM-Router"],post:0,k:"vwan virtual wan hub spoke routing intent route server bgp",
+  n:[["a","Spoke A",62,50],["b","Virtual hub",180,110],["c","Spoke B",298,50],["r","Branch",180,190]],e:[["a","b"],["b","c"],["r","b",1]],path:["a","b","c"]},
+ {id:"hy",d:"hybrid",ic:"build",t:"Bring on-premises into Azure",h:"Connect your datacenter over ExpressRoute or VPN",p:"Private peering, scalable gateways, NAT for overlapping ranges and VPN as backup.",start:"azure-expressroute",also:["azure-er-scalablegw","azure-vpn-s2s-nat"],post:0,k:"expressroute er vpn s2s site on-premises onprem hybrid nat gateway",
+  n:[["a","On-premises",62,90],["b","ER gateway",180,90],["c","Hub VNet",298,90],["v","VPN backup",180,180]],e:[["a","b"],["b","c"],["a","v",1],["v","c",1]],path:["a","b","c"]},
+ {id:"fw",d:"nva",ic:"shield",t:"Inspect traffic with a firewall",h:"Put an NVA in the path without breaking routing",p:"OPNsense on Azure in one deployment, then highly available behind Gateway Load Balancer.",start:"opnazure",also:["azure-gateway-lb","azure-opnsense-labs"],post:3,k:"firewall nva opnsense inspect gateway load balancer ha",
+  n:[["a","Workload",62,50],["b","OPNsense",180,110],["c","Internet",298,50],["l","Load balancer",180,190]],e:[["a","b"],["b","c"],["l","b",1]],path:["a","b","c"]},
+ {id:"dn",d:"dns",ic:"sign",t:"Resolve DNS across hybrid",h:"Answer private names from anywhere",p:"DNS Private Resolver with forwarding rulesets, and measured failover when a target goes quiet.",start:"azure-dns-private-resolver",also:["az-dnsruleset-failover","azure-dnsresolver-failover"],post:1,k:"dns resolver private zone forwarding ruleset conditional failover",
+  n:[["a","On-premises",62,110],["b","Private Resolver",180,110],["c","Private zone",298,50],["t","Forward target",298,175]],e:[["a","b"],["b","c"],["b","t",1]],path:["a","b","c"]},
+ {id:"mc",d:"multi",ic:"cloud",t:"Connect Azure to AWS or GCP",h:"Private traffic between clouds, at minimum cost",p:"VM-to-VM over AWS Interconnect and Google Cross-Cloud Interconnect, plus a base GCP lab.",start:"azure-aws-interconnect-lab",also:["azure-gcp-interconnect-lab","gcp-network-base-lab"],post:2,k:"aws gcp google multicloud interconnect cross cloud",
+  n:[["a","Azure VM",62,90],["b","Interconnect",180,90],["c","AWS VM",298,50],["g","GCP VM",298,170]],e:[["a","b"],["b","c"],["b","g",1]],path:["a","b","c"]},
+ {id:"ai",d:"ai",ic:"spark",t:"Secure AI and automate ops",h:"Lock down AI services and let agents help",p:"Private access to AI Foundry, plus agent packs for network and FinOps work.",start:"ms-foundry-secure-access",also:["network-desk","finops-sre-agent-pack","Lab"],post:2,k:"ai foundry openai agent copilot finops automation sre",
+  n:[["a","App",62,50],["b","Private endpoint",180,110],["c","AI Foundry",298,50],["x","Ops agent",62,178]],e:[["a","b"],["b","c"],["x","a",1]],path:["a","b","c"]}];
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function topo(g){
+ const N=Object.fromEntries(g.n.map(n=>[n[0],n])),c=DOM[g.d][1];
+ const ed=g.e.map(([a,b,d])=>`<path d="M${N[a][2]} ${N[a][3]}L${N[b][2]} ${N[b][3]}" stroke="${d?"#9aa4b5":c}" stroke-width="2" ${d?'stroke-dasharray="5 6"':''} fill="none"/>`).join("");
+ const nd=g.n.map(([id,t,x,y])=>`<g><rect x="${x-54}" y="${y-19}" width="108" height="38" rx="12" fill="#fff" stroke="${g.path.includes(id)?c:"#cfd5de"}" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle">${esc(t)}</text></g>`).join("");
+ const pd="M"+g.path.map(id=>N[id][2]+" "+N[id][3]).join("L");
+ const pk=reduce?"":`<circle r="6" fill="${c}" stroke="#fff" stroke-width="2"><animateMotion dur="2.6s" repeatCount="indefinite" path="${pd}" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></circle>`;
+ return `<svg viewBox="0 0 360 220" role="img" aria-label="Topology: ${esc(g.path.map(id=>N[id][1]).join(" to "))}">${ed}${pk}${nd}</svg>`}
+let sel="pe";
+const gEl=document.getElementById("goals"),q=document.getElementById("q"),ans=document.getElementById("ans");
+function goals(){gEl.innerHTML=G.map(g=>`<button class="goal" aria-pressed="${sel===g.id}" data-id="${g.id}" style="--c:${DOM[g.d][1]}"><i>${icon(g.ic)}</i>${esc(g.t)}</button>`).join("")}
+function answer(){
+ const g=G.find(x=>x.id===sel);
+ if(!g){ans.style.display="block";ans.innerHTML=`<div class="none">No goal matches "${esc(q.value)}". Try a service name like ExpressRoute, DNS or OPNsense, or pick a goal above.</div>`;return}
+ ans.style.display="";document.documentElement.style.setProperty("--g",DOM[g.d][1]);
+ const s=lab(g.start),cmd="git clone https://github.com/dmauser/"+g.start,po=P[g.post];
+ ans.innerHTML=`<div class="plate in"><div class="tag">${esc(DOM[g.d][0])}</div><h2>${esc(g.h)}</h2><p>${esc(g.p)}</p>
+  <div class="start"><div class="top"><a href="${esc(href(s[0]))}">Start with ${esc(s[0])}</a><span>${s[2]?s[2]+" stars, ":""}updated ${ym(s[4])}</span></div>
+  <ol><li><div>Clone the lab<div class="cmd"><code>${esc(cmd)}</code><button data-c="${esc(cmd)}">Copy</button></div></div></li><li><div>Open Cloud Shell and run the deploy script from the README.</div></li><li><div>Test the path, then run the cleanup step when you're done.</div></li></ol></div></div>
+  <div class="side in"><div class="topo">${topo(g)}</div>
+  <div class="list"><h3>Then try</h3>${g.also.map(n=>{const l=lab(n);return `<a href="${esc(href(n))}"><i class="dot" style="--c:${DOM[l[3]][1]}"></i>${esc(n)}<span>${l[2]?l[2]+(l[2]===1?" star":" stars"):"New"}</span></a>`}).join("")}</div>
+  <div class="list"><h3>Read</h3><a class="post" href="#writing">${esc(po[1])}<small>${po[3]} min read</small></a></div></div>`}
+gEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sel=b.dataset.id;q.value="";goals();answer();const r=ans.getBoundingClientRect();if(r.top>innerHeight*.7)ans.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})});
+q.addEventListener("input",()=>{const t=q.value.toLowerCase().trim();if(!t)return;const w=t.split(/\s+/);let best=null,bs=0;
+ G.forEach(g=>{const hay=(g.k+" "+g.t+" "+g.start+" "+g.also.join(" ")).toLowerCase();const sc=w.filter(x=>x.length>1&&hay.includes(x)).length;if(sc>bs){bs=sc;best=g.id}});sel=best;goals();answer()});
+addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement!==q){e.preventDefault();q.focus()}});
+ans.addEventListener("click",async e=>{const b=e.target.closest("[data-c]");if(!b)return;try{await navigator.clipboard.writeText(b.dataset.c);b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1600)}catch{b.textContent="Select to copy"}});
+goals();answer();
+document.getElementById("tl").innerHTML=[...L].sort((a,b)=>b[4].localeCompare(a[4])).slice(0,6).map(l=>`<a class="item" href="${esc(href(l[0]))}"><b><i class="dot" style="--c:${DOM[l[3]][1]}"></i>${esc(l[0])}</b><p>${esc(l[1])}</p><time>${ym(l[4])}</time></a>`).join("");
+document.getElementById("posts").innerHTML=`<a class="feat" href="#"><time>${mdy(P[0][0])}, ${P[0][3]} min read</time><h3>${esc(P[0][1])}</h3><p>${esc(P[0][2])}</p></a>`+P.slice(1).map(p=>`<a class="item" href="#"><b>${esc(p[1])}</b><p>${p[3]} min read</p><time>${M[+p[0].slice(5,7)-1]} ${+p[0].slice(8,10)}</time></a>`).join("");
+}</script>
+</body>
+</html>

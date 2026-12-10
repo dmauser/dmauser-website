@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preview D: Packet walk</title>
+<meta name="claude:search" content="Homepage preview for a cloud networking engineer's portfolio told as a scroll story. As the reader scrolls, a packet travels along a drawn path from an on-premises datacenter through gateways, a Virtual WAN hub, a firewall and DNS to a private endpoint, and each hop shows the labs that cover it. Deep blue page with multicolour route lines.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a guided tour by someone who has traced this path a thousand times
+   IDEA: a packet walk, the way network engineers explain a design hop by hop
+   PICTURE: sticky route drawing; a glowing packet moves along it as you scroll; each hop lights up its labs
+   COLOUR and TYPE: deep ocean blue, white, one colour per network domain, packet in hot pink; Geist throughout
+   LAYOUT: short hero, then a two-column scrollytelling section, then a compact index, writing and footer */
+:root{color-scheme:dark;--bg:#0a1d36;--bg2:#0f2747;--ink:#f2f6fb;--soft:#9fb3cc;--line:#1f3a5f;--pk:#ff3d8b}
+:root[data-theme=light]{color-scheme:light;--bg:#f5f8fc;--bg2:#ffffff;--ink:#0a1d36;--soft:#4a5d77;--line:#d9e2ee}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#f5f8fc;--bg2:#ffffff;--ink:#0a1d36;--soft:#4a5d77;--line:#d9e2ee}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-weight:600;line-height:1.05;text-wrap:balance;margin:0;letter-spacing:-.02em}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+nav{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding:22px 0}
+nav .me{font-weight:700;font-size:18px;text-decoration:none;margin-right:auto;display:flex;gap:10px;align-items:center}
+nav .me svg{flex:none}
+nav a{text-decoration:none;color:var(--soft);font-weight:500}nav a:hover{color:var(--ink)}
+.hero{padding:clamp(48px,9vw,120px) 0 clamp(40px,6vw,80px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:end}
+.hero h1{font-size:clamp(42px,6.4vw,80px);letter-spacing:-.035em}
+.hero p{font-size:19px;color:var(--soft);margin:0 0 22px;max-width:44ch}
+.go{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;background:#d61f69;color:#fff;font-weight:600;text-decoration:none}
+.go svg{transition:transform .3s}.go:hover svg{transform:translateY(3px)}
+.who{display:flex;gap:28px;margin-top:28px;color:var(--soft);font-size:15px;flex-wrap:wrap}.who b{display:block;color:var(--ink);font-size:28px;font-weight:600;letter-spacing:-.02em}
+.walk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);border-top:1px solid var(--line)}
+.stage{position:sticky;top:0;height:100vh;display:flex;align-items:center}
+.stage svg{width:100%;height:min(86vh,820px)}
+.hop text{font:600 15px Geist,system-ui,sans-serif;fill:var(--ink)}.hop .sub{font:500 12px Geist,system-ui,sans-serif;fill:var(--soft)}
+.hop circle.ring{fill:var(--bg);stroke-width:2.5;transition:r .3s}
+.hop.on circle.ring{r:15}
+.steps{padding:20vh 0 30vh}
+.step{min-height:70vh;display:flex;flex-direction:column;justify-content:center;opacity:.6;transition:opacity .4s}
+.step.on{opacity:1}
+.step .k{display:flex;gap:10px;align-items:center;color:var(--soft);font-size:15px;font-weight:500;margin-bottom:12px}
+.step .k i{width:12px;height:12px;border-radius:50%}
+.step h2{font-size:clamp(30px,3.6vw,44px)}
+.step p{color:var(--soft);font-size:18px;margin:14px 0 22px;max-width:46ch}
+.lab{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:14px 18px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);text-decoration:none;margin-bottom:10px;max-width:520px;transition:border-color .2s}
+.lab:hover{border-color:var(--c)}
+.lab b{font-weight:600}.lab span{color:var(--soft);font-size:14px;white-space:nowrap}.lab small{grid-column:1/-1;color:var(--soft);font-size:14px}
+.band{padding:clamp(48px,7vw,96px) 0;border-top:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:baseline;margin-bottom:28px}
+.head h2{font-size:clamp(30px,3.6vw,44px)}
+.head a{color:var(--soft)}
+.idx{columns:3 260px;column-gap:40px}
+.grp{break-inside:avoid;margin-bottom:28px}
+.grp h3{font-size:17px;display:flex;gap:10px;align-items:center;margin-bottom:8px}.grp h3 i{width:10px;height:10px;border-radius:50%}
+.grp a{display:flex;justify-content:space-between;gap:10px;padding:6px 0;text-decoration:none;color:var(--soft);font-size:15px;border-bottom:1px solid var(--line)}.grp a:hover{color:var(--ink)}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:20px}
+.post{display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:16px;background:var(--bg2);border:1px solid var(--line);text-decoration:none;min-height:240px}
+.post time{color:var(--soft);font-size:14px}.post h3{font-size:22px}.post p{color:var(--soft);font-size:15px;margin:0;flex:1}.post em{font-style:normal;color:var(--pk);font-weight:600;font-size:14px}
+.note{font-size:13px;color:var(--soft);margin-top:16px}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--soft);font-size:14px;display:flex;flex-wrap:wrap;gap:12px 28px}
+footer span{margin-right:auto}footer a{text-decoration:none}
+:focus-visible{outline:2px solid var(--pk);outline-offset:3px}
+.mini{display:none}
+@media(max-width:860px){.hero{grid-template-columns:1fr;gap:24px}.walk{grid-template-columns:1fr}.stage{display:none}.steps{padding:24px 0}.step{min-height:auto;opacity:1;padding:36px 0;border-bottom:1px solid var(--line)}.mini{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="me" href="#"><svg width="28" height="28" viewBox="0 0 28 28"><circle cx="6" cy="14" r="4" fill="#2b8fd6"/><circle cx="22" cy="6" r="4" fill="#19a974"/><circle cx="22" cy="22" r="4" fill="#ff3d8b"/><path d="M6 14L22 6M6 14l16 8" stroke="currentColor" stroke-width="1.5"/></svg>Daniel Mauser</a><a href="#walk">The walk</a><a href="#labs">All labs</a><a href="#writing">Writing</a><a href="https://github.com/dmauser">GitHub</a></nav>
+<header class="hero">
+  <h1>Follow one packet from your datacenter to a private endpoint</h1>
+  <div>
+    <p>I'm a Cloud Solution Engineer at Microsoft. Every hop on this path has a lab you can deploy and break yourself.</p>
+    <a class="go" href="#walk">Start the walk <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v12M3 9l5 5 5-5"/></svg></a>
+    <div class="who"><div><b>84</b>public repos</div><div><b>1,000+</b>GitHub stars</div><div><b>7</b>hops covered</div></div>
+  </div>
+</header>
+</div>
+<div class="wrap">
+<section class="walk" id="walk">
+  <div class="stage"><svg id="route" viewBox="0 0 420 820" role="img" aria-label="Packet path from on-premises to a private endpoint"></svg></div>
+  <div class="steps" id="steps"></div>
+</section>
+<section class="band" id="labs">
+  <div class="head"><h2>Every lab, by domain</h2><a href="https://github.com/dmauser?tab=repositories">All 84 repos on GitHub</a></div>
+  <div class="idx" id="idx"></div>
+</section>
+<section class="band" id="writing">
+  <div class="head"><h2>Writing</h2><a href="#">All posts</a></div>
+  <div class="posts" id="posts"></div>
+  <p class="note">Sample post titles for the preview.</p>
+</section>
+<footer><span>Daniel Mauser · Dallas, TX. Views are my own.</span><a href="https://github.com/dmauser">GitHub</a><a href="#">LinkedIn</a><a href="#">RSS</a></footer>
+</div>
+<script>
+// Shared sample data pulled from github.com/dmauser (public repos, Dec 2026)
+window.SITE = {
+  name: "Daniel Mauser",
+  role: "Cloud Solution Engineer at Microsoft",
+  place: "Dallas, TX",
+  repos: 84, followers: 669,
+  domains: [
+    { id: "private", name: "Private access", color: "#ff2e7e" },
+    { id: "routing", name: "Routing & Virtual WAN", color: "#2b8fd6" },
+    { id: "hybrid", name: "Hybrid connectivity", color: "#f29b1d" },
+    { id: "dns", name: "DNS", color: "#19a974" },
+    { id: "nva", name: "Firewalls & NVAs", color: "#8a5cf6" },
+    { id: "multi", name: "Multicloud", color: "#e5484d" },
+    { id: "ai", name: "AI & tooling", color: "#0fb5ae" }
+  ],
+  labs: [
+    ["PrivateLink", "Content and labs on Azure Private Link and private endpoints", 316, "private", "2025-02"],
+    ["opnazure", "Deploy an OPNsense firewall VM on Azure with Bicep", 185, "nva", "2026-04"],
+    ["Lab", "Networking labs, content and sample scripts", 68, "ai", "2024-11"],
+    ["azure-virtualwan", "Azure Virtual WAN articles and labs", 60, "routing", "2026-10"],
+    ["azure-dns-private-resolver", "Labs for Azure DNS Private Resolver", 30, "dns", "2026-01"],
+    ["azure-gateway-lb", "Gateway Load Balancer with OPNsense firewalls in HA", 26, "nva", "2026-05"],
+    ["AzureVM-Router", "Linux or Windows VM with IP forwarding, ready to route", 18, "routing", "2026-08"],
+    ["azure-vnet-encryption", "Virtual network encryption lab", 16, "private", "2026-07"],
+    ["azure-expressroute", "ExpressRoute articles and labs", 15, "hybrid", "2024-04"],
+    ["network-desk", "20 specialist AI agents for cloud networking in Copilot CLI", 13, "ai", "2026-10"],
+    ["azure-routeserver", "Azure Route Server labs", 12, "routing", "2024-10"],
+    ["azure-virtualwan-nexthop", "Validating the Virtual WAN next hop IP feature", 9, "routing", "2025-06"],
+    ["azure-vpn-s2s-nat", "Site-to-site VPN with NAT rules", 8, "hybrid", "2025-05"],
+    ["azure-hub-spoke", "Labs and articles on hub and spoke", 7, "routing", "2026-06"],
+    ["gcp-network-base-lab", "Base GCP lab: VPC, Ubuntu VM and Cloud Router", 4, "multi", "2026-06"],
+    ["azure-opnsense-labs", "Templates and labs with OPNsense", 1, "nva", "2026-03"],
+    ["ms-foundry-secure-access", "Securing access to Azure AI Foundry, three scenarios", 2, "ai", "2026-07"],
+    ["azure-er-scalablegw", "ExpressRoute scalable gateway lab", 1, "hybrid", "2026-03"],
+    ["azure-nsp-lab", "Network security perimeter lab", 1, "private", "2026-03"],
+    ["az-dnsruleset-failover", "Measuring DNS Private Resolver with several forwarding targets", 0, "dns", "2026-08"],
+    ["azure-dnsresolver-failover", "DNS resolver failover patterns", 0, "dns", "2026-10"],
+    ["azure-gcp-interconnect-lab", "Private VM-to-VM between Azure and GCP over Cross-Cloud Interconnect", 0, "multi", "2026-12"],
+    ["azure-aws-interconnect-lab", "Private VM-to-VM between Azure and AWS over AWS Interconnect", 0, "multi", "2026-09"],
+    ["finops-sre-agent-pack", "FinOps skills and agents for Azure SRE Agent", 1, "ai", "2026-12"]
+  ],
+  posts: [
+    ["2026-11-18", "Routing intent in Virtual WAN, one packet walk at a time", "How traffic between spokes, branches and ExpressRoute actually flows once routing intent is on.", 9],
+    ["2026-10-24", "What I measured when DNS Private Resolver loses a target", "Failover timings from a forwarding ruleset pointed at several DNS servers.", 7],
+    ["2026-09-19", "Azure to AWS, privately, for the price of a lunch", "A minimum-cost lab for VM-to-VM traffic over AWS Interconnect multicloud.", 11],
+    ["2026-05-10", "OPNsense behind Gateway Load Balancer, in HA", "Transparent inspection without touching your route tables.", 8]
+  ]
+};
+</script>
+<script>{
+const S=window.SITE,D=S.domains,L=S.labs;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dm=id=>D.find(d=>d.id===id),lab=n=>L.find(l=>l[0]===n)||[n,'',0,'hybrid'];
+const hops=[
+ {n:"On-premises",s:"BGP 172.16.0.0/12",c:"#f29b1d",h:"It starts in your datacenter",p:"Your edge router advertises on-premises prefixes over BGP. NAT, overlapping ranges and route limits all start here.",labs:["azure-expressroute","azure-vpn-s2s-nat"]},
+ {n:"Edge gateway",s:"ExpressRoute or VPN",c:"#f29b1d",h:"It lands on an Azure gateway",p:"ExpressRoute and VPN can coexist, fail over to each other, and now scale out. Here is how each behaves under load.",labs:["azure-er-scalablegw","AzureVM-Router"]},
+ {n:"Virtual WAN hub",s:"routing intent",c:"#2b8fd6",h:"The hub decides where it goes next",p:"Routing intent, next hop IP and Route Server change the path more than most diagrams admit. Watch the effective routes.",labs:["azure-virtualwan","azure-virtualwan-nexthop","azure-routeserver"]},
+ {n:"Firewall",s:"OPNsense in HA",c:"#8a5cf6",h:"A firewall inspects it",p:"Third-party NVAs in high availability, chained transparently with Gateway Load Balancer so routes stay simple.",labs:["opnazure","azure-gateway-lb"]},
+ {n:"DNS",s:"Private Resolver",c:"#19a974",h:"A name becomes a private IP",p:"Forwarding rulesets, conditional forwarders and what really happens when one DNS target stops answering.",labs:["azure-dns-private-resolver","az-dnsruleset-failover"]},
+ {n:"Private endpoint",s:"no public exposure",c:"#ff2e7e",h:"It arrives without touching the internet",p:"Private Link and network security perimeter keep PaaS reachable only from where you intend.",labs:["PrivateLink","azure-nsp-lab"]},
+ {n:"Beyond Azure",s:"AWS and GCP",c:"#e5484d",h:"Or it keeps going to another cloud",p:"Minimum-cost labs that prove private VM-to-VM traffic between Azure, AWS and Google Cloud.",labs:["azure-aws-interconnect-lab","azure-gcp-interconnect-lab"]}];
+const pts=hops.map((h,i)=>({x:i%2?300:120,y:60+i*115}));
+let d=`M${pts[0].x} ${pts[0].y}`;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],m=(a.y+b.y)/2;d+=` C${a.x} ${m} ${b.x} ${m} ${b.x} ${b.y}`}
+const svg=document.getElementById('route');
+svg.innerHTML=`<defs><filter id="g" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="6"/></filter></defs>
+<path d="${d}" fill="none" stroke="var(--line)" stroke-width="3"/>
+<path id="trail" d="${d}" fill="none" stroke="#ff3d8b" stroke-width="3" stroke-linecap="round"/>
+${hops.map((h,i)=>{const p=pts[i],r=p.x>200;return `<g class="hop" id="h${i}"><circle class="ring" cx="${p.x}" cy="${p.y}" r="11" stroke="${h.c}"/><text x="${p.x+(r?-24:24)}" y="${p.y-2}" text-anchor="${r?'end':'start'}">${esc(h.n)}</text><text class="sub" x="${p.x+(r?-24:24)}" y="${p.y+16}" text-anchor="${r?'end':'start'}">${esc(h.s)}</text></g>`}).join('')}
+<circle id="glow" r="14" fill="#ff3d8b" opacity=".55" filter="url(#g)"/><circle id="pkt" r="7" fill="#fff" stroke="#ff3d8b" stroke-width="3"/>`;
+const trail=svg.querySelector('#trail'),len=trail.getTotalLength();trail.style.strokeDasharray=len;trail.style.strokeDashoffset=len;
+const lens=pts.map(p=>{let best=0,bd=1e9;for(let t=0;t<=len;t+=2){const q=trail.getPointAtLength(t),dd=(q.x-p.x)**2+(q.y-p.y)**2;if(dd<bd){bd=dd;best=t}}return best});
+document.getElementById('steps').innerHTML=hops.map((h,i)=>`<article class="step" data-i="${i}">
+<div class="k"><i style="background:${h.c}"></i>Hop ${i+1} of ${hops.length} · ${esc(h.n)}</div><h2>${esc(h.h)}</h2><p>${esc(h.p)}</p>
+${h.labs.map(n=>{const l=lab(n);return `<a class="lab" style="--c:${h.c}" href="https://github.com/dmauser/${esc(n)}"><b>${esc(n)}</b><span>${l[2]?l[2]+' ★':'New'}</span><small>${esc(l[1])}</small></a>`}).join('')}</article>`).join('');
+const steps=[...document.querySelectorAll('.step')],pkt=svg.querySelector('#pkt'),glow=svg.querySelector('#glow');
+let cur=-1;
+function frame(){
+  const r=document.getElementById('steps').getBoundingClientRect(),mid=innerHeight*.5;
+  let i=0;steps.forEach((s,k)=>{const b=s.getBoundingClientRect();if(b.top<mid)i=k});
+  const s=steps[i].getBoundingClientRect(),f=Math.min(1,Math.max(0,(mid-s.top)/s.height));
+  const a=lens[i],b=lens[Math.min(i+1,lens.length-1)],t=r.top>mid?0:a+(b-a)*Math.min(1,f*1.4);
+  const p=trail.getPointAtLength(t);pkt.setAttribute('cx',p.x);pkt.setAttribute('cy',p.y);glow.setAttribute('cx',p.x);glow.setAttribute('cy',p.y);
+  trail.style.strokeDashoffset=len-t;
+  if(i!==cur){cur=i;steps.forEach((s,k)=>s.classList.toggle('on',k===i));hops.forEach((h,k)=>svg.querySelector('#h'+k).classList.toggle('on',k<=i))}
+}
+let q=0;addEventListener('scroll',()=>{if(!q){q=requestAnimationFrame(()=>{q=0;frame()})}},{passive:true});addEventListener('resize',frame);frame();
+document.getElementById('idx').innerHTML=D.map(g=>`<div class="grp"><h3><i style="background:${g.color}"></i>${esc(g.name)}</h3>${L.filter(l=>l[3]===g.id).map(l=>`<a href="https://github.com/dmauser/${esc(l[0])}">${esc(l[0])}<span>${l[2]?l[2]+' ★':''}</span></a>`).join('')}</div>`).join('');
+document.getElementById('posts').innerHTML=S.posts.map(p=>`<a class="post" href="#"><time>${new Date(p[0]+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</time><h3>${esc(p[1])}</h3><p>${esc(p[2])}</p><em>${p[3]} min read</em></a>`).join('');
+}</script>
+</body>
+</html>

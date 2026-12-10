@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import LabRow from '../../components/LabRow.astro';
+import { DOMAINS } from '../../data/site';
+import { getLabs } from '../../lib/github';
+
+const labs = await getLabs();
+const topics = DOMAINS.map((d) => ({ ...d, n: labs.filter((l) => l.domain === d.id).length })).filter((d) => d.n);
+---
+<Base title="Labs" description="Every Azure networking lab and template, by topic: Private Link, Virtual WAN, ExpressRoute, DNS, firewalls, multicloud and AI." current="labs">
+  <div class="wrap">
+    <div class="page-title">
+      <h1>Labs</h1>
+      <p>Templates and step-by-step labs. Each one deploys into your own subscription, so you can test, break and learn safely.</p>
+    </div>
+    <div class="tools">
+      <input class="q" type="search" placeholder="Filter by service or keyword, for example ExpressRoute" aria-label="Filter labs" />
+      <div class="chips" role="group" aria-label="Topic">
+        <button class="chip" data-t="" aria-pressed="true">All <span>{labs.length}</span></button>
+        {topics.map((t) => <button class="chip" data-t={t.id} aria-pressed="false"><i class="dot" style={`--c:${t.color}`}></i>{t.name} <span>{t.n}</span></button>)}
+      </div>
+      <div class="bar"><span class="count" aria-live="polite">{labs.length} labs</span>
+        <div class="sort" role="group" aria-label="Sort"><button data-s="stars" aria-pressed="true">Most starred</button><button data-s="new" aria-pressed="false">Recently updated</button></div>
+      </div>
+    </div>
+    <div class="rows list">{labs.map((l) => <LabRow lab={l} />)}</div>
+    <p class="empty none" hidden>No labs match. Try a service name, like Route Server, or clear the topic.</p>
+  </div>
+</Base>
+
+<style>
+.tools { display: grid; gap: 14px; margin: 30px 0 8px; }
+.q { width: 100%; min-height: 54px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--bg2); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: 500 16px var(--font); }
+.q::placeholder { color: var(--soft); }
+.q:focus { outline: none; box-shadow: inset 0 0 0 1px var(--link), 0 0 0 3px rgba(127, 180, 255, .25); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 99px; background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--soft); font: 600 14px var(--font); cursor: pointer; transition: background-color .15s ease, color .15s ease, scale .12s ease; }
+.chip span { font-weight: 500; opacity: .75; font-variant-numeric: tabular-nums; }
+.chip:hover { color: var(--ink); }
+.chip:active { scale: .97; }
+.chip[aria-pressed='true'] { background: var(--ink); color: var(--bg); box-shadow: none; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--soft); font-size: 14px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.sort { display: flex; gap: 2px; }
+.sort button { border: 0; background: none; color: var(--soft); font: 600 14px var(--font); min-height: 38px; padding: 0 12px; border-radius: 10px; cursor: pointer; }
+.sort button[aria-pressed='true'] { color: var(--ink); background: rgba(147, 166, 195, .12); }
+@media (max-width: 640px) { .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(-1 * max(4vw, 18px)); padding-right: 18px; } .chip { flex: none; } }
+</style>
+
+<script>
+const list = document.querySelector<HTMLElement>('.list')!;
+const rows = [...list.querySelectorAll<HTMLElement>('.row')];
+const q = document.querySelector<HTMLInputElement>('.q')!;
+const count = document.querySelector<HTMLElement>('.count')!;
+const none = document.querySelector<HTMLElement>('.none')!;
+const params = new URLSearchParams(location.search);
+let topic = params.get('topic') || '';
+let sort = params.get('sort') === 'new' ? 'new' : 'stars';
+q.value = params.get('q') || '';
+
+function press(sel: string, attr: string, val: string) {
+  document.querySelectorAll<HTMLElement>(sel).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === val)));
+}
+function apply() {
+  const s = q.value.trim().toLowerCase();
+  const words = s.split(/\s+/).filter(Boolean);
+  let n = 0;
+  rows.forEach((r) => {
+    const show = (!topic || r.dataset.domain === topic) && words.every((w) => r.dataset.text!.includes(w));
+    r.hidden = !show; if (show) n++;
+  });
+  const by = sort === 'new' ? (a: HTMLElement, b: HTMLElement) => b.dataset.updated!.localeCompare(a.dataset.updated!) : (a: HTMLElement, b: HTMLElement) => +b.dataset.stars! - +a.dataset.stars!;
+  rows.sort(by).forEach((r) => list.append(r));
+  count.textContent = n === 1 ? '1 lab' : `${n} labs`;
+  none.hidden = n > 0;
+  press('.chip', 't', topic); press('.sort button', 's', sort);
+  const p = new URLSearchParams();
+  if (topic) p.set('topic', topic); if (sort === 'new') p.set('sort', 'new'); if (s) p.set('q', s);
+  history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
+}
+document.querySelector('.chips')!.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.chip'); if (b) { topic = b.dataset.t || ''; apply(); } });
+document.querySelector('.sort')!.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (b) { sort = b.dataset.s!; apply(); } });
+q.addEventListener('input', apply);
+addEventListener('keydown', (e) => { if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
+apply();
+</script>
