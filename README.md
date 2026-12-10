@@ -51,7 +51,10 @@ The four posts in `src/content/blog/` are samples marked `draft: true`. They sho
 
 `src/data/labs-snapshot.json` is used when GitHub can't be reached during a build. Refresh it now and then with `npm run snapshot`.
 
-## Deploy to Cloudflare Pages
+## Deploy to Cloudflare
+
+The live site runs as a Cloudflare Worker with static assets, configured in `wrangler.jsonc`. `worker/index.js` redirects HTTP to HTTPS and serves `dist/`. Cloudflare builds with `npm run build` and deploys with `npx wrangler deploy` on every push to `main`. The steps below were written for Pages; the build settings and variables are the same.
+
 
 1. Push this folder to a GitHub repository (for example `dmauser/dmauser-website`).
 2. In the Cloudflare dashboard, go to **Workers & Pages**, select **Create**, then the **Pages** tab, then **Connect to Git**, and pick the repository.
