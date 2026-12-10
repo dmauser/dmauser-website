@@ -2,13 +2,10 @@
 title: Azure Multicloud Interconnect with AWS and Google Cloud, hands-on
 description: How the new provider-managed links between Azure, AWS and Google Cloud work, what changes from a traditional build, and two labs to try it yourself.
 date: 2026-12-10
-draft: true
+draft: false
 lab: [azure-aws-interconnect-lab, azure-gcp-interconnect-lab]
 tags: [multicloud, expressroute, aws, gcp]
 ---
-
-<!-- TODO(Daniel): add a personal opening line if you want one (why you built these labs, what customers ask). -->
-<!-- TODO(Daniel): confirm the preview status, limits and pricing notes below are still current on the publish date. -->
 
 ## 1. Introduction
 
