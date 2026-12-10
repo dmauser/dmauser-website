@@ -1,0 +1,170 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">DHCP Performance Testing</h1><a id="user-content-dhcp-performance-testing" class="anchor" aria-label="Permalink: DHCP Performance Testing" href="#dhcp-performance-testing"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>DISCLAIMER: Proof of concept only and should not be used as official guidance.</strong></p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Instructions</h3><a id="user-content-instructions" class="anchor" aria-label="Permalink: Instructions" href="#instructions"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Use the steps below to validate DHCP performance.</li>
+<li>Credits and reference: <a href="https://www.youtube.com/watch?v=IW3eXTM9skc" rel="nofollow">Kea DHCP4 Basic Performance Testing</a></li>
+<li>All VMs are accessible via Serial Console. You can install Bastion for a better remote access experience.</li>
+</ul>
+<p dir="auto">Step 1 - Deploy DHCP Server and Client</p>
+<p dir="auto"><a href="https://github.com/dmauser/azure-dhcp-perftest/blob/main/deploy.azcli">deploy.azcli</a></p>
+<p dir="auto">Step 2 - Run DHCP performance tests on the DHCP Client</p>
+<p dir="auto">Here are some examples:</p>
+<ol dir="auto">
+<li>10 DHCP requests/sec for 30 seconds duration.</li>
+</ol>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="sudo perfdhcp -r 10 -p 30 10.1.0.4"><pre>sudo perfdhcp -r 10 -p 30 10.1.0.4</pre></div>
+<p dir="auto">Expected output:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="Running: perfdhcp -r 10 -p 30 10.1.0.4
+Scenario: basic.
+***Rate statistics***
+Rate: 9.96665 4-way exchanges/second, expected rate: 10
+
+***Malformed Packets***
+Malformed packets: 0
+***Statistics for: DISCOVER-OFFER***
+sent packets: 299
+received packets: 299
+drops: 0
+drops ratio: 0 %
+orphans: 0
+rejected leases: 0
+non unique addresses: 0
+
+min delay: 1.057 ms
+avg delay: 1.633 ms
+max delay: 3.923 ms
+std deviation: 0.377 ms
+collected packets: 0
+
+***Statistics for: REQUEST-ACK***
+sent packets: 299
+received packets: 299
+drops: 0
+drops ratio: 0.000 %
+orphans: 0
+rejected leases: 0
+non unique addresses: 0
+
+min delay: 0.623 ms
+avg delay: 1.109 ms
+max delay: 6.382 ms
+std deviation: 0.591 ms
+collected packets: 0"><pre>Running: perfdhcp -r 10 -p 30 10.1.0.4
+Scenario: basic.
+<span class="pl-k">***</span>Rate statistics<span class="pl-k">***</span>
+Rate: 9.96665 4-way exchanges/second, expected rate: 10
+
+<span class="pl-k">***</span>Malformed Packets<span class="pl-k">***</span>
+Malformed packets: 0
+<span class="pl-k">***</span>Statistics for: DISCOVER-OFFER<span class="pl-k">***</span>
+sent packets: 299
+received packets: 299
+drops: 0
+drops ratio: 0 %
+orphans: 0
+rejected leases: 0
+non unique addresses: 0
+
+min delay: 1.057 ms
+avg delay: 1.633 ms
+max delay: 3.923 ms
+std deviation: 0.377 ms
+collected packets: 0
+
+<span class="pl-k">***</span>Statistics for: REQUEST-ACK<span class="pl-k">***</span>
+sent packets: 299
+received packets: 299
+drops: 0
+drops ratio: 0.000 %
+orphans: 0
+rejected leases: 0
+non unique addresses: 0
+
+min delay: 0.623 ms
+avg delay: 1.109 ms
+max delay: 6.382 ms
+std deviation: 0.591 ms
+collected packets: 0</pre></div>
+<ol start="2" dir="auto">
+<li>1000 DHCP requests/sec for 60 seconds duration.</li>
+</ol>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="sudo perfdhcp -r 1000 -p 60 10.1.0.4"><pre>sudo perfdhcp -r 1000 -p 60 10.1.0.4</pre></div>
+<p dir="auto">Expected output:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="Running: perfdhcp -r 1000 -p 60 10.1.0.4
+Scenario: basic.
+***Rate statistics***
+Rate: 999.883 4-way exchanges/second, expected rate: 1000
+
+***Malformed Packets***
+Malformed packets: 0
+***Statistics for: DISCOVER-OFFER***
+sent packets: 59999
+received packets: 59995
+drops: 4
+drops ratio: 0.00666678 %
+orphans: 0
+rejected leases: 0
+non unique addresses: 0
+
+min delay: 0.251 ms
+avg delay: 1.460 ms
+max delay: 40.808 ms
+std deviation: 3.633 ms
+collected packets: 4
+
+***Statistics for: REQUEST-ACK***
+sent packets: 59995
+received packets: 59993
+drops: 2
+drops ratio: 0.003 %
+orphans: 0
+rejected leases: 0
+non unique addresses: 0
+
+min delay: 0.260 ms
+avg delay: 1.393 ms
+max delay: 40.284 ms
+std deviation: 3.445 ms
+collected packets: 1"><pre>Running: perfdhcp -r 1000 -p 60 10.1.0.4
+Scenario: basic.
+<span class="pl-k">***</span>Rate statistics<span class="pl-k">***</span>
+Rate: 999.883 4-way exchanges/second, expected rate: 1000
+
+<span class="pl-k">***</span>Malformed Packets<span class="pl-k">***</span>
+Malformed packets: 0
+<span class="pl-k">***</span>Statistics for: DISCOVER-OFFER<span class="pl-k">***</span>
+sent packets: 59999
+received packets: 59995
+drops: 4
+drops ratio: 0.00666678 %
+orphans: 0
+rejected leases: 0
+non unique addresses: 0
+
+min delay: 0.251 ms
+avg delay: 1.460 ms
+max delay: 40.808 ms
+std deviation: 3.633 ms
+collected packets: 4
+
+<span class="pl-k">***</span>Statistics for: REQUEST-ACK<span class="pl-k">***</span>
+sent packets: 59995
+received packets: 59993
+drops: 2
+drops ratio: 0.003 %
+orphans: 0
+rejected leases: 0
+non unique addresses: 0
+
+min delay: 0.260 ms
+avg delay: 1.393 ms
+max delay: 40.284 ms
+std deviation: 3.445 ms
+collected packets: 1</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Notes:</h3><a id="user-content-notes" class="anchor" aria-label="Permalink: Notes:" href="#notes"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Use the <strong>top</strong> command on DHCP Server to check CPU utilization (kea-dhp4 process).</li>
+<li>The VMs use Standard DS1 v2 (1 vcpu, 3.5 GiB memory). You can resize DHCP Server VM to improve the results if you get a high CPU or many DHCP request/response drops.</li>
+</ul>
+</article></div>

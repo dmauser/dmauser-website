@@ -1,0 +1,132 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Installing networking tools on Azure VMs</h1><a id="user-content-installing-networking-tools-on-azure-vms" class="anchor" aria-label="Permalink: Installing networking tools on Azure VMs" href="#installing-networking-tools-on-azure-vms"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">In this article</h4><a id="user-content-in-this-article" class="anchor" aria-label="Permalink: In this article" href="#in-this-article"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="#Concepts">Concepts</a></p>
+<p dir="auto"><a href="#scenario-1-deploy-a-new-azure-linux-vm-with-network-tools-using-cli">Scenario 1: Deploy a new Azure Linux VM with Network Tools using CLI</a></p>
+<p dir="auto"><a href="#scenario-2-install-network-utilities-on-your-existing-linux-vms">Scenario 2: Install network utilities on your existing Linux VMs</a></p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Concepts</h2><a id="user-content-concepts" class="anchor" aria-label="Permalink: Concepts" href="#concepts"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">On this post we will demonstrate how to deploy useful network utilities/tools on your Azure VMs (Linux and Windows).</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Linux (Ubuntu)</h2><a id="user-content-linux-ubuntu" class="anchor" aria-label="Permalink: Linux (Ubuntu)" href="#linux-ubuntu"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">It is important to note all procedures below have been tested on Linux Ubuntu 18.04. You may need to make changes depending on your Linux distro.</p>
+<p dir="auto">Please review the list of network tools installed inside the content of the <a href="https://raw.githubusercontent.com/dmauser/azure-vm-net-tools/main/script/nettools.sh" rel="nofollow">script</a>. You can also define your own startup script and replace the script URL on the variable <strong>nettoolsuri</strong> listed in the examples below.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Requirements</h3><a id="user-content-requirements" class="anchor" aria-label="Permalink: Requirements" href="#requirements"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="https://shell.azure.com/" rel="nofollow">Azure Cloud Shell</a></li>
+<li>Ubuntu Linux or WLS using Azure CLI (curl -sL <a href="https://aka.ms/InstallAzureCLIDeb" rel="nofollow">https://aka.ms/InstallAzureCLIDeb</a> | sudo bash). More info <a href="https://docs.microsoft.com/en-us/cli/azure/install-azure-cli-linux?pivots=apt" rel="nofollow">Install the Azure CLI on Linux</a>.</li>
+<li>VMs require Internet access to be able to download the tools.</li>
+</ul>
+<p dir="auto"><strong>Note:</strong>: an Azure Shell script <a href="https://raw.githubusercontent.com/dmauser/azure-vm-net-tools/main/lxvm-nettools.azcli" rel="nofollow">lxvm-nettools.azcli</a> with the scenarios below are also included in this repo.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Scenario 1: Deploy a new Azure Linux VM with Network Tools using CLI</h3><a id="user-content-scenario-1-deploy-a-new-azure-linux-vm-with-network-tools-using-cli" class="anchor" aria-label="Permalink: Scenario 1: Deploy a new Azure Linux VM with Network Tools using CLI" href="#scenario-1-deploy-a-new-azure-linux-vm-with-network-tools-using-cli"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Define variables
+rg=LAB-NetTools ## Define your resource group
+location=southcentralus # Define your location
+vnetname=AzureVNET # Azure VNET name
+vmname=AzVM1 # Azure VM Name
+username=azureadmin
+nettoolsuri=&quot;https://raw.githubusercontent.com/dmauser/azure-vm-net-tools/main/script/nettools.sh&quot;
+
+# Create VNET/Subnet
+az group create --name $rg --location $location
+az network vnet create --resource-group $rg --name $vnetname --location $location \
+--address-prefixes 10.0.0.0/24 \
+--subnet-name subnet1 \
+--subnet-prefix 10.0.0.0/24
+
+# Create VM using
+az network public-ip create --name $vmname-pip --resource-group $rg --location $location --sku Basic --allocation-method Dynamic
+az network nic create --resource-group $rg -n $vmname-nic --location $location \
+--subnet subnet1 \
+--vnet-name $vnetname \
+--public-ip-address $vmname-pip
+az vm create -n $vmname --resource-group $rg --size Standard_B1s --image UbuntuLTS \
+--admin-username $username \
+--nics $vmname-nic \
+--generate-ssh-keys
+
+## Run Extension Script
+az vm extension set \
+--resource-group $rg \
+--vm-name $vmname \
+--name customScript \
+--publisher Microsoft.Azure.Extensions \
+--protected-settings &quot;{\&quot;fileUris\&quot;: [\&quot;$nettoolsuri\&quot;],\&quot;commandToExecute\&quot;: \&quot;./nettools.sh\&quot;}&quot; \
+--no-wait
+
+## Obtain Public IP and ssh to the target machine.
+pip=$(az network public-ip show --name $vmname-pip --resource-group $rg --query ipAddress -o tsv)
+# ssh to the VM and test the tools are present (traceroute and others)
+ssh azureadmin@$pip
+# 1) Run traceroute
+# 2) Run curl localhost and you should see your VM name."><pre><span class="pl-c"><span class="pl-c">#</span> Define variables</span>
+rg=LAB-NetTools <span class="pl-c"><span class="pl-c">#</span># Define your resource group</span>
+location=southcentralus <span class="pl-c"><span class="pl-c">#</span> Define your location</span>
+vnetname=AzureVNET <span class="pl-c"><span class="pl-c">#</span> Azure VNET name</span>
+vmname=AzVM1 <span class="pl-c"><span class="pl-c">#</span> Azure VM Name</span>
+username=azureadmin
+nettoolsuri=<span class="pl-s"><span class="pl-pds">"</span>https://raw.githubusercontent.com/dmauser/azure-vm-net-tools/main/script/nettools.sh<span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Create VNET/Subnet</span>
+az group create --name <span class="pl-smi">$rg</span> --location <span class="pl-smi">$location</span>
+az network vnet create --resource-group <span class="pl-smi">$rg</span> --name <span class="pl-smi">$vnetname</span> --location <span class="pl-smi">$location</span> \
+--address-prefixes 10.0.0.0/24 \
+--subnet-name subnet1 \
+--subnet-prefix 10.0.0.0/24
+
+<span class="pl-c"><span class="pl-c">#</span> Create VM using</span>
+az network public-ip create --name <span class="pl-smi">$vmname</span>-pip --resource-group <span class="pl-smi">$rg</span> --location <span class="pl-smi">$location</span> --sku Basic --allocation-method Dynamic
+az network nic create --resource-group <span class="pl-smi">$rg</span> -n <span class="pl-smi">$vmname</span>-nic --location <span class="pl-smi">$location</span> \
+--subnet subnet1 \
+--vnet-name <span class="pl-smi">$vnetname</span> \
+--public-ip-address <span class="pl-smi">$vmname</span>-pip
+az vm create -n <span class="pl-smi">$vmname</span> --resource-group <span class="pl-smi">$rg</span> --size Standard_B1s --image UbuntuLTS \
+--admin-username <span class="pl-smi">$username</span> \
+--nics <span class="pl-smi">$vmname</span>-nic \
+--generate-ssh-keys
+
+<span class="pl-c"><span class="pl-c">#</span># Run Extension Script</span>
+az vm extension <span class="pl-c1">set</span> \
+--resource-group <span class="pl-smi">$rg</span> \
+--vm-name <span class="pl-smi">$vmname</span> \
+--name customScript \
+--publisher Microsoft.Azure.Extensions \
+--protected-settings <span class="pl-s"><span class="pl-pds">"</span>{<span class="pl-cce">\"</span>fileUris<span class="pl-cce">\"</span>: [<span class="pl-cce">\"</span><span class="pl-smi">$nettoolsuri</span><span class="pl-cce">\"</span>],<span class="pl-cce">\"</span>commandToExecute<span class="pl-cce">\"</span>: <span class="pl-cce">\"</span>./nettools.sh<span class="pl-cce">\"</span>}<span class="pl-pds">"</span></span> \
+--no-wait
+
+<span class="pl-c"><span class="pl-c">#</span># Obtain Public IP and ssh to the target machine.</span>
+pip=<span class="pl-s"><span class="pl-pds">$(</span>az network public-ip show --name <span class="pl-smi">$vmname</span>-pip --resource-group <span class="pl-smi">$rg</span> --query ipAddress -o tsv<span class="pl-pds">)</span></span>
+<span class="pl-c"><span class="pl-c">#</span> ssh to the VM and test the tools are present (traceroute and others)</span>
+ssh azureadmin@<span class="pl-smi">$pip</span>
+<span class="pl-c"><span class="pl-c">#</span> 1) Run traceroute</span>
+<span class="pl-c"><span class="pl-c">#</span> 2) Run curl localhost and you should see your VM name.</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Scenario 2: Install network utilities on your existing Linux VMs</h3><a id="user-content-scenario-2-install-network-utilities-on-your-existing-linux-vms" class="anchor" aria-label="Permalink: Scenario 2: Install network utilities on your existing Linux VMs" href="#scenario-2-install-network-utilities-on-your-existing-linux-vms"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Install network utilities on all Linux VMs inside a resource group.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Define variables
+rg=RSLAB-EUS2-AZFW ## Define your resource group
+nettoolsuri=&quot;https://raw.githubusercontent.com/dmauser/azure-vm-net-tools/main/script/nettools.sh&quot;
+
+# Loop below will list all your Linux VMs and install the network utilities on them.
+for vm in `az vm list -g $rg --query &quot;[?storageProfile.osDisk.osType=='Linux'].name&quot; -o tsv`
+do
+ az vm extension set \
+ --resource-group $rg \
+ --vm-name $vm \
+ --name customScript \
+ --publisher Microsoft.Azure.Extensions \
+ --protected-settings &quot;{\&quot;fileUris\&quot;: [\&quot;$nettoolsuri\&quot;],\&quot;commandToExecute\&quot;: \&quot;./nettools.sh\&quot;}&quot; \
+ --no-wait
+done"><pre><span class="pl-c"><span class="pl-c">#</span> Define variables</span>
+rg=RSLAB-EUS2-AZFW <span class="pl-c"><span class="pl-c">#</span># Define your resource group</span>
+nettoolsuri=<span class="pl-s"><span class="pl-pds">"</span>https://raw.githubusercontent.com/dmauser/azure-vm-net-tools/main/script/nettools.sh<span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Loop below will list all your Linux VMs and install the network utilities on them.</span>
+<span class="pl-k">for</span> <span class="pl-smi">vm</span> <span class="pl-k">in</span> <span class="pl-s"><span class="pl-pds">`</span>az vm list -g <span class="pl-smi">$rg</span> --query <span class="pl-s"><span class="pl-pds">"</span>[?storageProfile.osDisk.osType=='Linux'].name<span class="pl-pds">"</span></span> -o tsv<span class="pl-pds">`</span></span>
+<span class="pl-k">do</span>
+ az vm extension <span class="pl-c1">set</span> \
+ --resource-group <span class="pl-smi">$rg</span> \
+ --vm-name <span class="pl-smi">$vm</span> \
+ --name customScript \
+ --publisher Microsoft.Azure.Extensions \
+ --protected-settings <span class="pl-s"><span class="pl-pds">"</span>{<span class="pl-cce">\"</span>fileUris<span class="pl-cce">\"</span>: [<span class="pl-cce">\"</span><span class="pl-smi">$nettoolsuri</span><span class="pl-cce">\"</span>],<span class="pl-cce">\"</span>commandToExecute<span class="pl-cce">\"</span>: <span class="pl-cce">\"</span>./nettools.sh<span class="pl-cce">\"</span>}<span class="pl-pds">"</span></span> \
+ --no-wait
+<span class="pl-k">done</span></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Windows (coming soon)</h2><a id="user-content-windows-coming-soon" class="anchor" aria-label="Permalink: Windows (coming soon)" href="#windows-coming-soon"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+</article></div>

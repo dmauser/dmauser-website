@@ -1,0 +1,1475 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">🔒 Azure AI Foundry — Secure Access Demo (Private Endpoint, Network Security Perimeter &amp; VNet-Injected Agent)</h1><a id="user-content--azure-ai-foundry--secure-access-demo-private-endpoint-network-security-perimeter--vnet-injected-agent" class="anchor" aria-label="Permalink: 🔒 Azure AI Foundry — Secure Access Demo (Private Endpoint, Network Security Perimeter &amp; VNet-Injected Agent)" href="#-azure-ai-foundry--secure-access-demo-private-endpoint-network-security-perimeter--vnet-injected-agent"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="https://opensource.org/licenses/MIT" rel="nofollow"><img src="https://camo.githubusercontent.com/e2ec9f9b84cbfa4a84d3c943ea5dcaf295c8cee0c665120898bd30ca552b1e39/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c6963656e73652d4d49542d79656c6c6f772e737667" alt="License: MIT" data-canonical-src="https://img.shields.io/badge/License-MIT-yellow.svg" style="max-width: 100%;"></a>
+<a href="https://dotnet.microsoft.com/download/dotnet/8.0" rel="nofollow"><img src="https://camo.githubusercontent.com/b4d7e82047ff526bf2596ec8f3928d33a2501788c2a59306046ff12e029f3f98/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f2e4e45542d382e302d626c7565" alt=".NET 8" data-canonical-src="https://img.shields.io/badge/.NET-8.0-blue" style="max-width: 100%;"></a>
+<a href="https://azure.microsoft.com/en-us/products/ai-services/foundry/" rel="nofollow"><img src="https://camo.githubusercontent.com/5339840e0de1c9f9c646e1159759a2ad932df1a4b6f9627eccbad94b405f4870/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f417a7572652d4149253230466f756e6472792d303037384434" alt="Azure Foundry" data-canonical-src="https://img.shields.io/badge/Azure-AI%20Foundry-0078D4" style="max-width: 100%;"></a></p>
+<p dir="auto"><strong>A hands-on demo proving two different ways to secure access to Azure AI Foundry models — with zero API keys.</strong></p>
+<p dir="auto">This repository demonstrates three complementary security patterns for Azure AI Foundry:</p>
+<ul dir="auto">
+<li><strong>Scenario 1 — Private Endpoint + VNet Integration</strong> <em>(network-layer isolation)</em>: the App Service joins a VNet and reaches Foundry over a private endpoint; the public endpoint is disabled and the laptop is blocked because it cannot route to the private IP.</li>
+<li><strong>Scenario 2 — Private Agent + Virtual Network Injection</strong> <em>(whole-platform isolation)</em>: a Foundry <strong>Agent</strong> (Standard Agent Setup) is <em>injected</em> into a delegated subnet and grounds answers on <strong>private data</strong> (BYO Storage + Cosmos DB + AI Search, all public-access-disabled, reached over private endpoints). A <strong>VNet-integrated App Service</strong> is the only client that can reach it — it seeds sample product manuals, then answers questions <strong>with citations</strong> to the private data. The laptop is blocked (Foundry public access disabled). Scenarios 1 &amp; 3 secure the <em>model endpoint</em>; Scenario 2 secures the <strong>entire agent runtime + all its data stores</strong>.</li>
+<li><strong>Scenario 3 — Network Security Perimeter (NSP) + Managed Identity</strong> <em>(identity-layer isolation)</em>: a second App Service <strong>without</strong> VNet integration reaches Foundry; a Network Security Perimeter locks the resource down so only <strong>managed identities from the subscription</strong> are allowed. The App Service (system-assigned MI) works; the laptop (user <code>az login</code> token) is blocked. The endpoint stays public in DNS — the boundary is at the <strong>identity layer</strong>.</li>
+</ul>
+<p dir="auto">All three scenarios use <strong>Managed Identity (DefaultAzureCredential)</strong> — no API keys anywhere.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">📑 Navigation</h3><a id="user-content--navigation" class="anchor" aria-label="Permalink: 📑 Navigation" href="#-navigation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="#quick-facts">Quick Facts</a> · <a href="#scenario-1--private-endpoint--vnet-integration">Scenario 1: Private Endpoint</a> · <a href="#scenario-2--private-agent--virtual-network-injection">Scenario 2: Private Agent</a> · <a href="#scenario-3--network-security-perimeter--managed-identity">Scenario 3: Network Security Perimeter</a> · <a href="#scenario-comparison">Comparison</a> · <a href="#validation--monitoring-network-engineers">Validation &amp; Monitoring</a> · <a href="#prerequisites">Prerequisites</a> · <a href="#quick-start-local-development">Quick Start</a> · <a href="#app-configuration">App Config</a> · <a href="#api-endpoints">API Endpoints</a> · <a href="#security-notes">Security</a> · <a href="#project-structure">Project Structure</a> · <a href="#cost">Cost</a> · <a href="#clean-up">Clean Up</a> · <a href="#resources">Resources</a></p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Quick Facts</h2><a id="user-content-quick-facts" class="anchor" aria-label="Permalink: Quick Facts" href="#quick-facts"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Resource Type</strong></td>
+<td>Azure AI Services (AIServices / "Foundry" in Portal)</td>
+</tr>
+<tr>
+<td><strong>Model</strong></td>
+<td><code>gpt-5-mini</code> (GlobalStandard)</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>Managed Identity (DefaultAzureCredential)</td>
+</tr>
+<tr>
+<td><strong>Region</strong></td>
+<td><code>centralus</code></td>
+</tr>
+<tr>
+<td><strong>Scenario 1 App</strong></td>
+<td><code>https://foundry-demo-app-&lt;suffix&gt;.azurewebsites.net</code> (VNet integrated)</td>
+</tr>
+<tr>
+<td><strong>Scenario 2 App</strong></td>
+<td><code>https://&lt;agent-app&gt;.azurewebsites.net</code> (VNet integrated; name generated, region <code>westus3</code>)</td>
+</tr>
+<tr>
+<td><strong>Scenario 3 App</strong></td>
+<td><code>https://foundry-demo-nsp-app-&lt;suffix&gt;.azurewebsites.net</code> (no VNet)</td>
+</tr>
+<tr>
+<td><strong>Architecture</strong></td>
+<td>.NET 8 minimal API + embedded dark-theme UI (single codebase, scenario-aware via <code>Demo__Scenario</code>)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Scenario 1 — Private Endpoint + VNet Integration</h2><a id="user-content-scenario-1--private-endpoint--vnet-integration" class="anchor" aria-label="Permalink: Scenario 1 — Private Endpoint + VNet Integration" href="#scenario-1--private-endpoint--vnet-integration"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<blockquote>
+<p dir="auto"><strong>Network-layer isolation.</strong> The App Service joins a VNet; Foundry is reached over a private endpoint; the public endpoint is disabled. The laptop is blocked because it cannot route to the private IP.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Architecture</h3><a id="user-content-architecture" class="anchor" aria-label="Permalink: Architecture" href="#architecture"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="42c89066-dba6-4ae5-abe3-1243bcdc4586" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;graph LR\n    subgraph PrivatePhase[\&quot;🔒 PHASE 2: Private Endpoint\&quot;]\n        direction TB\n        User2[\&quot;🌐 User/Laptop\&quot;] --&gt;|✅ HTTPS public&lt;br/&gt;App still reachable| AppSvc2[\&quot;App Service&lt;br/&gt;azurewebsites.net\&quot;]\n        AppSvc2 --&gt;|VNet Integration&lt;br/&gt;Private IP 10.0.1.x| VNet[\&quot;Virtual Network&lt;br/&gt;10.0.0.0/16\&quot;]\n        VNet --&gt;|Private Route| PrivateEP[\&quot;🔐 Private Endpoint&lt;br/&gt;10.0.2.x\&quot;]\n        PrivateEP --&gt;|Managed Link| Foundry2[\&quot;🔒 Azure AI Foundry&lt;br/&gt;Public Endpoint DISABLED\&quot;]\n        VNet --&gt;|Private DNS&lt;br/&gt;privatelink.cognitiveservices.azure.com| DNS[\&quot;Private DNS Zone\&quot;]\n        DNS -.-&gt;|resolves to 10.0.2.x| PrivateEP\n        User2 -.-&gt;|❌ direct call blocked&lt;br/&gt;public endpoint disabled| Foundry2\n    end\n\n    subgraph PublicPhase[\&quot;🟡 PHASE 1: Public Access\&quot;]\n        direction TB\n        User1[\&quot;🌐 User/Laptop\&quot;] --&gt;|HTTPS public| AppSvc1[\&quot;App Service&lt;br/&gt;azurewebsites.net\&quot;]\n        AppSvc1 --&gt;|public IP| Internet1[\&quot;☁️ Public Internet\&quot;]\n        Internet1 --&gt;|public IP| Foundry1[\&quot;🟢 Azure AI Foundry&lt;br/&gt;Public Endpoint ENABLED\&quot;]\n    end\n&quot;}" data-plain="graph LR
+    subgraph PrivatePhase[&quot;🔒 PHASE 2: Private Endpoint&quot;]
+        direction TB
+        User2[&quot;🌐 User/Laptop&quot;] --&gt;|✅ HTTPS public&lt;br/&gt;App still reachable| AppSvc2[&quot;App Service&lt;br/&gt;azurewebsites.net&quot;]
+        AppSvc2 --&gt;|VNet Integration&lt;br/&gt;Private IP 10.0.1.x| VNet[&quot;Virtual Network&lt;br/&gt;10.0.0.0/16&quot;]
+        VNet --&gt;|Private Route| PrivateEP[&quot;🔐 Private Endpoint&lt;br/&gt;10.0.2.x&quot;]
+        PrivateEP --&gt;|Managed Link| Foundry2[&quot;🔒 Azure AI Foundry&lt;br/&gt;Public Endpoint DISABLED&quot;]
+        VNet --&gt;|Private DNS&lt;br/&gt;privatelink.cognitiveservices.azure.com| DNS[&quot;Private DNS Zone&quot;]
+        DNS -.-&gt;|resolves to 10.0.2.x| PrivateEP
+        User2 -.-&gt;|❌ direct call blocked&lt;br/&gt;public endpoint disabled| Foundry2
+    end
+
+    subgraph PublicPhase[&quot;🟡 PHASE 1: Public Access&quot;]
+        direction TB
+        User1[&quot;🌐 User/Laptop&quot;] --&gt;|HTTPS public| AppSvc1[&quot;App Service&lt;br/&gt;azurewebsites.net&quot;]
+        AppSvc1 --&gt;|public IP| Internet1[&quot;☁️ Public Internet&quot;]
+        Internet1 --&gt;|public IP| Foundry1[&quot;🟢 Azure AI Foundry&lt;br/&gt;Public Endpoint ENABLED&quot;]
+    end
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code">graph LR
+    subgraph PrivatePhase["🔒 PHASE 2: Private Endpoint"]
+        direction TB
+        User2["🌐 User/Laptop"] --&gt;|✅ HTTPS public&lt;br/&gt;App still reachable| AppSvc2["App Service&lt;br/&gt;azurewebsites.net"]
+        AppSvc2 --&gt;|VNet Integration&lt;br/&gt;Private IP 10.0.1.x| VNet["Virtual Network&lt;br/&gt;10.0.0.0/16"]
+        VNet --&gt;|Private Route| PrivateEP["🔐 Private Endpoint&lt;br/&gt;10.0.2.x"]
+        PrivateEP --&gt;|Managed Link| Foundry2["🔒 Azure AI Foundry&lt;br/&gt;Public Endpoint DISABLED"]
+        VNet --&gt;|Private DNS&lt;br/&gt;privatelink.cognitiveservices.azure.com| DNS["Private DNS Zone"]
+        DNS -.-&gt;|resolves to 10.0.2.x| PrivateEP
+        User2 -.-&gt;|❌ direct call blocked&lt;br/&gt;public endpoint disabled| Foundry2
+    end
+
+    subgraph PublicPhase["🟡 PHASE 1: Public Access"]
+        direction TB
+        User1["🌐 User/Laptop"] --&gt;|HTTPS public| AppSvc1["App Service&lt;br/&gt;azurewebsites.net"]
+        AppSvc1 --&gt;|public IP| Internet1["☁️ Public Internet"]
+        Internet1 --&gt;|public IP| Foundry1["🟢 Azure AI Foundry&lt;br/&gt;Public Endpoint ENABLED"]
+    end
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+<hr>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Demo Flow (Scenario 1)</h3><a id="user-content-demo-flow-scenario-1" class="anchor" aria-label="Permalink: Demo Flow (Scenario 1)" href="#demo-flow-scenario-1"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">1. <strong>Phase 1 Deployment</strong> — Everything Works</h3><a id="user-content-1-phase-1-deployment--everything-works" class="anchor" aria-label="Permalink: 1. Phase 1 Deployment — Everything Works" href="#1-phase-1-deployment--everything-works"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Deploy foundry-demo-ai, App Service, VNet, App Service Plan</li>
+<li>App Service has <strong>no</strong> VNet integration yet</li>
+<li>Public access is enabled on foundry-demo-ai</li>
+<li>✅ Laptop can call <code>/api/ask</code> → Azure AI Foundry (public IP)</li>
+<li>✅ App Service can call <code>/api/ask</code> → Azure AI Foundry (public IP)</li>
+<li><strong>Badge shows:</strong> 🔴 <strong>PUBLIC</strong></li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">2. <strong>Phase 2 Deployment</strong> — Transition to Private</h3><a id="user-content-2-phase-2-deployment--transition-to-private" class="anchor" aria-label="Permalink: 2. Phase 2 Deployment — Transition to Private" href="#2-phase-2-deployment--transition-to-private"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Enable VNet Integration on App Service</li>
+<li>Create Private Endpoint in VNet</li>
+<li>Configure Private DNS Zone</li>
+<li>Disable public access on foundry-demo-ai</li>
+<li>❌ Laptop can call <code>/api/ask</code> → fails (public blocked, can't reach private endpoint)</li>
+<li>✅ App Service can call <code>/api/ask</code> → works (private IP → private endpoint)</li>
+<li><strong>Badge shows:</strong> 🟢 <strong>PRIVATE</strong></li>
+</ul>
+<p dir="auto"><strong>What the customer sees:</strong></p>
+<ul dir="auto">
+<li>Before: "Your app works from the cloud, but also from my laptop."</li>
+<li>After: "Now the cloud app still works, but my laptop gets blocked. That's the security boundary."</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Prerequisites</h2><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><strong>Azure Subscription</strong> with enough quota for:
+<ul dir="auto">
+<li>Azure AI Services (Foundry)</li>
+<li>App Service + App Service Plan</li>
+<li>Virtual Network + Private Endpoint (Scenario 1)</li>
+<li>Private DNS Zone (Scenario 1)</li>
+<li>Network Security Perimeter (Scenario 3 — check region availability / RP registration)</li>
+</ul>
+</li>
+<li><strong>Local Development:</strong>
+<ul dir="auto">
+<li>.NET 8 SDK or later</li>
+<li>Azure CLI (az)</li>
+<li>PowerShell 7+ (<code>pwsh</code>) <strong>or</strong> Bash (WSL2, Git Bash, or native Linux/macOS)</li>
+</ul>
+</li>
+<li><strong>Permissions:</strong>
+<ul dir="auto">
+<li>Contributor role on the resource group</li>
+<li>Cognitive Services Contributor (for model deployments)</li>
+</ul>
+</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Windows Prerequisites Installation (winget)</h3><a id="user-content-windows-prerequisites-installation-winget" class="anchor" aria-label="Permalink: Windows Prerequisites Installation (winget)" href="#windows-prerequisites-installation-winget"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">If you don't have the required tools installed, use <strong>winget</strong> on Windows:</p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Install Git
+winget install Git.Git
+
+# Install .NET 8 SDK
+winget install Microsoft.DotNet.SDK.8
+
+# Install Azure CLI
+winget install Microsoft.AzureCLI
+
+# Install PowerShell 7 (if you don't have pwsh)
+winget install Microsoft.PowerShell"><pre><span class="pl-c"><span class="pl-c">#</span> Install Git</span>
+winget install Git.Git
+
+<span class="pl-c"><span class="pl-c">#</span> Install .NET 8 SDK</span>
+winget install Microsoft.DotNet.SDK.<span class="pl-c1">8</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Install Azure CLI</span>
+winget install Microsoft.AzureCLI
+
+<span class="pl-c"><span class="pl-c">#</span> Install PowerShell 7 (if you don't have pwsh)</span>
+winget install Microsoft.PowerShell</pre></div>
+<blockquote>
+<p dir="auto"><strong>Note:</strong> After installing these tools, restart your terminal before proceeding.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Quick Start (Local Development)</h2><a id="user-content-quick-start-local-development" class="anchor" aria-label="Permalink: Quick Start (Local Development)" href="#quick-start-local-development"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">1. Clone and prepare environment</h3><a id="user-content-1-clone-and-prepare-environment" class="anchor" aria-label="Permalink: 1. Clone and prepare environment" href="#1-clone-and-prepare-environment"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="git clone https://github.com/dmauser/ms-foundry-secure-access.git
+cd ms-foundry-secure-access
+az login
+az account set --subscription &quot;YOUR_SUBSCRIPTION_ID&quot;"><pre>git clone https://github.com/dmauser/ms-foundry-secure-access.git
+<span class="pl-c1">cd</span> ms-foundry-secure-access
+az login
+az account <span class="pl-c1">set</span> --subscription <span class="pl-s"><span class="pl-pds">"</span>YOUR_SUBSCRIPTION_ID<span class="pl-pds">"</span></span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">2. Run locally with DefaultAzureCredential</h3><a id="user-content-2-run-locally-with-defaultazurecredential" class="anchor" aria-label="Permalink: 2. Run locally with DefaultAzureCredential" href="#2-run-locally-with-defaultazurecredential"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Must be logged in via az login
+cd src
+dotnet run"><pre><span class="pl-c"><span class="pl-c">#</span> Must be logged in via az login</span>
+<span class="pl-c1">cd</span> src
+dotnet run</pre></div>
+<p dir="auto">The app will start on <code>http://localhost:5000</code>. Open <a href="http://localhost:5000/" rel="nofollow">http://localhost:5000/</a> in your browser.</p>
+<ul dir="auto">
+<li><strong>Diagnostics</strong> will show: <code>🔴 PUBLIC</code> (local laptop connecting directly)</li>
+<li><strong>Chat Test</strong> will work if:
+<ul dir="auto">
+<li>You have access to foundry-demo-ai (same subscription)</li>
+<li>Public endpoint is enabled</li>
+<li>DefaultAzureCredential can authenticate (from <code>az login</code>)</li>
+</ul>
+</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Scenario 1 — Deploy (Private Endpoint)</h2><a id="user-content-scenario-1--deploy-private-endpoint" class="anchor" aria-label="Permalink: Scenario 1 — Deploy (Private Endpoint)" href="#scenario-1--deploy-private-endpoint"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<blockquote>
+<p dir="auto"><strong>Prerequisite:</strong> complete the shared <a href="#prerequisites">Prerequisites</a> above. Scenario 1 is a two-phase flow: Phase 1 (public baseline) → Phase 2 (private).</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Phase 1: Deploy Public Access</h3><a id="user-content-phase-1-deploy-public-access" class="anchor" aria-label="Permalink: Phase 1: Deploy Public Access" href="#phase-1-deploy-public-access"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# From the repo root (Linux/macOS)
+scripts/01-deploy-public-access.sh"><pre><span class="pl-c"><span class="pl-c">#</span> From the repo root (Linux/macOS)</span>
+scripts/01-deploy-public-access.sh</pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# From the repo root (Windows PowerShell)
+pwsh scripts/01-deploy-public-access.ps1"><pre><span class="pl-c"><span class="pl-c">#</span> From the repo root (Windows PowerShell)</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">01</span><span class="pl-k">-</span><span class="pl-c1">deploy-public</span><span class="pl-k">-</span>access.ps1</pre></div>
+<blockquote>
+<p dir="auto"><strong>Note:</strong> All resource names include a randomly generated 5-character suffix (e.g., <code>foundry-demo-ai-a3x9k</code>) to allow multiple users to deploy the demo in the same subscription without naming conflicts. The suffix is stored in <code>scripts/.deploy-suffix-s1</code> and reused by both Scenario 1 scripts.</p>
+</blockquote>
+<p dir="auto"><strong>What this does:</strong></p>
+<ul dir="auto">
+<li>Creates resource group: <code>rg-foundry-s1-pe-&lt;suffix&gt;</code></li>
+<li>Deploys all infrastructure via Bicep (<code>infra/01-public-access.bicep</code>):
+<ul dir="auto">
+<li>Azure AI Services: <code>foundry-demo-ai-&lt;suffix&gt;</code> (gpt-5-mini, GlobalStandard)</li>
+<li>App Service Plan: <code>foundry-demo-plan-&lt;suffix&gt;</code> (Linux, B1)</li>
+<li>App Service: <code>foundry-demo-app-&lt;suffix&gt;</code> with VNet Integration</li>
+<li>VNet: <code>foundry-demo-vnet-&lt;suffix&gt;</code> (10.0.0.0/16) with two subnets</li>
+<li>RBAC: Cognitive Services User role for App Service managed identity</li>
+</ul>
+</li>
+<li>Builds and zip-deploys the .NET 8 app</li>
+<li>App Settings configured automatically:
+<ul dir="auto">
+<li><code>AzureOpenAI__Endpoint = https://foundry-demo-ai-&lt;suffix&gt;.cognitiveservices.azure.com/</code></li>
+<li><code>AzureOpenAI__DeploymentName = gpt-5-mini</code></li>
+<li><code>AzureOpenAI__UseSystemAssignedIdentity = true</code></li>
+</ul>
+</li>
+<li><strong>Leaves public access enabled</strong> on the AI Services resource</li>
+</ul>
+<p dir="auto"><strong>After Phase 1:</strong></p>
+<ul dir="auto">
+<li>Visit <code>https://foundry-demo-app-&lt;suffix&gt;.azurewebsites.net</code></li>
+<li>Diagnostics badge: 🔴 <strong>PUBLIC</strong> (App Service not yet in VNet)</li>
+<li>Chat works from laptop (public endpoint)</li>
+<li>Chat works from App Service (public endpoint)</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Phase 2: Enable Private Access</h3><a id="user-content-phase-2-enable-private-access" class="anchor" aria-label="Permalink: Phase 2: Enable Private Access" href="#phase-2-enable-private-access"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# From the repo root (Linux/macOS)
+scripts/02-enable-private-access.sh"><pre><span class="pl-c"><span class="pl-c">#</span> From the repo root (Linux/macOS)</span>
+scripts/02-enable-private-access.sh</pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# From the repo root (Windows PowerShell)
+pwsh scripts/02-enable-private-access.ps1"><pre><span class="pl-c"><span class="pl-c">#</span> From the repo root (Windows PowerShell)</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">02</span><span class="pl-k">-</span><span class="pl-c1">enable-private</span><span class="pl-k">-</span>access.ps1</pre></div>
+<p dir="auto"><strong>What this does:</strong></p>
+<ul dir="auto">
+<li>Deploys private infrastructure via Bicep (<code>infra/02-private-access.bicep</code>):
+<ul dir="auto">
+<li>Private Endpoint in <code>foundry-subnet</code> (10.0.2.0/24)</li>
+<li>Private DNS Zone: <code>privatelink.cognitiveservices.azure.com</code></li>
+<li>VNet Link for DNS resolution</li>
+<li>DNS Zone Group for automatic A record registration</li>
+</ul>
+</li>
+<li>Disables public access on the AI Services resource via <code>az resource update</code></li>
+</ul>
+<p dir="auto"><strong>After Phase 2:</strong></p>
+<ul dir="auto">
+<li>Visit <code>https://foundry-demo-app-&lt;suffix&gt;.azurewebsites.net</code></li>
+<li>Diagnostics badge: 🟢 <strong>PRIVATE</strong> (resolves to 10.0.2.x private endpoint IP)</li>
+<li>Chat works from App Service (private endpoint)</li>
+<li>Chat <strong>fails</strong> from laptop (public access blocked, can't route to private IP)</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Scenario 1 — Validation Results</h2><a id="user-content-scenario-1--validation-results" class="anchor" aria-label="Permalink: Scenario 1 — Validation Results" href="#scenario-1--validation-results"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<blockquote>
+<p dir="auto"><strong>🔍 Validate &amp; monitor:</strong> run <code>pwsh scripts/98-validate.ps1 -Scenario 1</code> (or <code>bash scripts/98-validate.sh -s 1</code>) for an automated pass/fail check, and see <a href="docs/network-validation.md#scenario-1--private-endpoint--vnet-integration"><code>docs/network-validation.md</code></a> for the config-assert table, traffic-flow hops, and troubleshooting. A deeper evidence log lives in <a href="docs/network-evidence.md"><code>docs/network-evidence.md</code></a>.</p>
+</blockquote>
+<blockquote>
+<p dir="auto"><strong>Infrastructure as Code:</strong> All Azure resources are provisioned via <strong>Bicep templates</strong> (<code>infra/</code>). Wrapper scripts handle only suffix generation, resource group creation, Bicep deployment, and .NET app packaging. PowerShell (<code>.ps1</code>) equivalents exist for every script and share the same per-scenario suffix file (e.g. <code>scripts/.deploy-suffix-s1</code>).</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Expected Behavior</h3><a id="user-content-expected-behavior" class="anchor" aria-label="Permalink: Expected Behavior" href="#expected-behavior"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Phase 1 (Public)</th>
+<th>Phase 2 (Private)</th>
+<th>Indicator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>App Service</strong> — DNS resolution</td>
+<td>Public IP</td>
+<td>Private IP (10.0.2.x)</td>
+<td>✓ Changes</td>
+</tr>
+<tr>
+<td><strong>App Service</strong> — Chat works</td>
+<td>✅ Yes</td>
+<td>✅ Yes</td>
+<td>🟢 Uninterrupted</td>
+</tr>
+<tr>
+<td><strong>Laptop</strong> — DNS resolution</td>
+<td>Public IP</td>
+<td>❌ Cannot resolve (or times out)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Laptop</strong> — Chat works</td>
+<td>✅ Yes</td>
+<td>❌ No</td>
+<td>🔴 Blocked as expected</td>
+</tr>
+<tr>
+<td><strong>Badge</strong> (App Service UI)</td>
+<td>🔴 PUBLIC</td>
+<td>🟢 PRIVATE</td>
+<td>Visual confirmation</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Running the Demo</h3><a id="user-content-running-the-demo" class="anchor" aria-label="Permalink: Running the Demo" href="#running-the-demo"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>
+<p dir="auto"><strong>Start at Phase 1:</strong></p>
+<ul dir="auto">
+<li>Open <code>https://foundry-demo-app-&lt;suffix&gt;.azurewebsites.net</code> on a customer's laptop</li>
+<li>Click "Run Diagnostics" → shows 🔴 <strong>PUBLIC</strong>, resolves to public IP</li>
+<li>Type "hello" in Chat Test → response appears</li>
+<li>Say: "Notice the endpoint is publicly accessible right now."</li>
+</ul>
+</li>
+<li>
+<p dir="auto"><strong>Run Phase 2 deployment:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="scripts/02-enable-private-access.sh"><pre>scripts/02-enable-private-access.sh</pre></div>
+<ul dir="auto">
+<li>Wait ~2 minutes for DNS propagation</li>
+</ul>
+</li>
+<li>
+<p dir="auto"><strong>Reconnect at Phase 2:</strong></p>
+<ul dir="auto">
+<li>Refresh <code>https://foundry-demo-app-&lt;suffix&gt;.azurewebsites.net</code></li>
+<li>Click "Run Diagnostics" → shows 🟢 <strong>PRIVATE</strong>, resolves to private IP (10.0.2.x)</li>
+<li>Type "hello" in Chat Test → response appears</li>
+<li>Say: "Same app, still works. But look—the endpoint is now private."</li>
+</ul>
+</li>
+<li>
+<p dir="auto"><strong>From your laptop:</strong></p>
+<ul dir="auto">
+<li>Try to connect to the Foundry endpoint directly → fails (connection refused)</li>
+<li>Try calling <code>dotnet run</code> and hitting <code>/api/ask</code> → fails (can't resolve or access)</li>
+<li>Say: "From the outside, the endpoint is completely blocked. Only the VNet can reach it."</li>
+</ul>
+</li>
+</ol>
+<hr>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Scenario 2 — Private Agent + Virtual Network Injection</h2><a id="user-content-scenario-2--private-agent--virtual-network-injection" class="anchor" aria-label="Permalink: Scenario 2 — Private Agent + Virtual Network Injection" href="#scenario-2--private-agent--virtual-network-injection"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Scenarios 1 &amp; 3 secure the <strong>model endpoint</strong>. Scenario 2 secures the <strong>entire agent
+platform</strong>: a Foundry <strong>Agent</strong> (Standard Agent Setup) is <em>injected</em> into a delegated
+subnet and grounds its answers on <strong>private data</strong> — sample appliance product manuals in
+<strong>BYO Storage</strong>, vectorized into <strong>BYO AI Search</strong>, with agent threads in <strong>BYO Cosmos DB</strong>.
+All three data stores have <strong>public access disabled</strong> and are reached only over <strong>private
+endpoints</strong>. The Foundry account/project public endpoint is <strong>disabled</strong>, so the only client
+that can reach the agent is the <strong>VNet-integrated App Service</strong> front end.</p>
+<p dir="auto"><strong>Theme — "Product Manual Support Bot":</strong> the agent grounds answers on three fictional
+manuals (AquaWash 3000 washer, DryMaster 500 dryer, SparkleClean 200 dishwasher) using
+<strong>app-side RAG over the private AI Search index</strong>. The hero query is <em>"Why is my washer
+showing error E4?"</em> → the answer comes back <strong>with a citation</strong> to the private manual
+(<code>AquaWash-3000-Washer-Manual.md</code>), proving the data never left the VNet.</p>
+<blockquote>
+<p dir="auto"><strong>This is the Microsoft-recommended <a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/virtual-networks?tabs=portal&amp;pivots=templates#architecture-diagram" rel="nofollow">Standard Agent Setup with network injection</a>.</strong> Scenario 2 vendors the official <code>15-private-network-standard-agent-setup</code> template and adds a VNet-integrated test WebApp front end (consistent with Scenarios 1 &amp; 3).</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Architecture</h3><a id="user-content-architecture-1" class="anchor" aria-label="Permalink: Architecture" href="#architecture-1"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="53d2dc5e-e6c2-45fd-9a30-3a32cbf5d65a" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;flowchart LR\n    laptop[\&quot;💻 Laptop&lt;br/&gt;(user token)\&quot;]\n    subgraph vnet[\&quot;VNet 192.168.0.0/16 · westus3\&quot;]\n        subgraph agentsub[\&quot;agent-subnet .0.0/24 (Microsoft.App)\&quot;]\n            agent[\&quot;🤖 Foundry Agent&lt;br/&gt;network-injected\&quot;]\n        end\n        subgraph appsub[\&quot;app-subnet .2.0/24 (Microsoft.Web)\&quot;]\n            webapp[\&quot;🌐 Test WebApp&lt;br/&gt;VNet-integrated · system MI\&quot;]\n        end\n        subgraph pesub[\&quot;pe-subnet .1.0/24 (private endpoints)\&quot;]\n            peF[\&quot;PE → Foundry\&quot;]\n            peS[\&quot;PE → Storage\&quot;]\n            peC[\&quot;PE → Cosmos\&quot;]\n            peR[\&quot;PE → AI Search\&quot;]\n        end\n    end\n    foundry[\&quot;🧠 Foundry account + project&lt;br/&gt;public access DISABLED\&quot;]\n    storage[\&quot;📦 Storage · manuals&lt;br/&gt;public access DISABLED\&quot;]\n    cosmos[\&quot;🗄️ Cosmos DB serverless · threads&lt;br/&gt;public access DISABLED\&quot;]\n    search[\&quot;🔎 AI Search Basic · vectors&lt;br/&gt;public access DISABLED\&quot;]\n\n    laptop --&gt;|\&quot;✅ public front door\&quot;| webapp\n    webapp --&gt;|seed + ask| peF --&gt; foundry\n    webapp --&gt;|BM25 retrieve| peR --&gt; search\n    webapp --&gt;|manuals| peS --&gt; storage\n    agent --&gt;|threads| peC --&gt; cosmos\n    laptop -.-&gt;|\&quot;❌ blocked (no route to private IP)\&quot;| foundry\n&quot;}" data-plain="flowchart LR
+    laptop[&quot;💻 Laptop&lt;br/&gt;(user token)&quot;]
+    subgraph vnet[&quot;VNet 192.168.0.0/16 · westus3&quot;]
+        subgraph agentsub[&quot;agent-subnet .0.0/24 (Microsoft.App)&quot;]
+            agent[&quot;🤖 Foundry Agent&lt;br/&gt;network-injected&quot;]
+        end
+        subgraph appsub[&quot;app-subnet .2.0/24 (Microsoft.Web)&quot;]
+            webapp[&quot;🌐 Test WebApp&lt;br/&gt;VNet-integrated · system MI&quot;]
+        end
+        subgraph pesub[&quot;pe-subnet .1.0/24 (private endpoints)&quot;]
+            peF[&quot;PE → Foundry&quot;]
+            peS[&quot;PE → Storage&quot;]
+            peC[&quot;PE → Cosmos&quot;]
+            peR[&quot;PE → AI Search&quot;]
+        end
+    end
+    foundry[&quot;🧠 Foundry account + project&lt;br/&gt;public access DISABLED&quot;]
+    storage[&quot;📦 Storage · manuals&lt;br/&gt;public access DISABLED&quot;]
+    cosmos[&quot;🗄️ Cosmos DB serverless · threads&lt;br/&gt;public access DISABLED&quot;]
+    search[&quot;🔎 AI Search Basic · vectors&lt;br/&gt;public access DISABLED&quot;]
+
+    laptop --&gt;|&quot;✅ public front door&quot;| webapp
+    webapp --&gt;|seed + ask| peF --&gt; foundry
+    webapp --&gt;|BM25 retrieve| peR --&gt; search
+    webapp --&gt;|manuals| peS --&gt; storage
+    agent --&gt;|threads| peC --&gt; cosmos
+    laptop -.-&gt;|&quot;❌ blocked (no route to private IP)&quot;| foundry
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code">flowchart LR
+    laptop["💻 Laptop&lt;br/&gt;(user token)"]
+    subgraph vnet["VNet 192.168.0.0/16 · westus3"]
+        subgraph agentsub["agent-subnet .0.0/24 (Microsoft.App)"]
+            agent["🤖 Foundry Agent&lt;br/&gt;network-injected"]
+        end
+        subgraph appsub["app-subnet .2.0/24 (Microsoft.Web)"]
+            webapp["🌐 Test WebApp&lt;br/&gt;VNet-integrated · system MI"]
+        end
+        subgraph pesub["pe-subnet .1.0/24 (private endpoints)"]
+            peF["PE → Foundry"]
+            peS["PE → Storage"]
+            peC["PE → Cosmos"]
+            peR["PE → AI Search"]
+        end
+    end
+    foundry["🧠 Foundry account + project&lt;br/&gt;public access DISABLED"]
+    storage["📦 Storage · manuals&lt;br/&gt;public access DISABLED"]
+    cosmos["🗄️ Cosmos DB serverless · threads&lt;br/&gt;public access DISABLED"]
+    search["🔎 AI Search Basic · vectors&lt;br/&gt;public access DISABLED"]
+
+    laptop --&gt;|"✅ public front door"| webapp
+    webapp --&gt;|seed + ask| peF --&gt; foundry
+    webapp --&gt;|BM25 retrieve| peR --&gt; search
+    webapp --&gt;|manuals| peS --&gt; storage
+    agent --&gt;|threads| peC --&gt; cosmos
+    laptop -.-&gt;|"❌ blocked (no route to private IP)"| foundry
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Key constraint you must accept — cost</h3><a id="user-content-key-constraint-you-must-accept--cost" class="anchor" aria-label="Permalink: Key constraint you must accept — cost" href="#key-constraint-you-must-accept--cost"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">VNet injection <strong>requires Standard Agent Setup</strong>, which <strong>mandates all three BYO resources</strong>
+(Storage + Cosmos + AI Search). They can't be dropped — Basic setup has no BYO but also no
+private networking. The <strong>cost floor is Azure AI Search Basic (~$0.10/hr, ~$75/mo).</strong>
+Mitigations baked in: <strong>Cosmos = serverless</strong> (~$0 idle), <strong>Storage = pennies</strong>, and
+<strong>deploy-on-demand + tear-down-after</strong> → a 1-hour demo ≈ <strong>$0.25</strong>. See <a href="#cost">Cost</a>.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Demo Flow (Scenario 2)</h3><a id="user-content-demo-flow-scenario-2" class="anchor" aria-label="Permalink: Demo Flow (Scenario 2)" href="#demo-flow-scenario-2"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li><strong>Deploy</strong> <code>03-deploy-private-agent</code> → creates the VNet + private data stores + injected
+Foundry agent + the VNet-integrated WebApp, then builds &amp; deploys the app.</li>
+<li><strong>Seed</strong> — click <strong>🌱 Seed manuals &amp; create agent</strong> in the app (or the script auto-seeds).
+The WebApp (inside the VNet) uploads the manuals to private blob, builds the grounding
+index in private AI Search (over its private endpoint), and creates the agent.</li>
+<li><strong>Ask</strong> — <em>"Why is my washer showing error E4?"</em> → the WebApp retrieves the matching
+manual from private AI Search, injects it into the agent prompt, and returns a grounded
+answer with <strong>📎 Sources: AquaWash-3000-Washer-Manual.md</strong>.</li>
+<li><strong>Isolation proof</strong> — the app (in the VNet) works; hitting the Foundry/agent endpoint
+directly from your <strong>laptop is blocked</strong> (public access disabled).</li>
+</ol>
+<blockquote>
+<p dir="auto"><strong>In-app UI helpers.</strong> The Scenario 2 WebApp renders an <strong>interactive traffic-flow
+diagram</strong> (the private data path above, drawn inline) plus a row of <strong>clickable example
+questions</strong> under the Chat Test panel — each chip auto-fills and sends a manual-grounded
+query (e.g. washer <em>E4</em>, dishwasher <em>C2</em> drain fault, DryMaster not heating), so you can
+prove the private RAG path without typing.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Deploy (Scenario 2)</h3><a id="user-content-deploy-scenario-2" class="anchor" aria-label="Permalink: Deploy (Scenario 2)" href="#deploy-scenario-2"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<blockquote>
+<p dir="auto"><strong>Prerequisite:</strong> completely <strong>self-contained</strong> — its own resource group
+(<code>rg-foundry-s2-agent-&lt;suffix&gt;</code>), own suffix (<code>scripts/.deploy-suffix-s2</code>), region
+<code>westus3</code>. It does <strong>not</strong> touch Scenario 1/3 infra. The script registers the required
+resource providers automatically. Deployment takes <strong>~10–15 min</strong> (capability host +
+private endpoints).</p>
+</blockquote>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Linux/macOS
+scripts/03-deploy-private-agent.sh"><pre><span class="pl-c"><span class="pl-c">#</span> Linux/macOS</span>
+scripts/03-deploy-private-agent.sh</pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Windows PowerShell
+pwsh scripts/03-deploy-private-agent.ps1"><pre><span class="pl-c"><span class="pl-c">#</span> Windows PowerShell</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">03</span><span class="pl-k">-</span><span class="pl-c1">deploy-private</span><span class="pl-k">-</span>agent.ps1</pre></div>
+<p dir="auto">The script prints the generated <strong>App URL</strong> and project endpoint. Open the app, click
+<strong>Seed</strong> if auto-seed didn't complete, then ask the E4 question.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Expected Behavior (Scenario 2)</h3><a id="user-content-expected-behavior-scenario-2" class="anchor" aria-label="Permalink: Expected Behavior (Scenario 2)" href="#expected-behavior-scenario-2"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Client</th>
+<th>Path</th>
+<th>Result</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Test WebApp</strong> (in VNet)</td>
+<td>Seed + Ask via <code>/api/*</code></td>
+<td>✅ Grounded answer <strong>with citation</strong></td>
+<td>VNet-integrated outbound routes to the private endpoints</td>
+</tr>
+<tr>
+<td><strong>Laptop</strong></td>
+<td>Foundry/agent endpoint directly</td>
+<td>❌ Blocked</td>
+<td>Foundry public access disabled; no route to the private IP</td>
+</tr>
+<tr>
+<td><strong>Data stores</strong></td>
+<td>Storage / Cosmos / Search</td>
+<td>🔒 Private only</td>
+<td>Public access disabled; PE-only in <code>pe-subnet</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">The teaching point: the <strong>grounded citation</strong> is the proof the agent read <strong>private</strong> data
+over the VNet — while the same data is unreachable from the public internet.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Validated end-to-end</h3><a id="user-content-validated-end-to-end" class="anchor" aria-label="Permalink: Validated end-to-end" href="#validated-end-to-end"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<blockquote>
+<p dir="auto"><strong>🔍 Validate &amp; monitor:</strong> run <code>pwsh scripts/98-validate.ps1 -Scenario 2</code> (or <code>bash scripts/98-validate.sh -s 2</code>) to assert all four resources are <code>publicNetworkAccess=Disabled</code>, PEs are Approved, the 6 private DNS zones are VNet-linked, both subnet delegations are correct, and the WebApp is VNet-integrated. See <a href="docs/network-validation.md#scenario-2--private-agent--virtual-network-injection"><code>docs/network-validation.md</code></a> for the config-assert table, traffic-flow hops, monitoring stack, and troubleshooting — this is the scenario's dedicated field guide.</p>
+</blockquote>
+<p dir="auto">The full <strong>private data path</strong> is verified working on a live deploy:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Proof point</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VNet-integrated WebApp reaches the <strong>private</strong> Foundry project</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Seed uploads manuals to <strong>private blob Storage</strong></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Manuals indexed into the <strong>private AI Search</strong> store (3/3 files ingested)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>AI Search index is queryable over its <strong>private endpoint</strong> and returns the correct manual for <em>"E4"</em></td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>Grounded answer</strong> returned with a citation (<code>grounded:true</code>, <code>📎 AquaWash-3000-Washer-Manual.md</code>)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Agent threads persist in <strong>private Cosmos DB</strong>; the agent run completes</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Laptop → Foundry/agent endpoint directly</td>
+<td>❌ Blocked (public access disabled)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<blockquote>
+<p dir="auto"><strong>ℹ️ Grounding design — app-side RAG over private AI Search (not the managed File Search
+tool).</strong> Scenario 2 grounds the agent with <strong>application-side retrieval</strong>: <code>/api/seed</code>
+builds a keyword (BM25) index in the private AI Search service and uploads the manuals;
+<code>/api/ask</code> retrieves the best-matching manual over the <strong>private endpoint</strong> (WebApp
+system-assigned MI, <code>DefaultAzureCredential</code>), injects the excerpt into the prompt, and the
+agent answers only from that context and cites the manual title. This keeps <strong>every resource
+private and in the data path</strong> (Storage + AI Search + Cosmos), is deterministic, and works
+with the deployable <code>gpt-5-mini</code> model.</p>
+<p dir="auto">This choice sidesteps a current platform gap: the <strong>managed File Search</strong> tool returns a
+server-side error (<code>tool_calls/failed [server_error]</code>) at <em>query</em> time in this private
+Standard-Agent-Setup across every deployable model (<code>gpt-5-mini</code>, <code>gpt-5.4-mini</code>, <code>gpt-5.4</code>),
+while the only File-Search-proven family (<code>gpt-4.1</code>) is <strong>deprecation-blocked</strong> for new
+deployments in this subscription. The infra, RBAC, private DNS, capability host and
+connections all match Microsoft's reference <code>15-private-network-standard-agent-setup</code>, so if
+managed File Search becomes available for gpt-5.x you can switch back with no infra change.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Region &amp; model notes</h3><a id="user-content-region--model-notes" class="anchor" aria-label="Permalink: Region &amp; model notes" href="#region--model-notes"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><strong>Region <code>westus3</code></strong> — agent network injection is region-limited; <code>westus3</code> supports
+Standard Agent Setup. It's a bicep param (<code>location</code>) if you need another supported region.</li>
+<li><strong>Model <code>gpt-5-mini</code></strong> (<code>2025-08-07</code>, GlobalStandard) — the default chat model (agent-capable;
+<code>gpt-4o-mini</code>/<code>gpt-4.1</code> are deprecation-blocked for new deployments). Bicep param <code>modelName</code>.</li>
+<li><strong>Embedding <code>text-embedding-3-large</code></strong> (<code>v1</code>, Standard) — deployed alongside the chat model.
+App-side RAG grounds on a <strong>keyword (BM25)</strong> index so an embedder is <strong>not required</strong>; this
+deployment is kept only so a managed File-Search vector store has an embedder present if you
+switch back. Bicep param <code>embeddingModelName</code> (set empty to skip).</li>
+<li><strong>Subnet range <code>192.168.0.0/16</code></strong> (Class C) — guarantees agent-subnet support in every
+region and avoids the Class-A regional limitation.</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Scenario 3 — Network Security Perimeter + Managed Identity</h2><a id="user-content-scenario-3--network-security-perimeter--managed-identity" class="anchor" aria-label="Permalink: Scenario 3 — Network Security Perimeter + Managed Identity" href="#scenario-3--network-security-perimeter--managed-identity"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<blockquote>
+<p dir="auto"><strong>Identity-layer isolation.</strong> A <strong>second</strong> App Service — deliberately <strong>without</strong> VNet integration — calls the <strong>same</strong> Foundry. A Network Security Perimeter (NSP) locks the resource down with an identity-based inbound rule so only <strong>managed identities from the subscription</strong> are allowed. The App Service's system-assigned managed identity is permitted; a laptop using a user <code>az login</code> token is blocked. The endpoint keeps its <strong>public DNS name</strong> — the boundary is at the <strong>identity layer</strong>, not the network layer.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">How the identity perimeter works</h3><a id="user-content-how-the-identity-perimeter-works" class="anchor" aria-label="Permalink: How the identity perimeter works" href="#how-the-identity-perimeter-works"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Scenario 3 uses a <code>Microsoft.Network/networkSecurityPerimeters</code> resource with a single <strong>inbound access rule of type <em>Subscriptions</em></strong>. Per Azure NSP semantics, a Subscriptions rule <em>"allows inbound access authenticated using any managed identity from the subscription."</em> The Foundry is associated with the perimeter in <strong><code>Enforced</code></strong> mode:</p>
+<ul dir="auto">
+<li>✅ <strong>App Service</strong> (system-assigned MI in the subscription) → <strong>allowed</strong></li>
+<li>❌ <strong>Laptop</strong> (user token from <code>az login</code>, not a managed identity) → <strong>blocked (401, NSP identity denial)</strong></li>
+</ul>
+<p dir="auto">No VNet, no private endpoint, no private DNS zone required.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Architecture</h3><a id="user-content-architecture-2" class="anchor" aria-label="Permalink: Architecture" href="#architecture-2"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="60f310b7-5084-4fd2-95ea-394f9226c313" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;graph LR\n    subgraph Enforced[\&quot;🛡️ NSP ENFORCED (identity perimeter)\&quot;]\n        direction TB\n        User[\&quot;🌐 User/Laptop&lt;br/&gt;az login user token&lt;br/&gt;❌ BLOCKED (401)\&quot;] -.-&gt;|✗ not a managed identity| Foundry[\&quot;🔒 Azure AI Foundry&lt;br/&gt;public DNS, NSP-guarded\&quot;]\n        NspApp[\&quot;App Service (no VNet)&lt;br/&gt;foundry-demo-nsp-app&lt;br/&gt;System-assigned MI ✅\&quot;] --&gt;|managed identity&lt;br/&gt;from subscription| Foundry\n        NSP[\&quot;Network Security Perimeter&lt;br/&gt;Inbound rule: Subscriptions = this sub\&quot;] -.-&gt;|Enforced association| Foundry\n    end\n&quot;}" data-plain="graph LR
+    subgraph Enforced[&quot;🛡️ NSP ENFORCED (identity perimeter)&quot;]
+        direction TB
+        User[&quot;🌐 User/Laptop&lt;br/&gt;az login user token&lt;br/&gt;❌ BLOCKED (401)&quot;] -.-&gt;|✗ not a managed identity| Foundry[&quot;🔒 Azure AI Foundry&lt;br/&gt;public DNS, NSP-guarded&quot;]
+        NspApp[&quot;App Service (no VNet)&lt;br/&gt;foundry-demo-nsp-app&lt;br/&gt;System-assigned MI ✅&quot;] --&gt;|managed identity&lt;br/&gt;from subscription| Foundry
+        NSP[&quot;Network Security Perimeter&lt;br/&gt;Inbound rule: Subscriptions = this sub&quot;] -.-&gt;|Enforced association| Foundry
+    end
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code">graph LR
+    subgraph Enforced["🛡️ NSP ENFORCED (identity perimeter)"]
+        direction TB
+        User["🌐 User/Laptop&lt;br/&gt;az login user token&lt;br/&gt;❌ BLOCKED (401)"] -.-&gt;|✗ not a managed identity| Foundry["🔒 Azure AI Foundry&lt;br/&gt;public DNS, NSP-guarded"]
+        NspApp["App Service (no VNet)&lt;br/&gt;foundry-demo-nsp-app&lt;br/&gt;System-assigned MI ✅"] --&gt;|managed identity&lt;br/&gt;from subscription| Foundry
+        NSP["Network Security Perimeter&lt;br/&gt;Inbound rule: Subscriptions = this sub"] -.-&gt;|Enforced association| Foundry
+    end
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Demo Flow (Scenario 3)</h3><a id="user-content-demo-flow-scenario-3" class="anchor" aria-label="Permalink: Demo Flow (Scenario 3)" href="#demo-flow-scenario-3"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Step A (04)</strong> — Deploy the second App Service against the still-public Foundry. Both laptop and app work. <em>(baseline)</em></p>
+<p dir="auto"><strong>Step B (05)</strong> — Apply the Network Security Perimeter (Enforced). The app keeps working via its managed identity; the laptop is now blocked.</p>
+<p dir="auto"><strong>What the customer sees:</strong></p>
+<ul dir="auto">
+<li>Before: "This second app has <strong>no</strong> VNet integration, yet it reaches Foundry — and so does my laptop."</li>
+<li>After: "Same app, still works — because it authenticates with a <strong>managed identity</strong>. My laptop is now blocked even though the endpoint is still public. The perimeter gates by <strong>identity</strong>, not network."</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Deploy (Scenario 3)</h3><a id="user-content-deploy-scenario-3" class="anchor" aria-label="Permalink: Deploy (Scenario 3)" href="#deploy-scenario-3"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<blockquote>
+<p dir="auto"><strong>Prerequisite:</strong> Scenario 3 runs from a <strong>dedicated Scenario-3 public baseline</strong> — you must have already run <code>01-deploy-public-access -Scenario s3</code> (<code>--scenario s3</code> for bash), which creates a separate Foundry + App Service Plan and the <code>.deploy-suffix-s3</code>. You do <strong>not</strong> need Scenario 1 Phase 2 (<code>02-*</code>).</p>
+<p dir="auto"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> <strong>Do not mix scenarios on the same Foundry.</strong> Scenario 3 (<code>05-enforce-nsp</code>) is an <strong>alternative</strong> to Scenario 1 Phase 2 (<code>02-enable-private-access</code>). Applying both a private endpoint (<code>02</code>) and an NSP (<code>04</code>) to the same Foundry is not the intended demo path. To run Scenario 3 cleanly after Scenario 1 Phase 2, re-enable public access first (Step A does this automatically).</p>
+<p dir="auto">🧩 <strong>NSP is public preview and requires two subscription feature flags</strong> to be registered, or the perimeter provisions but the data plane does <strong>not</strong> enforce it (user tokens keep getting <code>200</code> instead of the <code>401</code> identity denial). <strong>Step B (<code>05-enforce-nsp</code>) registers these automatically</strong>, but you can pre-register them:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az feature registration create --namespace Microsoft.CognitiveServices --name OpenAI.NspPreview
+az feature registration create --namespace Microsoft.Network --name AllowNSPInPublicPreview"><pre>az feature registration create --namespace Microsoft.CognitiveServices --name OpenAI.NspPreview
+az feature registration create --namespace Microsoft.Network --name AllowNSPInPublicPreview</pre></div>
+<p dir="auto">Registration is usually quick; the script polls until both report <code>Registered</code> and then re-registers the <code>Microsoft.CognitiveServices</code> / <code>Microsoft.Network</code> providers. See <a href="https://learn.microsoft.com/azure/ai-services/openai/how-to/network-security-perimeter" rel="nofollow">Add an Azure OpenAI service to a network security perimeter</a>.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Step A: Deploy the second (NSP) App Service</h4><a id="user-content-step-a-deploy-the-second-nsp-app-service" class="anchor" aria-label="Permalink: Step A: Deploy the second (NSP) App Service" href="#step-a-deploy-the-second-nsp-app-service"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Linux/macOS
+scripts/04-deploy-nsp-app.sh"><pre><span class="pl-c"><span class="pl-c">#</span> Linux/macOS</span>
+scripts/04-deploy-nsp-app.sh</pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Windows PowerShell
+pwsh scripts/04-deploy-nsp-app.ps1"><pre><span class="pl-c"><span class="pl-c">#</span> Windows PowerShell</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">04</span><span class="pl-k">-</span><span class="pl-c1">deploy-nsp</span><span class="pl-k">-</span>app.ps1</pre></div>
+<p dir="auto"><strong>What this does</strong> (<code>infra/04-nsp-app-service.bicep</code>):</p>
+<ul dir="auto">
+<li>Ensures the Foundry <code>publicNetworkAccess = Enabled</code> (baseline)</li>
+<li>Deploys a new App Service <code>foundry-demo-nsp-app-&lt;suffix&gt;</code> on the <strong>existing</strong> App Service Plan — <strong>no VNet integration</strong></li>
+<li>System-assigned managed identity + <strong>Cognitive Services User</strong> role on the existing Foundry</li>
+<li>App settings include <code>Demo__Scenario = NSP</code> so the UI renders the NSP framing</li>
+<li>Builds and zip-deploys the same .NET 8 app</li>
+</ul>
+<p dir="auto"><strong>After Step A:</strong> visit <code>https://foundry-demo-nsp-app-&lt;suffix&gt;.azurewebsites.net</code> → badge shows 🛡️ <strong>NSP PERIMETER</strong>; chat works from both laptop and app (Foundry still public).</p>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Step B: Enforce the Network Security Perimeter</h4><a id="user-content-step-b-enforce-the-network-security-perimeter" class="anchor" aria-label="Permalink: Step B: Enforce the Network Security Perimeter" href="#step-b-enforce-the-network-security-perimeter"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Linux/macOS
+scripts/05-enforce-nsp.sh"><pre><span class="pl-c"><span class="pl-c">#</span> Linux/macOS</span>
+scripts/05-enforce-nsp.sh</pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Windows PowerShell
+pwsh scripts/05-enforce-nsp.ps1"><pre><span class="pl-c"><span class="pl-c">#</span> Windows PowerShell</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">05</span><span class="pl-k">-</span>enforce<span class="pl-k">-</span>nsp.ps1</pre></div>
+<p dir="auto"><strong>What this does</strong> (<code>infra/05-nsp-enforce.bicep</code>):</p>
+<ul dir="auto">
+<li>Creates <code>foundry-demo-nsp-&lt;suffix&gt;</code> (Network Security Perimeter) + profile</li>
+<li>Adds an <strong>inbound access rule</strong> of type <strong>Subscriptions</strong> = the current subscription (any managed identity from the sub)</li>
+<li>Associates the <strong>existing Foundry</strong> with the perimeter in <strong><code>Enforced</code></strong> mode</li>
+</ul>
+<p dir="auto"><strong>After Step B:</strong></p>
+<ul dir="auto">
+<li>✅ Chat works from the App Service (managed identity allowed by the perimeter)</li>
+<li>❌ Chat <strong>fails</strong> from the laptop (user token is not a managed identity → 401, NSP denial)</li>
+<li>The endpoint DNS is still public — the block is at the identity layer</li>
+</ul>
+<blockquote>
+<p dir="auto"><strong>Note:</strong> data-plane enforcement can take a few minutes to propagate after Step B. If the laptop deny test still returns <code>200</code>, wait ~3 minutes and retry.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Expected Behavior (Scenario 3)</h3><a id="user-content-expected-behavior-scenario-3" class="anchor" aria-label="Permalink: Expected Behavior (Scenario 3)" href="#expected-behavior-scenario-3"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Actor</th>
+<th>Step A (public, no NSP)</th>
+<th>Step B (NSP Enforced)</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>App Service</strong> (system MI) — Chat</td>
+<td>✅ Yes</td>
+<td>✅ Yes</td>
+<td>Managed identity from the subscription is allowed by the inbound rule</td>
+</tr>
+<tr>
+<td><strong>Laptop</strong> (user <code>az login</code>) — Chat</td>
+<td>✅ Yes</td>
+<td>❌ No (401)</td>
+<td>User token is not a managed identity → denied by the perimeter</td>
+</tr>
+<tr>
+<td><strong>Endpoint DNS</strong></td>
+<td>Public</td>
+<td>Public (unchanged)</td>
+<td>NSP gates by identity, not by network/DNS</td>
+</tr>
+<tr>
+<td><strong>VNet Integration</strong></td>
+<td>Not required</td>
+<td>Not required</td>
+<td>The whole point of Scenario 3</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Caveats (Scenario 3)</h3><a id="user-content-caveats-scenario-3" class="anchor" aria-label="Permalink: Caveats (Scenario 3)" href="#caveats-scenario-3"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><strong>Region availability / RP registration:</strong> NSP is not available in every region and may require the <code>Microsoft.Network</code> NSP feature to be registered on the subscription. <code>centralus</code> is expected to work.</li>
+<li><strong>Subscription-wide rule:</strong> the inbound rule allows <em>any</em> managed identity in the subscription — including Scenario 1's App Service MI. That is acceptable for this demo; the teaching point is identity-gating vs. the laptop's user token. Tighten with a narrower rule (e.g. specific identities/PaaS resources) for production.</li>
+<li><strong>Enforced mode:</strong> applying <code>Enforced</code> immediately blocks non-allowed callers. Use <code>Learning</code> mode first if you want to observe traffic before enforcing.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Validate NSP enforcement with diagnostic logs (Scenario 3)</h3><a id="user-content-validate-nsp-enforcement-with-diagnostic-logs-scenario-3" class="anchor" aria-label="Permalink: Validate NSP enforcement with diagnostic logs (Scenario 3)" href="#validate-nsp-enforcement-with-diagnostic-logs-scenario-3"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<blockquote>
+<p dir="auto"><strong>🔍 Validate &amp; monitor:</strong> run <code>pwsh scripts/98-validate.ps1 -Scenario 3</code> (or <code>bash scripts/98-validate.sh -s 3</code>) to assert the perimeter, association, access rule, access mode, and the <code>nsp-access-logs</code> diagnostic setting in one shot. The KQL walkthrough below is the monitoring proof; <a href="docs/network-validation.md#scenario-3--network-security-perimeter--managed-identity"><code>docs/network-validation.md</code></a> has the full config-assert table and troubleshooting.</p>
+</blockquote>
+<p dir="auto">The perimeter's decisions are only trustworthy if you can <em>see</em> them. Step B (<code>infra/05-nsp-enforce.bicep</code>) now provisions:</p>
+<ul dir="auto">
+<li>a <strong>Log Analytics workspace</strong> — <code>foundry-demo-law-&lt;suffix&gt;</code></li>
+<li>a <strong>diagnostic setting</strong> on the NSP (<code>nsp-access-logs</code>) with <strong>all 13 NSP log categories enabled explicitly</strong>, so every access evaluation lands in the resource-specific <strong><code>NSPAccessLogs</code></strong> table.</li>
+</ul>
+<p dir="auto">Every inbound/outbound evaluation is logged as <code>ResultAction</code> = <strong><code>Approved</code></strong> or <strong><code>Denied</code></strong> — that is your proof the perimeter is enforcing identity, not just present.</p>
+<blockquote>
+<p dir="auto"><strong><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> Critical gotcha — do NOT use <code>allLogs</code>:</strong> Network Security Perimeter does <strong>not</strong> support the <code>allLogs</code> category group. A diagnostic setting created with <code>categoryGroup: 'allLogs'</code> is <em>accepted by ARM without error but collects nothing</em>, leaving the workspace permanently empty. You must enable each NSP category explicitly (the bicep does this via the <code>nspLogCategories</code> array). The two that matter for this demo are <code>NspPublicInboundResourceRulesAllowed</code> (the app's managed identity → <code>Approved</code>) and <code>NspPublicInboundResourceRulesDenied</code> (the laptop token → <code>Denied</code>).</p>
+<p dir="auto"><strong>Note on <code>Dedicated</code>:</strong> <code>logAnalyticsDestinationType: 'Dedicated'</code> does <strong>not</strong> persist on NSP diagnostic settings (a fresh GET always reads <code>null</code>). This is benign — NSP access logs are resource-specific and land in <code>NSPAccessLogs</code> regardless — so the bicep intentionally omits it.</p>
+</blockquote>
+<p dir="auto"><strong>Step-by-step</strong></p>
+<ol dir="auto">
+<li>
+<p dir="auto"><strong>Deploy Step B</strong> (creates the workspace + diagnostic setting):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/05-enforce-nsp.sh        # or scripts\05-enforce-nsp.ps1"><pre>./scripts/05-enforce-nsp.sh        <span class="pl-c"><span class="pl-c">#</span> or scripts\05-enforce-nsp.ps1</span></pre></div>
+</li>
+<li>
+<p dir="auto"><strong>Generate ALLOWED traffic</strong> — open the Scenario 3 app (<code>foundry-demo-nsp-app-&lt;suffix&gt;</code>) and run a <strong>Chat Test</strong>. The App Service managed identity is permitted by the inbound rule → expect a successful reply. Each call is logged as <code>Approved</code>.</p>
+</li>
+<li>
+<p dir="auto"><strong>Generate DENIED traffic</strong> — from your laptop, call the Foundry data plane with your <em>user</em> token (not a managed identity).</p>
+<blockquote>
+<p dir="auto"><strong>Prerequisite:</strong> your user needs the <strong><code>Cognitive Services OpenAI User</code></strong> data-plane role on the Foundry, otherwise the data plane rejects you at the <em>RBAC</em> layer first (<code>401 — "...lacks the required data action..."</code>) and you never reach the perimeter check. <code>scripts/04-deploy-nsp-app</code> grants this to the interactive deployer automatically; data-plane RBAC can take a few minutes to take effect.</p>
+</blockquote>
+<p dir="auto">Use a real chat-completions POST with a current api-version — an older api-version can return a misleading <code>404</code> that masks the perimeter denial:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="ENDPOINT=&quot;https://foundry-demo-ai-&lt;suffix&gt;.cognitiveservices.azure.com&quot;   # your Foundry endpoint
+TOKEN=$(az account get-access-token --resource https://cognitiveservices.azure.com --query accessToken -o tsv)
+curl -s -w &quot;\n%{http_code}\n&quot; -X POST \
+  -H &quot;Authorization: Bearer $TOKEN&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;hi&quot;}],&quot;max_completion_tokens&quot;:5}' \
+  &quot;$ENDPOINT/openai/deployments/gpt-5-mini/chat/completions?api-version=2024-12-01-preview&quot;
+# Expect: 401 — body {&quot;error&quot;:{&quot;code&quot;:&quot;PermissionDenied&quot;,
+#                      &quot;message&quot;:&quot;Principal does not have access to API/Operation.&quot;}}
+# This IS the NSP identity-perimeter denial: RBAC passed (you hold the role),
+# but the user token is not a managed identity, so the perimeter blocks it.
+# (Contrast: BEFORE Step B, the same call returns 200 — that's the before/after proof.)"><pre>ENDPOINT=<span class="pl-s"><span class="pl-pds">"</span>https://foundry-demo-ai-&lt;suffix&gt;.cognitiveservices.azure.com<span class="pl-pds">"</span></span>   <span class="pl-c"><span class="pl-c">#</span> your Foundry endpoint</span>
+TOKEN=<span class="pl-s"><span class="pl-pds">$(</span>az account get-access-token --resource https://cognitiveservices.azure.com --query accessToken -o tsv<span class="pl-pds">)</span></span>
+curl -s -w <span class="pl-s"><span class="pl-pds">"</span>\n%{http_code}\n<span class="pl-pds">"</span></span> -X POST \
+  -H <span class="pl-s"><span class="pl-pds">"</span>Authorization: Bearer <span class="pl-smi">$TOKEN</span><span class="pl-pds">"</span></span> \
+  -H <span class="pl-s"><span class="pl-pds">"</span>Content-Type: application/json<span class="pl-pds">"</span></span> \
+  -d <span class="pl-s"><span class="pl-pds">'</span>{"messages":[{"role":"user","content":"hi"}],"max_completion_tokens":5}<span class="pl-pds">'</span></span> \
+  <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$ENDPOINT</span>/openai/deployments/gpt-5-mini/chat/completions?api-version=2024-12-01-preview<span class="pl-pds">"</span></span>
+<span class="pl-c"><span class="pl-c">#</span> Expect: 401 — body {"error":{"code":"PermissionDenied",</span>
+<span class="pl-c"><span class="pl-c">#</span>                      "message":"Principal does not have access to API/Operation."}}</span>
+<span class="pl-c"><span class="pl-c">#</span> This IS the NSP identity-perimeter denial: RBAC passed (you hold the role),</span>
+<span class="pl-c"><span class="pl-c">#</span> but the user token is not a managed identity, so the perimeter blocks it.</span>
+<span class="pl-c"><span class="pl-c">#</span> (Contrast: BEFORE Step B, the same call returns 200 — that's the before/after proof.)</span></pre></div>
+</li>
+<li>
+<p dir="auto"><strong>Wait for ingestion</strong> — NSP access logs are <strong>sampled every 30 minutes</strong> and then take <strong>up to ~15 minutes</strong> to propagate, so allow a solid <strong>~30–45 minutes</strong> after generating traffic before expecting rows. An empty result before then is normal, not a failure.</p>
+</li>
+<li>
+<p dir="auto"><strong>Query the proof</strong> — in the Azure Portal open the workspace → <strong>Logs</strong>, or run it from the CLI:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="WORKSPACE_ID=$(az monitor log-analytics workspace show \
+  -g rg-foundry-s3-nsp-&lt;suffix&gt; -n foundry-demo-law-&lt;suffix&gt; \
+  --query customerId -o tsv)
+
+az monitor log-analytics query -w &quot;$WORKSPACE_ID&quot; --analytics-query '
+  NSPAccessLogs
+  | where TimeGenerated &gt; ago(1h)
+  | where ServiceFqdn has &quot;foundry-demo-ai&quot;
+  | project TimeGenerated, ResultAction, ResultDirection, TrafficType, MatchedRule, SourceIpAddress, ResultDescription
+  | order by TimeGenerated desc' -o table"><pre>WORKSPACE_ID=<span class="pl-s"><span class="pl-pds">$(</span>az monitor log-analytics workspace show \</span>
+<span class="pl-s">  -g rg-foundry-s3-nsp-<span class="pl-k">&lt;</span>suffix<span class="pl-k">&gt;</span> -n foundry-demo-law-<span class="pl-k">&lt;</span>suffix<span class="pl-k">&gt;</span> \</span>
+<span class="pl-s">  --query customerId -o tsv<span class="pl-pds">)</span></span>
+
+az monitor log-analytics query -w <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$WORKSPACE_ID</span><span class="pl-pds">"</span></span> --analytics-query <span class="pl-s"><span class="pl-pds">'</span></span>
+<span class="pl-s">  NSPAccessLogs</span>
+<span class="pl-s">  | where TimeGenerated &gt; ago(1h)</span>
+<span class="pl-s">  | where ServiceFqdn has "foundry-demo-ai"</span>
+<span class="pl-s">  | project TimeGenerated, ResultAction, ResultDirection, TrafficType, MatchedRule, SourceIpAddress, ResultDescription</span>
+<span class="pl-s">  | order by TimeGenerated desc<span class="pl-pds">'</span></span> -o table</pre></div>
+<p dir="auto">Expected results:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Caller</th>
+<th><code>ResultAction</code></th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>App Service (managed identity)</td>
+<td><strong><code>Approved</code></strong></td>
+<td>Allowed by the subscription inbound rule</td>
+</tr>
+<tr>
+<td>Laptop (<code>az login</code> user token)</td>
+<td><strong><code>Denied</code></strong></td>
+<td>Not a managed identity → blocked by the perimeter</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+</li>
+</ol>
+<p dir="auto"><strong>Caveats for logging</strong></p>
+<ul dir="auto">
+<li><strong>Ingestion latency:</strong> NSP access logs are <strong>sampled every 30 minutes</strong>, then take up to ~15 min to propagate — so rows can take <strong>~30–45 minutes</strong> to appear. An empty result immediately after traffic is normal.</li>
+<li><strong><code>allLogs</code> collects nothing:</strong> NSP does not support the <code>allLogs</code> category group; the diagnostic setting must enable each NSP category explicitly (the bicep does). A workspace that stays <em>completely</em> empty (no <code>NSPAccessLogs</code> table ever) is the classic symptom of an <code>allLogs</code>-based setting.</li>
+<li><strong>Table creation:</strong> <code>NSPAccessLogs</code> is created on first ingestion; if the table "doesn't exist," you either have no logged traffic yet, are still inside the ~30–45 min window, or the setting was created with <code>allLogs</code>.</li>
+<li><strong>Workspace placement:</strong> for this demo the workspace lives <em>outside</em> the perimeter (simple and fully functional). For production you may add the workspace to the same NSP so the telemetry path is protected too.</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Scenario Comparison</h2><a id="user-content-scenario-comparison" class="anchor" aria-label="Permalink: Scenario Comparison" href="#scenario-comparison"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Scenario 1 — Private Endpoint</th>
+<th>Scenario 2 — Private Agent (VNet Injection)</th>
+<th>Scenario 3 — Network Security Perimeter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>What's secured</strong></td>
+<td>Model endpoint</td>
+<td><strong>Whole agent runtime + 3 data stores</strong></td>
+<td>Model endpoint</td>
+</tr>
+<tr>
+<td><strong>Isolation layer</strong></td>
+<td>Network (VNet + private IP)</td>
+<td>Network (VNet injection + private endpoints)</td>
+<td>Identity (managed identity)</td>
+</tr>
+<tr>
+<td><strong>App Service VNet integration</strong></td>
+<td><strong>Required</strong></td>
+<td><strong>Required</strong></td>
+<td><strong>Not required</strong></td>
+</tr>
+<tr>
+<td><strong>Foundry public endpoint</strong></td>
+<td>Disabled</td>
+<td>Disabled</td>
+<td>Stays public in DNS (NSP-guarded)</td>
+</tr>
+<tr>
+<td><strong>What blocks the laptop</strong></td>
+<td>Cannot route to the private IP</td>
+<td>Cannot route to the private IP</td>
+<td>Not a managed identity (401)</td>
+</tr>
+<tr>
+<td><strong>Extra infra</strong></td>
+<td>VNet, subnets, private endpoint, private DNS zone</td>
+<td>VNet (3 subnets) + Storage/Cosmos/Search (private) + capability host + 6 DNS zones</td>
+<td>Network Security Perimeter + profile + rule</td>
+</tr>
+<tr>
+<td><strong>Private data</strong></td>
+<td>—</td>
+<td><strong>Storage (manuals) + Cosmos (threads) + AI Search (vectors)</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>App Service</strong></td>
+<td><code>foundry-demo-app-&lt;suffix&gt;</code></td>
+<td><code>&lt;agent-app&gt;</code> (generated)</td>
+<td><code>foundry-demo-nsp-app-&lt;suffix&gt;</code></td>
+</tr>
+<tr>
+<td><strong>Deploy scripts</strong></td>
+<td><code>01-*</code>, <code>02-*</code></td>
+<td><code>03-*</code> (self-contained)</td>
+<td><code>04-*</code>, <code>05-*</code> (needs <code>01-*</code> baseline)</td>
+</tr>
+<tr>
+<td><strong>Region</strong></td>
+<td><code>centralus</code></td>
+<td><code>westus3</code> (agent network injection)</td>
+<td><code>centralus</code></td>
+</tr>
+<tr>
+<td><strong>Cost floor</strong></td>
+<td>~$55/mo (B1 plan)</td>
+<td><strong>~$75/mo (AI Search Basic)</strong> — deploy on demand</td>
+<td>~$55/mo (B1 plan)</td>
+</tr>
+<tr>
+<td><strong>Badge in UI</strong></td>
+<td>🔴 PUBLIC → 🟢 PRIVATE</td>
+<td>🤖 PRIVATE AGENT (grounded citation is the proof)</td>
+<td>🛡️ NSP PERIMETER (Chat Test is the proof)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">All three scenarios authenticate with <strong>Managed Identity</strong> and require <strong>no API keys</strong>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Validation &amp; Monitoring (Network Engineers)</h2><a id="user-content-validation--monitoring-network-engineers" class="anchor" aria-label="Permalink: Validation &amp; Monitoring (Network Engineers)" href="#validation--monitoring-network-engineers"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Everything above describes the <em>intended</em> network posture. This section is how a <strong>network engineer proves it</strong> — one runnable command plus a field guide that maps each scenario's config, traffic flow, monitoring surface, and troubleshooting.</p>
+<p dir="auto">📄 <strong>Full field guide:</strong> <a href="docs/network-validation.md"><code>docs/network-validation.md</code></a> — per-scenario <em>config-to-assert</em> tables (Check / Command / Expected), numbered traffic-flow hops, the monitoring stack (Log Analytics, <code>NSPAccessLogs</code>, App Insights, PE connection state, DNS-from-Kudu), a cross-scenario verification matrix, and symptom → cause → fix troubleshooting.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">The 60-second check</h3><a id="user-content-the-60-second-check" class="anchor" aria-label="Permalink: The 60-second check" href="#the-60-second-check"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Run the read-only validator — it asserts the intended posture for every deployed scenario and prints a green/red table. It makes <strong>no changes</strong> and is safe against a live lab.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Bash (Linux / macOS / Cloud Shell / WSL)
+az login
+bash scripts/98-validate.sh              # every deployed scenario
+bash scripts/98-validate.sh -s 2         # only Scenario 2"><pre><span class="pl-c"><span class="pl-c">#</span> Bash (Linux / macOS / Cloud Shell / WSL)</span>
+az login
+bash scripts/98-validate.sh              <span class="pl-c"><span class="pl-c">#</span> every deployed scenario</span>
+bash scripts/98-validate.sh -s 2         <span class="pl-c"><span class="pl-c">#</span> only Scenario 2</span></pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# PowerShell (Windows / pwsh)
+az login
+pwsh scripts/98-validate.ps1             # every deployed scenario
+pwsh scripts/98-validate.ps1 -Scenario 2 # only Scenario 2"><pre><span class="pl-c"><span class="pl-c">#</span> PowerShell (Windows / pwsh)</span>
+az login
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">98</span><span class="pl-k">-</span>validate.ps1             <span class="pl-c"><span class="pl-c">#</span> every deployed scenario</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">98</span><span class="pl-k">-</span>validate.ps1 <span class="pl-k">-</span>Scenario <span class="pl-c1">2</span> <span class="pl-c"><span class="pl-c">#</span> only Scenario 2</span></pre></div>
+<p dir="auto">A scenario whose suffix file / resource group is absent is reported <strong>SKIP</strong> (not a failure). The exit code is non-zero only if a <strong>critical</strong> check FAILs — wire it into CI to catch drift (e.g. someone flips public access back on).</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Scn  Check                                  Status Detail
+------------------------------------------------------------------------------------------
+S2   Storage publicNetworkAccess            PASS   Disabled
+S2   Cosmos DB publicNetworkAccess          PASS   Disabled
+S2   AI Search publicNetworkAccess          PASS   disabled
+S2   Foundry publicNetworkAccess            PASS   Disabled
+S2   Private endpoints approved             PASS   5 endpoint(s) Approved
+S2   Six private DNS zones present          PASS   6/6 core zones
+S2   DNS zones VNet-linked                  PASS   linked to agent-vnet-&lt;id&gt;
+S2   agent-subnet delegation                PASS   Microsoft.App/environments
+S2   app-subnet delegation                  PASS   Microsoft.Web/serverFarms
+S2   Test WebApp VNet-integrated            PASS   app-subnet
+
+Summary: 10 PASS, 0 FAIL, 0 WARN, 2 SKIP"><pre class="notranslate"><code>Scn  Check                                  Status Detail
+------------------------------------------------------------------------------------------
+S2   Storage publicNetworkAccess            PASS   Disabled
+S2   Cosmos DB publicNetworkAccess          PASS   Disabled
+S2   AI Search publicNetworkAccess          PASS   disabled
+S2   Foundry publicNetworkAccess            PASS   Disabled
+S2   Private endpoints approved             PASS   5 endpoint(s) Approved
+S2   Six private DNS zones present          PASS   6/6 core zones
+S2   DNS zones VNet-linked                  PASS   linked to agent-vnet-&lt;id&gt;
+S2   agent-subnet delegation                PASS   Microsoft.App/environments
+S2   app-subnet delegation                  PASS   Microsoft.Web/serverFarms
+S2   Test WebApp VNet-integrated            PASS   app-subnet
+
+Summary: 10 PASS, 0 FAIL, 0 WARN, 2 SKIP
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">What each scenario asserts (at a glance)</h3><a id="user-content-what-each-scenario-asserts-at-a-glance" class="anchor" aria-label="Permalink: What each scenario asserts (at a glance)" href="#what-each-scenario-asserts-at-a-glance"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Critical asserts</th>
+<th>Monitoring surface</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1 — Private Endpoint</strong></td>
+<td>Foundry <code>publicNetworkAccess=Disabled</code>; PE Approved; <code>privatelink.openai</code>/<code>cognitiveservices</code> DNS zones VNet-linked → 10.x A-record; App Service VNet-integrated + <code>vnetRouteAllEnabled</code>; <code>/api/diagnostics</code> → <code>isPrivate:true</code></td>
+<td>Private DNS resolution, PE connection state, App Insights / diagnostics endpoint</td>
+</tr>
+<tr>
+<td><strong>2 — Private Agent</strong></td>
+<td>Storage + Cosmos + AI Search + Foundry all <code>publicNetworkAccess=Disabled</code>; PEs Approved; <strong>6</strong> private DNS zones VNet-linked; <code>agent-subnet</code>→<code>Microsoft.App/environments</code>, <code>app-subnet</code>→<code>Microsoft.Web/serverFarms</code>; WebApp VNet-integrated; grounded answer with a <strong>citation</strong> = data-plane reachable only inside the VNet</td>
+<td>App Insights, PE connection state, DNS-from-Kudu, AI Search / Cosmos / Storage metrics</td>
+</tr>
+<tr>
+<td><strong>3 — Network Security Perimeter</strong></td>
+<td>Foundry <code>publicNetworkAccess=Disabled</code> + NSP-associated; NSP profile + access rule present; access mode (Learning vs <strong>Enforced</strong>); NSP app has <strong>no</strong> VNet integration; <code>nsp-access-logs</code> diag setting → <code>foundry-demo-law-&lt;suffix&gt;</code></td>
+<td><strong><code>NSPAccessLogs</code></strong> table (Approved vs Denied <code>ResultAction</code>), Log Analytics KQL</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">See the <a href="docs/network-validation.md">field guide</a> for the exact <code>az</code> command behind every assert, the traffic-flow hop maps, and troubleshooting. Scenario 1 also has a deep-dive evidence log in <a href="docs/network-evidence.md"><code>docs/network-evidence.md</code></a>; Scenario 3's <code>NSPAccessLogs</code> KQL walkthrough is in <a href="#validate-nsp-enforcement-with-diagnostic-logs-scenario-3">Validate NSP enforcement with diagnostic logs</a>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">App Configuration</h2><a id="user-content-app-configuration" class="anchor" aria-label="Permalink: App Configuration" href="#app-configuration"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Environment Variables</h3><a id="user-content-environment-variables" class="anchor" aria-label="Permalink: Environment Variables" href="#environment-variables"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The App Service is configured with these variables (no API key required):</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="AzureOpenAI__Endpoint = https://foundry-demo-ai-&lt;suffix&gt;.cognitiveservices.azure.com/
+AzureOpenAI__DeploymentName = gpt-5-mini
+Demo__Scenario = PrivateEndpoint   # Scenario 1 default; NSP app sets &quot;NSP&quot;; agent app sets &quot;Agent&quot;"><pre class="notranslate"><code>AzureOpenAI__Endpoint = https://foundry-demo-ai-&lt;suffix&gt;.cognitiveservices.azure.com/
+AzureOpenAI__DeploymentName = gpt-5-mini
+Demo__Scenario = PrivateEndpoint   # Scenario 1 default; NSP app sets "NSP"; agent app sets "Agent"
+</code></pre></div>
+<blockquote>
+<p dir="auto"><strong><code>Demo__Scenario</code></strong> drives the UI framing only. <code>PrivateEndpoint</code> (default) → 🔴 PUBLIC / 🟢 PRIVATE badge from RFC1918 IP detection. <code>NSP</code> → 🛡️ NSP PERIMETER framing where the Chat Test is the allow/deny proof. <code>Agent</code> → 🤖 PRIVATE AGENT framing with a Seed panel + app-side-RAG grounded citations (Scenario 3). The <code>/api/ask</code> auth logic (Managed Identity via <code>DefaultAzureCredential</code>) is identical for all three.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Authentication Flow</h3><a id="user-content-authentication-flow" class="anchor" aria-label="Permalink: Authentication Flow" href="#authentication-flow"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>No API keys. Uses Managed Identity:</strong></p>
+<div class="highlight highlight-source-cs notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="// In Program.cs
+var credential = new DefaultAzureCredential();
+var client = new AzureOpenAIClient(new Uri(endpoint), credential);"><pre><span class="pl-c">// In Program.cs</span>
+<span class="pl-k">var</span> <span class="pl-s1">credential</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-smi">DefaultAzureCredential</span><span class="pl-kos">(</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+<span class="pl-k">var</span> <span class="pl-s1">client</span> <span class="pl-c1">=</span> <span class="pl-k">new</span> <span class="pl-smi">AzureOpenAIClient</span><span class="pl-kos">(</span><span class="pl-k">new</span> <span class="pl-smi">Uri</span><span class="pl-kos">(</span><span class="pl-s1">endpoint</span><span class="pl-kos">)</span><span class="pl-kos">,</span> <span class="pl-s1">credential</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<p dir="auto">The App Service's system-assigned managed identity is granted <strong>Cognitive Services User</strong> role on foundry-demo-ai.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">API Endpoints</h2><a id="user-content-api-endpoints" class="anchor" aria-label="Permalink: API Endpoints" href="#api-endpoints"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto"><code>GET /</code> — HTML UI</h3><a id="user-content-get---html-ui" class="anchor" aria-label="Permalink: GET / — HTML UI" href="#get---html-ui"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Returns the embedded dark-theme dashboard.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto"><code>GET /api/diagnostics</code> — Network Diagnostics</h3><a id="user-content-get-apidiagnostics--network-diagnostics" class="anchor" aria-label="Permalink: GET /api/diagnostics — Network Diagnostics" href="#get-apidiagnostics--network-diagnostics"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Checks network connectivity and returns JSON:</p>
+<div class="highlight highlight-source-json notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="{
+  &quot;scenario&quot;: &quot;PrivateEndpoint&quot;,
+  &quot;hostname&quot;: &quot;foundry-demo-ai.cognitiveservices.azure.com&quot;,
+  &quot;resolvedIPs&quot;: [&quot;10.0.1.10&quot;],
+  &quot;isPrivate&quot;: true,
+  &quot;websitePrivateIP&quot;: &quot;10.0.2.5&quot;,
+  &quot;vnetIntegrated&quot;: true,
+  &quot;timestamp&quot;: &quot;2025-05-05T16:37:25Z&quot;
+}"><pre>{
+  <span class="pl-ent">"scenario"</span>: <span class="pl-s"><span class="pl-pds">"</span>PrivateEndpoint<span class="pl-pds">"</span></span>,
+  <span class="pl-ent">"hostname"</span>: <span class="pl-s"><span class="pl-pds">"</span>foundry-demo-ai.cognitiveservices.azure.com<span class="pl-pds">"</span></span>,
+  <span class="pl-ent">"resolvedIPs"</span>: [<span class="pl-s"><span class="pl-pds">"</span>10.0.1.10<span class="pl-pds">"</span></span>],
+  <span class="pl-ent">"isPrivate"</span>: <span class="pl-c1">true</span>,
+  <span class="pl-ent">"websitePrivateIP"</span>: <span class="pl-s"><span class="pl-pds">"</span>10.0.2.5<span class="pl-pds">"</span></span>,
+  <span class="pl-ent">"vnetIntegrated"</span>: <span class="pl-c1">true</span>,
+  <span class="pl-ent">"timestamp"</span>: <span class="pl-s"><span class="pl-pds">"</span>2025-05-05T16:37:25Z<span class="pl-pds">"</span></span>
+}</pre></div>
+<ul dir="auto">
+<li><strong><code>scenario</code></strong>: <code>PrivateEndpoint</code> (default) or <code>NSP</code>, from the <code>Demo__Scenario</code> app setting</li>
+<li><strong><code>isPrivate</code></strong>: <code>true</code> if all resolved IPs are RFC1918 (10.x, 172.16–31.x, 192.168.x.x)</li>
+<li><strong><code>vnetIntegrated</code></strong>: <code>true</code> if <code>WEBSITE_PRIVATE_IP</code> environment variable is set (indicates VNet Integration)</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto"><code>GET /api/ask?prompt=hello</code> — Chat API</h3><a id="user-content-get-apiaskprompthello--chat-api" class="anchor" aria-label="Permalink: GET /api/ask?prompt=hello — Chat API" href="#get-apiaskprompthello--chat-api"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Sends prompt to gpt-5-mini and returns JSON:</p>
+<div class="highlight highlight-source-json notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="{
+  &quot;prompt&quot;: &quot;hello&quot;,
+  &quot;response&quot;: &quot;Hello! How can I help you today?&quot;,
+  &quot;latencyMs&quot;: 456,
+  &quot;model&quot;: &quot;gpt-5-mini&quot;,
+  &quot;timestamp&quot;: &quot;2025-05-05T16:37:25Z&quot;
+}"><pre>{
+  <span class="pl-ent">"prompt"</span>: <span class="pl-s"><span class="pl-pds">"</span>hello<span class="pl-pds">"</span></span>,
+  <span class="pl-ent">"response"</span>: <span class="pl-s"><span class="pl-pds">"</span>Hello! How can I help you today?<span class="pl-pds">"</span></span>,
+  <span class="pl-ent">"latencyMs"</span>: <span class="pl-c1">456</span>,
+  <span class="pl-ent">"model"</span>: <span class="pl-s"><span class="pl-pds">"</span>gpt-5-mini<span class="pl-pds">"</span></span>,
+  <span class="pl-ent">"timestamp"</span>: <span class="pl-s"><span class="pl-pds">"</span>2025-05-05T16:37:25Z<span class="pl-pds">"</span></span>
+}</pre></div>
+<p dir="auto">On error (network, auth, model):</p>
+<div class="highlight highlight-source-json notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="{
+  &quot;error&quot;: &quot;connection refused&quot;,
+  &quot;prompt&quot;: &quot;hello&quot;
+}"><pre>{
+  <span class="pl-ent">"error"</span>: <span class="pl-s"><span class="pl-pds">"</span>connection refused<span class="pl-pds">"</span></span>,
+  <span class="pl-ent">"prompt"</span>: <span class="pl-s"><span class="pl-pds">"</span>hello<span class="pl-pds">"</span></span>
+}</pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Security Notes</h2><a id="user-content-security-notes" class="anchor" aria-label="Permalink: Security Notes" href="#security-notes"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Managed Identity (Zero API Keys)</h3><a id="user-content-managed-identity-zero-api-keys" class="anchor" aria-label="Permalink: Managed Identity (Zero API Keys)" href="#managed-identity-zero-api-keys"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>App Service uses <strong>system-assigned managed identity</strong></li>
+<li>No API keys stored anywhere (not in config, not in Key Vault needed for this demo)</li>
+<li>If foundry-demo-ai is demoted to Azure OpenAI Service, key rotation would be required (use Key Vault)</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Private Endpoint Benefits</h3><a id="user-content-private-endpoint-benefits" class="anchor" aria-label="Permalink: Private Endpoint Benefits" href="#private-endpoint-benefits"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><strong>Network Isolation:</strong> Foundry endpoint is unreachable from the internet</li>
+<li><strong>Private DNS:</strong> Custom domain resolves to private IP inside VNet only</li>
+<li><strong>Compliance:</strong> Network traffic never traverses the public internet</li>
+<li><strong>Auditability:</strong> Private endpoint connections appear in Azure logs</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Disabling Public Access</h3><a id="user-content-disabling-public-access" class="anchor" aria-label="Permalink: Disabling Public Access" href="#disabling-public-access"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Scenario 1 Phase 2 sets <code>public_network_access = false</code> on foundry-demo-ai</li>
+<li>Breaks all public DNS resolution and IP-based access</li>
+<li>Only way to reach the service is via the private endpoint in the VNet</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Network Security Perimeter (Scenario 3)</h3><a id="user-content-network-security-perimeter-scenario-3" class="anchor" aria-label="Permalink: Network Security Perimeter (Scenario 3)" href="#network-security-perimeter-scenario-3"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><strong>Identity-based boundary:</strong> an NSP inbound <em>Subscriptions</em> rule permits only managed identities from the subscription — user tokens (e.g. a laptop <code>az login</code>) are denied</li>
+<li><strong>No VNet required:</strong> the App Service reaches Foundry over the public endpoint but is authorized by its managed identity</li>
+<li><strong>Endpoint stays public in DNS:</strong> the block happens at the identity/authorization layer, not the network layer</li>
+<li><strong>Enforced vs. Learning:</strong> <code>Enforced</code> blocks immediately; use <code>Learning</code> mode to observe traffic before enforcing</li>
+<li><strong>Scope the rule for production:</strong> the subscription-wide rule allows any MI in the sub — narrow it to specific identities/resources for real workloads</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Project Structure</h2><a id="user-content-project-structure" class="anchor" aria-label="Permalink: Project Structure" href="#project-structure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="ms-foundry-secure-access/
+├── README.md                          # This file
+├── infra/
+│   ├── 01-public-access.bicep         # Scenario 1 Phase 1: VNet, AI Services, App Service, RBAC
+│   ├── 02-private-access.bicep        # Scenario 1 Phase 2: Private Endpoint, DNS Zone
+│   ├── 03-private-agent/              # Scenario 2: Standard Agent Setup + VNet injection
+│   │   ├── main.bicep                 #   Orchestrator (VNet, data stores, Foundry, caphost, WebApp)
+│   │   ├── main.json                  #   Compiled ARM template
+│   │   └── modules-network-secured/   #   VNet, private endpoints, data stores, test-webapp.bicep
+│   ├── 04-nsp-app-service.bicep       # Scenario 3 Step A: 2nd App Service (no VNet) + RBAC
+│   └── 05-nsp-enforce.bicep           # Scenario 3 Step B: Network Security Perimeter (Enforced)
+├── src/
+│   ├── Program.cs                     # .NET 8 minimal API + embedded HTML (scenario-aware)
+│   ├── AgentSupport.cs                # Scenario 2: agent seed/ask (Azure.AI.Agents.Persistent)
+│   ├── Manuals.cs                     # Scenario 2: embedded sample appliance manuals
+│   ├── appsettings.json               # Endpoint + DeploymentName config
+│   └── *.csproj                       # Project file
+├── docs/
+│   ├── demo-walkthrough.md            # Step-by-step portal walkthrough
+│   ├── network-evidence.md            # Scenario 1 network diagnostics &amp; evidence
+│   ├── network-validation.md          # Network-engineer field guide: validate + monitor all 3 scenarios
+│   └── diagrams/                      # Architecture diagrams
+├── scripts/
+│   ├── 01-deploy-public-access.sh     # Scenario 1 Phase 1: Bash wrapper
+│   ├── 01-deploy-public-access.ps1    # Scenario 1 Phase 1: PowerShell wrapper
+│   ├── 02-enable-private-access.sh    # Scenario 1 Phase 2: Bash wrapper
+│   ├── 02-enable-private-access.ps1   # Scenario 1 Phase 2: PowerShell wrapper
+│   ├── 03-deploy-private-agent.sh     # Scenario 2: Bash wrapper (self-contained)
+│   ├── 03-deploy-private-agent.ps1    # Scenario 2: PowerShell wrapper (self-contained)
+│   ├── 04-deploy-nsp-app.sh           # Scenario 3 Step A: Bash wrapper
+│   ├── 04-deploy-nsp-app.ps1          # Scenario 3 Step A: PowerShell wrapper
+│   ├── 05-enforce-nsp.sh              # Scenario 3 Step B: Bash wrapper
+│   ├── 05-enforce-nsp.ps1             # Scenario 3 Step B: PowerShell wrapper
+│   ├── 98-validate.sh                 # Read-only validator (Bash): -s 1|2|3|all pass/fail table
+│   ├── 98-validate.ps1                # Read-only validator (PowerShell): -Scenario 1|2|3|all
+│   ├── 99-teardown.sh                 # Teardown (Bash): --scenario s1|s2|s3, purges Foundry
+│   ├── 99-teardown.ps1                # Teardown (PowerShell): -Scenario s1|s2|s3, purges Foundry
+│   ├── .deploy-suffix-s1              # Generated suffix (gitignored, Scenario 1)
+│   ├── .deploy-suffix-s2              # Generated suffix (gitignored, Scenario 2)
+│   └── .deploy-suffix-s3              # Generated suffix (gitignored, Scenario 3)
+├── .github/                           # GitHub config &amp; copilot instructions
+└── .gitignore                         # Git ignore rules"><pre class="notranslate"><code>ms-foundry-secure-access/
+├── README.md                          # This file
+├── infra/
+│   ├── 01-public-access.bicep         # Scenario 1 Phase 1: VNet, AI Services, App Service, RBAC
+│   ├── 02-private-access.bicep        # Scenario 1 Phase 2: Private Endpoint, DNS Zone
+│   ├── 03-private-agent/              # Scenario 2: Standard Agent Setup + VNet injection
+│   │   ├── main.bicep                 #   Orchestrator (VNet, data stores, Foundry, caphost, WebApp)
+│   │   ├── main.json                  #   Compiled ARM template
+│   │   └── modules-network-secured/   #   VNet, private endpoints, data stores, test-webapp.bicep
+│   ├── 04-nsp-app-service.bicep       # Scenario 3 Step A: 2nd App Service (no VNet) + RBAC
+│   └── 05-nsp-enforce.bicep           # Scenario 3 Step B: Network Security Perimeter (Enforced)
+├── src/
+│   ├── Program.cs                     # .NET 8 minimal API + embedded HTML (scenario-aware)
+│   ├── AgentSupport.cs                # Scenario 2: agent seed/ask (Azure.AI.Agents.Persistent)
+│   ├── Manuals.cs                     # Scenario 2: embedded sample appliance manuals
+│   ├── appsettings.json               # Endpoint + DeploymentName config
+│   └── *.csproj                       # Project file
+├── docs/
+│   ├── demo-walkthrough.md            # Step-by-step portal walkthrough
+│   ├── network-evidence.md            # Scenario 1 network diagnostics &amp; evidence
+│   ├── network-validation.md          # Network-engineer field guide: validate + monitor all 3 scenarios
+│   └── diagrams/                      # Architecture diagrams
+├── scripts/
+│   ├── 01-deploy-public-access.sh     # Scenario 1 Phase 1: Bash wrapper
+│   ├── 01-deploy-public-access.ps1    # Scenario 1 Phase 1: PowerShell wrapper
+│   ├── 02-enable-private-access.sh    # Scenario 1 Phase 2: Bash wrapper
+│   ├── 02-enable-private-access.ps1   # Scenario 1 Phase 2: PowerShell wrapper
+│   ├── 03-deploy-private-agent.sh     # Scenario 2: Bash wrapper (self-contained)
+│   ├── 03-deploy-private-agent.ps1    # Scenario 2: PowerShell wrapper (self-contained)
+│   ├── 04-deploy-nsp-app.sh           # Scenario 3 Step A: Bash wrapper
+│   ├── 04-deploy-nsp-app.ps1          # Scenario 3 Step A: PowerShell wrapper
+│   ├── 05-enforce-nsp.sh              # Scenario 3 Step B: Bash wrapper
+│   ├── 05-enforce-nsp.ps1             # Scenario 3 Step B: PowerShell wrapper
+│   ├── 98-validate.sh                 # Read-only validator (Bash): -s 1|2|3|all pass/fail table
+│   ├── 98-validate.ps1                # Read-only validator (PowerShell): -Scenario 1|2|3|all
+│   ├── 99-teardown.sh                 # Teardown (Bash): --scenario s1|s2|s3, purges Foundry
+│   ├── 99-teardown.ps1                # Teardown (PowerShell): -Scenario s1|s2|s3, purges Foundry
+│   ├── .deploy-suffix-s1              # Generated suffix (gitignored, Scenario 1)
+│   ├── .deploy-suffix-s2              # Generated suffix (gitignored, Scenario 2)
+│   └── .deploy-suffix-s3              # Generated suffix (gitignored, Scenario 3)
+├── .github/                           # GitHub config &amp; copilot instructions
+└── .gitignore                         # Git ignore rules
+</code></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Local Development</h2><a id="user-content-local-development" class="anchor" aria-label="Permalink: Local Development" href="#local-development"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Build</h3><a id="user-content-build" class="anchor" aria-label="Permalink: Build" href="#build"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="cd src
+dotnet build"><pre><span class="pl-c1">cd</span> src
+dotnet build</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Run</h3><a id="user-content-run" class="anchor" aria-label="Permalink: Run" href="#run"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Must have az login active
+dotnet run
+# Open http://localhost:5000/"><pre><span class="pl-c"><span class="pl-c">#</span> Must have az login active</span>
+dotnet run
+<span class="pl-c"><span class="pl-c">#</span> Open http://localhost:5000/</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Test Endpoints</h3><a id="user-content-test-endpoints" class="anchor" aria-label="Permalink: Test Endpoints" href="#test-endpoints"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Diagnostics
+curl http://localhost:5000/api/diagnostics | jq
+
+# Chat (requires public access + az login)
+curl &quot;http://localhost:5000/api/ask?prompt=What%20is%202%2B2%3F&quot;"><pre><span class="pl-c"><span class="pl-c">#</span> Diagnostics</span>
+curl http://localhost:5000/api/diagnostics <span class="pl-k">|</span> jq
+
+<span class="pl-c"><span class="pl-c">#</span> Chat (requires public access + az login)</span>
+curl <span class="pl-s"><span class="pl-pds">"</span>http://localhost:5000/api/ask?prompt=What%20is%202%2B2%3F<span class="pl-pds">"</span></span></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Cost</h2><a id="user-content-cost" class="anchor" aria-label="Permalink: Cost" href="#cost"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This lab is intentionally cheap — a single <strong>Basic B1</strong> App Service Plan is ~99% of
+the bill, and everything else is effectively free at idle. Approximate list prices
+(region <code>centralus</code>, pay-as-you-go, USD):</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>SKU</th>
+<th>Cost model</th>
+<th>Est. cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>App Service Plan</td>
+<td><strong>B1 Linux</strong> (1 plan, shared by both web apps)</td>
+<td>fixed hourly</td>
+<td><strong>~$0.075/hr → ~$55/mo</strong></td>
+</tr>
+<tr>
+<td>2× App Services</td>
+<td>run on the plan above</td>
+<td>included</td>
+<td>$0 extra</td>
+</tr>
+<tr>
+<td>Azure AI Foundry account</td>
+<td>AIServices <strong>S0</strong></td>
+<td>no base fee</td>
+<td>$0 idle</td>
+</tr>
+<tr>
+<td><code>gpt-5-mini</code> deployment</td>
+<td><strong>GlobalStandard</strong>, capacity 1</td>
+<td>per-token consumption</td>
+<td>~$0 idle; pennies for demo calls</td>
+</tr>
+<tr>
+<td>Virtual Network</td>
+<td>—</td>
+<td>free</td>
+<td>$0</td>
+</tr>
+<tr>
+<td>Network Security Perimeter</td>
+<td>preview</td>
+<td><strong>free (preview)</strong></td>
+<td>$0</td>
+</tr>
+<tr>
+<td>Log Analytics Workspace</td>
+<td><strong>PerGB2018</strong></td>
+<td>per GB ingested (~$2.76/GB after 5 GB free)</td>
+<td>~$0–2/mo (NSP logs are tiny)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto"><strong>Bottom line (if left running):</strong></p>
+<ul dir="auto">
+<li><strong>~$0.08 / hour</strong></li>
+<li><strong>~$1.80 / day</strong></li>
+<li><strong>~$55–60 / month</strong></li>
+</ul>
+<p dir="auto"><strong>To minimize cost:</strong> tear the lab down when you're done (see <a href="#clean-up">Clean Up</a>) —
+this drops spend to <strong>$0</strong>. The Foundry model is consumption-only (near $0 unless you
+send heavy traffic), NSP is free while in preview, and demo log ingestion is negligible.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Scenario 2 (Private Agent) — separate &amp; pricier</h3><a id="user-content-scenario-2-private-agent--separate--pricier" class="anchor" aria-label="Permalink: Scenario 2 (Private Agent) — separate &amp; pricier" href="#scenario-2-private-agent--separate--pricier"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Scenario 2 is deployed on demand into its <strong>own</strong> resource group (<code>westus3</code>) and has a
+<strong>higher floor</strong> because Standard Agent Setup <strong>mandates Azure AI Search</strong>:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>SKU</th>
+<th>Cost model</th>
+<th>Est. cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Azure AI Search</strong></td>
+<td><strong>Basic</strong> (required by Standard Agent Setup)</td>
+<td>fixed hourly</td>
+<td><strong>~$0.10/hr → ~$75/mo</strong></td>
+</tr>
+<tr>
+<td>App Service Plan</td>
+<td><strong>B1 Linux</strong> (test WebApp)</td>
+<td>fixed hourly</td>
+<td>~$0.075/hr → ~$55/mo</td>
+</tr>
+<tr>
+<td>Cosmos DB</td>
+<td><strong>Serverless</strong> (agent threads)</td>
+<td>per-request</td>
+<td>~$0 idle</td>
+</tr>
+<tr>
+<td>Storage account</td>
+<td><strong>Standard LRS</strong> (manuals)</td>
+<td>per-GB + ops</td>
+<td>pennies</td>
+</tr>
+<tr>
+<td>Azure AI Foundry + <code>gpt-5-mini</code> + <code>text-embedding-3-large</code></td>
+<td>AIServices <strong>S0</strong> / GlobalStandard</td>
+<td>consumption</td>
+<td>~$0 idle; pennies per demo</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto"><strong>Bottom line for Scenario 2:</strong> AI Search + B1 bill <strong>hourly whether or not you use them</strong>,
+so <strong><del>$0.20/hr (</del>$185/mo if left running)</strong>. Because it's <strong>deploy-on-demand + tear-down-
+after</strong>, a <strong>1-hour demo ≈ $0.25</strong>. <strong>Always run <code>99-teardown -Scenario s2</code> when done</strong> —
+AI Search Basic cannot be paused.</p>
+<blockquote>
+<p dir="auto">Figures are approximate list prices and vary by region, currency, and actual
+token/log usage. Verify against the
+<a href="https://azure.microsoft.com/pricing/calculator/" rel="nofollow">Azure Pricing Calculator</a> for a
+precise quote.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Clean Up</h2><a id="user-content-clean-up" class="anchor" aria-label="Permalink: Clean Up" href="#clean-up"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Each scenario deploys into its <strong>own</strong> resource group, so tear each one down
+independently with <code>-Scenario s1|s2|s3</code> (default <code>s1</code>). The script reads that
+scenario's saved suffix file, shows what will be deleted, asks you to confirm,
+then deletes the whole resource group (which cascades every resource in it —
+including the Network Security Perimeter and Log Analytics for Scenario 3).</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Resource group</th>
+<th>Suffix file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 — Private Endpoint</td>
+<td><code>rg-foundry-s1-pe-&lt;suffix&gt;</code></td>
+<td><code>scripts/.deploy-suffix-s1</code></td>
+</tr>
+<tr>
+<td>2 — Private Agent</td>
+<td><code>rg-foundry-s2-agent-&lt;suffix&gt;</code></td>
+<td><code>scripts/.deploy-suffix-s2</code></td>
+</tr>
+<tr>
+<td>3 — NSP</td>
+<td><code>rg-foundry-s3-nsp-&lt;suffix&gt;</code></td>
+<td><code>scripts/.deploy-suffix-s3</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Scenario 1 (default):
+scripts/99-teardown.sh
+# other scenarios:
+scripts/99-teardown.sh --scenario s2
+scripts/99-teardown.sh --scenario s3
+# non-interactive / CI:
+scripts/99-teardown.sh --scenario s3 --yes --no-wait
+# target a specific subscription or suffix:
+scripts/99-teardown.sh --scenario s1 --subscription &lt;sub-id&gt; --suffix &lt;suffix&gt;"><pre><span class="pl-c"><span class="pl-c">#</span> Scenario 1 (default):</span>
+scripts/99-teardown.sh
+<span class="pl-c"><span class="pl-c">#</span> other scenarios:</span>
+scripts/99-teardown.sh --scenario s2
+scripts/99-teardown.sh --scenario s3
+<span class="pl-c"><span class="pl-c">#</span> non-interactive / CI:</span>
+scripts/99-teardown.sh --scenario s3 --yes --no-wait
+<span class="pl-c"><span class="pl-c">#</span> target a specific subscription or suffix:</span>
+scripts/99-teardown.sh --scenario s1 --subscription <span class="pl-k">&lt;</span>sub-id<span class="pl-k">&gt;</span> --suffix <span class="pl-k">&lt;</span>suffix<span class="pl-k">&gt;</span></pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Scenario 1 (default):
+pwsh scripts/99-teardown.ps1
+# other scenarios:
+pwsh scripts/99-teardown.ps1 -Scenario s2
+pwsh scripts/99-teardown.ps1 -Scenario s3
+# non-interactive / CI:
+pwsh scripts/99-teardown.ps1 -Scenario s3 -Yes -NoWait
+# target a specific subscription or suffix:
+pwsh scripts/99-teardown.ps1 -Scenario s1 -Subscription &lt;sub-id&gt; -Suffix &lt;suffix&gt;"><pre><span class="pl-c"><span class="pl-c">#</span> Scenario 1 (default):</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">99</span><span class="pl-k">-</span>teardown.ps1
+<span class="pl-c"><span class="pl-c">#</span> other scenarios:</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">99</span><span class="pl-k">-</span>teardown.ps1 <span class="pl-k">-</span>Scenario s2
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">99</span><span class="pl-k">-</span>teardown.ps1 <span class="pl-k">-</span>Scenario s3
+<span class="pl-c"><span class="pl-c">#</span> non-interactive / CI:</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">99</span><span class="pl-k">-</span>teardown.ps1 <span class="pl-k">-</span>Scenario s3 <span class="pl-k">-</span>Yes <span class="pl-k">-</span>NoWait
+<span class="pl-c"><span class="pl-c">#</span> target a specific subscription or suffix:</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">99</span><span class="pl-k">-</span>teardown.ps1 <span class="pl-k">-</span>Scenario s1 <span class="pl-k">-</span>Subscription <span class="pl-k">&lt;</span>sub<span class="pl-k">-</span>id<span class="pl-k">&gt;</span> <span class="pl-k">-</span>Suffix <span class="pl-k">&lt;</span>suffix<span class="pl-k">&gt;</span></pre></div>
+<blockquote>
+<p dir="auto">Legacy aliases <code>pe</code> → <code>s1</code>, <code>agent</code> → <code>s2</code>, <code>nsp</code> → <code>s3</code> are still accepted.</p>
+</blockquote>
+<p dir="auto">On success the script also clears that scenario's suffix file (e.g.
+<code>scripts/.deploy-suffix-s1</code>) so the next deployment generates a fresh suffix.</p>
+<blockquote>
+<p dir="auto"><strong>Foundry soft-delete purge:</strong> deleting the resource group only <em>soft-deletes</em> the
+Foundry (Cognitive Services) account, which blocks a same-name redeploy and still counts
+against quota. The teardown script captures the account(s) <strong>before</strong> deletion and runs
+<code>az cognitiveservices account purge</code> <strong>after</strong>, so the name is fully released. Purge is
+skipped with <code>-NoWait</code>/<code>--no-wait</code> (the RG delete hasn't finished yet) — in that case
+purge manually once the group is gone. This applies to <strong>all</strong> scenarios.</p>
+</blockquote>
+<details>
+<summary>Manual one-liner (if you prefer not to use the script)</summary>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Read the Scenario-1 suffix from file (use -s2 / -s3 for other scenarios)
+SUFFIX=$(cat scripts/.deploy-suffix-s1)
+az group delete -n &quot;rg-foundry-s1-pe-$SUFFIX&quot; --yes --no-wait"><pre><span class="pl-c"><span class="pl-c">#</span> Read the Scenario-1 suffix from file (use -s2 / -s3 for other scenarios)</span>
+SUFFIX=<span class="pl-s"><span class="pl-pds">$(</span>cat scripts/.deploy-suffix-s1<span class="pl-pds">)</span></span>
+az group delete -n <span class="pl-s"><span class="pl-pds">"</span>rg-foundry-s1-pe-<span class="pl-smi">$SUFFIX</span><span class="pl-pds">"</span></span> --yes --no-wait</pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# PowerShell
+$Suffix = (Get-Content scripts/.deploy-suffix-s1 -Raw).Trim()
+az group delete -n &quot;rg-foundry-s1-pe-$Suffix&quot; --yes --no-wait"><pre><span class="pl-c"><span class="pl-c">#</span> PowerShell</span>
+<span class="pl-smi">$Suffix</span> <span class="pl-k">=</span> (<span class="pl-c1">Get-Content</span> scripts<span class="pl-k">/</span>.<span class="pl-c1">deploy-suffix</span><span class="pl-k">-</span>s1 <span class="pl-k">-</span>Raw).Trim()
+az group delete <span class="pl-k">-</span>n <span class="pl-s"><span class="pl-pds">"</span>rg-foundry-s1-pe-<span class="pl-smi">$Suffix</span><span class="pl-pds">"</span></span> <span class="pl-k">--</span>yes <span class="pl-k">--</span>no<span class="pl-k">-</span>wait</pre></div>
+</details>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Resources</h2><a id="user-content-resources" class="anchor" aria-label="Permalink: Resources" href="#resources"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="https://azure.microsoft.com/en-us/products/ai-services/foundry/" rel="nofollow">Azure AI Foundry</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/how-to/manage-identity" rel="nofollow">Private Endpoints for Azure OpenAI</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/app-service/overview-vnet-integration" rel="nofollow">VNet Integration in App Service</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/private-link/network-security-perimeter-concepts" rel="nofollow">Network Security Perimeter overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/virtual-networks?tabs=portal&amp;pivots=templates#architecture-diagram" rel="nofollow">Standard Agent Setup with virtual networks</a></li>
+<li><a href="https://learn.microsoft.com/en-us/dotnet/api/azure.identity.defaultazurecredential" rel="nofollow">DefaultAzureCredential (Azure Identity SDK)</a></li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">License</h2><a id="user-content-license" class="anchor" aria-label="Permalink: License" href="#license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">MIT — See <a href="./LICENSE">LICENSE</a> for details.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Contributing</h2><a id="user-content-contributing" class="anchor" aria-label="Permalink: Contributing" href="#contributing"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This is a personal demo repository. For bugs or feedback, please open an issue.</p>
+<hr>
+<p dir="auto"><strong>Demo Version:</strong> 5.1 (Scenarios renumbered — S2 Private Agent · S3 Network Security Perimeter)<br>
+<strong>Last Updated:</strong> July 2026</p>
+</article></div>

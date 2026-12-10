@@ -1,0 +1,373 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div align="center" dir="auto">
+<div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">📊 Azure Monitor Observability Demo Lab</h1><a id="user-content--azure-monitor-observability-demo-lab" class="anchor" aria-label="Permalink: 📊 Azure Monitor Observability Demo Lab" href="#-azure-monitor-observability-demo-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>One command to stand up the modern Azure <a href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/logs-ingestion-api-overview" rel="nofollow">Logs Ingestion API</a> stack</strong> — a Data Collection Endpoint, five scenario-specific Data Collection Rules, and custom tables — then stream synthetic telemetry across five real-world observability scenarios.</p>
+<p dir="auto">Authored for the <strong>Azure Monitor Observability Workshop</strong> · Daniel Mauser (<a href="https://github.com/dmauser">@dmauser</a>)</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/700c94eee6f3e3d2443bb2e7aca4748389fa424115feaf7bda4f49ac8e72f68d/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f417a7572652d4d6f6e69746f722d3030373844343f6c6f676f3d6d6963726f736f6674617a757265266c6f676f436f6c6f723d7768697465"><img src="https://camo.githubusercontent.com/700c94eee6f3e3d2443bb2e7aca4748389fa424115feaf7bda4f49ac8e72f68d/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f417a7572652d4d6f6e69746f722d3030373844343f6c6f676f3d6d6963726f736f6674617a757265266c6f676f436f6c6f723d7768697465" alt="Azure Monitor" data-canonical-src="https://img.shields.io/badge/Azure-Monitor-0078D4?logo=microsoftazure&amp;logoColor=white" style="max-width: 100%;"></a> <a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/17675922c94cfb983df512056bb2c6f67c2488ef56c2b5618c14dbbec85cd6b0/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4961432d42696365702d3331373843363f6c6f676f3d617a757265706970656c696e6573266c6f676f436f6c6f723d7768697465"><img src="https://camo.githubusercontent.com/17675922c94cfb983df512056bb2c6f67c2488ef56c2b5618c14dbbec85cd6b0/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4961432d42696365702d3331373843363f6c6f676f3d617a757265706970656c696e6573266c6f676f436f6c6f723d7768697465" alt="IaC: Bicep" data-canonical-src="https://img.shields.io/badge/IaC-Bicep-3178C6?logo=azurepipelines&amp;logoColor=white" style="max-width: 100%;"></a> <a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/5308e8f75c8b3019b2b601d74fff754a028f3964a262ea35a3b11e5004c2acb0/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f507974686f6e2d332e31312532422d3337373641423f6c6f676f3d707974686f6e266c6f676f436f6c6f723d7768697465"><img src="https://camo.githubusercontent.com/5308e8f75c8b3019b2b601d74fff754a028f3964a262ea35a3b11e5004c2acb0/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f507974686f6e2d332e31312532422d3337373641423f6c6f676f3d707974686f6e266c6f676f436f6c6f723d7768697465" alt="Python 3.11+" data-canonical-src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&amp;logoColor=white" style="max-width: 100%;"></a> <a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/28d476e1617a84cff8c468a5c9b320883fd75935e159e17534bd1dd523e80f22/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c6963656e73652d4d49542d326561343466"><img src="https://camo.githubusercontent.com/28d476e1617a84cff8c468a5c9b320883fd75935e159e17534bd1dd523e80f22/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c6963656e73652d4d49542d326561343466" alt="License: MIT" data-canonical-src="https://img.shields.io/badge/License-MIT-2ea44f" style="max-width: 100%;"></a></p>
+<p dir="auto"><strong><a href="docs/hands-on-lab.md">📖 Hands-On Lab</a></strong> · <a href="#-overview">🧭 Overview</a> · <a href="#-documentation">📚 Documentation</a> · <a href="#-quickstart">🚀 Quickstart</a> · <a href="#-architecture-summary">🏛 Architecture</a></p>
+</div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🧭 Overview</h2><a id="user-content--overview" class="anchor" aria-label="Permalink: 🧭 Overview" href="#-overview"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This repository is a <strong>self-contained, deploy-it-yourself lab</strong> for learning modern Azure Monitor observability — end to end, with real infrastructure and realistic data, at negligible cost.</p>
+<p dir="auto">Instead of connecting live production resources, it uses the <strong><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/logs/logs-ingestion-api-overview" rel="nofollow">Logs Ingestion API</a></strong> to push <strong>synthetic telemetry</strong> into custom Log Analytics tables. One deploy command provisions the full stack — a Data Collection Endpoint (DCE), five scenario-specific Data Collection Rules (DCRs), and custom <code>*_CL</code> tables — and a Python generator streams believable metrics you can query, visualize, and alert on immediately.</p>
+<p dir="auto"><strong>Why it exists</strong></p>
+<ul dir="auto">
+<li>🎓 <strong>Learn by doing</strong> — practice KQL, workbooks, dashboards, and SLO alerting against data that behaves like a real environment.</li>
+<li>🧪 <strong>Safe to break</strong> — inject built-in anomalies on demand (CPU spikes, 5xx storms, CrashLoopBackOff, DTU exhaustion, error-rate breaches) to see alerts fire.</li>
+<li>💸 <strong>Low cost &amp; disposable</strong> — no VMs or app workloads required for the core lab; tear the whole thing down with one command.</li>
+<li>🏗 <strong>IaC-first</strong> — everything is Bicep + scripts, so the deployment is reproducible and reviewable.</li>
+</ul>
+<p dir="auto"><strong>What you get</strong></p>
+<ul dir="auto">
+<li><strong>Five real-world scenarios</strong> — Virtual Machines, App Service, AKS, Azure SQL, and Applications (APM) — each with its own table, workbook, and alert rules.</li>
+<li><strong>A complete <a href="docs/hands-on-lab.md">Hands-On Lab</a></strong> — workspace → governance policy → VM/app onboarding → golden-signals workbook → SLO-based alert with a live fire test.</li>
+<li><strong><a href="docs/scenario-walkthroughs.md">Scenario Walkthroughs</a></strong> — a guided tour of each scenario: sample KQL, golden-signal queries, and the exact command to trigger an anomaly.</li>
+<li><strong>Feature demos</strong> — the Copilot Observability Agent, Service Health alerts, Azure Policy diagnostics, and a guest-metrics demo VM.</li>
+</ul>
+<p dir="auto"><strong>Who it's for</strong> — cloud engineers, SREs, and workshop facilitators who want a fast, realistic Azure Monitor playground without touching production.</p>
+<blockquote>
+<p dir="auto"><strong>New here?</strong> Jump to the <strong><a href="docs/hands-on-lab.md">Hands-On Lab Guide</a></strong> for the full end-to-end walkthrough, or skim the <a href="#-quickstart">Quickstart</a> to deploy in minutes.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">📚 Documentation</h2><a id="user-content--documentation" class="anchor" aria-label="Permalink: 📚 Documentation" href="#-documentation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">New here? <strong>Start with the <a href="docs/hands-on-lab.md">Hands-On Lab Guide</a></strong> — the complete end-to-end walkthrough. All guides live in <a href="docs/"><code>docs/</code></a>.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🚀 Start Here</h3><a id="user-content--start-here" class="anchor" aria-label="Permalink: 🚀 Start Here" href="#-start-here"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Guide</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><a href="docs/hands-on-lab.md">Hands-On Lab Guide</a></strong></td>
+<td>The complete end-to-end lab — workspace → policy → VM/app → golden-signals workbook → SLO alert, with exact commands, KQL, and verification (maps to deck slide 31).</td>
+</tr>
+<tr>
+<td><strong><a href="docs/scenario-walkthroughs.md">Scenario Walkthroughs</a></strong></td>
+<td>A guided tour of each of the five telemetry scenarios — what it simulates, sample KQL, golden-signal queries, and how to inject the built-in anomaly to fire an alert.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🧭 Feature Walkthroughs</h3><a id="user-content--feature-walkthroughs" class="anchor" aria-label="Permalink: 🧭 Feature Walkthroughs" href="#-feature-walkthroughs"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Walkthrough</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="docs/observability-agent-walkthrough.md">Observability Agent</a></td>
+<td>Investigate a fired lab alert with the <strong>Azure Copilot Observability Agent</strong> (preview) — AI-assisted root-cause analysis.</td>
+</tr>
+<tr>
+<td><a href="docs/service-health-alerts-walkthrough.md">Service Health Alerts</a></td>
+<td>Proactive notifications for service issues, planned maintenance, and health/security advisories (portal + IaC).</td>
+</tr>
+<tr>
+<td><a href="docs/policy-diagnostics-walkthrough.md">Azure Policy Diagnostics</a></td>
+<td>Governance demo — a <strong>DeployIfNotExists</strong> policy auto-configures Key Vault diagnostic settings into the workspace.</td>
+</tr>
+<tr>
+<td><a href="docs/metrics-demo-vm.md">Demo VM — Guest Metrics</a></td>
+<td>Stand up a minimal-cost Ubuntu VM for a live Azure Monitor guest-metrics demo (additive to the lab stack).</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">📐 Reference</h3><a id="user-content--reference" class="anchor" aria-label="Permalink: 📐 Reference" href="#-reference"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Doc</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="docs/architecture.md">Architecture</a></td>
+<td>End-to-end design of the Logs Ingestion API stack — Bicep deployment to queryable KQL tables.</td>
+</tr>
+<tr>
+<td><a href="docs/data-model.md">Data Model</a></td>
+<td>Custom table schemas, column contracts, and scenario/stream naming conventions.</td>
+</tr>
+<tr>
+<td><a href="docs/design-decisions.md">Design Decisions</a></td>
+<td>The key architectural choices and the rationale behind each one.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🛠️ Support</h3><a id="user-content-️-support" class="anchor" aria-label="Permalink: 🛠️ Support" href="#️-support"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Doc</th>
+<th>What it covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="docs/troubleshooting.md">Troubleshooting</a></td>
+<td>Diagnostics checklist and fixes for common deployment, ingestion, and query issues.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🧩 What the Lab Does</h2><a id="user-content--what-the-lab-does" class="anchor" aria-label="Permalink: 🧩 What the Lab Does" href="#-what-the-lab-does"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The lab provisions:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Resource</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Log Analytics Workspace</td>
+<td>Central store for all ingested data</td>
+</tr>
+<tr>
+<td>Data Collection Endpoint (DCE)</td>
+<td>HTTPS receiver for the Logs Ingestion API</td>
+</tr>
+<tr>
+<td>5 × Data Collection Rule (DCR)</td>
+<td>One per scenario — routes, transforms, and writes data</td>
+</tr>
+<tr>
+<td>5 × Custom Table (<code>&lt;Scenario&gt;_CL</code>)</td>
+<td>Dedicated table per scenario in the workspace</td>
+</tr>
+<tr>
+<td>Workbook (planned)</td>
+<td>Unified Azure Monitor Workbook for all scenarios</td>
+</tr>
+<tr>
+<td>Scheduled-Query Alerts (planned)</td>
+<td>Per-scenario alert rules</td>
+</tr>
+<tr>
+<td>Azure Policy assignment (governance demo)</td>
+<td>DeployIfNotExists policy that auto-configures Key Vault diagnostic settings → workspace</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Ingestion Path</h3><a id="user-content-ingestion-path" class="anchor" aria-label="Permalink: Ingestion Path" href="#ingestion-path"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Python generator
+    │
+    ▼ HTTPS POST (azure-monitor-ingestion SDK + DefaultAzureCredential)
+Data Collection Endpoint  (DCE)
+    │
+    ▼ routes by stream name  (Custom-&lt;Scenario&gt;_CL)
+Data Collection Rule  (DCR)  →  transformKql  →  &lt;Scenario&gt;_CL table
+    │
+    ▼
+Log Analytics Workspace  (queryable via KQL / Workbooks / Alerts)"><pre lang="text" class="notranslate"><code>Python generator
+    │
+    ▼ HTTPS POST (azure-monitor-ingestion SDK + DefaultAzureCredential)
+Data Collection Endpoint  (DCE)
+    │
+    ▼ routes by stream name  (Custom-&lt;Scenario&gt;_CL)
+Data Collection Rule  (DCR)  →  transformKql  →  &lt;Scenario&gt;_CL table
+    │
+    ▼
+Log Analytics Workspace  (queryable via KQL / Workbooks / Alerts)
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Preview</h3><a id="user-content-preview" class="anchor" aria-label="Permalink: Preview" href="#preview"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+
+
+<blockquote>
+<p dir="auto">📸 <em>Workbook preview coming soon — drop a PNG at <code>docs/images/golden-signals-workbook.png</code> and uncomment the image tag above.</em></p>
+</blockquote>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🎯 Scenarios</h2><a id="user-content--scenarios" class="anchor" aria-label="Permalink: 🎯 Scenarios" href="#-scenarios"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Table</th>
+<th>Key Signals</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Virtual Machines</strong></td>
+<td><code>VirtualMachines_CL</code></td>
+<td>CPU, memory, disk IOPS, network, heartbeat, boot-diag</td>
+</tr>
+<tr>
+<td><strong>App Service / PaaS</strong></td>
+<td><code>AppService_CL</code></td>
+<td>Requests, response time, HTTP 5xx/4xx, restarts, plan CPU/mem</td>
+</tr>
+<tr>
+<td><strong>AKS / Containers</strong></td>
+<td><code>AKS_CL</code></td>
+<td>Node/pod CPU/mem, restarts, CrashLoopBackOff, PV usage, control-plane</td>
+</tr>
+<tr>
+<td><strong>Azure SQL</strong></td>
+<td><code>AzureSQL_CL</code></td>
+<td>DTU/vCore %, connections, deadlocks, storage %, query duration</td>
+</tr>
+<tr>
+<td><strong>Applications (APM)</strong></td>
+<td><code>APM_CL</code></td>
+<td>Golden signals: rate, errors, latency P50/P95/P99, dependencies, traces</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<blockquote>
+<p dir="auto">📘 <strong>New:</strong> step-by-step <a href="docs/scenario-walkthroughs.md"><strong>Scenario Walkthroughs</strong></a> — explore each table, run the golden-signal KQL, and inject the built-in anomaly to trigger an alert.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🏛 Architecture Summary</h2><a id="user-content--architecture-summary" class="anchor" aria-label="Permalink: 🏛 Architecture Summary" href="#-architecture-summary"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="subscription
+└── rg-amlab
+    ├── law-amlab-&lt;uid&gt;        (Log Analytics Workspace, PerGB2018, 30-day retention)
+    ├── dce-amlab-&lt;uid&gt;        (Data Collection Endpoint)
+    ├── dcr-amlab-virtualmachines-&lt;uid&gt;  → VirtualMachines_CL
+    ├── dcr-amlab-appservice-&lt;uid&gt;       → AppService_CL
+    ├── dcr-amlab-aks-&lt;uid&gt;              → AKS_CL
+    ├── dcr-amlab-azuresql-&lt;uid&gt;         → AzureSQL_CL
+    └── dcr-amlab-apm-&lt;uid&gt;              → APM_CL
+
+    (governance demo, deployPolicy=true)
+    └── dep-diag-kv-amlab   (Policy assignment: DeployIfNotExists → Key Vault diagnostics → workspace)
+        + 2 role assignments on the assignment's managed identity
+          (Monitoring Contributor, Log Analytics Contributor)"><pre lang="text" class="notranslate"><code>subscription
+└── rg-amlab
+    ├── law-amlab-&lt;uid&gt;        (Log Analytics Workspace, PerGB2018, 30-day retention)
+    ├── dce-amlab-&lt;uid&gt;        (Data Collection Endpoint)
+    ├── dcr-amlab-virtualmachines-&lt;uid&gt;  → VirtualMachines_CL
+    ├── dcr-amlab-appservice-&lt;uid&gt;       → AppService_CL
+    ├── dcr-amlab-aks-&lt;uid&gt;              → AKS_CL
+    ├── dcr-amlab-azuresql-&lt;uid&gt;         → AzureSQL_CL
+    └── dcr-amlab-apm-&lt;uid&gt;              → APM_CL
+
+    (governance demo, deployPolicy=true)
+    └── dep-diag-kv-amlab   (Policy assignment: DeployIfNotExists → Key Vault diagnostics → workspace)
+        + 2 role assignments on the assignment's managed identity
+          (Monitoring Contributor, Log Analytics Contributor)
+</code></pre></div>
+<p dir="auto"><code>&lt;uid&gt;</code> = first 6 chars of <code>uniqueString(subscriptionId, namePrefix)</code> — deterministic, stable across re-deployments.</p>
+<p dir="auto">All downstream configuration (endpoint URLs, immutable IDs) is sourced from Bicep outputs written to <code>config/lab.env</code>. <strong>Nothing is hardcoded</strong> outside of Bicep.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">✅ Prerequisites</h2><a id="user-content--prerequisites" class="anchor" aria-label="Permalink: ✅ Prerequisites" href="#-prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="https://learn.microsoft.com/en-us/cli/azure/install-azure-cli" rel="nofollow">Azure CLI</a> <code>&gt;= 2.50</code> with Bicep (<code>az bicep install</code>)</li>
+<li>An Azure subscription with Contributor access</li>
+<li><code>az login</code> (or set <code>AZURE_SUBSCRIPTION_ID</code> + service principal env vars for CI)</li>
+<li>Python <code>&gt;= 3.11</code> with <code>pip</code></li>
+<li>(Optional) bash or PowerShell 7+ for the helper scripts</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🚀 Quickstart</h2><a id="user-content--quickstart" class="anchor" aria-label="Permalink: 🚀 Quickstart" href="#-quickstart"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# 1. Clone and enter the repo
+git clone https://github.com/dmauser/azure-monitor-workshop.git
+cd azure-monitor-workshop
+
+# 2. Install Python dependencies
+pip install -r requirements.txt
+
+# 3. Deploy infrastructure (creates RG, workspace, DCE, DCRs, tables)
+#    Writes config/lab.env with all outputs
+bash scripts/deploy          # or: pwsh scripts/deploy.ps1
+
+# 4. Seed synthetic telemetry for all 5 scenarios
+bash scripts/seed            # or: pwsh scripts/seed.ps1
+
+# 5. Run smoke-tests to verify data landed in the workspace
+bash scripts/smoke-test      # or: pwsh scripts/smoke-test.ps1"><pre><span class="pl-c"><span class="pl-c">#</span> 1. Clone and enter the repo</span>
+git clone https://github.com/dmauser/azure-monitor-workshop.git
+<span class="pl-c1">cd</span> azure-monitor-workshop
+
+<span class="pl-c"><span class="pl-c">#</span> 2. Install Python dependencies</span>
+pip install -r requirements.txt
+
+<span class="pl-c"><span class="pl-c">#</span> 3. Deploy infrastructure (creates RG, workspace, DCE, DCRs, tables)</span>
+<span class="pl-c"><span class="pl-c">#</span>    Writes config/lab.env with all outputs</span>
+bash scripts/deploy          <span class="pl-c"><span class="pl-c">#</span> or: pwsh scripts/deploy.ps1</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 4. Seed synthetic telemetry for all 5 scenarios</span>
+bash scripts/seed            <span class="pl-c"><span class="pl-c">#</span> or: pwsh scripts/seed.ps1</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 5. Run smoke-tests to verify data landed in the workspace</span>
+bash scripts/smoke-test      <span class="pl-c"><span class="pl-c">#</span> or: pwsh scripts/smoke-test.ps1</span></pre></div>
+<blockquote>
+<p dir="auto"><strong>Note:</strong> <code>scripts/deploy</code>, <code>scripts/seed</code>, and <code>scripts/smoke-test</code> each ship with bash and PowerShell (<code>.ps1</code>) variants.<br>
+New to the lab? Follow the <strong><a href="docs/hands-on-lab.md">Hands-On Lab Guide</a></strong>, or browse every guide in <a href="#-documentation">Documentation</a> above.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">⚙️ Configuration</h2><a id="user-content-️-configuration" class="anchor" aria-label="Permalink: ⚙️ Configuration" href="#️-configuration"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">After deployment, <code>config/lab.env</code> is auto-generated from Bicep outputs.<br>
+See <a href="config/lab.env.example"><code>config/lab.env.example</code></a> for the full variable contract.<br>
+<code>config/lab.env</code> is gitignored to prevent accidental credential exposure.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">📁 Repository Layout</h2><a id="user-content--repository-layout" class="anchor" aria-label="Permalink: 📁 Repository Layout" href="#-repository-layout"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="azure-monitor-workshop/
+├── config/
+│   └── lab.env.example      # Variable template (committed)
+├── docs/                    # Guides, walkthroughs &amp; reference (see Documentation)
+├── generator/               # Python telemetry generator
+│   └── scenarios/           # Per-scenario payload builders
+├── infra/
+│   ├── main.bicep           # Subscription-scoped entry point
+│   ├── main.bicepparam      # Default parameters
+│   └── modules/             # Reusable Bicep modules
+├── scripts/                 # deploy / seed / smoke-test
+├── tests/                   # pytest smoke-tests
+├── CONTRIBUTING.md
+├── LICENSE
+├── requirements.txt
+└── README.md"><pre lang="text" class="notranslate"><code>azure-monitor-workshop/
+├── config/
+│   └── lab.env.example      # Variable template (committed)
+├── docs/                    # Guides, walkthroughs &amp; reference (see Documentation)
+├── generator/               # Python telemetry generator
+│   └── scenarios/           # Per-scenario payload builders
+├── infra/
+│   ├── main.bicep           # Subscription-scoped entry point
+│   ├── main.bicepparam      # Default parameters
+│   └── modules/             # Reusable Bicep modules
+├── scripts/                 # deploy / seed / smoke-test
+├── tests/                   # pytest smoke-tests
+├── CONTRIBUTING.md
+├── LICENSE
+├── requirements.txt
+└── README.md
+</code></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🧹 Cleanup</h2><a id="user-content--cleanup" class="anchor" aria-label="Permalink: 🧹 Cleanup" href="#-cleanup"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Tear everything down when you're finished to stop incurring charges:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="bash scripts/teardown            # or: pwsh scripts/teardown.ps1"><pre>bash scripts/teardown            <span class="pl-c"><span class="pl-c">#</span> or: pwsh scripts/teardown.ps1</span></pre></div>
+<p dir="auto">This deletes the lab resource group (<code>rg-amlab</code> by default) and removes <code>config/lab.env</code>. Add <code>--force</code> to skip the confirmation prompt. The optional additive demos have their own teardown scripts:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>Teardown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Demo VM (guest metrics)</td>
+<td><code>scripts/teardown-vm</code>  ·  <code>scripts/teardown-vm.ps1</code></td>
+</tr>
+<tr>
+<td>Service Health alert</td>
+<td><code>scripts/teardown-service-health-alert</code>  ·  <code>.ps1</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<blockquote>
+<p dir="auto">💡 <strong>Cost note:</strong> The core lab uses a <code>PerGB2018</code> Log Analytics workspace (30-day retention) holding only synthetic telemetry, so idle cost is minimal. The optional <strong>Demo VM</strong> is the main cost driver — run <code>scripts/teardown-vm</code> as soon as the guest-metrics demo is done.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">📄 License</h2><a id="user-content--license" class="anchor" aria-label="Permalink: 📄 License" href="#-license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Released under the <strong>MIT License</strong> — see <a href="LICENSE">LICENSE</a>.</p>
+<p dir="auto">Contributions are welcome — see <a href="CONTRIBUTING.md">CONTRIBUTING.md</a> to get started.</p>
+</article></div>

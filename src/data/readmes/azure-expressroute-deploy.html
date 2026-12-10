@@ -1,0 +1,57 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Bicep and ARM Template to deploy an ExpressRoute</h1><a id="user-content-bicep-and-arm-template-to-deploy-an-expressroute" class="anchor" aria-label="Permalink: Bicep and ARM Template to deploy an ExpressRoute" href="#bicep-and-arm-template-to-deploy-an-expressroute"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The goal of this repo is to create ExpressRoute circuits with private peering config pre-populated before initiating the provisioning process with the service provider. Note that over the Azure Portal you can only add private peering configuration after the circuit gets fully provisioned with the service provider.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Prerequisites</h2><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>It assumes you have already an Resource Group created if not create one via portal or command. Here is an example over CLI:</li>
+</ul>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az group create -n er-circuits --location southcentralus"><pre>az group create -n er-circuits --location southcentralus</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Deploy using CLI</h3><a id="user-content-deploy-using-cli" class="anchor" aria-label="Permalink: Deploy using CLI" href="#deploy-using-cli"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Note: use Linux shell with Azure CLI or Bash <a href="https://shell.azure.com" rel="nofollow">Cloud Shell</a></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#List default Subscription being used
+az account list --query &quot;[?isDefault == \`true\`].{Name:name, IsDefault:isDefault}&quot; -o table
+#Select your target subscription name (Only needed if you want to use a different subscription)
+az account set --subscription &lt;subscription name&gt;  #Select proper Subscription to create the ER Circuit.
+
+# Define variables
+rg=er-circuits # Specify the resource group
+ercircuitname='ER-Chicago-Circuit'
+provider='Megaport' #Specify you service provider. You can use command &quot;az network express-route list-service-providers -o table&quot; to get a full list of the ExpressRoute Service Providers
+asn=65001 #Specify an ASN
+primaryPeerAddressPrefix='172.100.112.0/30' #Set the primary connection /30 range
+secondaryPeerAddressPrefix='172.100.112.4/30' #Set the secondary connection /30 range
+peeringlocation=Chicago #For a list of all locations see https://aka.ms/erlocations per provider.
+bandwidthInMbps=50 #Set Circuit bandwidth between 50 and 10000 (10Gbps).
+sku=Standard # You can set Local (over 1Gbps), Standard and Premium SKUs.
+
+# Create ER Circuit
+az deployment group create \
+--resource-group $rg \
+--template-uri https://raw.githubusercontent.com/dmauser/azure-expressroute-deploy/main/ercircuit.json \
+--parameters ercircuitname=$ercircuitname asn=$asn primaryPeerAddressPrefix=$primaryPeerAddressPrefix secondaryPeerAddressPrefix=$secondaryPeerAddressPrefix provider=$provider peeringlocation=$peeringlocation bandwidthInMbps=$bandwidthInMbps sku=$sku
+
+#Validate if the Private peering configuration has been populated
+az network express-route show -n $ercircuitname -g $rg --query 'peerings'"><pre><span class="pl-c"><span class="pl-c">#</span>List default Subscription being used</span>
+az account list --query <span class="pl-s"><span class="pl-pds">"</span>[?isDefault == <span class="pl-cce">\`</span>true<span class="pl-cce">\`</span>].{Name:name, IsDefault:isDefault}<span class="pl-pds">"</span></span> -o table
+<span class="pl-c"><span class="pl-c">#</span>Select your target subscription name (Only needed if you want to use a different subscription)</span>
+az account <span class="pl-c1">set</span> --subscription <span class="pl-k">&lt;</span>subscription name<span class="pl-k">&gt;</span>  <span class="pl-c"><span class="pl-c">#</span>Select proper Subscription to create the ER Circuit.</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Define variables</span>
+rg=er-circuits <span class="pl-c"><span class="pl-c">#</span> Specify the resource group</span>
+ercircuitname=<span class="pl-s"><span class="pl-pds">'</span>ER-Chicago-Circuit<span class="pl-pds">'</span></span>
+provider=<span class="pl-s"><span class="pl-pds">'</span>Megaport<span class="pl-pds">'</span></span> <span class="pl-c"><span class="pl-c">#</span>Specify you service provider. You can use command "az network express-route list-service-providers -o table" to get a full list of the ExpressRoute Service Providers</span>
+asn=65001 <span class="pl-c"><span class="pl-c">#</span>Specify an ASN</span>
+primaryPeerAddressPrefix=<span class="pl-s"><span class="pl-pds">'</span>172.100.112.0/30<span class="pl-pds">'</span></span> <span class="pl-c"><span class="pl-c">#</span>Set the primary connection /30 range</span>
+secondaryPeerAddressPrefix=<span class="pl-s"><span class="pl-pds">'</span>172.100.112.4/30<span class="pl-pds">'</span></span> <span class="pl-c"><span class="pl-c">#</span>Set the secondary connection /30 range</span>
+peeringlocation=Chicago <span class="pl-c"><span class="pl-c">#</span>For a list of all locations see https://aka.ms/erlocations per provider.</span>
+bandwidthInMbps=50 <span class="pl-c"><span class="pl-c">#</span>Set Circuit bandwidth between 50 and 10000 (10Gbps).</span>
+sku=Standard <span class="pl-c"><span class="pl-c">#</span> You can set Local (over 1Gbps), Standard and Premium SKUs.</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Create ER Circuit</span>
+az deployment group create \
+--resource-group <span class="pl-smi">$rg</span> \
+--template-uri https://raw.githubusercontent.com/dmauser/azure-expressroute-deploy/main/ercircuit.json \
+--parameters ercircuitname=<span class="pl-smi">$ercircuitname</span> asn=<span class="pl-smi">$asn</span> primaryPeerAddressPrefix=<span class="pl-smi">$primaryPeerAddressPrefix</span> secondaryPeerAddressPrefix=<span class="pl-smi">$secondaryPeerAddressPrefix</span> provider=<span class="pl-smi">$provider</span> peeringlocation=<span class="pl-smi">$peeringlocation</span> bandwidthInMbps=<span class="pl-smi">$bandwidthInMbps</span> sku=<span class="pl-smi">$sku</span>
+
+<span class="pl-c"><span class="pl-c">#</span>Validate if the Private peering configuration has been populated</span>
+az network express-route show -n <span class="pl-smi">$ercircuitname</span> -g <span class="pl-smi">$rg</span> --query <span class="pl-s"><span class="pl-pds">'</span>peerings<span class="pl-pds">'</span></span></pre></div>
+</article></div>

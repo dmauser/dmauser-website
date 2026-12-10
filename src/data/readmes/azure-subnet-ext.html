@@ -1,0 +1,56 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Azure Subnet Extension</h1><a id="user-content-azure-subnet-extension" class="anchor" aria-label="Permalink: Azure Subnet Extension" href="#azure-subnet-extension"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Lab notes for Subnet Extension feature using Windows Server 2022</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Azure side</h3><a id="user-content-azure-side" class="anchor" aria-label="Permalink: Azure side" href="#azure-side"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Deploy script which builds an Azure VNET with VPN Gateway and three VMs.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">On-Premises side</h3><a id="user-content-on-premises-side" class="anchor" aria-label="Permalink: On-Premises side" href="#on-premises-side"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>Hyper-V on Windows 11/Windows Server 2022</li>
+<li>You should have a total of three networks for this solution via Hyper-V Switch:</li>
+</ol>
+<ul dir="auto">
+<li>External (for VPN connectivity)</li>
+<li>LAN</li>
+<li>Extended</li>
+</ul>
+<ol dir="auto">
+<li>Two Windows Server VMs (Windows Server 2022) - One is the LAN Router/VPN Server</li>
+<li>Two other Windows or Linux VMs. One in the LAN and another in the Extended Network.</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">LAN Router/VPN Server configuration</h4><a id="user-content-lan-routervpn-server-configuration" class="anchor" aria-label="Permalink: LAN Router/VPN Server configuration" href="#lan-routervpn-server-configuration"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Install three NICs (External, LAN and Extended)</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Onprem-winnva VM:</h4><a id="user-content-onprem-winnva-vm" class="anchor" aria-label="Permalink: Onprem-winnva VM:" href="#onprem-winnva-vm"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Expose two NICs (one for LAN and another for Extended network)</li>
+<li>Install Hyper-V role on Windows Server 2022 VM</li>
+<li>Enable Nested Virtualization</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Solution considerations</h2><a id="user-content-solution-considerations" class="anchor" aria-label="Permalink: Solution considerations" href="#solution-considerations"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Routing will be asymmetric​</li>
+<li>If you have a firewall between Azure and On-premises: ​
+<ul dir="auto">
+<li>Disable sequence number randomization ​</li>
+<li>Enable TCP state bypass​</li>
+<li>Require UDP port 4789 open both directions​</li>
+</ul>
+</li>
+</ul>
+<p dir="auto">​- MTU reduced due to VXLAN overhead​</p>
+<ul dir="auto">
+<li>Broadcasts aren’t going to broadcast (can’t bring your own DHCP, PXE, etc)</li>
+<li>​The first three addresses are reserved in Azure subnets​</li>
+<li>Azure Virtual Network Router requires the first address in the subnet</li>
+<li>​A slight increase in Latency and throughput may be reduced to ~1Gbps​</li>
+<li>One appliance pair required per subnet must always be running​</li>
+<li>Additional steps may be required if using some form of SDN on-prem</li>
+</ul>
+<p dir="auto">References:
+<a href="https://learn.microsoft.com/en-us/azure/virtual-network/subnet-extension" rel="nofollow">https://learn.microsoft.com/en-us/azure/virtual-network/subnet-extension</a></p>
+<p dir="auto"><a href="https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/azure/azure-extended-network" rel="nofollow">https://learn.microsoft.com/en-us/windows-server/manage/windows-admin-center/azure/azure-extended-network</a></p>
+<p dir="auto"><a href="https://learn.microsoft.com/en-us/virtualization/hyper-v-on-windows/user-guide/nested-virtualization" rel="nofollow">https://learn.microsoft.com/en-us/virtualization/hyper-v-on-windows/user-guide/nested-virtualization</a></p>
+<p dir="auto"><a href="https://www.hciharrison.com/azure-stack-hci/azure-extended-networks/" rel="nofollow">https://www.hciharrison.com/azure-stack-hci/azure-extended-networks/</a></p>
+<p dir="auto">Alternatives:
+<a href="https://github.com/microsoft/Azure-LISP">https://github.com/microsoft/Azure-LISP</a></p>
+</article></div>

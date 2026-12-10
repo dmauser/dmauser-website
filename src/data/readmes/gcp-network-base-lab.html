@@ -1,0 +1,222 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">GCP networking lab</h1><a id="user-content-gcp-networking-lab" class="anchor" aria-label="Permalink: GCP networking lab" href="#gcp-networking-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Introduction</h2><a id="user-content-introduction" class="anchor" aria-label="Permalink: Introduction" href="#introduction"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This repo builds a simple lab environment in Google Cloud with a single custom-mode VPC, an Ubuntu VM, a Cloud Router for Partner Interconnect, and a Classic VPN gateway. Use it for cross-cloud interconnect scenarios (Azure, AWS) or to emulate an on-premises site and test connectivity to remote networks. Expand it to fit your needs.</p>
+<p dir="auto">All resources are created by <a href="./deploy.sh"><code>deploy.sh</code></a>, which is split into functions so each phase runs deliberately.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Components</h2><a id="user-content-components" class="anchor" aria-label="Permalink: Components" href="#components"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VPC + subnet</td>
+<td>Custom-mode VPC, regional subnet (default <code>192.168.0.0/24</code>)</td>
+</tr>
+<tr>
+<td>Firewall rules</td>
+<td><code>allow-internal</code> (RFC1918 tcp/udp/icmp) and <code>allow-ssh</code> (tcp:22 from IAP range + your public IP)</td>
+</tr>
+<tr>
+<td>VM</td>
+<td>Ubuntu 22.04 LTS, <code>e2-micro</code>, 10 GB <code>pd-balanced</code> boot disk</td>
+</tr>
+<tr>
+<td>Cloud Router + Interconnect</td>
+<td>Partner Interconnect VLAN attachment (ASN 16550)</td>
+</tr>
+<tr>
+<td>Classic VPN</td>
+<td>Classic VPN gateway + single IKEv2 IPSec tunnel, <strong>static routing</strong></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<blockquote>
+<p dir="auto">👉 You can set up Cloud Router (Interconnect), the VPN, or both.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Topology</h2><a id="user-content-topology" class="anchor" aria-label="Permalink: Topology" href="#topology"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/topology.svg"><img src="./media/topology.svg" alt="GCP Network Base Lab topology" style="max-width: 100%;"></a></p>
+<blockquote>
+<p dir="auto">Editable source: <a href="./media/topology.drawio"><code>media/topology.drawio</code></a> — open at <a href="https://app.diagrams.net" rel="nofollow">https://app.diagrams.net</a> (or the draw.io VS Code extension) to modify and re-export the SVG.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> Modernization notes (validated against GCP/Azure docs)</h3><a id="user-content-warning-modernization-notes-validated-against-gcpazure-docs" class="anchor" aria-label="Permalink: :warning: Modernization notes (validated against GCP/Azure docs)" href="#warning-modernization-notes-validated-against-gcpazure-docs"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This lab was updated to avoid deprecated/EOL resources:</p>
+<ul dir="auto">
+<li><strong>Machine type:</strong> uses <strong><code>e2-micro</code></strong> (E2 shared-core). The legacy <code>f1-micro</code> is an older N1 shared-core type. — <a href="https://cloud.google.com/compute/docs/machine-resource" rel="nofollow">Machine resource</a></li>
+<li><strong>OS image:</strong> uses the <strong><code>ubuntu-2204-lts</code></strong> image family (auto-latest). Ubuntu 18.04 LTS reached end-of-support on <strong>2023-05-31</strong>. — <a href="https://cloud.google.com/compute/docs/eol/ubuntu-eol" rel="nofollow">Ubuntu EOS on GCP</a></li>
+<li><strong>VPN:</strong> this lab uses <strong>Classic VPN with static routing</strong>, which is still supported for on-premises and Compute Engine VM peers. <strong>Dynamic routing (BGP) for Classic VPN was fully deprecated on 2025-08-01</strong>, and Classic VPN has <strong>no availability SLA</strong>. For production or BGP/SLA-backed connectivity, use <strong>HA VPN</strong> (99.99% SLA). — <a href="https://cloud.google.com/network-connectivity/docs/vpn/deprecations/classic-vpn-deprecation" rel="nofollow">Classic VPN deprecation</a></li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Prerequisites</h2><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Use the gcloud CLI via either option:</p>
+<ol dir="auto">
+<li><a href="https://shell.cloud.google.com" rel="nofollow">GCP Cloud Shell</a></li>
+<li><a href="https://cloud.google.com/sdk/docs/install" rel="nofollow">Install the gcloud CLI</a> on Windows or Linux</li>
+</ol>
+<p dir="auto"><code>deploy.sh</code> requires <code>bash</code> and <code>curl</code> (used to detect your public IP). On Linux, run with sufficient privileges if needed.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Configuration</h2><a id="user-content-configuration" class="anchor" aria-label="Permalink: Configuration" href="#configuration"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">All settings are environment variables with sensible defaults (see the top of <code>deploy.sh</code>). Override any of them before running:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PROJECT</code></td>
+<td><code>angular-expanse-327722</code></td>
+<td>Project ID — get yours with <code>gcloud projects list</code></td>
+</tr>
+<tr>
+<td><code>REGION</code></td>
+<td><code>us-central1</code></td>
+<td>Region — <code>gcloud compute regions list</code></td>
+</tr>
+<tr>
+<td><code>ZONE</code></td>
+<td><code>us-central1-c</code></td>
+<td>Zone for the VM</td>
+</tr>
+<tr>
+<td><code>VPC_CIDR</code></td>
+<td><code>192.168.0.0/24</code></td>
+<td>Subnet CIDR</td>
+</tr>
+<tr>
+<td><code>ENVNAME</code></td>
+<td><code>onprem</code></td>
+<td>Name prefix for all resources</td>
+</tr>
+<tr>
+<td><code>MACHINE_TYPE</code></td>
+<td><code>e2-micro</code></td>
+<td>VM machine type</td>
+</tr>
+<tr>
+<td><code>IMAGE_FAMILY</code></td>
+<td><code>ubuntu-2204-lts</code></td>
+<td>OS image family</td>
+</tr>
+<tr>
+<td><code>MYPIP</code></td>
+<td>auto (<code>curl ifconfig.io</code>)</td>
+<td>Your public IP for SSH allow rule</td>
+</tr>
+<tr>
+<td><code>SHARED_KEY</code></td>
+<td><em>(empty)</em></td>
+<td>IPSec pre-shared key — <strong>required for VPN</strong>, never commit</td>
+</tr>
+<tr>
+<td><code>PEER_VPN_PIP</code></td>
+<td><code>1.1.1.1</code></td>
+<td>Remote peer VPN public IP</td>
+</tr>
+<tr>
+<td><code>DEST_CIDR</code></td>
+<td><code>10.0.0.0/8</code></td>
+<td>Remote network reached via the tunnel</td>
+</tr>
+<tr>
+<td><code>VPN_TUNNEL_NAME</code></td>
+<td><code>vpn-to-remote-site-a</code></td>
+<td>Tunnel name (usually the remote site)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Usage</h2><a id="user-content-usage" class="anchor" aria-label="Permalink: Usage" href="#usage"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="chmod +x deploy.sh
+
+./deploy.sh network        # VPC, subnet, firewall rules
+./deploy.sh vm             # Ubuntu VM
+./deploy.sh interconnect   # Cloud Router + Partner Interconnect (VLAN)
+SHARED_KEY='your-psk' ./deploy.sh vpn   # Classic VPN gateway + tunnel
+./deploy.sh vpn-status     # Show VPN tunnel status
+./deploy.sh cleanup        # Delete everything"><pre>chmod +x deploy.sh
+
+./deploy.sh network        <span class="pl-c"><span class="pl-c">#</span> VPC, subnet, firewall rules</span>
+./deploy.sh vm             <span class="pl-c"><span class="pl-c">#</span> Ubuntu VM</span>
+./deploy.sh interconnect   <span class="pl-c"><span class="pl-c">#</span> Cloud Router + Partner Interconnect (VLAN)</span>
+SHARED_KEY=<span class="pl-s"><span class="pl-pds">'</span>your-psk<span class="pl-pds">'</span></span> ./deploy.sh vpn   <span class="pl-c"><span class="pl-c">#</span> Classic VPN gateway + tunnel</span>
+./deploy.sh vpn-status     <span class="pl-c"><span class="pl-c">#</span> Show VPN tunnel status</span>
+./deploy.sh cleanup        <span class="pl-c"><span class="pl-c">#</span> Delete everything</span></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">What each step does</h2><a id="user-content-what-each-step-does" class="anchor" aria-label="Permalink: What each step does" href="#what-each-step-does"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">1. <code>network</code> — VPC, subnet, firewall rules</h3><a id="user-content-1-network--vpc-subnet-firewall-rules" class="anchor" aria-label="Permalink: 1. network — VPC, subnet, firewall rules" href="#1-network--vpc-subnet-firewall-rules"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Creates a <strong>custom-mode VPC</strong> (<code>$ENVNAME-vpc</code>) with MTU 1460 and regional BGP routing mode.</li>
+<li>Creates a <strong>regional subnet</strong> (<code>$ENVNAME-subnet</code>) using <code>$VPC_CIDR</code>.</li>
+<li>Creates two <strong>firewall rules</strong>:
+<ul dir="auto">
+<li><code>allow-internal</code> — tcp/udp/icmp from <code>192.168.0.0/16</code>, <code>10.0.0.0/8</code>, <code>172.16.0.0/16</code> (lab/cross-cloud traffic).</li>
+<li><code>allow-ssh</code> — tcp:22 from the IAP range <code>35.235.240.0/20</code> and your public IP (<code>$MYPIP/32</code>).</li>
+</ul>
+</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">2. <code>vm</code> — Ubuntu VM</h3><a id="user-content-2-vm--ubuntu-vm" class="anchor" aria-label="Permalink: 2. vm — Ubuntu VM" href="#2-vm--ubuntu-vm"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Creates <code>$ENVNAME-vm1</code>: <code>e2-micro</code>, Premium network tier, attached to the subnet, Ubuntu 22.04 LTS, 10 GB <code>pd-balanced</code> boot disk.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">3. <code>interconnect</code> — Cloud Router + Partner Interconnect</h3><a id="user-content-3-interconnect--cloud-router--partner-interconnect" class="anchor" aria-label="Permalink: 3. interconnect — Cloud Router + Partner Interconnect" href="#3-interconnect--cloud-router--partner-interconnect"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>
+<p dir="auto">Creates a <strong>Cloud Router</strong> (<code>$ENVNAME-router</code>) with ASN <strong>16550</strong> (required by GCP for Partner Interconnect).</p>
+</li>
+<li>
+<p dir="auto">Creates a <strong>Partner Interconnect VLAN attachment</strong> (<code>$ENVNAME-vlan</code>) in <code>availability-domain-1</code>, admin-enabled.</p>
+</li>
+<li>
+<p dir="auto">Use the <strong>pairing key</strong> from the output to provision the attachment with your connectivity partner (Megaport, Equinix, etc.). Example:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Please use the pairing key to provision the attachment with your partner:
+      890c4350-XXXX-YYYY-ZZZZ-db2b6de5768b/us-central1/1"><pre lang="text" class="notranslate"><code>Please use the pairing key to provision the attachment with your partner:
+      890c4350-XXXX-YYYY-ZZZZ-db2b6de5768b/us-central1/1
+</code></pre></div>
+</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">4. <code>vpn</code> — Classic VPN (static routing)</h3><a id="user-content-4-vpn--classic-vpn-static-routing" class="anchor" aria-label="Permalink: 4. vpn — Classic VPN (static routing)" href="#4-vpn--classic-vpn-static-routing"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<blockquote>
+<p dir="auto">Scope: Classic VPN gateway (single instance), IKEv2, <strong>static routing</strong>. Requires <code>SHARED_KEY</code>.</p>
+</blockquote>
+<ul dir="auto">
+<li>Creates a <strong>target VPN gateway</strong> (<code>$ENVNAME-vpn-gw</code>) and a regional <strong>external IP</strong> (<code>$ENVNAME-vpn-pip</code>).</li>
+<li>Creates <strong>forwarding rules</strong> for IPSec: ESP, UDP/500 (IKE), UDP/4500 (NAT-T).</li>
+<li>Prints the <strong>GCP gateway public IP</strong> to configure on the peer device.</li>
+<li>Creates the <strong>VPN tunnel</strong> to <code>$PEER_VPN_PIP</code> with the pre-shared key and <code>0.0.0.0/0</code> traffic selectors.</li>
+<li>Creates a <strong>static route</strong> sending <code>$DEST_CIDR</code> to the tunnel.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">5. <code>vpn-status</code></h3><a id="user-content-5-vpn-status" class="anchor" aria-label="Permalink: 5. vpn-status" href="#5-vpn-status"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Shows the tunnel <code>status</code> and <code>detailedStatus</code> to confirm the connection is established.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">6. <code>cleanup</code></h3><a id="user-content-6-cleanup" class="anchor" aria-label="Permalink: 6. cleanup" href="#6-cleanup"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Deletes all resources (Interconnect, Cloud Router, VPN objects, VM, firewall rules, subnet, VPC). Safe to run repeatedly — missing resources are ignored.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Connecting an Azure on-premises peer (optional)</h2><a id="user-content-connecting-an-azure-on-premises-peer-optional" class="anchor" aria-label="Permalink: Connecting an Azure on-premises peer (optional)" href="#connecting-an-azure-on-premises-peer-optional"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">To emulate an on-prem/remote site in Azure and connect it to this GCP VPC over Site-to-Site VPN:</p>
+<ol dir="auto">
+<li><strong>Azure peer VM</strong> — a small burstable VM is enough for a lab. The modern equivalent of GCP's <code>e2-micro</code>/<code>f1-micro</code> is <strong><code>Standard_B1s</code></strong> (1 vCPU, 1 GiB). For a bit more headroom use a v2 burstable size such as <strong><code>Standard_B2ts_v2</code></strong>. The <code>Bv1</code> family is now previous-generation; prefer <strong>Bsv2/Bpsv2</strong>. — <a href="https://learn.microsoft.com/azure/virtual-machines/sizes/overview" rel="nofollow">Azure VM sizes overview</a></li>
+<li><strong>Azure VPN Gateway</strong> — create a route-based VPN Gateway (e.g. <code>VpnGw1</code>/<code>VpnGw1AZ</code>) in a dedicated <code>GatewaySubnet</code>.</li>
+<li><strong>Local Network Gateway</strong> — set its public IP to the GCP gateway IP printed by <code>./deploy.sh vpn</code>, and its address space to <code>$VPC_CIDR</code>.</li>
+<li><strong>Connection</strong> — create an IPSec connection using the same <code>SHARED_KEY</code> and IKEv2. On the GCP side, set <code>PEER_VPN_PIP</code> to the Azure gateway's public IP and <code>DEST_CIDR</code> to the Azure VNet range.</li>
+<li><strong>Firewall</strong> — the GCP <code>allow-internal</code> rule already permits the common RFC1918 ranges; ensure the Azure NSG allows the GCP subnet.</li>
+</ol>
+<blockquote>
+<p dir="auto">For BGP/active-active or an SLA, use <strong>GCP HA VPN</strong> with a Cloud Router instead of Classic VPN, paired with an active-active Azure VPN Gateway.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">References</h2><a id="user-content-references" class="anchor" aria-label="Permalink: References" href="#references"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="https://cloud.google.com/network-connectivity/docs/vpn/concepts/overview" rel="nofollow">Cloud VPN overview</a></li>
+<li><a href="https://cloud.google.com/network-connectivity/docs/vpn/deprecations/classic-vpn-deprecation" rel="nofollow">Classic VPN deprecation</a></li>
+<li><a href="https://cloud.google.com/network-connectivity/docs/interconnect/concepts/partner-overview" rel="nofollow">Cloud Interconnect — Partner</a></li>
+<li><a href="https://cloud.google.com/compute/docs/machine-resource" rel="nofollow">Compute Engine machine families</a></li>
+<li><a href="https://cloud.google.com/compute/docs/eol/ubuntu-eol" rel="nofollow">Ubuntu end-of-support on GCP</a></li>
+</ul>
+<hr>
+<blockquote>
+<p dir="auto">Analysis only — verify against vendor documentation before applying.</p>
+</blockquote>
+</article></div>

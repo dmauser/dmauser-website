@@ -1,0 +1,283 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Lab: Azure Virtual Network Encryption</h1><a id="user-content-lab-azure-virtual-network-encryption" class="anchor" aria-label="Permalink: Lab: Azure Virtual Network Encryption" href="#lab-azure-virtual-network-encryption"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Intro</h2><a id="user-content-intro" class="anchor" aria-label="Permalink: Intro" href="#intro"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This a lab to demonstrate how to enable encryption for Azure Virtual Network and validate it using Traffic Analytics.
+Below are the links to the official documentation to help you understand the concepts and the steps to enable encryption for Azure Virtual Network.</p>
+<ul dir="auto">
+<li><a href="https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-encryption-overview" rel="nofollow">What is Azure Virtual Network encryption?</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-encryption-faq" rel="nofollow">Frequently asked questions for Azure Virtual Network encryption?</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/virtual-network/how-to-create-encryption" rel="nofollow">Create a virtual network with encryption</a></li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Important takeaways</h2><a id="user-content-important-takeaways" class="anchor" aria-label="Permalink: Important takeaways" href="#important-takeaways"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>At the time of this article's writing, there are compatibility limitations interacting with other Azure products such as Azure DNS and Private Link Service. Please review the <a href="https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-encryption-overview#limitations" rel="nofollow">limitations</a> section on the official documentation.</li>
+<li>Please review the official documentation to confirm which VM sizes support vNET encryption.
+<ul dir="auto">
+<li>We will use the Standard_D2d_v4 size for this lab to maintain minimal costs.</li>
+</ul>
+</li>
+<li>Using the vNET encryption feature incurs no charges, apart from the costs associated with supported VM sizes.</li>
+<li>All VMs must have Accelerated Networking enabled. Also, enabling Accelerated Networking comes at no additional cost.</li>
+<li>The official documentation shows minimal performance overheads when using vNET encryption, but these are generally negligible. The feature is designed to be transparent and should not significantly impact the performance of your VMs.
+<ul dir="auto">
+<li>The main reason is that the encryption processing is offloaded to a specialized hardware called FPGA (Field-Programmable Gate Array).</li>
+<li>More information about FPGA: <a href="https://www.microsoft.com/en-us/research/uploads/prod/2018/03/Azure_SmartNIC_NSDI_2018.pdf?msockid=14a99a3dc95567bc03778f53c8f4664c" rel="nofollow">Azure Accelerated Networking: SmartNICs in the Public Cloud</a> and <a href="https://www.microsoft.com/en-us/research/video/inside-microsoft-fpga-based-configurable-cloud/?msockid=14a99a3dc95567bc03778f53c8f4664c" rel="nofollow">Inside the Microsoft FPGA-based configurable cloud</a></li>
+</ul>
+</li>
+<li>At this time, the only way to validate whether vNET encryption is operational is to utilize vNET Flow Logs. Integrating these logs with Traffic Analytics is crucial for effectively visualizing the data. That is demonstrated in the lab below.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">How vNET encryption works</h2><a id="user-content-how-vnet-encryption-works" class="anchor" aria-label="Permalink: How vNET encryption works" href="#how-vnet-encryption-works"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Based on the links shared on the previous section, here is a summary of how vNET encryption works:</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Intra-vNET</h3><a id="user-content-intra-vnet" class="anchor" aria-label="Permalink: Intra-vNET" href="#intra-vnet"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/how-encryption-works-intra.png"><img src="./media/how-encryption-works-intra.png" alt="" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Inter-vNET</h3><a id="user-content-inter-vnet" class="anchor" aria-label="Permalink: Inter-vNET" href="#inter-vnet"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/how-encryption-works-inter.png"><img src="./media/how-encryption-works-inter.png" alt="" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Lab diagram</h2><a id="user-content-lab-diagram" class="anchor" aria-label="Permalink: Lab diagram" href="#lab-diagram"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/diagram.gif"><img src="./media/diagram.gif" alt="Lab Diagram" data-animated-image="" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Traffic Flows</h3><a id="user-content-traffic-flows" class="anchor" aria-label="Permalink: Traffic Flows" href="#traffic-flows"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Below you can find the traffic flows for this lab:</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/traffic-flows.png"><img src="./media/traffic-flows.png" alt="Traffic Flows" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Lab Scenario</h2><a id="user-content-lab-scenario" class="anchor" aria-label="Permalink: Lab Scenario" href="#lab-scenario"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This lab builds a Hub and Spoke in Azure and emulates vNET for the On-premises. Both are connected using S2S IPSec VPN using VPN Virtual Network Gateways.</p>
+<p dir="auto">To deploy the lab, you can clone this GitHub Repository and use VS Code or run the commands below via <a href="https://shell.azure.com" rel="nofollow">Cloud Shell</a> to deploy the lab.</p>
+<p dir="auto">Here are the steps to deploy the lab and make the appropriate configurations to enable vNET encryption and validations:</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 1 - Run the base lab deployment script</h3><a id="user-content-step-1---run-the-base-lab-deployment-script" class="anchor" aria-label="Permalink: Step 1 - Run the base lab deployment script" href="#step-1---run-the-base-lab-deployment-script"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">In this step, provide the username and password.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="wget -q -O 1-deploy.sh https://raw.githubusercontent.com/dmauser/azure-vnet-encryption/refs/heads/main/1-deploy.sh
+chmod +x 1-deploy.sh
+./1-deploy.sh"><pre>wget -q -O 1-deploy.sh https://raw.githubusercontent.com/dmauser/azure-vnet-encryption/refs/heads/main/1-deploy.sh
+chmod +x 1-deploy.sh
+./1-deploy.sh</pre></div>
+<blockquote>
+<p dir="auto"><strong>Note on VPN Gateway SKU:</strong> Azure has retired the non-Availability-Zone VPN Gateway SKUs (<code>VpnGw1</code>–<code>VpnGw5</code>) for new gateways, so the lab uses the Availability-Zone SKUs (<code>VpnGw1AZ</code>–<code>VpnGw5AZ</code>) — set via <code>gatewaySku</code> in <code>parameters.json</code>. The lab deploys a patched copy of the base ARM template from this repo's <a href="./linked/"><code>linked/</code></a> folder (<code>azuredeployv6.json</code>, <code>new-vpngw.json</code>, <code>vnet-peering.json</code>) which also fixes a spoke-to-hub peering bug (<code>useRemoteGateways</code> is now derived from <code>deployHubVPNGateway</code>, preventing <code>RemoteVnetHasNoGateways</code> failures when the hub gateway is not deployed).</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 2 - Validation before enabling vNET encryption</h3><a id="user-content-step-2---validation-before-enabling-vnet-encryption" class="anchor" aria-label="Permalink: Step 2 - Validation before enabling vNET encryption" href="#step-2---validation-before-enabling-vnet-encryption"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">2.1 - Generating traffic before enabling vNET encryption</h4><a id="user-content-21---generating-traffic-before-enabling-vnet-encryption" class="anchor" aria-label="Permalink: 2.1 - Generating traffic before enabling vNET encryption" href="#21---generating-traffic-before-enabling-vnet-encryption"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Note: To access each VM, use Serial Console or Bastion <a href="#accessing-vms-using-bastion">instructions</a> below.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# On az-spk1-lxvm run the following command to generate traffic to az-hub-lxvm:
+while true; do echo -n &quot;$(date) &quot;; netcat -v -z 10.0.0.4 22; sleep 15; done
+
+# On az-spk1-lxvm2 run the following command to generate traffic to az-spk1-lxvm:
+while true; do echo -n &quot;$(date) &quot;; netcat -v -z 10.0.1.4 22; sleep 15; done
+
+# On az-spk2-lxvm run the following command to generate traffic to az-spk1-lxvm:
+while true; do echo -n &quot;$(date) &quot;; netcat -v -z 10.0.1.4 22; sleep 15; done
+
+# On onprem-lmxvm run the following command to generate traffic to az-spk1-lxvm:
+while true; do echo -n &quot;$(date) &quot;; netcat -v -z 10.0.1.4 22; sleep 15; done"><pre><span class="pl-c"><span class="pl-c">#</span> On az-spk1-lxvm run the following command to generate traffic to az-hub-lxvm:</span>
+<span class="pl-k">while</span> <span class="pl-c1">true</span><span class="pl-k">;</span> <span class="pl-k">do</span> <span class="pl-c1">echo</span> -n <span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>date<span class="pl-pds">)</span></span> <span class="pl-pds">"</span></span><span class="pl-k">;</span> netcat -v -z 10.0.0.4 22<span class="pl-k">;</span> sleep 15<span class="pl-k">;</span> <span class="pl-k">done</span>
+
+<span class="pl-c"><span class="pl-c">#</span> On az-spk1-lxvm2 run the following command to generate traffic to az-spk1-lxvm:</span>
+<span class="pl-k">while</span> <span class="pl-c1">true</span><span class="pl-k">;</span> <span class="pl-k">do</span> <span class="pl-c1">echo</span> -n <span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>date<span class="pl-pds">)</span></span> <span class="pl-pds">"</span></span><span class="pl-k">;</span> netcat -v -z 10.0.1.4 22<span class="pl-k">;</span> sleep 15<span class="pl-k">;</span> <span class="pl-k">done</span>
+
+<span class="pl-c"><span class="pl-c">#</span> On az-spk2-lxvm run the following command to generate traffic to az-spk1-lxvm:</span>
+<span class="pl-k">while</span> <span class="pl-c1">true</span><span class="pl-k">;</span> <span class="pl-k">do</span> <span class="pl-c1">echo</span> -n <span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>date<span class="pl-pds">)</span></span> <span class="pl-pds">"</span></span><span class="pl-k">;</span> netcat -v -z 10.0.1.4 22<span class="pl-k">;</span> sleep 15<span class="pl-k">;</span> <span class="pl-k">done</span>
+
+<span class="pl-c"><span class="pl-c">#</span> On onprem-lmxvm run the following command to generate traffic to az-spk1-lxvm:</span>
+<span class="pl-k">while</span> <span class="pl-c1">true</span><span class="pl-k">;</span> <span class="pl-k">do</span> <span class="pl-c1">echo</span> -n <span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>date<span class="pl-pds">)</span></span> <span class="pl-pds">"</span></span><span class="pl-k">;</span> netcat -v -z 10.0.1.4 22<span class="pl-k">;</span> sleep 15<span class="pl-k">;</span> <span class="pl-k">done</span></pre></div>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">2.2 - Review Traffic Analytics for encryption validation.</h4><a id="user-content-22---review-traffic-analytics-for-encryption-validation" class="anchor" aria-label="Permalink: 2.2 - Review Traffic Analytics for encryption validation." href="#22---review-traffic-analytics-for-encryption-validation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Access Network Watcher - Log Analytics, select FlowFlog Type: VNet, and click "Launch Log Search Query".</p>
+<p dir="auto">Note: it should take 15-20 minutes to show data after deploying the lab.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/traffic-analytics.png"><img src="./media/traffic-analytics.png" alt="" style="max-width: 100%;"></a></p>
+<p dir="auto">Run the following query:</p>
+<div class="highlight highlight-source-kusto notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="NTANetAnalytics
+| where TimeGenerated &gt; ago(1h) 
+// Show all SSH traffic, use the filters below to narrow down
+//| where SrcIp contains &quot;10.0.1.5&quot; //ssh traffic from az-spk1-lxvm2
+//| where SrcIp contains &quot;10.0.1.4&quot; //ssh traffic from az-spk1-lxvm
+//| where SrcIp contains &quot;10.0.2.4&quot; //ssh traffic from az-spk2-lxvm
+//| where SrcIp contains &quot;192.168.100.4&quot; //ssh traffic from onprem-lxvm
+//| where FlowEncryption == &quot;Encrypted&quot;
+//| where FlowEncryption != &quot;Encrypted&quot;
+| where DestPort == 22
+| where FlowType !contains &quot;Unknown&quot; //Remove noise
+| project
+    TimeGenerated,SrcIp,DestIp,DestPort,FlowEncryption,FlowType,FlowDirection,FlowStatus
+| sort by TimeGenerated desc"><pre>NTANetAnalytics
+| <span class="pl-k">where</span> TimeGenerated &gt; <span class="pl-c1">ago</span>(<span class="pl-c1">1</span><span class="pl-c1">h</span>) 
+<span class="pl-c">// Show all SSH traffic, use the filters below to narrow down</span>
+<span class="pl-c">//| where SrcIp contains "10.0.1.5" //ssh traffic from az-spk1-lxvm2</span>
+<span class="pl-c">//| where SrcIp contains "10.0.1.4" //ssh traffic from az-spk1-lxvm</span>
+<span class="pl-c">//| where SrcIp contains "10.0.2.4" //ssh traffic from az-spk2-lxvm</span>
+<span class="pl-c">//| where SrcIp contains "192.168.100.4" //ssh traffic from onprem-lxvm</span>
+<span class="pl-c">//| where FlowEncryption == "Encrypted"</span>
+<span class="pl-c">//| where FlowEncryption != "Encrypted"</span>
+| <span class="pl-k">where</span> DestPort == <span class="pl-c1">22</span>
+| <span class="pl-k">where</span> FlowType !<span class="pl-k">contains</span> <span class="pl-s">"Unknown"</span> <span class="pl-c">//Remove noise</span>
+| <span class="pl-k">project</span>
+    TimeGenerated,SrcIp,DestIp,DestPort,FlowEncryption,FlowType,FlowDirection,FlowStatus
+| <span class="pl-k">sort</span> <span class="pl-k">by</span> TimeGenerated <span class="pl-k">desc</span></pre></div>
+<p dir="auto">Expected output:</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/logs-kusto.png"><img src="./media/logs-kusto.png" alt="" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 3 - Enabling vNET encryption</h3><a id="user-content-step-3---enabling-vnet-encryption" class="anchor" aria-label="Permalink: Step 3 - Enabling vNET encryption" href="#step-3---enabling-vnet-encryption"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="curl -sL https://raw.githubusercontent.com/dmauser/azure-vnet-encryption/refs/heads/main/3-enable-vnetencryption.sh | bash"><pre>curl -sL https://raw.githubusercontent.com/dmauser/azure-vnet-encryption/refs/heads/main/3-enable-vnetencryption.sh <span class="pl-k">|</span> bash</pre></div>
+<p dir="auto">Here are the steps included in the <a href="./3-enable-vnetencryption.sh">script</a> to enable vNET encryption:</p>
+<ol dir="auto">
+<li>Enable Accelerated Networking for all VMs (except for the on-premises VM).</li>
+<li>Enable vNET encryption in all Azure vNET (az-hub-vnet, az-spk1-vnet, az-spk2-vnet).</li>
+<li>Stop, deallocate, and start all VMs (except for the on-premises VM). That is required to activate the vNET encryption feature of the target VMs.</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 4 - Validation after enabling vNET encryption</h3><a id="user-content-step-4---validation-after-enabling-vnet-encryption" class="anchor" aria-label="Permalink: Step 4 - Validation after enabling vNET encryption" href="#step-4---validation-after-enabling-vnet-encryption"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">4.1 - Checking Accelerated Networking</h4><a id="user-content-41---checking-accelerated-networking" class="anchor" aria-label="Permalink: 4.1 - Checking Accelerated Networking" href="#41---checking-accelerated-networking"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">On any of the Azure VMs, run the following command to validate that Accelerated Networking is enabled:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="sudo lspci
+# Expected output with Accelerated Networking enabled:
+fcbc:00:02.0 Ethernet controller: Mellanox Technologies MT27800 Family [ConnectX-5 Virtual Function] (rev 80)
+# Only Azure VMs have Accelerated Networking enabled, on-premises VMs does not have this feature.
+# The expected output for VMs without Accelerated Networking is an empty output."><pre>sudo lspci
+<span class="pl-c"><span class="pl-c">#</span> Expected output with Accelerated Networking enabled:</span>
+fcbc:00:02.0 Ethernet controller: Mellanox Technologies MT27800 Family [ConnectX-5 Virtual Function] (rev 80)
+<span class="pl-c"><span class="pl-c">#</span> Only Azure VMs have Accelerated Networking enabled, on-premises VMs does not have this feature.</span>
+<span class="pl-c"><span class="pl-c">#</span> The expected output for VMs without Accelerated Networking is an empty output.</span></pre></div>
+<p dir="auto">On the Azure Portal, you can also make the same validate the Azure VM NIC, as shown:</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/nic-accelnet.png"><img src="./media/nic-accelnet.png" alt="" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">4.2 - Checking vNET encryption via Azure Portal</h4><a id="user-content-42---checking-vnet-encryption-via-azure-portal" class="anchor" aria-label="Permalink: 4.2 - Checking vNET encryption via Azure Portal" href="#42---checking-vnet-encryption-via-azure-portal"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">After you run the script on step 3, you can also review the Virtual Network properties and see if VNET encryption is enabled, as shown below:</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/vnet-encryption.png"><img src="./media/vnet-encryption.png" alt="" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">4.3 - Generating traffic after enabling vNET encryption</h4><a id="user-content-43---generating-traffic-after-enabling-vnet-encryption" class="anchor" aria-label="Permalink: 4.3 - Generating traffic after enabling vNET encryption" href="#43---generating-traffic-after-enabling-vnet-encryption"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Note: To access each VM, use Serial Console or Bastion <a href="#accessing-vms-using-bastion">instructions</a> below.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# On az-spk1-lxvm run the following command to generate traffic to az-hub-lxvm:
+while true; do echo -n &quot;$(date) &quot;; netcat -v -z 10.0.0.4 22; sleep 15; done
+
+# On az-spk1-lxvm2 run the following command to generate traffic to az-spk1-lxvm:
+while true; do echo -n &quot;$(date) &quot;; netcat -v -z 10.0.1.4 22; sleep 15; done
+
+# On az-spk2-lxvm run the following command to generate traffic to az-spk1-lxvm:
+while true; do echo -n &quot;$(date) &quot;; netcat -v -z 10.0.1.4 22; sleep 15; done
+
+# On onprem-lmxvm run the following command to generate traffic to az-spk1-lxvm:
+while true; do echo -n &quot;$(date) &quot;; netcat -v -z 10.0.1.4 22; sleep 15; done"><pre><span class="pl-c"><span class="pl-c">#</span> On az-spk1-lxvm run the following command to generate traffic to az-hub-lxvm:</span>
+<span class="pl-k">while</span> <span class="pl-c1">true</span><span class="pl-k">;</span> <span class="pl-k">do</span> <span class="pl-c1">echo</span> -n <span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>date<span class="pl-pds">)</span></span> <span class="pl-pds">"</span></span><span class="pl-k">;</span> netcat -v -z 10.0.0.4 22<span class="pl-k">;</span> sleep 15<span class="pl-k">;</span> <span class="pl-k">done</span>
+
+<span class="pl-c"><span class="pl-c">#</span> On az-spk1-lxvm2 run the following command to generate traffic to az-spk1-lxvm:</span>
+<span class="pl-k">while</span> <span class="pl-c1">true</span><span class="pl-k">;</span> <span class="pl-k">do</span> <span class="pl-c1">echo</span> -n <span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>date<span class="pl-pds">)</span></span> <span class="pl-pds">"</span></span><span class="pl-k">;</span> netcat -v -z 10.0.1.4 22<span class="pl-k">;</span> sleep 15<span class="pl-k">;</span> <span class="pl-k">done</span>
+
+<span class="pl-c"><span class="pl-c">#</span> On az-spk2-lxvm run the following command to generate traffic to az-spk1-lxvm:</span>
+<span class="pl-k">while</span> <span class="pl-c1">true</span><span class="pl-k">;</span> <span class="pl-k">do</span> <span class="pl-c1">echo</span> -n <span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>date<span class="pl-pds">)</span></span> <span class="pl-pds">"</span></span><span class="pl-k">;</span> netcat -v -z 10.0.1.4 22<span class="pl-k">;</span> sleep 15<span class="pl-k">;</span> <span class="pl-k">done</span>
+
+<span class="pl-c"><span class="pl-c">#</span> On onprem-lmxvm run the following command to generate traffic to az-spk1-lxvm:</span>
+<span class="pl-k">while</span> <span class="pl-c1">true</span><span class="pl-k">;</span> <span class="pl-k">do</span> <span class="pl-c1">echo</span> -n <span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>date<span class="pl-pds">)</span></span> <span class="pl-pds">"</span></span><span class="pl-k">;</span> netcat -v -z 10.0.1.4 22<span class="pl-k">;</span> sleep 15<span class="pl-k">;</span> <span class="pl-k">done</span></pre></div>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">4.4 - Reviewing Traffic Analytics for encryption validation</h4><a id="user-content-44---reviewing-traffic-analytics-for-encryption-validation" class="anchor" aria-label="Permalink: 4.4 - Reviewing Traffic Analytics for encryption validation" href="#44---reviewing-traffic-analytics-for-encryption-validation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-kusto notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="NTANetAnalytics
+| where TimeGenerated &gt; ago(1h) 
+// Show all SSH traffic, use the filters below to narrow down
+//| where SrcIp contains &quot;10.0.1.5&quot; //ssh traffic from az-spk1-lxvm2
+//| where SrcIp contains &quot;10.0.1.4&quot; //ssh traffic from az-spk1-lxvm
+//| where SrcIp contains &quot;10.0.2.4&quot; //ssh traffic from az-spk2-lxvm
+//| where SrcIp contains &quot;192.168.100.4&quot; //ssh traffic from onprem-lxvm
+//| where FlowEncryption == &quot;Encrypted&quot;
+//| where FlowEncryption != &quot;Encrypted&quot;
+| where DestPort == 22
+| where FlowType !contains &quot;Unknown&quot; //Remove noise
+| project
+    TimeGenerated,SrcIp,DestIp,DestPort,FlowEncryption,FlowType,FlowDirection,FlowStatus
+| sort by TimeGenerated desc"><pre>NTANetAnalytics
+| <span class="pl-k">where</span> TimeGenerated &gt; <span class="pl-c1">ago</span>(<span class="pl-c1">1</span><span class="pl-c1">h</span>) 
+<span class="pl-c">// Show all SSH traffic, use the filters below to narrow down</span>
+<span class="pl-c">//| where SrcIp contains "10.0.1.5" //ssh traffic from az-spk1-lxvm2</span>
+<span class="pl-c">//| where SrcIp contains "10.0.1.4" //ssh traffic from az-spk1-lxvm</span>
+<span class="pl-c">//| where SrcIp contains "10.0.2.4" //ssh traffic from az-spk2-lxvm</span>
+<span class="pl-c">//| where SrcIp contains "192.168.100.4" //ssh traffic from onprem-lxvm</span>
+<span class="pl-c">//| where FlowEncryption == "Encrypted"</span>
+<span class="pl-c">//| where FlowEncryption != "Encrypted"</span>
+| <span class="pl-k">where</span> DestPort == <span class="pl-c1">22</span>
+| <span class="pl-k">where</span> FlowType !<span class="pl-k">contains</span> <span class="pl-s">"Unknown"</span> <span class="pl-c">//Remove noise</span>
+| <span class="pl-k">project</span>
+    TimeGenerated,SrcIp,DestIp,DestPort,FlowEncryption,FlowType,FlowDirection,FlowStatus
+| <span class="pl-k">sort</span> <span class="pl-k">by</span> TimeGenerated <span class="pl-k">desc</span></pre></div>
+<p dir="auto">Expected output:
+<a target="_blank" rel="noopener noreferrer" href="./media/traffic-analytics-enc.png"><img src="./media/traffic-analytics-enc.png" alt="" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Accessing VMs using Bastion</h2><a id="user-content-accessing-vms-using-bastion" class="anchor" aria-label="Permalink: Accessing VMs using Bastion" href="#accessing-vms-using-bastion"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">To access the VMs, you can use the Azure Bastion service. The script below will provide you with the necessary information to access the VMs.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="###### BASTION SSH ######
+# Open a new terminal for each VM
+# Note: change the rg variable to the resource group name you used in the deployment
+# az-hub-lxvm
+rg=lab-vnet-encryption
+username=azureuser
+az network bastion ssh --name az-hub-bastion --resource-group $rg \
+--target-resource-id $(az vm show -g $rg -n az-hub-lxvm --query id -o tsv) \
+--auth-type password \
+--username $username
+
+# az-spk1-lxvm
+rg=lab-vnet-encryption
+username=azureuser
+az network bastion ssh --name az-hub-bastion --resource-group $rg \
+--target-resource-id $(az vm show -g $rg -n az-spk1-lxvm --query id -o tsv) \
+--auth-type password \
+--username $username
+
+# az-spk1-lxvm2
+rg=lab-vnet-encryption
+username=azureuser
+az network bastion ssh --name az-hub-bastion --resource-group $rg \
+--target-resource-id $(az vm show -g $rg -n az-spk1-lxvm2 --query id -o tsv) \
+--auth-type password \
+--username $username
+
+# az-spk2-lxvm
+rg=lab-vnet-encryption
+username=azureuser
+az network bastion ssh --name az-hub-bastion --resource-group $rg \
+--target-resource-id $(az vm show -g $rg -n az-spk2-lxvm --query id -o tsv) \
+--auth-type password \
+--username $username
+
+# onprem-lxvm
+rg=lab-vnet-encryption
+username=azureuser
+az network bastion ssh --name onprem-bastion --resource-group $rg \
+--target-resource-id $(az vm show -g $rg -n onprem-lxvm --query id -o tsv) \
+--auth-type password \
+--username $username"><pre><span class="pl-c"><span class="pl-c">#</span>##### BASTION SSH ######</span>
+<span class="pl-c"><span class="pl-c">#</span> Open a new terminal for each VM</span>
+<span class="pl-c"><span class="pl-c">#</span> Note: change the rg variable to the resource group name you used in the deployment</span>
+<span class="pl-c"><span class="pl-c">#</span> az-hub-lxvm</span>
+rg=lab-vnet-encryption
+username=azureuser
+az network bastion ssh --name az-hub-bastion --resource-group <span class="pl-smi">$rg</span> \
+--target-resource-id <span class="pl-s"><span class="pl-pds">$(</span>az vm show -g <span class="pl-smi">$rg</span> -n az-hub-lxvm --query id -o tsv<span class="pl-pds">)</span></span> \
+--auth-type password \
+--username <span class="pl-smi">$username</span>
+
+<span class="pl-c"><span class="pl-c">#</span> az-spk1-lxvm</span>
+rg=lab-vnet-encryption
+username=azureuser
+az network bastion ssh --name az-hub-bastion --resource-group <span class="pl-smi">$rg</span> \
+--target-resource-id <span class="pl-s"><span class="pl-pds">$(</span>az vm show -g <span class="pl-smi">$rg</span> -n az-spk1-lxvm --query id -o tsv<span class="pl-pds">)</span></span> \
+--auth-type password \
+--username <span class="pl-smi">$username</span>
+
+<span class="pl-c"><span class="pl-c">#</span> az-spk1-lxvm2</span>
+rg=lab-vnet-encryption
+username=azureuser
+az network bastion ssh --name az-hub-bastion --resource-group <span class="pl-smi">$rg</span> \
+--target-resource-id <span class="pl-s"><span class="pl-pds">$(</span>az vm show -g <span class="pl-smi">$rg</span> -n az-spk1-lxvm2 --query id -o tsv<span class="pl-pds">)</span></span> \
+--auth-type password \
+--username <span class="pl-smi">$username</span>
+
+<span class="pl-c"><span class="pl-c">#</span> az-spk2-lxvm</span>
+rg=lab-vnet-encryption
+username=azureuser
+az network bastion ssh --name az-hub-bastion --resource-group <span class="pl-smi">$rg</span> \
+--target-resource-id <span class="pl-s"><span class="pl-pds">$(</span>az vm show -g <span class="pl-smi">$rg</span> -n az-spk2-lxvm --query id -o tsv<span class="pl-pds">)</span></span> \
+--auth-type password \
+--username <span class="pl-smi">$username</span>
+
+<span class="pl-c"><span class="pl-c">#</span> onprem-lxvm</span>
+rg=lab-vnet-encryption
+username=azureuser
+az network bastion ssh --name onprem-bastion --resource-group <span class="pl-smi">$rg</span> \
+--target-resource-id <span class="pl-s"><span class="pl-pds">$(</span>az vm show -g <span class="pl-smi">$rg</span> -n onprem-lxvm --query id -o tsv<span class="pl-pds">)</span></span> \
+--auth-type password \
+--username <span class="pl-smi">$username</span></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Lab Cleanup</h2><a id="user-content-lab-cleanup" class="anchor" aria-label="Permalink: Lab Cleanup" href="#lab-cleanup"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">To remove all resources created by this lab, run the following command:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Note: change the rg variable to the resource group name you used in the deployment
+rg=lab-vnet-encryption
+az group delete -n $rg -y --no-wait"><pre><span class="pl-c"><span class="pl-c">#</span> Note: change the rg variable to the resource group name you used in the deployment</span>
+rg=lab-vnet-encryption
+az group delete -n <span class="pl-smi">$rg</span> -y --no-wait</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Conclusion</h3><a id="user-content-conclusion" class="anchor" aria-label="Permalink: Conclusion" href="#conclusion"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">On this lab you learned how to enable encryption for Azure Virtual Network and validate it using Traffic Analytics.</p>
+</article></div>

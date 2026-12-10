@@ -8,8 +8,8 @@ const d = domain(lab.domain);
 const month = new Date(lab.updated).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const stars = lab.stars === 1 ? '1 star' : `${lab.stars} stars`;
 ---
-<a class="row" href={`/labs/${lab.slug}/`} data-domain={lab.domain} data-stars={lab.stars} data-updated={lab.updated} data-text={`${lab.name} ${lab.description} ${lab.topics.join(' ')} ${d.name}`.toLowerCase()}>
-  <div class="t"><i class="dot" style={`--c:${d.color}`} title={d.name}></i>{lab.name}</div>
+<a class="row" href={`/labs/${lab.slug}/`} data-domain={lab.domain} data-stars={lab.stars} data-updated={lab.updated} data-text={`${lab.title} ${lab.name} ${lab.description} ${lab.topics.join(' ')} ${d.name}`.toLowerCase()}>
+  <div class="t"><i class="dot" style={`--c:${d.color}`} title={d.name}></i>{lab.title}</div>
   <div class="d">{lab.description}</div>
   <div class="m">{meta === 'stars' ? <><b>{stars}</b>{month}</> : <><b>{month}</b>{lab.stars > 0 && stars}</>}</div>
 </a>

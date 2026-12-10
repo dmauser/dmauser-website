@@ -1,0 +1,716 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Azure ExpressRoute Gateway Upgrade Lab: ErGw1AZ → ErGwScale</h1><a id="user-content-azure-expressroute-gateway-upgrade-lab-ergw1az--ergwscale" class="anchor" aria-label="Permalink: Azure ExpressRoute Gateway Upgrade Lab: ErGw1AZ → ErGwScale" href="#azure-expressroute-gateway-upgrade-lab-ergw1az--ergwscale"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="./LICENSE"><img src="https://camo.githubusercontent.com/e2ec9f9b84cbfa4a84d3c943ea5dcaf295c8cee0c665120898bd30ca552b1e39/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c6963656e73652d4d49542d79656c6c6f772e737667" alt="License: MIT" data-canonical-src="https://img.shields.io/badge/License-MIT-yellow.svg" style="max-width: 100%;"></a>
+<a href="./bicep/"><img src="https://camo.githubusercontent.com/32a88aa160cfbe97476a985abdb11d9f7ac09f9b2453c5d0aad307f76cba5cf1/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4961432d42696365702d626c7565" alt="Bicep" data-canonical-src="https://img.shields.io/badge/IaC-Bicep-blue" style="max-width: 100%;"></a></p>
+<p dir="auto">This lab demonstrates how to upgrade an existing Azure ExpressRoute Gateway from <strong>ErGw1AZ</strong> to the <strong>Scalable ExpressRoute Gateway (ErGwScale)</strong> with minimal or zero downtime. GCP is used to simulate an on-premises environment connected via a Megaport partner interconnect.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Why Upgrade to the Scalable ExpressRoute Gateway (ErGwScale)?</h2><a id="user-content-why-upgrade-to-the-scalable-expressroute-gateway-ergwscale" class="anchor" aria-label="Permalink: Why Upgrade to the Scalable ExpressRoute Gateway (ErGwScale)?" href="#why-upgrade-to-the-scalable-expressroute-gateway-ergwscale"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The <strong>Scalable ExpressRoute Gateway</strong> (SKU: <code>ErGwScale</code>) is the next-generation gateway designed for enterprise and large-scale hybrid connectivity. Legacy SKUs (ErGw1AZ, ErGw2AZ, ErGw3AZ) have <strong>fixed, hard-capped throughput</strong> and do not adapt to changing traffic demands. ErGwScale removes these ceilings and introduces elastic, pay-per-use scaling.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Throughput: From Fixed Limits to 40 Gbps</h3><a id="user-content-throughput-from-fixed-limits-to-40-gbps" class="anchor" aria-label="Permalink: Throughput: From Fixed Limits to 40 Gbps" href="#throughput-from-fixed-limits-to-40-gbps"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>SKU</th>
+<th>Max Throughput</th>
+<th>Scale Units</th>
+<th>Zone Redundant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ErGw1AZ</td>
+<td>~1 Gbps</td>
+<td>1 (fixed)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>ErGw2AZ</td>
+<td>~2 Gbps</td>
+<td>2 (fixed)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>ErGw3AZ</td>
+<td>~10 Gbps</td>
+<td>10 (fixed)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>ErGwScale</strong></td>
+<td><strong>up to 40 Gbps</strong></td>
+<td><strong>1–40 (auto or manual)</strong></td>
+<td><strong>Yes</strong></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<blockquote>
+<p dir="auto">Each scale unit adds ~1 Gbps of gateway throughput. You can configure auto-scale min/max bounds or set a fixed number of units.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Real-World Example: Maximum Resiliency with Two ER Circuits</h3><a id="user-content-real-world-example-maximum-resiliency-with-two-er-circuits" class="anchor" aria-label="Permalink: Real-World Example: Maximum Resiliency with Two ER Circuits" href="#real-world-example-maximum-resiliency-with-two-er-circuits"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">A common enterprise design uses <strong>two ExpressRoute circuits for maximum resiliency</strong> — a primary and a secondary, each on a different peering location and provider. With legacy SKUs, a single ER gateway becomes the <strong>throughput bottleneck</strong>:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="┌─────────────────────────────────────────────────────────────┐
+│  Maximum Resiliency Design (2 × ER Circuits, 10 Gbps each)  │
+│                                                             │
+│  ER Circuit A ──┐                                           │
+│   (10 Gbps)     ├──► ErGw3AZ (max 10 Gbps) ──► Azure VNets  │  ← bottlenecked
+│  ER Circuit B ──┘                                           │
+│   (10 Gbps)                                                 │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│  Same Design with ErGwScale (20+ scale units)               │
+│                                                             │
+│  ER Circuit A ──┐                                           │
+│   (10 Gbps)     ├──► ErGwScale (20 Gbps+) ──► Azure VNets   │  ← full throughput
+│  ER Circuit B ──┘                                           │
+│   (10 Gbps)                                                 │
+└─────────────────────────────────────────────────────────────┘"><pre class="notranslate"><code>┌─────────────────────────────────────────────────────────────┐
+│  Maximum Resiliency Design (2 × ER Circuits, 10 Gbps each)  │
+│                                                             │
+│  ER Circuit A ──┐                                           │
+│   (10 Gbps)     ├──► ErGw3AZ (max 10 Gbps) ──► Azure VNets  │  ← bottlenecked
+│  ER Circuit B ──┘                                           │
+│   (10 Gbps)                                                 │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│  Same Design with ErGwScale (20+ scale units)               │
+│                                                             │
+│  ER Circuit A ──┐                                           │
+│   (10 Gbps)     ├──► ErGwScale (20 Gbps+) ──► Azure VNets   │  ← full throughput
+│  ER Circuit B ──┘                                           │
+│   (10 Gbps)                                                 │
+└─────────────────────────────────────────────────────────────┘
+</code></pre></div>
+<p dir="auto">With <strong>ErGwScale set to 20 scale units</strong>, both circuits can contribute their full 10 Gbps simultaneously — delivering <strong>20 Gbps of aggregate throughput</strong> and true active-active utilization of your ER investments. If you require even higher bandwidth, simply increase scale units up to 40.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">FastPath: Bypass the Gateway from the Data Plane</h3><a id="user-content-fastpath-bypass-the-gateway-from-the-data-plane" class="anchor" aria-label="Permalink: FastPath: Bypass the Gateway from the Data Plane" href="#fastpath-bypass-the-gateway-from-the-data-plane"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>FastPath</strong> is one of the most impactful features for latency-sensitive and high-throughput workloads. Normally, all data flowing between on-premises and Azure traverses the ExpressRoute Gateway — adding a hop, latency, and gateway processing overhead.</p>
+<p dir="auto">With FastPath enabled:</p>
+<ul dir="auto">
+<li><strong>The gateway is removed from the data plane</strong> — traffic flows <strong>directly</strong> from the on-premises edge to the Azure VM NIC, bypassing the gateway entirely.</li>
+<li>The gateway still handles the <strong>control plane</strong> (BGP, route advertisement) but is no longer in the packet forwarding path.</li>
+<li>This dramatically reduces end-to-end latency and removes the gateway as a throughput ceiling for VM-level traffic.</li>
+</ul>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Without FastPath:
+  On-Prem ──► MSEE ──► ER Gateway ──► VM NIC   (gateway in data path)
+
+With FastPath:
+  On-Prem ──► MSEE ──────────────► VM NIC       (gateway bypassed)"><pre class="notranslate"><code>Without FastPath:
+  On-Prem ──► MSEE ──► ER Gateway ──► VM NIC   (gateway in data path)
+
+With FastPath:
+  On-Prem ──► MSEE ──────────────► VM NIC       (gateway bypassed)
+</code></pre></div>
+<blockquote>
+<p dir="auto"><strong>FastPath requirement:</strong> FastPath is supported on <strong>ErGwScale</strong> and <strong>ErGw3AZ</strong> and requires an <strong>ExpressRoute Direct</strong> circuit (not a provider/partner circuit). It is not supported with partner circuits (e.g., Megaport, Equinix).</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Business Value Summary</h3><a id="user-content-business-value-summary" class="anchor" aria-label="Permalink: Business Value Summary" href="#business-value-summary"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Benefit</th>
+<th>Legacy SKUs</th>
+<th>ErGwScale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Maximum throughput</strong></td>
+<td>Up to 10 Gbps (fixed)</td>
+<td>Up to <strong>40 Gbps</strong> (scalable)</td>
+</tr>
+<tr>
+<td><strong>Active-active multi-circuit</strong></td>
+<td>Gateway-limited</td>
+<td>Full bandwidth from all circuits</td>
+</tr>
+<tr>
+<td><strong>Cost efficiency</strong></td>
+<td>Pay for fixed SKU</td>
+<td>Pay only for scale units in use</td>
+</tr>
+<tr>
+<td><strong>Elastic scaling</strong></td>
+<td>Manual SKU change = downtime</td>
+<td>Auto-scale with min/max bounds</td>
+</tr>
+<tr>
+<td><strong>FastPath (ER Direct)</strong></td>
+<td>ErGw3AZ only</td>
+<td><strong>Fully supported</strong></td>
+</tr>
+<tr>
+<td><strong>Zone redundancy</strong></td>
+<td>Yes (AZ variants)</td>
+<td>Yes (built-in)</td>
+</tr>
+<tr>
+<td><strong>Upgrade path</strong></td>
+<td>Disruptive SKU change</td>
+<td><strong>In-place, non-disruptive</strong></td>
+</tr>
+<tr>
+<td><strong>Future-proof</strong></td>
+<td>Fixed capability</td>
+<td>Scales with your business</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Who Should Upgrade?</h3><a id="user-content-who-should-upgrade" class="anchor" aria-label="Permalink: Who Should Upgrade?" href="#who-should-upgrade"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Consider upgrading to ErGwScale if any of these apply:</p>
+<ul dir="auto">
+<li>You have <strong>multiple ExpressRoute circuits</strong> and want to fully utilize aggregate bandwidth</li>
+<li>You are approaching the <strong>throughput limit</strong> of your current gateway SKU</li>
+<li>You want to enable <strong>FastPath</strong> for latency-sensitive workloads (requires ER Direct)</li>
+<li>You want <strong>auto-scaling</strong> to handle burst workloads without pre-provisioning</li>
+<li>You want to <strong>consolidate</strong> multiple ER gateways into a single scalable gateway</li>
+<li>You want a <strong>future-proof</strong> gateway that doesn't require disruptive SKU upgrades</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Upgrade Considerations and Caveats</h3><a id="user-content-upgrade-considerations-and-caveats" class="anchor" aria-label="Permalink: Upgrade Considerations and Caveats" href="#upgrade-considerations-and-caveats"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Not all upgrade paths are equal. Before proceeding, review the following:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Disruptive?</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Any AZ SKU → <strong>ErGwScale</strong></td>
+<td><strong>No</strong></td>
+<td>In-place, live migration; existing connections stay up</td>
+</tr>
+<tr>
+<td><strong>ErGwScale</strong> → lower AZ SKU (downgrade)</td>
+<td><strong>Yes</strong></td>
+<td>Downgrades are not supported in-place; requires gateway recreation</td>
+</tr>
+<tr>
+<td><strong>Non-AZ SKU</strong> (e.g., Standard, HighPerf, UltraPerf) → ErGwScale</td>
+<td><strong>Yes — migration required</strong></td>
+<td>Non-AZ gateways must first be migrated to an AZ-aware SKU or recreated</td>
+</tr>
+<tr>
+<td>ErGw1AZ / ErGw2AZ → ErGw3AZ (legacy AZ upgrades)</td>
+<td>Varies</td>
+<td>Supported but may cause brief BGP flap; ErGwScale is the preferred target</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<blockquote>
+<p dir="auto"><strong>GatewaySubnet size — /26 or larger required:</strong> ErGwScale requires the <code>GatewaySubnet</code> to be at least <strong>/26</strong> (64 addresses). A /27 is sufficient for legacy SKUs but <strong>will block the upgrade</strong>. If your existing GatewaySubnet is /27, you must resize it to /26 before upgrading. See: <a href="https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-vpn-gateway-settings#resize-a-gateway-subnet" rel="nofollow">Resize a gateway subnet</a>.</p>
+</blockquote>
+<blockquote>
+<p dir="auto"><strong>Non-AZ to AZ migration:</strong> If your current gateway uses a legacy non-zone-redundant SKU (Standard, HighPerf, UltraPerf), you cannot do a direct in-place upgrade to ErGwScale. A <strong>gateway migration</strong> is required, which involves deploying a new gateway and re-establishing connections. Plan for a maintenance window.</p>
+</blockquote>
+<blockquote>
+<p dir="auto"><strong>Downgrade warning:</strong> Once upgraded to ErGwScale, downgrading to a lower SKU (e.g., ErGw1AZ) is <strong>not supported as an in-place operation</strong>. If a rollback is needed, the gateway must be deleted and recreated.</p>
+</blockquote>
+<p dir="auto">For the latest supported upgrade paths, SKU restrictions, and migration procedures, always consult the official Microsoft documentation:</p>
+<ul dir="auto">
+<li>📄 <a href="https://learn.microsoft.com/azure/expressroute/expressroute-howto-gateway-migration-portal" rel="nofollow">Upgrade an ExpressRoute gateway to ErGwScale</a></li>
+<li>📄 <a href="https://learn.microsoft.com/azure/expressroute/expressroute-about-virtual-network-gateways#gwsku" rel="nofollow">About ExpressRoute virtual network gateways — SKUs</a></li>
+<li>📄 <a href="https://learn.microsoft.com/azure/expressroute/expressroute-howto-gateway-migration-portal" rel="nofollow">Migrate to availability zone-enabled ExpressRoute virtual network gateways</a></li>
+<li>📄 <a href="https://learn.microsoft.com/azure/expressroute/expressroute-howto-linkvnet-arm#configure-expressroute-fastpath" rel="nofollow">Configure FastPath for ExpressRoute</a></li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Architecture</h2><a id="user-content-architecture" class="anchor" aria-label="Permalink: Architecture" href="#architecture"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="diagrams/architecture.svg"><img src="diagrams/architecture.svg" alt="Architecture Diagram" style="max-width: 100%;"></a></p>
+<blockquote>
+<p dir="auto">📐 <a href="https://excalidraw.com/#url=https://raw.githubusercontent.com/dmauser/azure-er-scalablegw/main/diagrams/architecture.excalidraw" rel="nofollow">Open and edit in Excalidraw</a></p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Upgrade Flow</h3><a id="user-content-upgrade-flow" class="anchor" aria-label="Permalink: Upgrade Flow" href="#upgrade-flow"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="┌──────────────┐         ┌──────────────┐
+│   ErGw1AZ    │──────►  │  ErGwScale   │
+│  (Standard)  │ upgrade │  (Scalable)  │
+│  ~1 Gbps     │         │  Auto-scale  │
+└──────────────┘         └──────────────┘
+   Script 1                 Script 3"><pre class="notranslate"><code>┌──────────────┐         ┌──────────────┐
+│   ErGw1AZ    │──────►  │  ErGwScale   │
+│  (Standard)  │ upgrade │  (Scalable)  │
+│  ~1 Gbps     │         │  Auto-scale  │
+└──────────────┘         └──────────────┘
+   Script 1                 Script 3
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Repository Structure</h2><a id="user-content-repository-structure" class="anchor" aria-label="Permalink: Repository Structure" href="#repository-structure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="azure-er-scalablegw/
+├── README.md
+├── LICENSE
+├── .gitignore
+├── bicep/
+│   ├── main.bicep              # Orchestration: VNets, VMs, Bastion, KV, ER GW
+│   ├── main.bicepparam         # Default parameters
+│   └── modules/
+│       ├── hub-vnet.bicep      # Hub VNet with all subnets
+│       ├── spoke-vnet.bicep    # Spoke VNet (reusable)
+│       ├── vnet-peering.bicep  # VNet peering with gateway transit
+│       ├── keyvault.bicep      # Key Vault + auto-generated admin password
+│       ├── bastion.bicep       # Azure Bastion (Basic SKU)
+│       ├── vm.bicep            # Ubuntu 22.04 VM, no public IP, boot diagnostics
+│       └── er-gateway.bicep    # ExpressRoute Gateway (upgradeable SKU)
+└── scripts/
+    ├── 1-deploy-azure.sh       # Deploy Azure infra + ER circuit + connection
+    ├── 2-deploy-onprem-gcp.sh  # GCP on-premises simulation
+    ├── 3-upgrade-ergw.sh       # Upgrade ER GW: ErGw1AZ → ErGwScale
+    ├── 4-test-connectivity.sh  # Validate connectivity and routing
+    ├── 5-monitor-downtime.sh   # Continuous monitoring during upgrade
+    ├── 6-cleanup-azure.sh      # Delete all Azure resources
+    └── 7-cleanup-gcp.sh        # Delete all GCP resources"><pre class="notranslate"><code>azure-er-scalablegw/
+├── README.md
+├── LICENSE
+├── .gitignore
+├── bicep/
+│   ├── main.bicep              # Orchestration: VNets, VMs, Bastion, KV, ER GW
+│   ├── main.bicepparam         # Default parameters
+│   └── modules/
+│       ├── hub-vnet.bicep      # Hub VNet with all subnets
+│       ├── spoke-vnet.bicep    # Spoke VNet (reusable)
+│       ├── vnet-peering.bicep  # VNet peering with gateway transit
+│       ├── keyvault.bicep      # Key Vault + auto-generated admin password
+│       ├── bastion.bicep       # Azure Bastion (Basic SKU)
+│       ├── vm.bicep            # Ubuntu 22.04 VM, no public IP, boot diagnostics
+│       └── er-gateway.bicep    # ExpressRoute Gateway (upgradeable SKU)
+└── scripts/
+    ├── 1-deploy-azure.sh       # Deploy Azure infra + ER circuit + connection
+    ├── 2-deploy-onprem-gcp.sh  # GCP on-premises simulation
+    ├── 3-upgrade-ergw.sh       # Upgrade ER GW: ErGw1AZ → ErGwScale
+    ├── 4-test-connectivity.sh  # Validate connectivity and routing
+    ├── 5-monitor-downtime.sh   # Continuous monitoring during upgrade
+    ├── 6-cleanup-azure.sh      # Delete all Azure resources
+    └── 7-cleanup-gcp.sh        # Delete all GCP resources
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Lab Components</h2><a id="user-content-lab-components" class="anchor" aria-label="Permalink: Lab Components" href="#lab-components"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Hub VNet</strong></td>
+<td>10.0.0.0/24 — ER Gateway, Bastion</td>
+</tr>
+<tr>
+<td><strong>Spoke1 VNet</strong></td>
+<td>10.0.1.0/24 — Workload subnet</td>
+</tr>
+<tr>
+<td><strong>Spoke2 VNet</strong></td>
+<td>10.0.2.0/24 — Workload subnet</td>
+</tr>
+<tr>
+<td><strong>VMs</strong></td>
+<td>Ubuntu 22.04 · No Public IP · Serial Console + Bastion access</td>
+</tr>
+<tr>
+<td><strong>Azure Bastion</strong></td>
+<td>Basic SKU — browser-based SSH to all VMs</td>
+</tr>
+<tr>
+<td><strong>Key Vault</strong></td>
+<td>Auto-generated strong password stored as secret</td>
+</tr>
+<tr>
+<td><strong>ER Gateway</strong></td>
+<td>Starts as <strong>ErGw1AZ</strong> · upgraded to <strong>ErGwScale</strong></td>
+</tr>
+<tr>
+<td><strong>ER Circuit</strong></td>
+<td>Provider: Megaport · Location: Chicago · BW: 50 Mbps</td>
+</tr>
+<tr>
+<td><strong>On-Prem (GCP)</strong></td>
+<td>GCP VPC + VM via Megaport Partner Interconnect</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Prerequisites</h2><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure CLI ≥ 2.55</td>
+<td><code>az --version</code></td>
+</tr>
+<tr>
+<td>Bicep CLI ≥ 0.22</td>
+<td><code>az bicep version</code> or <code>bicep --version</code></td>
+</tr>
+<tr>
+<td>Azure Subscription</td>
+<td>With Owner or Contributor + Key Vault permissions</td>
+</tr>
+<tr>
+<td>GCP Account</td>
+<td>For on-premises simulation</td>
+</tr>
+<tr>
+<td>Megaport Account</td>
+<td>For the partner interconnect between Azure ER and GCP Interconnect</td>
+</tr>
+<tr>
+<td>Python 3</td>
+<td>Required by the deploy script to parse deployment outputs</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Recommended Environment</h3><a id="user-content-recommended-environment" class="anchor" aria-label="Permalink: Recommended Environment" href="#recommended-environment"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<blockquote>
+<p dir="auto"><strong>Best experience:</strong> Run the Azure scripts from a <strong>Linux environment</strong>. Both a native Linux VM and <strong>Windows with WSL 2</strong> (Windows Subsystem for Linux) work well. Running directly from Windows CMD or PowerShell is not recommended as the scripts use bash syntax.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Option A — Linux VM or WSL 2 (Recommended)</h4><a id="user-content-option-a--linux-vm-or-wsl-2-recommended" class="anchor" aria-label="Permalink: Option A — Linux VM or WSL 2 (Recommended)" href="#option-a--linux-vm-or-wsl-2-recommended"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Install or update the Azure CLI on Debian/Ubuntu (including WSL):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Install Azure CLI (first time)
+curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
+
+# Update Azure CLI to the latest version
+az upgrade
+
+# Install / update the Bicep CLI
+az bicep install
+az bicep upgrade
+
+# Verify versions
+az --version
+az bicep version"><pre><span class="pl-c"><span class="pl-c">#</span> Install Azure CLI (first time)</span>
+curl -sL https://aka.ms/InstallAzureCLIDeb <span class="pl-k">|</span> sudo bash
+
+<span class="pl-c"><span class="pl-c">#</span> Update Azure CLI to the latest version</span>
+az upgrade
+
+<span class="pl-c"><span class="pl-c">#</span> Install / update the Bicep CLI</span>
+az bicep install
+az bicep upgrade
+
+<span class="pl-c"><span class="pl-c">#</span> Verify versions</span>
+az --version
+az bicep version</pre></div>
+<blockquote>
+<p dir="auto">📄 Full installation guide: <a href="https://learn.microsoft.com/cli/azure/install-azure-cli-linux" rel="nofollow">Install Azure CLI on Linux</a><br>
+📄 WSL 2 setup guide: <a href="https://learn.microsoft.com/windows/wsl/install" rel="nofollow">Install WSL on Windows</a></p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Option B — Azure Cloud Shell</h4><a id="user-content-option-b--azure-cloud-shell" class="anchor" aria-label="Permalink: Option B — Azure Cloud Shell" href="#option-b--azure-cloud-shell"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Azure Cloud Shell (bash) has the Azure CLI pre-installed and is always up to date. No local setup required — just open <a href="https://shell.azure.com" rel="nofollow">shell.azure.com</a>. The deploy script automatically detects Cloud Shell and starts a keepalive to prevent session timeouts.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Verify version in Cloud Shell
+az --version
+
+# Update if needed (Cloud Shell usually auto-updates, but just in case)
+az upgrade"><pre><span class="pl-c"><span class="pl-c">#</span> Verify version in Cloud Shell</span>
+az --version
+
+<span class="pl-c"><span class="pl-c">#</span> Update if needed (Cloud Shell usually auto-updates, but just in case)</span>
+az upgrade</pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">GCP CLI Setup (for Script 2 — On-Premises Simulation)</h3><a id="user-content-gcp-cli-setup-for-script-2--on-premises-simulation" class="anchor" aria-label="Permalink: GCP CLI Setup (for Script 2 — On-Premises Simulation)" href="#gcp-cli-setup-for-script-2--on-premises-simulation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Script 2 creates the GCP on-premises environment. The best experience is to run it from <strong>GCP Cloud Shell</strong>, which has <code>gcloud</code> pre-installed and authenticated.</p>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Option A — GCP Cloud Shell (Recommended)</h4><a id="user-content-option-a--gcp-cloud-shell-recommended" class="anchor" aria-label="Permalink: Option A — GCP Cloud Shell (Recommended)" href="#option-a--gcp-cloud-shell-recommended"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Open <a href="https://shell.cloud.google.com" rel="nofollow">shell.cloud.google.com</a> — no installation needed. <code>gcloud</code> is pre-installed and authenticated to your GCP project.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Verify gcloud version
+gcloud version
+
+# Update all gcloud components to latest
+gcloud components update
+
+# Ensure you're logged in to the right project
+gcloud auth list
+gcloud config set project YOUR_PROJECT_ID"><pre><span class="pl-c"><span class="pl-c">#</span> Verify gcloud version</span>
+gcloud version
+
+<span class="pl-c"><span class="pl-c">#</span> Update all gcloud components to latest</span>
+gcloud components update
+
+<span class="pl-c"><span class="pl-c">#</span> Ensure you're logged in to the right project</span>
+gcloud auth list
+gcloud config <span class="pl-c1">set</span> project YOUR_PROJECT_ID</pre></div>
+<blockquote>
+<p dir="auto">📄 GCP Cloud Shell guide: <a href="https://cloud.google.com/shell/docs/using-cloud-shell" rel="nofollow">Using Cloud Shell</a></p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Option B — Local Linux / WSL with gcloud CLI</h4><a id="user-content-option-b--local-linux--wsl-with-gcloud-cli" class="anchor" aria-label="Permalink: Option B — Local Linux / WSL with gcloud CLI" href="#option-b--local-linux--wsl-with-gcloud-cli"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Install gcloud CLI (Debian/Ubuntu)
+curl https://sdk.cloud.google.com | bash
+exec -l $SHELL
+
+# Update gcloud CLI
+gcloud components update
+
+# Authenticate
+gcloud auth login
+gcloud config set project YOUR_PROJECT_ID
+
+# Verify
+gcloud version"><pre><span class="pl-c"><span class="pl-c">#</span> Install gcloud CLI (Debian/Ubuntu)</span>
+curl https://sdk.cloud.google.com <span class="pl-k">|</span> bash
+<span class="pl-c1">exec</span> -l <span class="pl-smi">$SHELL</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Update gcloud CLI</span>
+gcloud components update
+
+<span class="pl-c"><span class="pl-c">#</span> Authenticate</span>
+gcloud auth login
+gcloud config <span class="pl-c1">set</span> project YOUR_PROJECT_ID
+
+<span class="pl-c"><span class="pl-c">#</span> Verify</span>
+gcloud version</pre></div>
+<blockquote>
+<p dir="auto">📄 Full installation guide: <a href="https://cloud.google.com/sdk/docs/install" rel="nofollow">Install the gcloud CLI</a></p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Step-by-Step Lab Guide</h2><a id="user-content-step-by-step-lab-guide" class="anchor" aria-label="Permalink: Step-by-Step Lab Guide" href="#step-by-step-lab-guide"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Phase 1 — Deploy Azure Infrastructure</h3><a id="user-content-phase-1--deploy-azure-infrastructure" class="anchor" aria-label="Permalink: Phase 1 — Deploy Azure Infrastructure" href="#phase-1--deploy-azure-infrastructure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# 1. Clone the repository
+git clone https://github.com/dmauser/azure-er-scalablegw.git
+cd azure-er-scalablegw
+
+# 2. Review and edit parameters (optional)
+# Edit bicep/main.bicepparam or override via CLI flags
+
+# 3. Run the Azure deployment script
+bash scripts/1-deploy-azure.sh"><pre><span class="pl-c"><span class="pl-c">#</span> 1. Clone the repository</span>
+git clone https://github.com/dmauser/azure-er-scalablegw.git
+<span class="pl-c1">cd</span> azure-er-scalablegw
+
+<span class="pl-c"><span class="pl-c">#</span> 2. Review and edit parameters (optional)</span>
+<span class="pl-c"><span class="pl-c">#</span> Edit bicep/main.bicepparam or override via CLI flags</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 3. Run the Azure deployment script</span>
+bash scripts/1-deploy-azure.sh</pre></div>
+<p dir="auto">The script will:</p>
+<ul dir="auto">
+<li>Generate a cryptographically strong admin password</li>
+<li>Store it securely in Azure Key Vault</li>
+<li>Deploy Hub + Spokes + VMs (no public IPs) + Bastion + ER Gateway (ErGw1AZ)</li>
+<li>Create the ExpressRoute Circuit (Megaport / Chicago)</li>
+<li>Display the <strong>service key</strong> for provisioning via Megaport</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Phase 2 — Provision On-Premises (GCP)</h3><a id="user-content-phase-2--provision-on-premises-gcp" class="anchor" aria-label="Permalink: Phase 2 — Provision On-Premises (GCP)" href="#phase-2--provision-on-premises-gcp"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# In a GCP Cloud Shell or local terminal with gcloud configured
+bash scripts/2-deploy-onprem-gcp.sh"><pre><span class="pl-c"><span class="pl-c">#</span> In a GCP Cloud Shell or local terminal with gcloud configured</span>
+bash scripts/2-deploy-onprem-gcp.sh</pre></div>
+<p dir="auto">This script will:</p>
+<ul dir="auto">
+<li>Create a GCP VPC and subnet (192.168.0.0/24)</li>
+<li>Deploy a GCP VM for on-prem simulation</li>
+<li>Create a Cloud Router and Partner Interconnect attachment</li>
+<li>Display the <strong>pairing key</strong> to use in Megaport</li>
+</ul>
+<blockquote>
+<p dir="auto"><strong>Manual step:</strong> Use the Megaport portal to connect the Azure ER circuit (service key) ↔ GCP Interconnect (pairing key).</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Phase 3 — Connect ExpressRoute Circuit</h3><a id="user-content-phase-3--connect-expressroute-circuit" class="anchor" aria-label="Permalink: Phase 3 — Connect ExpressRoute Circuit" href="#phase-3--connect-expressroute-circuit"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Once Megaport has provisioned both sides (ProviderProvisioningState = <code>Provisioned</code>):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Script 1 (continued) will automatically detect provisioning and create the connection
+# Or run manually:
+bash scripts/1-deploy-azure.sh  # Picks up from the wait loop"><pre><span class="pl-c"><span class="pl-c">#</span> Script 1 (continued) will automatically detect provisioning and create the connection</span>
+<span class="pl-c"><span class="pl-c">#</span> Or run manually:</span>
+bash scripts/1-deploy-azure.sh  <span class="pl-c"><span class="pl-c">#</span> Picks up from the wait loop</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Phase 4 — Test Baseline Connectivity</h3><a id="user-content-phase-4--test-baseline-connectivity" class="anchor" aria-label="Permalink: Phase 4 — Test Baseline Connectivity" href="#phase-4--test-baseline-connectivity"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="bash scripts/4-test-connectivity.sh"><pre>bash scripts/4-test-connectivity.sh</pre></div>
+<p dir="auto">This validates:</p>
+<ul dir="auto">
+<li>BGP adjacency on the ER gateway</li>
+<li>Learned routes from on-prem</li>
+<li>ICMP and traceroute from spoke VMs → GCP VM</li>
+<li>Effective routes on VM NICs</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Phase 5 — Monitor and Upgrade the ER Gateway</h3><a id="user-content-phase-5--monitor-and-upgrade-the-er-gateway" class="anchor" aria-label="Permalink: Phase 5 — Monitor and Upgrade the ER Gateway" href="#phase-5--monitor-and-upgrade-the-er-gateway"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<blockquote>
+<p dir="auto">Run the monitoring script <strong>before</strong> starting the upgrade to capture any micro-outage.</p>
+</blockquote>
+<p dir="auto"><strong>Terminal 1 — Start monitoring:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="bash scripts/5-monitor-downtime.sh"><pre>bash scripts/5-monitor-downtime.sh</pre></div>
+<p dir="auto"><strong>Terminal 2 — Upgrade the gateway:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="bash scripts/3-upgrade-ergw.sh"><pre>bash scripts/3-upgrade-ergw.sh</pre></div>
+<p dir="auto">The upgrade changes the gateway SKU from <strong>ErGw1AZ</strong> → <strong>ErGwScale</strong>. The process:</p>
+<ol dir="auto">
+<li>Azure performs an in-place upgrade (live migration)</li>
+<li>Existing connections remain attached</li>
+<li>BGP sessions may briefly flap (typically &lt; 1 second)</li>
+<li>The new ErGwScale gateway auto-scales based on traffic demand</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Phase 6 — Post-Upgrade Validation</h3><a id="user-content-phase-6--post-upgrade-validation" class="anchor" aria-label="Permalink: Phase 6 — Post-Upgrade Validation" href="#phase-6--post-upgrade-validation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="bash scripts/4-test-connectivity.sh"><pre>bash scripts/4-test-connectivity.sh</pre></div>
+<p dir="auto">Confirming:</p>
+<ul dir="auto">
+<li>Gateway SKU is now <code>ErGwScale</code></li>
+<li>All BGP sessions are re-established</li>
+<li>All spoke-to-on-prem routes are still present</li>
+<li>Connectivity is fully restored</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Retrieving VM Credentials</h2><a id="user-content-retrieving-vm-credentials" class="anchor" aria-label="Permalink: Retrieving VM Credentials" href="#retrieving-vm-credentials"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The admin password is auto-generated and stored in Key Vault:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="rg=lab-er-scale
+kvName=$(az keyvault list -g $rg --query '[0].name' -o tsv)
+
+# Retrieve password
+az keyvault secret show --vault-name $kvName --name admin-password --query value -o tsv
+
+# Retrieve username
+az keyvault secret show --vault-name $kvName --name admin-username --query value -o tsv"><pre>rg=lab-er-scale
+kvName=<span class="pl-s"><span class="pl-pds">$(</span>az keyvault list -g <span class="pl-smi">$rg</span> --query <span class="pl-s"><span class="pl-pds">'</span>[0].name<span class="pl-pds">'</span></span> -o tsv<span class="pl-pds">)</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Retrieve password</span>
+az keyvault secret show --vault-name <span class="pl-smi">$kvName</span> --name admin-password --query value -o tsv
+
+<span class="pl-c"><span class="pl-c">#</span> Retrieve username</span>
+az keyvault secret show --vault-name <span class="pl-smi">$kvName</span> --name admin-username --query value -o tsv</pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">VM Access Methods</h2><a id="user-content-vm-access-methods" class="anchor" aria-label="Permalink: VM Access Methods" href="#vm-access-methods"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Azure Bastion (Recommended)</h3><a id="user-content-azure-bastion-recommended" class="anchor" aria-label="Permalink: Azure Bastion (Recommended)" href="#azure-bastion-recommended"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>Open the <a href="https://portal.azure.com" rel="nofollow">Azure Portal</a></li>
+<li>Navigate to the VM → <strong>Connect</strong> → <strong>Bastion</strong></li>
+<li>Enter the credentials retrieved from Key Vault</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Azure Serial Console</h3><a id="user-content-azure-serial-console" class="anchor" aria-label="Permalink: Azure Serial Console" href="#azure-serial-console"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>Open the <a href="https://portal.azure.com" rel="nofollow">Azure Portal</a></li>
+<li>Navigate to the VM → <strong>Help</strong> → <strong>Serial Console</strong></li>
+<li>No network connectivity required — works even if Bastion is unavailable</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">IP Addressing Reference</h2><a id="user-content-ip-addressing-reference" class="anchor" aria-label="Permalink: IP Addressing Reference" href="#ip-addressing-reference"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Network</th>
+<th>CIDR</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hub VNet</td>
+<td>10.0.0.0/24</td>
+<td>Hub network</td>
+</tr>
+<tr>
+<td>subnet1</td>
+<td>10.0.0.0/27</td>
+<td>Hub VMs</td>
+</tr>
+<tr>
+<td>GatewaySubnet</td>
+<td>10.0.0.64/26</td>
+<td>ExpressRoute Gateway (<strong>min /26 required for ErGwScale</strong>)</td>
+</tr>
+<tr>
+<td>AzureBastionSubnet</td>
+<td>10.0.0.192/26</td>
+<td>Azure Bastion</td>
+</tr>
+<tr>
+<td>Spoke1 VNet</td>
+<td>10.0.1.0/24</td>
+<td>Spoke 1</td>
+</tr>
+<tr>
+<td>Spoke1/subnet1</td>
+<td>10.0.1.0/27</td>
+<td>Spoke 1 VMs</td>
+</tr>
+<tr>
+<td>Spoke2 VNet</td>
+<td>10.0.2.0/24</td>
+<td>Spoke 2</td>
+</tr>
+<tr>
+<td>Spoke2/subnet1</td>
+<td>10.0.2.0/27</td>
+<td>Spoke 2 VMs</td>
+</tr>
+<tr>
+<td>On-Premises (GCP)</td>
+<td>192.168.0.0/24</td>
+<td>Simulated on-prem</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">ExpressRoute Gateway SKU Comparison</h2><a id="user-content-expressroute-gateway-sku-comparison" class="anchor" aria-label="Permalink: ExpressRoute Gateway SKU Comparison" href="#expressroute-gateway-sku-comparison"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>SKU</th>
+<th>Max Throughput</th>
+<th>Zone Redundant</th>
+<th>Scalable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ErGw1AZ</td>
+<td>1 Gbps</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>ErGw2AZ</td>
+<td>2 Gbps</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>ErGw3AZ</td>
+<td>10 Gbps</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+<tr>
+<td><strong>ErGwScale</strong></td>
+<td><strong>Auto-scale</strong></td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Cleanup</h2><a id="user-content-cleanup" class="anchor" aria-label="Permalink: Cleanup" href="#cleanup"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Dedicated cleanup scripts handle teardown of each environment with confirmation prompts to prevent accidental deletion.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Azure Cleanup</h3><a id="user-content-azure-cleanup" class="anchor" aria-label="Permalink: Azure Cleanup" href="#azure-cleanup"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="bash scripts/6-cleanup-azure.sh"><pre>bash scripts/6-cleanup-azure.sh</pre></div>
+<p dir="auto">This script:</p>
+<ul dir="auto">
+<li>Prompts for the resource group name and region (defaults: <code>lab-er-scale</code> / <code>westus3</code>)</li>
+<li>Requires you to <strong>type the resource group name</strong> to confirm before deleting</li>
+<li>Deletes the entire resource group and all resources inside it (<code>--no-wait</code>)</li>
+<li>Optionally <strong>purges the Key Vault</strong> — Key Vault has soft-delete enabled (7-day retention by default). You will be prompted whether to purge it immediately.</li>
+</ul>
+<blockquote>
+<p dir="auto">To purge the Key Vault manually later:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az keyvault purge --name &lt;kv-name&gt; --location westus3"><pre>az keyvault purge --name <span class="pl-k">&lt;</span>kv-name<span class="pl-k">&gt;</span> --location westus3</pre></div>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">GCP Cleanup</h3><a id="user-content-gcp-cleanup" class="anchor" aria-label="Permalink: GCP Cleanup" href="#gcp-cleanup"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="bash scripts/7-cleanup-gcp.sh"><pre>bash scripts/7-cleanup-gcp.sh</pre></div>
+<p dir="auto">This script:</p>
+<ul dir="auto">
+<li>Verifies gcloud authentication and auto-detects the active project</li>
+<li>Requires you to type <strong><code>yes</code></strong> to confirm before deleting</li>
+<li>Removes resources in the correct dependency order:
+<ol dir="auto">
+<li>Interconnect attachment (<code>lab-erscale-vlan</code>)</li>
+<li>Cloud Router (<code>lab-erscale-router</code>)</li>
+<li>VM instance (<code>lab-erscale-vm1</code>)</li>
+<li>Firewall rule (<code>lab-erscale-allow-azure</code>)</li>
+<li>Subnet (<code>lab-erscale-subnet</code>)</li>
+<li>VPC network (<code>lab-erscale-vpc</code>)</li>
+</ol>
+</li>
+<li>Each step is <strong>idempotent</strong> — skips resources that no longer exist</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">References</h2><a id="user-content-references" class="anchor" aria-label="Permalink: References" href="#references"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="https://learn.microsoft.com/azure/expressroute/expressroute-about-virtual-network-gateways#scalable-gateway" rel="nofollow">Azure ExpressRoute Gateway Scalable SKU</a></li>
+<li><a href="https://learn.microsoft.com/azure/expressroute/expressroute-howto-upgrade-expressroute-gateway" rel="nofollow">Upgrade an ExpressRoute Gateway</a></li>
+<li><a href="https://learn.microsoft.com/azure/bastion/bastion-connect-vm-ssh-linux" rel="nofollow">Azure Bastion — Connect to VM</a></li>
+<li><a href="https://learn.microsoft.com/troubleshoot/azure/virtual-machines/serial-console-linux" rel="nofollow">Azure Serial Console</a></li>
+<li><a href="https://docs.megaport.com/cloud/microsoft-azure/azure-expressroute/" rel="nofollow">Megaport Azure ExpressRoute</a></li>
+<li><a href="https://cloud.google.com/network-connectivity/docs/interconnect/concepts/partner-overview" rel="nofollow">GCP Partner Interconnect</a></li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Contributing</h2><a id="user-content-contributing" class="anchor" aria-label="Permalink: Contributing" href="#contributing"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Contributions are welcome! Please open an issue or pull request. For major changes, open an issue first to discuss the proposed change.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">License</h2><a id="user-content-license" class="anchor" aria-label="Permalink: License" href="#license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This project is licensed under the MIT License — see the <a href="./LICENSE">LICENSE</a> file for details.</p>
+</article></div>

@@ -1,0 +1,637 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Azure mTLS Lab with Application Gateway and Nginx Backends</h1><a id="user-content-azure-mtls-lab-with-application-gateway-and-nginx-backends" class="anchor" aria-label="Permalink: Azure mTLS Lab with Application Gateway and Nginx Backends" href="#azure-mtls-lab-with-application-gateway-and-nginx-backends"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/1009df33e6cc133adc8a14d5278c4b7b5f9eab188101914805e44a3b0fbf52f8/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f417a7572652d3030373844343f7374796c653d666f722d7468652d6261646765266c6f676f3d6d6963726f736f66742d617a757265266c6f676f436f6c6f723d7768697465"><img src="https://camo.githubusercontent.com/1009df33e6cc133adc8a14d5278c4b7b5f9eab188101914805e44a3b0fbf52f8/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f417a7572652d3030373844343f7374796c653d666f722d7468652d6261646765266c6f676f3d6d6963726f736f66742d617a757265266c6f676f436f6c6f723d7768697465" alt="Azure" data-canonical-src="https://img.shields.io/badge/Azure-0078D4?style=for-the-badge&amp;logo=microsoft-azure&amp;logoColor=white" style="max-width: 100%;"></a>
+<a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/b3bf782c56860319309312d187e4d289545494d5bce6b7ad4a6a50ce654aed87/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f42696365702d3030373844343f7374796c653d666f722d7468652d6261646765266c6f676f3d6d6963726f736f66742d617a757265266c6f676f436f6c6f723d7768697465"><img src="https://camo.githubusercontent.com/b3bf782c56860319309312d187e4d289545494d5bce6b7ad4a6a50ce654aed87/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f42696365702d3030373844343f7374796c653d666f722d7468652d6261646765266c6f676f3d6d6963726f736f66742d617a757265266c6f676f436f6c6f723d7768697465" alt="Bicep" data-canonical-src="https://img.shields.io/badge/Bicep-0078D4?style=for-the-badge&amp;logo=microsoft-azure&amp;logoColor=white" style="max-width: 100%;"></a>
+<a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/8ddbb857dd49870a8811dea5fd2837b15629d507069f89082a0447b13bf89b83/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4e67696e782d3030393633393f7374796c653d666f722d7468652d6261646765266c6f676f3d6e67696e78266c6f676f436f6c6f723d7768697465"><img src="https://camo.githubusercontent.com/8ddbb857dd49870a8811dea5fd2837b15629d507069f89082a0447b13bf89b83/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4e67696e782d3030393633393f7374796c653d666f722d7468652d6261646765266c6f676f3d6e67696e78266c6f676f436f6c6f723d7768697465" alt="Nginx" data-canonical-src="https://img.shields.io/badge/Nginx-009639?style=for-the-badge&amp;logo=nginx&amp;logoColor=white" style="max-width: 100%;"></a>
+<a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/0b14d158310d582b33a5334216ac5d8070de0f9a4000ec71243c69c41c3dbba1/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c696e75782d4643433632343f7374796c653d666f722d7468652d6261646765266c6f676f3d6c696e7578266c6f676f436f6c6f723d626c61636b"><img src="https://camo.githubusercontent.com/0b14d158310d582b33a5334216ac5d8070de0f9a4000ec71243c69c41c3dbba1/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c696e75782d4643433632343f7374796c653d666f722d7468652d6261646765266c6f676f3d6c696e7578266c6f676f436f6c6f723d626c61636b" alt="Linux" data-canonical-src="https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&amp;logo=linux&amp;logoColor=black" style="max-width: 100%;"></a></p>
+<p dir="auto">A complete, production-ready Azure networking lab demonstrating <strong>Mutual TLS (mTLS)</strong> authentication between Azure Application Gateway and backend Linux VMs running Nginx. This lab features automated certificate generation, infrastructure-as-code deployment using Bicep, and color-coded backend servers for easy visual verification.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">📑 Table of Contents</h2><a id="user-content--table-of-contents" class="anchor" aria-label="Permalink: 📑 Table of Contents" href="#-table-of-contents"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="#-overview">Overview</a></li>
+<li><a href="#%EF%B8%8F-architecture">Architecture</a></li>
+<li><a href="#-features">Features</a></li>
+<li><a href="#-prerequisites">Prerequisites</a></li>
+<li><a href="#-quick-start">Quick Start</a></li>
+<li><a href="#-testing-the-deployment">Testing the Deployment</a></li>
+<li><a href="#-manual-mtls-configuration-advanced">Manual mTLS Configuration (Advanced)</a></li>
+<li><a href="#-project-structure">Project Structure</a></li>
+<li><a href="#-certificate-details">Certificate Details</a></li>
+<li><a href="#%EF%B8%8F-troubleshooting">Troubleshooting</a></li>
+<li><a href="#-estimated-cost">Estimated Cost</a></li>
+<li><a href="#-cleanup">Cleanup</a></li>
+<li><a href="#-learning-objectives">Learning Objectives</a></li>
+<li><a href="#-contributing">Contributing</a></li>
+<li><a href="#-license">License</a></li>
+<li><a href="#-acknowledgments">Acknowledgments</a></li>
+<li><a href="#-contact">Contact</a></li>
+<li><a href="#-related-resources">Related Resources</a></li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🎯 Overview</h2><a id="user-content--overview" class="anchor" aria-label="Permalink: 🎯 Overview" href="#-overview"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This lab creates a fully automated Azure environment that demonstrates:</p>
+<ul dir="auto">
+<li><strong>Mutual TLS (mTLS)</strong> authentication between Application Gateway and backend servers</li>
+<li><strong>Self-signed certificate</strong> generation and management</li>
+<li><strong>Azure Key Vault</strong> integration for secure certificate storage</li>
+<li><strong>Infrastructure as Code</strong> using Azure Bicep</li>
+<li><strong>Cloud-init</strong> automated VM configuration</li>
+<li><strong>Azure Bastion</strong> for secure VM access</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🏗️ Architecture</h2><a id="user-content-️-architecture" class="anchor" aria-label="Permalink: 🏗️ Architecture" href="#️-architecture"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="                                    Internet
+                                       │
+                                       ▼
+                         ┌─────────────────────────┐
+                         │  Application Gateway    │
+                         │   (Public Endpoint)     │
+                         │  - HTTPS Listener       │
+                         │  - Client Certificate   │
+                         └──────────┬──────────────┘
+                                    │
+                                    │ mTLS
+                                    │
+          ┌─────────────────────────┼─────────────────────────┐
+          │                         │                         │
+          ▼                         ▼                         ▼
+    ┌──────────┐            ┌──────────┐              ┌──────────┐
+    │  Host1   │            │  Host2   │              │  Bastion │
+    │  (RED)   │            │  (BLUE)  │              │          │
+    │  Nginx   │            │  Nginx   │              └──────────┘
+    │  :443    │            │  :443    │
+    │ + Server │            │ + Server │
+    │   Cert   │            │   Cert   │
+    │ + CA Cert│            │ + CA Cert│
+    └──────────┘            └──────────┘
+          │                         │
+          └─────────────────────────┘
+                      │
+                      ▼
+    ┌──────────────────────────────────┐
+    │  Windows Jumpbox (snet-jumpbox)  │
+    │  - Client cert in cert store     │
+    │  - C:\certs\ (cert files)        │
+    │  - Access via Azure Bastion RDP  │
+    └──────────────────────────────────┘
+                      │
+                      ▼
+              ┌───────────────┐
+              │  Key Vault    │
+              │ (Certificates)│
+              └───────────────┘"><pre class="notranslate"><code>                                    Internet
+                                       │
+                                       ▼
+                         ┌─────────────────────────┐
+                         │  Application Gateway    │
+                         │   (Public Endpoint)     │
+                         │  - HTTPS Listener       │
+                         │  - Client Certificate   │
+                         └──────────┬──────────────┘
+                                    │
+                                    │ mTLS
+                                    │
+          ┌─────────────────────────┼─────────────────────────┐
+          │                         │                         │
+          ▼                         ▼                         ▼
+    ┌──────────┐            ┌──────────┐              ┌──────────┐
+    │  Host1   │            │  Host2   │              │  Bastion │
+    │  (RED)   │            │  (BLUE)  │              │          │
+    │  Nginx   │            │  Nginx   │              └──────────┘
+    │  :443    │            │  :443    │
+    │ + Server │            │ + Server │
+    │   Cert   │            │   Cert   │
+    │ + CA Cert│            │ + CA Cert│
+    └──────────┘            └──────────┘
+          │                         │
+          └─────────────────────────┘
+                      │
+                      ▼
+    ┌──────────────────────────────────┐
+    │  Windows Jumpbox (snet-jumpbox)  │
+    │  - Client cert in cert store     │
+    │  - C:\certs\ (cert files)        │
+    │  - Access via Azure Bastion RDP  │
+    └──────────────────────────────────┘
+                      │
+                      ▼
+              ┌───────────────┐
+              │  Key Vault    │
+              │ (Certificates)│
+              └───────────────┘
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">✨ Features</h2><a id="user-content--features" class="anchor" aria-label="Permalink: ✨ Features" href="#-features"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>🔐 <strong>Mutual TLS Authentication</strong>: Full mTLS implementation between Application Gateway and backends</li>
+<li>🎨 <strong>Color-Coded Backends</strong>: Red (Host1) and Blue (Host2) for easy visual verification</li>
+<li>🤖 <strong>Fully Automated</strong>: Single command deployment using bash scripts</li>
+<li>🔑 <strong>Certificate Management</strong>: Automated generation and distribution of certificates</li>
+<li>🏰 <strong>Secure Architecture</strong>: Azure Bastion for VM access, NSG rules, private subnets</li>
+<li>�️ <strong>Windows Jumpbox</strong>: Dedicated Windows VM with client certificate pre-installed for mTLS testing directly against backends</li>
+<li>�📊 <strong>Production Ready</strong>: Follows Azure best practices for networking and security</li>
+<li>🔄 <strong>Idempotent Deployment</strong>: Safe to re-run deployment scripts</li>
+<li>📝 <strong>Infrastructure as Code</strong>: Complete Bicep templates for reproducibility</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">📋 Prerequisites</h2><a id="user-content--prerequisites" class="anchor" aria-label="Permalink: 📋 Prerequisites" href="#-prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Before deploying this lab, ensure you have:</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Required Tools</h3><a id="user-content-required-tools" class="anchor" aria-label="Permalink: Required Tools" href="#required-tools"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>
+<p dir="auto"><strong>Azure CLI</strong> (version 2.50.0 or later)</p>
+<ul dir="auto">
+<li>Install: <a href="https://docs.microsoft.com/en-us/cli/azure/install-azure-cli" rel="nofollow">https://docs.microsoft.com/en-us/cli/azure/install-azure-cli</a></li>
+<li>Verify: <code>az --version</code></li>
+</ul>
+</li>
+<li>
+<p dir="auto"><strong>OpenSSL</strong> (for certificate generation)</p>
+<ul dir="auto">
+<li>Linux/macOS: Usually pre-installed</li>
+<li>Windows: Install via WSL or Git Bash</li>
+<li>Verify: <code>openssl version</code></li>
+</ul>
+</li>
+<li>
+<p dir="auto"><strong>jq</strong> (JSON processor)</p>
+<ul dir="auto">
+<li>Linux: <code>sudo apt-get install jq</code></li>
+<li>macOS: <code>brew install jq</code></li>
+<li>Windows WSL: <code>sudo apt-get install jq</code></li>
+<li>Verify: <code>jq --version</code></li>
+</ul>
+</li>
+<li>
+<p dir="auto"><strong>Bash Shell</strong></p>
+<ul dir="auto">
+<li>Linux/macOS: Built-in terminal</li>
+<li>Windows: Use WSL2 or Git Bash</li>
+</ul>
+</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Azure Requirements</h3><a id="user-content-azure-requirements" class="anchor" aria-label="Permalink: Azure Requirements" href="#azure-requirements"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><strong>Active Azure Subscription</strong> with:
+<ul dir="auto">
+<li>Permission to create resources</li>
+<li>Sufficient quota for:
+<ul dir="auto">
+<li>2x Standard_B2s VMs (Linux backends)</li>
+<li>1x Standard_B2ms VM (Windows Jumpbox)</li>
+<li>1x Application Gateway v2</li>
+<li>1x Azure Bastion (Basic tier)</li>
+<li>1x Key Vault</li>
+</ul>
+</li>
+<li>Owner or Contributor role on the subscription or resource group</li>
+</ul>
+</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">SSH Key</h3><a id="user-content-ssh-key" class="anchor" aria-label="Permalink: SSH Key" href="#ssh-key"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>SSH key pair for VM authentication
+<ul dir="auto">
+<li>The deployment script will generate one if not present at <code>~/.ssh/id_rsa.pub</code></li>
+<li>Or provide your own public key</li>
+</ul>
+</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🚀 Quick Start</h2><a id="user-content--quick-start" class="anchor" aria-label="Permalink: 🚀 Quick Start" href="#-quick-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">1. Clone the Repository</h3><a id="user-content-1-clone-the-repository" class="anchor" aria-label="Permalink: 1. Clone the Repository" href="#1-clone-the-repository"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="git clone https://github.com/dmauser/azure-appgw-mtls.git
+cd azure-appgw-mtls"><pre>git clone https://github.com/dmauser/azure-appgw-mtls.git
+<span class="pl-c1">cd</span> azure-appgw-mtls</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">2. Login to Azure</h3><a id="user-content-2-login-to-azure" class="anchor" aria-label="Permalink: 2. Login to Azure" href="#2-login-to-azure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az login
+az account set --subscription &quot;Your-Subscription-Name-or-ID&quot;"><pre>az login
+az account <span class="pl-c1">set</span> --subscription <span class="pl-s"><span class="pl-pds">"</span>Your-Subscription-Name-or-ID<span class="pl-pds">"</span></span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">3. Deploy the Lab</h3><a id="user-content-3-deploy-the-lab" class="anchor" aria-label="Permalink: 3. Deploy the Lab" href="#3-deploy-the-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="chmod +x deploy.sh generateCerts.sh
+./deploy.sh"><pre>chmod +x deploy.sh generateCerts.sh
+./deploy.sh</pre></div>
+<p dir="auto">The deployment will:</p>
+<ol dir="auto">
+<li>✅ Check prerequisites</li>
+<li>✅ Generate certificates (Root CA, Server certs, Client cert)</li>
+<li>✅ Generate a lab-dedicated SSH key pair and store it in Key Vault</li>
+<li>✅ Create Azure Resource Group</li>
+<li>✅ Deploy infrastructure (VNet, VMs, Application Gateway, Bastion, Key Vault)</li>
+<li>✅ Upload certificates to Key Vault</li>
+<li>✅ Store VM SSH credentials (username + private key) in Key Vault</li>
+<li>✅ Configure backend servers with certificates</li>
+<li>✅ Display deployment information</li>
+</ol>
+<p dir="auto"><strong>Deployment time</strong>: ~15-20 minutes</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🧪 Testing the Deployment</h2><a id="user-content--testing-the-deployment" class="anchor" aria-label="Permalink: 🧪 Testing the Deployment" href="#-testing-the-deployment"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">1. Basic Connectivity Test</h3><a id="user-content-1-basic-connectivity-test" class="anchor" aria-label="Permalink: 1. Basic Connectivity Test" href="#1-basic-connectivity-test"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">After deployment completes, get your Application Gateway FQDN from the output or run:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="source deployment-info.json
+APP_GW_FQDN=$(jq -r '.appGatewayFqdn' deployment-info.json)
+echo &quot;Application Gateway: http://$APP_GW_FQDN&quot;"><pre><span class="pl-c1">source</span> deployment-info.json
+APP_GW_FQDN=<span class="pl-s"><span class="pl-pds">$(</span>jq -r <span class="pl-s"><span class="pl-pds">'</span>.appGatewayFqdn<span class="pl-pds">'</span></span> deployment-info.json<span class="pl-pds">)</span></span>
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>Application Gateway: http://<span class="pl-smi">$APP_GW_FQDN</span><span class="pl-pds">"</span></span></pre></div>
+<p dir="auto">Test HTTP access (initial configuration):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="curl http://$APP_GW_FQDN"><pre>curl http://<span class="pl-smi">$APP_GW_FQDN</span></pre></div>
+<p dir="auto">You should see either the RED (Host1) or BLUE (Host2) page.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">2. Retrieve VM SSH Credentials from Key Vault</h3><a id="user-content-2-retrieve-vm-ssh-credentials-from-key-vault" class="anchor" aria-label="Permalink: 2. Retrieve VM SSH Credentials from Key Vault" href="#2-retrieve-vm-ssh-credentials-from-key-vault"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">SSH credentials for both backend VMs are stored securely in Azure Key Vault. To connect via Azure Bastion, first retrieve them:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Get the Key Vault name from the deployment output
+KEY_VAULT_NAME=$(jq -r '.keyVaultName' deployment-info.json)
+
+# Retrieve the admin username
+ADMIN_USER=$(az keyvault secret show \
+  --vault-name $KEY_VAULT_NAME \
+  --name vm-admin-username \
+  --query value -o tsv)
+echo &quot;Admin username: $ADMIN_USER&quot;
+
+# Download the SSH private key
+az keyvault secret show \
+  --vault-name $KEY_VAULT_NAME \
+  --name vm-ssh-private-key \
+  --query value -o tsv &gt; ~/.ssh/lab-vm-key
+chmod 600 ~/.ssh/lab-vm-key
+echo &quot;SSH private key saved to ~/.ssh/lab-vm-key&quot;"><pre><span class="pl-c"><span class="pl-c">#</span> Get the Key Vault name from the deployment output</span>
+KEY_VAULT_NAME=<span class="pl-s"><span class="pl-pds">$(</span>jq -r <span class="pl-s"><span class="pl-pds">'</span>.keyVaultName<span class="pl-pds">'</span></span> deployment-info.json<span class="pl-pds">)</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Retrieve the admin username</span>
+ADMIN_USER=<span class="pl-s"><span class="pl-pds">$(</span>az keyvault secret show \</span>
+<span class="pl-s">  --vault-name <span class="pl-smi">$KEY_VAULT_NAME</span> \</span>
+<span class="pl-s">  --name vm-admin-username \</span>
+<span class="pl-s">  --query value -o tsv<span class="pl-pds">)</span></span>
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>Admin username: <span class="pl-smi">$ADMIN_USER</span><span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Download the SSH private key</span>
+az keyvault secret show \
+  --vault-name <span class="pl-smi">$KEY_VAULT_NAME</span> \
+  --name vm-ssh-private-key \
+  --query value -o tsv <span class="pl-k">&gt;</span> <span class="pl-k">~</span>/.ssh/lab-vm-key
+chmod 600 <span class="pl-k">~</span>/.ssh/lab-vm-key
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>SSH private key saved to ~/.ssh/lab-vm-key<span class="pl-pds">"</span></span></pre></div>
+<p dir="auto">Then connect to a VM via Azure Bastion using the retrieved key and username.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">4. Verify Backend Certificates</h3><a id="user-content-4-verify-backend-certificates" class="anchor" aria-label="Permalink: 4. Verify Backend Certificates" href="#4-verify-backend-certificates"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Connect to VMs via Azure Bastion and verify nginx is running with certificates:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Get VM names from deployment
+RESOURCE_GROUP=&quot;rg-mtls-lab&quot;
+HOST1=$(az vm list -g $RESOURCE_GROUP --query &quot;[?contains(name, 'host1')].name&quot; -o tsv)
+
+# Check nginx status via run-command
+az vm run-command invoke   --resource-group $RESOURCE_GROUP   --name $HOST1   --command-id RunShellScript   --scripts &quot;sudo systemctl status nginx&quot;   --query 'value[0].message' -o tsv"><pre><span class="pl-c"><span class="pl-c">#</span> Get VM names from deployment</span>
+RESOURCE_GROUP=<span class="pl-s"><span class="pl-pds">"</span>rg-mtls-lab<span class="pl-pds">"</span></span>
+HOST1=<span class="pl-s"><span class="pl-pds">$(</span>az vm list -g <span class="pl-smi">$RESOURCE_GROUP</span> --query <span class="pl-s"><span class="pl-pds">"</span>[?contains(name, 'host1')].name<span class="pl-pds">"</span></span> -o tsv<span class="pl-pds">)</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Check nginx status via run-command</span>
+az vm run-command invoke   --resource-group <span class="pl-smi">$RESOURCE_GROUP</span>   --name <span class="pl-smi">$HOST1</span>   --command-id RunShellScript   --scripts <span class="pl-s"><span class="pl-pds">"</span>sudo systemctl status nginx<span class="pl-pds">"</span></span>   --query <span class="pl-s"><span class="pl-pds">'</span>value[0].message<span class="pl-pds">'</span></span> -o tsv</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">5. Test Direct Backend Access (via Bastion)</h3><a id="user-content-5-test-direct-backend-access-via-bastion" class="anchor" aria-label="Permalink: 5. Test Direct Backend Access (via Bastion)" href="#5-test-direct-backend-access-via-bastion"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Use Azure Bastion to connect to a VM and test local nginx:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# On the VM (via Bastion)
+curl -k https://localhost
+# Should display the colored page with mTLS indicator"><pre><span class="pl-c"><span class="pl-c">#</span> On the VM (via Bastion)</span>
+curl -k https://localhost
+<span class="pl-c"><span class="pl-c">#</span> Should display the colored page with mTLS indicator</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">6. Verify mTLS Configuration</h3><a id="user-content-6-verify-mtls-configuration" class="anchor" aria-label="Permalink: 6. Verify mTLS Configuration" href="#6-verify-mtls-configuration"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Check that the backend requires client certificates:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# This should fail without client certificate
+curl -k https://&lt;backend-private-ip&gt;
+
+# This should succeed with proper client certificate
+curl --cert certs/appgw-client.crt      --key certs/appgw-client.key      --cacert certs/ca.crt      -k https://&lt;backend-private-ip&gt;"><pre><span class="pl-c"><span class="pl-c">#</span> This should fail without client certificate</span>
+curl -k https://<span class="pl-k">&lt;</span>backend-private-ip<span class="pl-k">&gt;</span>
+
+<span class="pl-c"><span class="pl-c">#</span> This should succeed with proper client certificate</span>
+curl --cert certs/appgw-client.crt      --key certs/appgw-client.key      --cacert certs/ca.crt      -k https://<span class="pl-k">&lt;</span>backend-private-ip<span class="pl-k">&gt;</span></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🔧 Manual mTLS Configuration (Advanced)</h2><a id="user-content--manual-mtls-configuration-advanced" class="anchor" aria-label="Permalink: 🔧 Manual mTLS Configuration (Advanced)" href="#-manual-mtls-configuration-advanced"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The initial deployment sets up Application Gateway in HTTP mode. To enable full HTTPS with mTLS:</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option 1: Use Azure Portal</h3><a id="user-content-option-1-use-azure-portal" class="anchor" aria-label="Permalink: Option 1: Use Azure Portal" href="#option-1-use-azure-portal"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>Navigate to Application Gateway → Settings → Listeners</li>
+<li>Add new HTTPS listener:
+<ul dir="auto">
+<li>Port: 443</li>
+<li>Protocol: HTTPS</li>
+<li>Choose certificate from Key Vault: <code>appgw-ssl-cert</code></li>
+</ul>
+</li>
+<li>Update Backend HTTP Settings:
+<ul dir="auto">
+<li>Protocol: HTTPS</li>
+<li>Use well-known CA certificate: No</li>
+<li>Upload CA certificate: Upload <code>certs/ca.crt</code></li>
+<li>Enable certificate verification</li>
+</ul>
+</li>
+<li>Update routing rules to use HTTPS listener</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option 2: Use Azure CLI (Coming Soon)</h3><a id="user-content-option-2-use-azure-cli-coming-soon" class="anchor" aria-label="Permalink: Option 2: Use Azure CLI (Coming Soon)" href="#option-2-use-azure-cli-coming-soon"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">A <code>configure-mtls.sh</code> script for automated mTLS configuration will be added in future updates.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">📁 Project Structure</h2><a id="user-content--project-structure" class="anchor" aria-label="Permalink: 📁 Project Structure" href="#-project-structure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="azure-appgw-mtls/
+├── main.bicep                 # Main Bicep template
+├── cloud-init-host1.yaml      # Cloud-init for Host1 (Red)
+├── cloud-init-host2.yaml      # Cloud-init for Host2 (Blue)
+├── generateCerts.sh           # Certificate generation script
+├── deploy.sh                  # Main deployment orchestration script
+├── README.md                  # This file
+├── .gitignore                 # Git ignore rules
+└── certs/                     # Generated certificates (not in git)
+    ├── ca.crt                 # Root CA certificate
+    ├── ca.key                 # Root CA private key
+    ├── host1.crt              # Host1 server certificate
+    ├── host1.key              # Host1 private key
+    ├── host2.crt              # Host2 server certificate
+    ├── host2.key              # Host2 private key
+    ├── appgw-client.crt       # App Gateway client certificate
+    ├── appgw-client.key       # App Gateway client key
+    ├── appgw-client.pfx       # Client cert PFX (for Windows cert store)
+    ├── appgw-ssl.pfx          # PFX bundle for App Gateway
+    ├── vm-ssh-key             # Lab VM SSH private key (stored in Key Vault)
+    └── vm-ssh-key.pub         # Lab VM SSH public key"><pre class="notranslate"><code>azure-appgw-mtls/
+├── main.bicep                 # Main Bicep template
+├── cloud-init-host1.yaml      # Cloud-init for Host1 (Red)
+├── cloud-init-host2.yaml      # Cloud-init for Host2 (Blue)
+├── generateCerts.sh           # Certificate generation script
+├── deploy.sh                  # Main deployment orchestration script
+├── README.md                  # This file
+├── .gitignore                 # Git ignore rules
+└── certs/                     # Generated certificates (not in git)
+    ├── ca.crt                 # Root CA certificate
+    ├── ca.key                 # Root CA private key
+    ├── host1.crt              # Host1 server certificate
+    ├── host1.key              # Host1 private key
+    ├── host2.crt              # Host2 server certificate
+    ├── host2.key              # Host2 private key
+    ├── appgw-client.crt       # App Gateway client certificate
+    ├── appgw-client.key       # App Gateway client key
+    ├── appgw-client.pfx       # Client cert PFX (for Windows cert store)
+    ├── appgw-ssl.pfx          # PFX bundle for App Gateway
+    ├── vm-ssh-key             # Lab VM SSH private key (stored in Key Vault)
+    └── vm-ssh-key.pub         # Lab VM SSH public key
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🔐 Certificate Details</h2><a id="user-content--certificate-details" class="anchor" aria-label="Permalink: 🔐 Certificate Details" href="#-certificate-details"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Certificate Hierarchy</h3><a id="user-content-certificate-hierarchy" class="anchor" aria-label="Permalink: Certificate Hierarchy" href="#certificate-hierarchy"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Root CA (self-signed)
+├── Host1 Server Certificate (server auth, *.contoso.com)
+├── Host2 Server Certificate (server auth, *.contoso.com)
+├── Application Gateway Frontend Certificate (server auth, *.contoso.com)
+└── Application Gateway Client Certificate (client auth)"><pre class="notranslate"><code>Root CA (self-signed)
+├── Host1 Server Certificate (server auth, *.contoso.com)
+├── Host2 Server Certificate (server auth, *.contoso.com)
+├── Application Gateway Frontend Certificate (server auth, *.contoso.com)
+└── Application Gateway Client Certificate (client auth)
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Certificate Validity</h3><a id="user-content-certificate-validity" class="anchor" aria-label="Permalink: Certificate Validity" href="#certificate-validity"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><strong>Root CA</strong>: 10 years (3650 days)</li>
+<li><strong>Server Certificates</strong>: 825 days (Apple/Browser compatibility)</li>
+<li><strong>Client Certificate</strong>: 825 days</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Certificate Files</h3><a id="user-content-certificate-files" class="anchor" aria-label="Permalink: Certificate Files" href="#certificate-files"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ca.crt</code></td>
+<td>Root CA certificate</td>
+<td>Key Vault + Backend VMs + Jumpbox (<code>C:\certs</code>)</td>
+</tr>
+<tr>
+<td><code>host1.crt/key</code></td>
+<td>Host1 server certificate (*.contoso.com)</td>
+<td>Host1 VM <code>/etc/nginx/ssl/</code></td>
+</tr>
+<tr>
+<td><code>host2.crt/key</code></td>
+<td>Host2 server certificate (*.contoso.com)</td>
+<td>Host2 VM <code>/etc/nginx/ssl/</code></td>
+</tr>
+<tr>
+<td><code>appgw-client.crt/key</code></td>
+<td>Client authentication (PEM)</td>
+<td>Application Gateway + Jumpbox (<code>C:\certs</code>)</td>
+</tr>
+<tr>
+<td><code>appgw-client.pfx</code></td>
+<td>Client cert PFX (no password)</td>
+<td>Jumpbox Windows cert store (<code>Cert:\LocalMachine\My</code>)</td>
+</tr>
+<tr>
+<td><code>appgw-ssl.pfx</code></td>
+<td>Frontend HTTPS listener cert (*.contoso.com)</td>
+<td>Key Vault</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🛠️ Troubleshooting</h2><a id="user-content-️-troubleshooting" class="anchor" aria-label="Permalink: 🛠️ Troubleshooting" href="#️-troubleshooting"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Issue: Deployment Fails at Certificate Upload</h3><a id="user-content-issue-deployment-fails-at-certificate-upload" class="anchor" aria-label="Permalink: Issue: Deployment Fails at Certificate Upload" href="#issue-deployment-fails-at-certificate-upload"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Symptom</strong>: Error uploading certificates to Key Vault</p>
+<p dir="auto"><strong>Solution</strong>:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Verify Key Vault permissions
+az role assignment list   --scope /subscriptions/&lt;sub-id&gt;/resourceGroups/rg-mtls-lab/providers/Microsoft.KeyVault/vaults/&lt;vault-name&gt;
+
+# Manually assign Key Vault Administrator role
+az role assignment create   --role &quot;Key Vault Administrator&quot;   --assignee $(az ad signed-in-user show --query id -o tsv)   --scope &lt;key-vault-resource-id&gt;"><pre><span class="pl-c"><span class="pl-c">#</span> Verify Key Vault permissions</span>
+az role assignment list   --scope /subscriptions/<span class="pl-k">&lt;</span>sub-id<span class="pl-k">&gt;</span>/resourceGroups/rg-mtls-lab/providers/Microsoft.KeyVault/vaults/<span class="pl-k">&lt;</span>vault-name<span class="pl-k">&gt;</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Manually assign Key Vault Administrator role</span>
+az role assignment create   --role <span class="pl-s"><span class="pl-pds">"</span>Key Vault Administrator<span class="pl-pds">"</span></span>   --assignee <span class="pl-s"><span class="pl-pds">$(</span>az ad signed-in-user show --query id -o tsv<span class="pl-pds">)</span></span>   --scope <span class="pl-k">&lt;</span>key-vault-resource-id<span class="pl-k">&gt;</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Issue: Nginx Not Starting on VMs</h3><a id="user-content-issue-nginx-not-starting-on-vms" class="anchor" aria-label="Permalink: Issue: Nginx Not Starting on VMs" href="#issue-nginx-not-starting-on-vms"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Symptom</strong>: curl to backend returns connection refused</p>
+<p dir="auto"><strong>Solution</strong>:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Check nginx status
+az vm run-command invoke   --resource-group rg-mtls-lab   --name &lt;vm-name&gt;   --command-id RunShellScript   --scripts &quot;sudo systemctl status nginx; sudo journalctl -u nginx -n 50&quot;
+
+# Restart nginx
+az vm run-command invoke   --resource-group rg-mtls-lab   --name &lt;vm-name&gt;   --command-id RunShellScript   --scripts &quot;sudo systemctl restart nginx&quot;"><pre><span class="pl-c"><span class="pl-c">#</span> Check nginx status</span>
+az vm run-command invoke   --resource-group rg-mtls-lab   --name <span class="pl-k">&lt;</span>vm-name<span class="pl-k">&gt;</span>   --command-id RunShellScript   --scripts <span class="pl-s"><span class="pl-pds">"</span>sudo systemctl status nginx; sudo journalctl -u nginx -n 50<span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Restart nginx</span>
+az vm run-command invoke   --resource-group rg-mtls-lab   --name <span class="pl-k">&lt;</span>vm-name<span class="pl-k">&gt;</span>   --command-id RunShellScript   --scripts <span class="pl-s"><span class="pl-pds">"</span>sudo systemctl restart nginx<span class="pl-pds">"</span></span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Issue: Application Gateway Returns 502</h3><a id="user-content-issue-application-gateway-returns-502" class="anchor" aria-label="Permalink: Issue: Application Gateway Returns 502" href="#issue-application-gateway-returns-502"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Symptom</strong>: Application Gateway shows unhealthy backends</p>
+<p dir="auto"><strong>Possible Causes</strong>:</p>
+<ol dir="auto">
+<li>Backend certificates not deployed correctly</li>
+<li>NSG blocking traffic</li>
+<li>Nginx not listening on 443</li>
+</ol>
+<p dir="auto"><strong>Solution</strong>:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Check Application Gateway backend health
+az network application-gateway show-backend-health   --resource-group rg-mtls-lab   --name &lt;appgw-name&gt;
+
+# Verify NSG rules
+az network nsg rule list   --resource-group rg-mtls-lab   --nsg-name nsg-backend-*
+
+# Redeploy certificates to VMs
+./deploy.sh  # Script is idempotent"><pre><span class="pl-c"><span class="pl-c">#</span> Check Application Gateway backend health</span>
+az network application-gateway show-backend-health   --resource-group rg-mtls-lab   --name <span class="pl-k">&lt;</span>appgw-name<span class="pl-k">&gt;</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Verify NSG rules</span>
+az network nsg rule list   --resource-group rg-mtls-lab   --nsg-name nsg-backend-<span class="pl-k">*</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Redeploy certificates to VMs</span>
+./deploy.sh  <span class="pl-c"><span class="pl-c">#</span> Script is idempotent</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Issue: Certificate Errors</h3><a id="user-content-issue-certificate-errors" class="anchor" aria-label="Permalink: Issue: Certificate Errors" href="#issue-certificate-errors"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Symptom</strong>: SSL handshake failures</p>
+<p dir="auto"><strong>Solution</strong>:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Verify certificate on backend
+az vm run-command invoke   --resource-group rg-mtls-lab   --name &lt;vm-name&gt;   --command-id RunShellScript   --scripts &quot;sudo openssl s_client -connect localhost:443 -cert /etc/nginx/ssl/server.crt&quot;
+
+# Regenerate certificates
+rm -rf certs/
+./generateCerts.sh
+./deploy.sh"><pre><span class="pl-c"><span class="pl-c">#</span> Verify certificate on backend</span>
+az vm run-command invoke   --resource-group rg-mtls-lab   --name <span class="pl-k">&lt;</span>vm-name<span class="pl-k">&gt;</span>   --command-id RunShellScript   --scripts <span class="pl-s"><span class="pl-pds">"</span>sudo openssl s_client -connect localhost:443 -cert /etc/nginx/ssl/server.crt<span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Regenerate certificates</span>
+rm -rf certs/
+./generateCerts.sh
+./deploy.sh</pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">💰 Estimated Cost</h2><a id="user-content--estimated-cost" class="anchor" aria-label="Permalink: 💰 Estimated Cost" href="#-estimated-cost"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This lab deploys several Azure resources that incur costs while running. The estimates below are approximate and based on <strong>East US</strong> pricing as of early 2026. Actual costs vary by region and subscription type.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>SKU / Tier</th>
+<th>Est. Cost/Hour</th>
+<th>Est. Cost/Day</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application Gateway v2</td>
+<td>Standard_v2 (1 CU)</td>
+<td>~$0.246</td>
+<td>~$5.90</td>
+</tr>
+<tr>
+<td>Azure Bastion</td>
+<td>Basic</td>
+<td>~$0.19</td>
+<td>~$4.56</td>
+</tr>
+<tr>
+<td>VM - Host1</td>
+<td>Standard_B2s</td>
+<td>~$0.042</td>
+<td>~$1.01</td>
+</tr>
+<tr>
+<td>VM - Host2</td>
+<td>Standard_B2s</td>
+<td>~$0.042</td>
+<td>~$1.01</td>
+</tr>
+<tr>
+<td>VM - Jumpbox (Windows)</td>
+<td>Standard_B2ms</td>
+<td>~$0.083</td>
+<td>~$1.99</td>
+</tr>
+<tr>
+<td>Azure Key Vault</td>
+<td>Standard</td>
+<td>~$0.00</td>
+<td>~$0.03</td>
+</tr>
+<tr>
+<td>Public IPs (x2)</td>
+<td>Standard</td>
+<td>~$0.008</td>
+<td>~$0.19</td>
+</tr>
+<tr>
+<td>Managed Disks (x3)</td>
+<td>Standard SSD (32 GB)</td>
+<td>~$0.004</td>
+<td>~$0.15</td>
+</tr>
+<tr>
+<td><strong>Total (approx.)</strong></td>
+<td></td>
+<td><strong>~$0.58</strong></td>
+<td><strong>~$14.10</strong></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<blockquote>
+<p dir="auto"><strong>Note</strong>: Application Gateway v2 has a fixed hourly charge plus a per-capacity-unit charge. The estimate above assumes minimal traffic (1 capacity unit). Under load, the Application Gateway cost can increase significantly.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Cost-Saving Tips</h3><a id="user-content-cost-saving-tips" class="anchor" aria-label="Permalink: Cost-Saving Tips" href="#cost-saving-tips"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>🛑 <strong>Delete the lab when not in use</strong> — the biggest savings come from deleting resources entirely (see <a href="#-cleanup">Cleanup</a> below)</li>
+<li>⏸️ <strong>Deallocate VMs</strong> when not testing backends — stops VM compute charges while preserving disks</li>
+<li>🏰 <strong>Bastion is the costliest "always-on" component</strong> after App Gateway — consider deleting it and re-deploying when needed for VM access</li>
+<li>🔑 <strong>Key Vault</strong> charges are negligible (charged per 10,000 operations), so it has minimal cost impact</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🧹 Cleanup</h2><a id="user-content--cleanup" class="anchor" aria-label="Permalink: 🧹 Cleanup" href="#-cleanup"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">To delete all resources and avoid Azure charges:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Delete resource group (removes all resources)
+az group delete --name rg-mtls-lab --yes --no-wait
+
+# Remove local certificates (optional)
+rm -rf certs/
+rm deployment-info.json"><pre><span class="pl-c"><span class="pl-c">#</span> Delete resource group (removes all resources)</span>
+az group delete --name rg-mtls-lab --yes --no-wait
+
+<span class="pl-c"><span class="pl-c">#</span> Remove local certificates (optional)</span>
+rm -rf certs/
+rm deployment-info.json</pre></div>
+<p dir="auto"><strong>Note</strong>: The resource group deletion will remove:</p>
+<ul dir="auto">
+<li>Virtual Network and all subnets</li>
+<li>Virtual Machines</li>
+<li>Application Gateway</li>
+<li>Azure Bastion</li>
+<li>Key Vault (soft-delete enabled, recoverable for 7 days)</li>
+<li>All associated resources (NICs, NSGs, Public IPs, Disks)</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">💡 Learning Objectives</h2><a id="user-content--learning-objectives" class="anchor" aria-label="Permalink: 💡 Learning Objectives" href="#-learning-objectives"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">After completing this lab, you will understand:</p>
+<ol dir="auto">
+<li><strong>Mutual TLS (mTLS)</strong> concepts and implementation</li>
+<li><strong>Azure Application Gateway</strong> configuration for HTTPS and mTLS</li>
+<li><strong>Certificate management</strong> in Azure Key Vault</li>
+<li><strong>Azure Bicep</strong> for Infrastructure as Code</li>
+<li><strong>Cloud-init</strong> for automated VM configuration</li>
+<li><strong>Azure networking</strong> best practices</li>
+<li><strong>Nginx</strong> SSL/TLS configuration</li>
+<li><strong>OpenSSL</strong> certificate generation and management</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🤝 Contributing</h2><a id="user-content--contributing" class="anchor" aria-label="Permalink: 🤝 Contributing" href="#-contributing"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Contributions are welcome! Please feel free to submit a Pull Request. For major changes:</p>
+<ol dir="auto">
+<li>Fork the repository</li>
+<li>Create your feature branch (<code>git checkout -b feature/AmazingFeature</code>)</li>
+<li>Commit your changes (<code>git commit -m 'Add some AmazingFeature'</code>)</li>
+<li>Push to the branch (<code>git push origin feature/AmazingFeature</code>)</li>
+<li>Open a Pull Request</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">📝 License</h2><a id="user-content--license" class="anchor" aria-label="Permalink: 📝 License" href="#-license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This project is licensed under the MIT License - see the LICENSE file for details.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🙏 Acknowledgments</h2><a id="user-content--acknowledgments" class="anchor" aria-label="Permalink: 🙏 Acknowledgments" href="#-acknowledgments"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Built for Azure networking enthusiasts and learners</li>
+<li>Inspired by real-world mTLS implementation patterns</li>
+<li>Designed for the Azure community</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">📧 Contact</h2><a id="user-content--contact" class="anchor" aria-label="Permalink: 📧 Contact" href="#-contact"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Author</strong>: Daniel Mauser</p>
+<ul dir="auto">
+<li>GitHub: <a href="https://github.com/dmauser">@dmauser</a></li>
+<li>LinkedIn: <a href="https://www.linkedin.com/in/danmauser/" rel="nofollow">Daniel Mauser</a></li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🔗 Related Resources</h2><a id="user-content--related-resources" class="anchor" aria-label="Permalink: 🔗 Related Resources" href="#-related-resources"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="https://docs.microsoft.com/en-us/azure/application-gateway/" rel="nofollow">Azure Application Gateway Documentation</a></li>
+<li><a href="https://docs.microsoft.com/en-us/azure/application-gateway/mutual-authentication-overview" rel="nofollow">Mutual TLS Overview</a></li>
+<li><a href="https://docs.microsoft.com/en-us/azure/azure-resource-manager/bicep/" rel="nofollow">Azure Bicep Documentation</a></li>
+<li><a href="https://nginx.org/en/docs/http/configuring_https_servers.html" rel="nofollow">Nginx SSL/TLS Configuration</a></li>
+<li><a href="https://docs.microsoft.com/en-us/azure/key-vault/general/best-practices" rel="nofollow">Azure Key Vault Best Practices</a></li>
+</ul>
+<hr>
+<p dir="auto">⭐ <strong>If you found this lab helpful, please give it a star!</strong> ⭐</p>
+</article></div>

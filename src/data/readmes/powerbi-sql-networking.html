@@ -1,0 +1,234 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Power BI + Azure SQL Private Link Demo</h1><a id="user-content-power-bi--azure-sql-private-link-demo" class="anchor" aria-label="Permalink: Power BI + Azure SQL Private Link Demo" href="#power-bi--azure-sql-private-link-demo"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Secure Private Connectivity — No Public Endpoint Exposure</h2><a id="user-content-secure-private-connectivity--no-public-endpoint-exposure" class="anchor" aria-label="Permalink: Secure Private Connectivity — No Public Endpoint Exposure" href="#secure-private-connectivity--no-public-endpoint-exposure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="https://opensource.org/licenses/MIT" rel="nofollow"><img src="https://camo.githubusercontent.com/e2ec9f9b84cbfa4a84d3c943ea5dcaf295c8cee0c665120898bd30ca552b1e39/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c6963656e73652d4d49542d79656c6c6f772e737667" alt="License: MIT" data-canonical-src="https://img.shields.io/badge/License-MIT-yellow.svg" style="max-width: 100%;"></a></p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Overview</h2><a id="user-content-overview" class="anchor" aria-label="Permalink: Overview" href="#overview"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This repository provides a <strong>complete, end-to-end demo</strong> proving that Power BI Service can access an Azure SQL Database entirely over private connectivity using Azure Private Link — with <strong>no public endpoint exposure</strong>.</p>
+<p dir="auto">The demo is <strong>automation-first</strong> (Bicep + Azure CLI) with parallel <strong>portal click-paths</strong> for manual walkthroughs.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Architecture</h2><a id="user-content-architecture" class="anchor" aria-label="Permalink: Architecture" href="#architecture"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="docs/network-diagram.svg"><img src="docs/network-diagram.svg" alt="Architecture Diagram" style="max-width: 100%;"></a></p>
+<blockquote>
+<p dir="auto">📐 <a href="https://app.diagrams.net/#Hdmauser%2Fpowerbi-sql-networking%2Fmaster%2Fdocs%2Fnetwork-diagram.drawio" rel="nofollow">Open editable draw.io diagram</a></p>
+</blockquote>
+<p dir="auto"><strong>Key security posture</strong>: Azure SQL has public network access disabled. All traffic flows through the Private Endpoint. DNS resolves the SQL FQDN to a private IP via the Private DNS Zone.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Setup</h3><a id="user-content-setup" class="anchor" aria-label="Permalink: Setup" href="#setup"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The deployment creates a single Azure VNet (<code>10.0.0.0/16</code>) with two subnets:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Subnet</th>
+<th>CIDR</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>default</code></td>
+<td><code>10.0.1.0/24</code></td>
+<td>Hosts the <strong>Private Endpoint</strong> that provides a private NIC (e.g., <code>10.0.1.4</code>) mapped to the Azure SQL Server</td>
+</tr>
+<tr>
+<td><code>gateway</code></td>
+<td><code>10.0.2.0/24</code></td>
+<td>Hosts the <strong>VNet Data Gateway</strong>, delegated to <code>Microsoft.PowerPlatform/vnetaccesslinks</code> so Power BI Service can inject the gateway into this subnet</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Azure SQL Server is created with <strong>public network access disabled</strong> — there are no firewall rules, no "Allow Azure services" exceptions. The only way to reach it is through the Private Endpoint.</p>
+<p dir="auto">A <strong>Private DNS Zone</strong> (<code>privatelink.database.windows.net</code>) is linked to the VNet and automatically registers an A record pointing the SQL Server's FQDN to the Private Endpoint's private IP address.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Traffic Flow</h3><a id="user-content-traffic-flow" class="anchor" aria-label="Permalink: Traffic Flow" href="#traffic-flow"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">When Power BI refreshes a dataset, the following happens end-to-end:</p>
+<ol dir="auto">
+<li>
+<p dir="auto"><strong>Power BI Service → VNet Data Gateway</strong> — Power BI Service initiates a managed connection to the VNet Data Gateway running inside the <code>gateway</code> subnet. This is a Microsoft-managed control plane connection — no inbound ports need to be opened.</p>
+</li>
+<li>
+<p dir="auto"><strong>DNS Resolution</strong> — The gateway resolves <code>pbi-pl-demo-sql-xxxxx.database.windows.net</code>. Because the VNet is linked to the Private DNS Zone, the query hits <code>privatelink.database.windows.net</code> and returns the private IP <code>10.0.1.4</code> instead of a public IP.</p>
+</li>
+<li>
+<p dir="auto"><strong>VNet Data Gateway → Private Endpoint</strong> — The gateway connects to <code>10.0.1.4:1433</code> over the VNet's private network. Traffic stays within the Azure backbone — it never traverses the public internet.</p>
+</li>
+<li>
+<p dir="auto"><strong>Private Endpoint → Azure SQL</strong> — The Private Endpoint forwards the TDS connection to the Azure SQL Server over Microsoft's Private Link infrastructure. SQL Server sees the connection as coming from the Private Endpoint's NIC.</p>
+</li>
+<li>
+<p dir="auto"><strong>Response</strong> — Query results travel the reverse path back to Power BI Service, which updates the dataset and any connected reports/dashboards.</p>
+</li>
+</ol>
+<blockquote>
+<p dir="auto"><strong>Key point</strong>: At no stage does traffic leave the private network. DNS resolves to a private IP, the gateway connects over the VNet, and the Private Endpoint tunnels into SQL — all within the Azure backbone.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Prerequisites</h2><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><strong>Azure</strong>: Active subscription with Contributor access</li>
+<li><strong>Tools</strong>: <a href="https://aka.ms/installazurecliwindows" rel="nofollow">Azure CLI</a> installed, logged in (<code>az login</code>)</li>
+<li><strong>Power BI</strong>: Pro or Premium workspace, admin permissions to create VNet Data Gateways</li>
+<li><strong>Optional</strong>: <a href="https://learn.microsoft.com/azure/azure-resource-manager/bicep/install" rel="nofollow">Bicep CLI</a> (bundled with Azure CLI)</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Quick Start</h2><a id="user-content-quick-start" class="anchor" aria-label="Permalink: Quick Start" href="#quick-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">1. Deploy Infrastructure (Automated)</h3><a id="user-content-1-deploy-infrastructure-automated" class="anchor" aria-label="Permalink: 1. Deploy Infrastructure (Automated)" href="#1-deploy-infrastructure-automated"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Edit parameters
+code parameters/demo.bicepparam
+
+# Deploy
+az group create --name rg-pbi-pl-demo --location eastus
+az deployment group create \
+  --resource-group rg-pbi-pl-demo \
+  --template-file main.bicep \
+  --parameters parameters/demo.bicepparam"><pre><span class="pl-c"><span class="pl-c">#</span> Edit parameters</span>
+code parameters<span class="pl-k">/</span>demo.bicepparam
+
+<span class="pl-c"><span class="pl-c">#</span> Deploy</span>
+az group create <span class="pl-k">--</span>name rg<span class="pl-k">-</span>pbi<span class="pl-k">-</span>pl<span class="pl-k">-</span>demo <span class="pl-k">--</span>location eastus
+az deployment group create \
+  <span class="pl-k">--</span>resource<span class="pl-k">-</span>group rg<span class="pl-k">-</span>pbi<span class="pl-k">-</span>pl<span class="pl-k">-</span>demo \
+  <span class="pl-k">--</span>template<span class="pl-k">-</span>file main.bicep \
+  <span class="pl-k">--</span>parameters parameters<span class="pl-k">/</span>demo.bicepparam</pre></div>
+<p dir="auto">Or use the guided script:</p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\azure\01-deploy-infrastructure.ps1"><pre>.\scripts\azure\<span class="pl-c1">01</span><span class="pl-k">-</span><span class="pl-c1">deploy-infrastructure.ps1</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">2. Seed Sample Data</h3><a id="user-content-2-seed-sample-data" class="anchor" aria-label="Permalink: 2. Seed Sample Data" href="#2-seed-sample-data"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\azure\04-seed-sql-data.ps1"><pre>.\scripts\azure\<span class="pl-c1">04</span><span class="pl-k">-</span>seed<span class="pl-k">-</span>sql<span class="pl-k">-</span>data.ps1</pre></div>
+<blockquote>
+<p dir="auto">This script temporarily enables public access on the SQL server, seeds the ContosoRetail database with sample data (schema + rows + verification), then re-disables public access and removes the firewall rule.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">3. Configure Power BI (Manual Steps)</h3><a id="user-content-3-configure-power-bi-manual-steps" class="anchor" aria-label="Permalink: 3. Configure Power BI (Manual Steps)" href="#3-configure-power-bi-manual-steps"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">These steps cannot be automated with Bicep:</p>
+<ol dir="auto">
+<li><strong>Create VNet Data Gateway</strong> — Power BI Service → Settings → Manage gateways → Create VNet data gateway → select the <code>gateway</code> subnet</li>
+<li><strong>Add data source</strong> — Gateway settings → Add data source → Azure SQL → use private FQDN</li>
+<li><strong>Publish report</strong> — Power BI Desktop → connect to SQL → build report → Publish</li>
+<li><strong>Refresh dataset</strong> — Power BI Service → Dataset settings → Gateway connection → Refresh now</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">4. Validate</h3><a id="user-content-4-validate" class="anchor" aria-label="Permalink: 4. Validate" href="#4-validate"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\azure\03-validate-deployment.ps1"><pre>.\scripts\azure\<span class="pl-c1">03</span><span class="pl-k">-</span>validate<span class="pl-k">-</span>deployment.ps1</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">5. Cleanup</h3><a id="user-content-5-cleanup" class="anchor" aria-label="Permalink: 5. Cleanup" href="#5-cleanup"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\azure\99-cleanup.ps1"><pre>.\scripts\azure\<span class="pl-c1">99</span><span class="pl-k">-</span>cleanup.ps1</pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Repository Structure</h2><a id="user-content-repository-structure" class="anchor" aria-label="Permalink: Repository Structure" href="#repository-structure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="main.bicep                          # Bicep orchestrator
+modules/
+  vnet.bicep                        # VNet + subnets
+  sql.bicep                         # Azure SQL Server + Database
+  privateEndpoint.bicep             # Private Endpoint for SQL
+  privateDns.bicep                  # Private DNS zone + VNet link
+parameters/
+  demo.bicepparam                   # Parameter file (edit before deploy)
+scripts/
+  azure/
+    01-deploy-infrastructure.ps1    # Deploy Bicep
+    02-configure-sql-network.ps1    # Verify/lock SQL networking
+    03-validate-deployment.ps1      # Post-deploy validation
+    04-seed-sql-data.ps1            # Seed SQL data (temp opens public access)
+    99-cleanup.ps1                  # Tear down everything
+  sql/
+    01-create-schema.sql            # Create tables
+    02-insert-sample-data.sql       # Seed Contoso Retail data
+    03-verify-data.sql              # Verify data integrity
+docs/
+  architecture.md                   # Detailed architecture + flows
+  demo-runbook.md                   # 10-15 min timed demo script
+  portal-walkthrough.md             # Portal click-paths (mirrors automation)
+  troubleshooting.md                # Top 8 failure modes + fixes"><pre class="notranslate"><code>main.bicep                          # Bicep orchestrator
+modules/
+  vnet.bicep                        # VNet + subnets
+  sql.bicep                         # Azure SQL Server + Database
+  privateEndpoint.bicep             # Private Endpoint for SQL
+  privateDns.bicep                  # Private DNS zone + VNet link
+parameters/
+  demo.bicepparam                   # Parameter file (edit before deploy)
+scripts/
+  azure/
+    01-deploy-infrastructure.ps1    # Deploy Bicep
+    02-configure-sql-network.ps1    # Verify/lock SQL networking
+    03-validate-deployment.ps1      # Post-deploy validation
+    04-seed-sql-data.ps1            # Seed SQL data (temp opens public access)
+    99-cleanup.ps1                  # Tear down everything
+  sql/
+    01-create-schema.sql            # Create tables
+    02-insert-sample-data.sql       # Seed Contoso Retail data
+    03-verify-data.sql              # Verify data integrity
+docs/
+  architecture.md                   # Detailed architecture + flows
+  demo-runbook.md                   # 10-15 min timed demo script
+  portal-walkthrough.md             # Portal click-paths (mirrors automation)
+  troubleshooting.md                # Top 8 failure modes + fixes
+</code></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Documentation</h2><a id="user-content-documentation" class="anchor" aria-label="Permalink: Documentation" href="#documentation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Guide</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="docs/architecture.md">Architecture</a></td>
+<td>Component details, network flows, DNS resolution, security posture</td>
+</tr>
+<tr>
+<td><a href="docs/demo-runbook.md">Demo Runbook</a></td>
+<td>Timed script with talk track, show/tell cues, checkpoints</td>
+</tr>
+<tr>
+<td><a href="docs/portal-walkthrough.md">Portal Walkthrough</a></td>
+<td>Step-by-step Azure Portal + Power BI Service instructions</td>
+</tr>
+<tr>
+<td><a href="docs/troubleshooting.md">Troubleshooting</a></td>
+<td>Symptom → Cause → Fix for common failures</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Sample Data</h2><a id="user-content-sample-data" class="anchor" aria-label="Permalink: Sample Data" href="#sample-data"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The demo uses a <strong>Contoso Retail</strong> dataset:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Rows</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customers</td>
+<td>15</td>
+<td>Customer demographics (10 US states)</td>
+</tr>
+<tr>
+<td>Products</td>
+<td>10</td>
+<td>4 categories: Electronics, Clothing, Home &amp; Garden, Sports</td>
+</tr>
+<tr>
+<td>Orders</td>
+<td>25</td>
+<td>Orders spanning 6 months with varied statuses</td>
+</tr>
+<tr>
+<td>OrderItems</td>
+<td>50</td>
+<td>Line items with computed totals</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Cost</h2><a id="user-content-cost" class="anchor" aria-label="Permalink: Cost" href="#cost"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This demo uses minimal Azure resources:</p>
+<ul dir="auto">
+<li><strong>SQL Database</strong>: Basic tier (~$5/month)</li>
+<li><strong>VNet + Private Endpoint</strong>: Minimal cost (~$7.50/month for PE)</li>
+<li><strong>Private DNS Zone</strong>: ~$0.50/month</li>
+<li><strong>VNet Data Gateway</strong>: No Azure infrastructure cost (runs in Fabric capacity)</li>
+</ul>
+<p dir="auto"><strong>Estimated total</strong>: ~$13/month. Delete the resource group when done to stop charges.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">License</h2><a id="user-content-license" class="anchor" aria-label="Permalink: License" href="#license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">MIT — see <a href="LICENSE">LICENSE</a> for details.</p>
+</article></div>

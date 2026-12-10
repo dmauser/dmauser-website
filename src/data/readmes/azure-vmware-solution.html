@@ -1,0 +1,79 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Azure VMware Solution</h1><a id="user-content-azure-vmware-solution" class="anchor" aria-label="Permalink: Azure VMware Solution" href="#azure-vmware-solution"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Articles and labs</strong></p>
+<ul dir="auto">
+<li><a href="#lab1-avs-er-to-on-prem-er-transit-using-secured-vhubrouting-intent">LAB1: AVS (ER) to On-prem (ER) transit using Secured-vHub+Routing Intent</a></li>
+<li><a href="#lab2-avs-er-to-on-prem-vpn-transit-using-secured-vhubrouting-intent">LAB2: AVS (ER) to On-prem (VPN) transit using Secured-vHub+Routing Intent</a></li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">LAB1: AVS (ER) to On-prem (ER) transit using Secured-vHub+Routing Intent</h3><a id="user-content-lab1-avs-er-to-on-prem-er-transit-using-secured-vhubrouting-intent" class="anchor" aria-label="Permalink: LAB1: AVS (ER) to On-prem (ER) transit using Secured-vHub+Routing Intent" href="#lab1-avs-er-to-on-prem-er-transit-using-secured-vhubrouting-intent"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Lab deployment script:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="wget -O svh-avs-er-deploy.sh https://raw.githubusercontent.com/dmauser/azure-vmware-solution/main/svh-er-transit/svh-avs-er-deploy.azcli
+chmod +xr svh-avs-er-deploy.sh
+./svh-avs-er-deploy.sh"><pre>wget -O svh-avs-er-deploy.sh https://raw.githubusercontent.com/dmauser/azure-vmware-solution/main/svh-er-transit/svh-avs-er-deploy.azcli
+chmod +xr svh-avs-er-deploy.sh
+./svh-avs-er-deploy.sh</pre></div>
+<p dir="auto">Please, run the script above via <a href="https://shell.azure.com/" rel="nofollow">Azure Cloud Shell (Bash)</a> or Azure CLI on Linux.</p>
+<p dir="auto">Default variables:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#Parameters
+region=eastus
+rg=lab-svh-avs # set your Resource Group
+vwanname=svh-avs # vWAN name
+hubname=svhub # vHub name
+username=azureuser # Username
+password=&quot;Msft123Msft123&quot; # Please change your password
+vmsize=Standard_B1s # VM Size
+firewallsku=Premium #Azure Firewall SKU Standard or Premium"><pre><span class="pl-c"><span class="pl-c">#</span>Parameters</span>
+region=eastus
+rg=lab-svh-avs <span class="pl-c"><span class="pl-c">#</span> set your Resource Group</span>
+vwanname=svh-avs <span class="pl-c"><span class="pl-c">#</span> vWAN name</span>
+hubname=svhub <span class="pl-c"><span class="pl-c">#</span> vHub name</span>
+username=azureuser <span class="pl-c"><span class="pl-c">#</span> Username</span>
+password=<span class="pl-s"><span class="pl-pds">"</span>Msft123Msft123<span class="pl-pds">"</span></span> <span class="pl-c"><span class="pl-c">#</span> Please change your password</span>
+vmsize=Standard_B1s <span class="pl-c"><span class="pl-c">#</span> VM Size</span>
+firewallsku=Premium <span class="pl-c"><span class="pl-c">#</span>Azure Firewall SKU Standard or Premium</span></pre></div>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Network diagram</h4><a id="user-content-network-diagram" class="anchor" aria-label="Permalink: Network diagram" href="#network-diagram"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./svh-er-transit/avs-svh-er-transit.png"><img src="./svh-er-transit/avs-svh-er-transit.png" alt="" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Use cases</h4><a id="user-content-use-cases" class="anchor" aria-label="Permalink: Use cases" href="#use-cases"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>ExpressRoute Local SKU.</li>
+<li>Lack of Global Reach feature.</li>
+<li>Traffic inspection between AVS and On-premises is required.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Considerations</h4><a id="user-content-considerations" class="anchor" aria-label="Permalink: Considerations" href="#considerations"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>ExpressRoute Circuits are not created as part of this lab.</li>
+<li>You must open a support ticket to enable ER to ER transit using Azure Virtual WAN + Routing Intent. See: <a href="https://learn.microsoft.com/en-us/azure/virtual-wan/how-to-routing-policies#expressroute" rel="nofollow">Transit connectivity between ExpressRoute circuits with routing intent</a>.</li>
+<li>After connecting the AVS ExpressRoute Circuit, go to Firewall Manager - Security Configuration and enable secure Internet Traffic to allow the default route (0.0.0.0/0) to be advertised to the AVS environment.</li>
+<li>Add AVS /22 prefix inside the Private traffic prefixes.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Field notes</h4><a id="user-content-field-notes" class="anchor" aria-label="Permalink: Field notes" href="#field-notes"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Review carefully all the considerations when enabling routing policies/intent by reviewing <a href="https://learn.microsoft.com/en-us/azure/virtual-wan/how-to-routing-policies#troubleshooting" rel="nofollow">Virtual WAN Hub routing intent and routing policies - Troubleshooting data path</a>. Especially RFC 1918 prefixes (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) which are advertised by default from Secured-vHUB. If the On-premises ExpressRoute circuit already advertises those prefixes, routing adjustments must be made before enabling Routing-Intent.</li>
+<li>In case customer is already advertising RFC 1918, before enable Routing Intent is important to break them in two halves (more specific) on the customer side to ensure they can keep attracting private traffic from Azure to their on-premises network. Here is how that breakdown should be: 10.0.0.0/9, 10.128.0.0/9, 172.16.0.0/13, 172.24.0.0/13, 192.168.0.0/17, 192.168.128.0/17.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">LAB2: AVS (ER) to On-prem (VPN) transit using Secured-vHub+Routing Intent</h3><a id="user-content-lab2-avs-er-to-on-prem-vpn-transit-using-secured-vhubrouting-intent" class="anchor" aria-label="Permalink: LAB2: AVS (ER) to On-prem (VPN) transit using Secured-vHub+Routing Intent" href="#lab2-avs-er-to-on-prem-vpn-transit-using-secured-vhubrouting-intent"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Lab deployment script:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="wget -O svh-avs-vpn-er.sh https://raw.githubusercontent.com/dmauser/azure-vmware-solution/main/svh-vpn-er/svh-avs-vpn-er.azcli
+chmod +xr svh-avs-vpn-er.sh
+./svh-avs-vpn-er.sh"><pre>wget -O svh-avs-vpn-er.sh https://raw.githubusercontent.com/dmauser/azure-vmware-solution/main/svh-vpn-er/svh-avs-vpn-er.azcli
+chmod +xr svh-avs-vpn-er.sh
+./svh-avs-vpn-er.sh</pre></div>
+<p dir="auto">Please, run the script above via <a href="https://shell.azure.com/" rel="nofollow">Azure Cloud Shell (Bash)</a> or Azure CLI on Linux.</p>
+<p dir="auto">Default variables:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#Parameters
+region=southcentralus
+rg=lab-svh-vpner # set your Resource Group
+vwanname=svh-avs-vpner # vWAN name
+hubname=svhub # vHub name
+username=azureuser # Username
+password=&quot;Msft123Msft123&quot; # Please change your password
+vmsize=Standard_B1s # VM Size
+firewallsku=Premium #Azure Firewall SKU Standard or Premium"><pre><span class="pl-c"><span class="pl-c">#</span>Parameters</span>
+region=southcentralus
+rg=lab-svh-vpner <span class="pl-c"><span class="pl-c">#</span> set your Resource Group</span>
+vwanname=svh-avs-vpner <span class="pl-c"><span class="pl-c">#</span> vWAN name</span>
+hubname=svhub <span class="pl-c"><span class="pl-c">#</span> vHub name</span>
+username=azureuser <span class="pl-c"><span class="pl-c">#</span> Username</span>
+password=<span class="pl-s"><span class="pl-pds">"</span>Msft123Msft123<span class="pl-pds">"</span></span> <span class="pl-c"><span class="pl-c">#</span> Please change your password</span>
+vmsize=Standard_B1s <span class="pl-c"><span class="pl-c">#</span> VM Size</span>
+firewallsku=Premium <span class="pl-c"><span class="pl-c">#</span>Azure Firewall SKU Standard or Premium</span></pre></div>
+</article></div>

@@ -1,0 +1,177 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">LAB: Virtual WAN deployment using network isolation (VRF) with labels</h1><a id="user-content-lab-virtual-wan-deployment-using-network-isolation-vrf-with-labels" class="anchor" aria-label="Permalink: LAB: Virtual WAN deployment using network isolation (VRF) with labels" href="#lab-virtual-wan-deployment-using-network-isolation-vrf-with-labels"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This lab provides a step-by-step guide to deploying a Virtual WAN with labels, enabling traffic segregation between third-party vendors and production or development environments. By following this lab, you will learn how to configure and validate network isolation effectively.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Prerequisites</h3><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>
+<p dir="auto">Basic knowledge of Azure networking concepts, including Virtual WAN, Virtual Hubs, route tables, and labels.</p>
+<ul dir="auto">
+<li>Here are some resources to get you started:
+<ul dir="auto">
+<li><a href="https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about" rel="nofollow">Azure Virtual WAN Overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/virtual-wan/about-virtual-hub-routing" rel="nofollow">About virtual Hub routing</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p dir="auto">For a deeper understanding of the concepts behind this lab, consider reviewing this insightful article by Jose Moreno: <a href="https://blog.cloudtrooper.net/2022/12/19/vrfs-and-virtual-wan/" rel="nofollow">VRFs and Virtual WAN</a>.</p>
+</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Network topology</h3><a id="user-content-network-topology" class="anchor" aria-label="Permalink: Network topology" href="#network-topology"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/diagram.png"><img src="./media/diagram.png" alt="" style="max-width: 100%;"></a></p>
+<p dir="auto">The topology consists of the following components of four environments:</p>
+<ul dir="auto">
+<li><strong>Hub1</strong>: Production environment.</li>
+<li><strong>Hub2</strong>: Development environment.</li>
+<li><strong>SD-WAN</strong>: Two SD-WAN vNets (one for production another for development) connected to the Virtual WAN via vNET connections. Note that the SD-WAN devices are not part of the lab and are not configured in this deployment. They are only used to illustrate the topology.</li>
+<li><strong>Hub3</strong>: vHub dedicated to the Vendor1 environment.</li>
+<li><strong>Hub4</strong>: vHub dedicated to the Vendor2 environment.</li>
+<li><strong>Fw-vnet</strong>: A fw-vnet is connected to Hub3 (Vendor1) and another connected to Hub4 (Vendor 2). The goal of the fw-vnet is have an Firewall with the goal of perform east/west traffic inspection. The firewall is not part of the lab and is not configured in this deployment. For the lab we use a Linux VM with routing enabled to simulate the firewall. You can replace it with an Azure Firewall or any other firewall solution of your choice.</li>
+<li><strong>spoke</strong>: Two spoke vNets connected to the Fw-vnet for each vendor. That vNnet hosts the workloads for each vendor. - <strong>On-premises</strong>: Two branches connected to the Virtual WAN via site-to-site VPN connections. One represents the production environment, and the other represents the development environment.</li>
+<li><strong>DMZ</strong>: A DMZ vNet connected to the production environment but peered with each vendor hub to allow Internet access. NVA present in the fw-vnet has the default route set to the DMZ NVA. For the lab we use a Linux VM with routing enabled to simulate the firewall at the DMZ vnet. You can replace it with an Azure Firewall or any other firewall solution of your choice.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Important Notes</h3><a id="user-content-important-notes" class="anchor" aria-label="Permalink: Important Notes" href="#important-notes"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>The lab is designed to be run in a single Azure region (West US3) for simplicity. However, you can modify the deployment script to use different regions if needed.</li>
+<li>The lab uses Azure CLI commands to deploy resources. Ensure you have the Azure CLI installed and configured on your machine or use the Azure Cloud Shell.</li>
+<li>The inspection is done outside of the Virtual WAN hubs. That is necessary because turning Virtual WAN Hub as secured remove the ability to use labels. Therefore, the inspection is done in each vendor fw-vnet.</li>
+<li>All VMs use Linux Ubuntu 22.04 LTS as the base image. The NVAs are configure to use IP forwarding and iptables to allow traffic inspection.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Lab Steps</h3><a id="user-content-lab-steps" class="anchor" aria-label="Permalink: Lab Steps" href="#lab-steps"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>Deploy base lab resources using the following command using Azure Cloud Shell or Azure CLI.</li>
+</ol>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="curl -s https://raw.githubusercontent.com/dmauser/azure-vwan-vrf/refs/heads/main/1deploy.sh | bash"><pre>curl -s https://raw.githubusercontent.com/dmauser/azure-vwan-vrf/refs/heads/main/1deploy.sh <span class="pl-k">|</span> bash</pre></div>
+<p dir="auto">Alternatively, you can download the script and run it locally which is going to allow you to customize the parameters.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="wget -O deploy.sh https://raw.githubusercontent.com/dmauser/azure-vwan-vrf/refs/heads/main/1deploy.sh 
+chmod +xr deploy.sh
+./deploy.sh"><pre>wget -O deploy.sh https://raw.githubusercontent.com/dmauser/azure-vwan-vrf/refs/heads/main/1deploy.sh 
+chmod +xr deploy.sh
+./deploy.sh</pre></div>
+<ol start="2" dir="auto">
+<li>Validation before enabling labels (any to any connectivity).</li>
+</ol>
+<p dir="auto">At this point, you have deployed the Virtual WAN with all the components. The next step is to validate the deployment before applying labels for network isolation. The expectation is that all VMs can communicate with each other.</p>
+<ul dir="auto">
+<li>
+<p dir="auto">2.1 Review the effective routes for the VMs.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="rg=lab-vwan-3p 
+for nicname in `az network nic list -g $rg --query [].name -o tsv`
+do 
+echo -e $nicname effective routes:
+az network nic show-effective-route-table -g $rg --name $nicname --output table | grep -E &quot;User|VirtualNetworkGateway&quot;
+echo -e 
+done"><pre>rg=lab-vwan-3p 
+<span class="pl-k">for</span> <span class="pl-smi">nicname</span> <span class="pl-k">in</span> <span class="pl-s"><span class="pl-pds">`</span>az network nic list -g <span class="pl-smi">$rg</span> --query [].name -o tsv<span class="pl-pds">`</span></span>
+<span class="pl-k">do</span> 
+<span class="pl-c1">echo</span> -e <span class="pl-smi">$nicname</span> effective routes:
+az network nic show-effective-route-table -g <span class="pl-smi">$rg</span> --name <span class="pl-smi">$nicname</span> --output table <span class="pl-k">|</span> grep -E <span class="pl-s"><span class="pl-pds">"</span>User|VirtualNetworkGateway<span class="pl-pds">"</span></span>
+<span class="pl-c1">echo</span> -e 
+<span class="pl-k">done</span></pre></div>
+</li>
+<li>
+<p dir="auto">2.1 Access one or few VMs via Serial Console and validate the connectivity.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="curl -s https://raw.githubusercontent.com/dmauser/azure-vwan-vrf/refs/heads/main/scripts/netcurl.sh | bash"><pre>curl -s https://raw.githubusercontent.com/dmauser/azure-vwan-vrf/refs/heads/main/scripts/netcurl.sh <span class="pl-k">|</span> bash</pre></div>
+</li>
+</ul>
+<ol start="3" dir="auto">
+<li>
+<p dir="auto">Configure labels to segregate traffic between production and development environments as well as between vendor 1 and vendor 2.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="curl -s https://raw.githubusercontent.com/dmauser/azure-vwan-vrf/refs/heads/main/2labelconfig.sh | bash"><pre>curl -s https://raw.githubusercontent.com/dmauser/azure-vwan-vrf/refs/heads/main/2labelconfig.sh <span class="pl-k">|</span> bash</pre></div>
+<p dir="auto">The network isolation (vrf) goal for this lab is to have separation between prod and dev, vendor1 and vendor2. However, vendor1 and vendor2 can access both prod and dev environments.</p>
+<p dir="auto">After you ran the script above, we will have the following labels on each Virtual Hub:</p>
+<ul dir="auto">
+<li><strong>prod</strong>: Production environment</li>
+<li><strong>dev</strong>: Development environment</li>
+<li><strong>vendor1</strong>: Vendor 1 environment</li>
+<li><strong>vendor2</strong>: Vendor 2 environment</li>
+</ul>
+<p dir="auto">To achieve this, we will use the following labels:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Connection Name</th>
+<th>Connected to vHub</th>
+<th>Propagation Label</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sd-wan-prodconn</td>
+<td>Hub1 Prod</td>
+<td>prod, vendor1, vendor2</td>
+<td>sd-wan-prod vNET advertises its routes to labels Prod, Vendor1 and Vendor 2</td>
+</tr>
+<tr>
+<td>connection-site-branch1</td>
+<td>Hub1 Prod</td>
+<td>prod, vendor1, vendor2</td>
+<td>On-premises advertises its routes to labels Prod, Vendor1 and Vendor 2</td>
+</tr>
+<tr>
+<td>sd-wan-devconn</td>
+<td>Hub2 Dev</td>
+<td>dev, vendor1, vendor2</td>
+<td>sd-wan-dev vNET advertise its routes to labels Dev, Vendor1 and Vendor 2</td>
+</tr>
+<tr>
+<td>connection-site-branch2</td>
+<td>Hub2 Dev</td>
+<td>dev, vendor1, vendor2</td>
+<td>On-premises advertises its routes to labels Dev, Vendor1 and Vendor 2</td>
+</tr>
+<tr>
+<td>hub3-fw-vnetconn</td>
+<td>Hub3 Vendor1</td>
+<td>vendor1, prod, dev</td>
+<td>Hub3 advertises its routes to labels Vendor1 and Vendor 2</td>
+</tr>
+<tr>
+<td>hub4-fw-vnetconn</td>
+<td>Hub4 Vendor2</td>
+<td>vendor2, prod, dev</td>
+<td>Hub4 advertises its routes to labels Vendor1 and Vendor 2</td>
+</tr>
+<tr>
+<td>dmz-vnetconn</td>
+<td>Hub1 Prod</td>
+<td>prod</td>
+<td>DMZ vnet advertises its routes to label Prod</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Network Diagram after adjusting vnet connections propagation</h3><a id="user-content-network-diagram-after-adjusting-vnet-connections-propagation" class="anchor" aria-label="Permalink: Network Diagram after adjusting vnet connections propagation" href="#network-diagram-after-adjusting-vnet-connections-propagation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">It is important to note that after create the lables and adjust the vnet connections propagation, the effective routes will be different from the ones before. The following diagram illustrates the effective routes after the labels have been applied:</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="/media/diagram-label.png"><img src="/media/diagram-label.png" alt="" style="max-width: 100%;"></a></p>
+<ol start="4" dir="auto">
+<li>Validation after labels for network isolation.</li>
+</ol>
+<p dir="auto">Use the following commands to validate the deployment after applying labels for network isolation. The expectation is that VMs in the production environment can communicate with each other, but they cannot communicate with VMs in the development environment. Similarly, VMs in Vendor 1 can communicate with each other, but they cannot communicate with VMs in Vendor 2.</p>
+<ul dir="auto">
+<li>
+<p dir="auto">4.1 Review the effective routes for the VMs.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="rg=lab-vwan-3p 
+for nicname in `az network nic list -g $rg --query [].name -o tsv`
+do 
+echo -e $nicname effective routes:
+az network nic show-effective-route-table -g $rg --name $nicname --output table | grep -E &quot;User|VirtualNetworkGateway&quot;
+echo -e 
+done"><pre>rg=lab-vwan-3p 
+<span class="pl-k">for</span> <span class="pl-smi">nicname</span> <span class="pl-k">in</span> <span class="pl-s"><span class="pl-pds">`</span>az network nic list -g <span class="pl-smi">$rg</span> --query [].name -o tsv<span class="pl-pds">`</span></span>
+<span class="pl-k">do</span> 
+<span class="pl-c1">echo</span> -e <span class="pl-smi">$nicname</span> effective routes:
+az network nic show-effective-route-table -g <span class="pl-smi">$rg</span> --name <span class="pl-smi">$nicname</span> --output table <span class="pl-k">|</span> grep -E <span class="pl-s"><span class="pl-pds">"</span>User|VirtualNetworkGateway<span class="pl-pds">"</span></span>
+<span class="pl-c1">echo</span> -e 
+<span class="pl-k">done</span></pre></div>
+</li>
+<li>
+<p dir="auto">4.1 Access one or few VMs via Serial Console and validate the connectivity.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="curl -s https://raw.githubusercontent.com/dmauser/azure-vwan-vrf/refs/heads/main/scripts/netcurl.sh | bash"><pre>curl -s https://raw.githubusercontent.com/dmauser/azure-vwan-vrf/refs/heads/main/scripts/netcurl.sh <span class="pl-k">|</span> bash</pre></div>
+</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Conclusion</h3><a id="user-content-conclusion" class="anchor" aria-label="Permalink: Conclusion" href="#conclusion"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">In this lab, you have successfully deployed a Virtual WAN with labels to achieve network isolation. You have learned how to configure and validate the deployment, ensuring that traffic segregation is effectively implemented between different environments and vendors.</p>
+</article></div>

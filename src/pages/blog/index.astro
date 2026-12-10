@@ -35,6 +35,6 @@ const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
 .post { grid-template-columns: 84px minmax(0, 1fr); }
 .post .dt { grid-row: 1 / span 2; color: var(--soft); font-size: 14px; padding-top: 3px; font-variant-numeric: tabular-nums; }
 .post .d { grid-column: 2; }
-.draft { margin-left: 4px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #2a2114; color: #ffcf8a; align-self: center; }
+.draft { margin-left: 4px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--warn-bg); color: var(--warn-ink); align-self: center; }
 @media (max-width: 640px) { .post { grid-template-columns: minmax(0, 1fr); } .post .dt { grid-row: auto; } .post .d { grid-column: 1; } }
 </style>

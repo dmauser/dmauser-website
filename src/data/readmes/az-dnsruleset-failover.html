@@ -1,0 +1,120 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Azure DNS Private Resolver — Multi-Destination Failover Validation Lab</h1><a id="user-content-azure-dns-private-resolver--multi-destination-failover-validation-lab" class="anchor" aria-label="Permalink: Azure DNS Private Resolver — Multi-Destination Failover Validation Lab" href="#azure-dns-private-resolver--multi-destination-failover-validation-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">An empirical, fully automated Azure lab that answers a question the documentation asserts but
+does not quantify: <strong>what actually happens when a DNS Forwarding Ruleset rule lists more than
+one destination DNS server?</strong></p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">The questions</h2><a id="user-content-the-questions" class="anchor" aria-label="Permalink: The questions" href="#the-questions"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1</td>
+<td>Sequential (first-only), round-robin, or load-balanced?</td>
+</tr>
+<tr>
+<td>Q2</td>
+<td>How long does failover take when the primary goes away?</td>
+</tr>
+<tr>
+<td>Q3</td>
+<td>What is the observable behavior of the documented "exponential backoff"?</td>
+</tr>
+<tr>
+<td>Q4</td>
+<td>What happens when <em>both</em> servers are unavailable?</td>
+</tr>
+<tr>
+<td>Q5</td>
+<td>Does traffic return to the primary after it recovers — and how fast?</td>
+</tr>
+<tr>
+<td>Q6</td>
+<td>Does any of this differ by failure <em>mode</em>?</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Why this lab exists</h2><a id="user-content-why-this-lab-exists" class="anchor" aria-label="Permalink: Why this lab exists" href="#why-this-lab-exists"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Microsoft Learn states that the resolver prefers the first available destination and moves
+sequentially through the list — no round robin, no load balancing. It does <strong>not</strong> publish
+retry counts, backoff intervals, or failover timing. This lab treats the documented claim as a
+hypothesis and measures the rest.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Architecture</h2><a id="user-content-architecture" class="anchor" aria-label="Permalink: Architecture" href="#architecture"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Hub/spoke, three VNets, two independently-breakable Windows DNS servers:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Hub 10.0.0.0/16          Spoke1 10.1.0.0/16       Spoke2 10.2.0.0/16
+├─ snet-inbound  /28     └─ DNS1  10.1.1.10       └─ DNS2  10.2.1.10
+├─ snet-outbound /28        zone: test.contoso.internal (both)
+├─ snet-client   /24        app1 -&gt; 10.1.1.10        app1 -&gt; 10.2.1.10
+└─ snet-bastion  /26
+   DNS Private Resolver + Forwarding Ruleset
+   rule: test.contoso.internal -&gt; [10.1.1.10, 10.2.1.10]"><pre class="notranslate"><code>Hub 10.0.0.0/16          Spoke1 10.1.0.0/16       Spoke2 10.2.0.0/16
+├─ snet-inbound  /28     └─ DNS1  10.1.1.10       └─ DNS2  10.2.1.10
+├─ snet-outbound /28        zone: test.contoso.internal (both)
+├─ snet-client   /24        app1 -&gt; 10.1.1.10        app1 -&gt; 10.2.1.10
+└─ snet-bastion  /26
+   DNS Private Resolver + Forwarding Ruleset
+   rule: test.contoso.internal -&gt; [10.1.1.10, 10.2.1.10]
+</code></pre></div>
+<p dir="auto"><strong>The central trick:</strong> both servers host the same zone but return <em>different</em> answers for
+<code>app1.test.contoso.internal</code>. Each server's answer equals its own IP, so every response
+self-identifies which upstream actually served it. Azure's resolver logs do not reliably
+reveal this — the A-record fingerprint does.</p>
+<p dir="auto">See <a href="docs/architecture.md"><code>docs/architecture.md</code></a> for the full diagram and address plan.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Layout</h2><a id="user-content-layout" class="anchor" aria-label="Permalink: Layout" href="#layout"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="infra/      Bicep — network, key vault, DNS servers, clients, resolver, observability
+scripts/    deploy · setup · automation (fault injection) · tests · analysis · cleanup
+kql/        8 Log Analytics queries
+docs/       architecture · test guide · expected results · troubleshooting · cost · findings
+results/    per-run CSV + manifests (gitignored)"><pre class="notranslate"><code>infra/      Bicep — network, key vault, DNS servers, clients, resolver, observability
+scripts/    deploy · setup · automation (fault injection) · tests · analysis · cleanup
+kql/        8 Log Analytics queries
+docs/       architecture · test guide · expected results · troubleshooting · cost · findings
+results/    per-run CSV + manifests (gitignored)
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Quick start</h2><a id="user-content-quick-start" class="anchor" aria-label="Permalink: Quick start" href="#quick-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# 1. Preflight — region support, quota, subscription
+./scripts/deploy/preflight.ps1
+
+# 2. Deploy
+./scripts/deploy/deploy.ps1
+
+# 3. Run all ten scenarios
+./scripts/tests/Run-AllScenarios.ps1
+
+# 4. Analyze
+python ./scripts/analysis/Analyze-Results.py
+
+# 5. Tear down
+./scripts/cleanup/cleanup.ps1"><pre><span class="pl-c"><span class="pl-c">#</span> 1. Preflight — region support, quota, subscription</span>
+.<span class="pl-k">/</span>scripts<span class="pl-k">/</span>deploy<span class="pl-k">/</span>preflight.ps1
+
+<span class="pl-c"><span class="pl-c">#</span> 2. Deploy</span>
+.<span class="pl-k">/</span>scripts<span class="pl-k">/</span>deploy<span class="pl-k">/</span>deploy.ps1
+
+<span class="pl-c"><span class="pl-c">#</span> 3. Run all ten scenarios</span>
+.<span class="pl-k">/</span>scripts<span class="pl-k">/</span>tests<span class="pl-k">/</span>Run<span class="pl-k">-</span>AllScenarios.ps1
+
+<span class="pl-c"><span class="pl-c">#</span> 4. Analyze</span>
+python .<span class="pl-k">/</span>scripts<span class="pl-k">/</span>analysis<span class="pl-k">/</span>Analyze<span class="pl-k">-</span>Results.py
+
+<span class="pl-c"><span class="pl-c">#</span> 5. Tear down</span>
+.<span class="pl-k">/</span>scripts<span class="pl-k">/</span>cleanup<span class="pl-k">/</span>cleanup.ps1</pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Results</h2><a id="user-content-results" class="anchor" aria-label="Permalink: Results" href="#results"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The measured findings — with method, raw data, and stated error bars — are in
+<a href="docs/findings.md"><code>docs/findings.md</code></a>.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Measurement integrity</h2><a id="user-content-measurement-integrity" class="anchor" aria-label="Permalink: Measurement integrity" href="#measurement-integrity"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Six design decisions determine whether the numbers mean anything. They are documented in
+<a href="docs/architecture.md"><code>docs/architecture.md</code></a>, and the two that matter most are:</p>
+<ul dir="auto">
+<li><strong>Client-side retry is disabled everywhere.</strong> If the stub resolver retries on its own, its
+retry interval is indistinguishable from the resolver's backoff — and the headline finding
+becomes wrong.</li>
+<li><strong>Backoff intervals come from packet capture</strong>, not from client latency. Client-side timing
+can only <em>bound</em> the backoff; the resolver's own retransmissions are the direct evidence.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">License</h2><a id="user-content-license" class="anchor" aria-label="Permalink: License" href="#license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">MIT</p>
+</article></div>

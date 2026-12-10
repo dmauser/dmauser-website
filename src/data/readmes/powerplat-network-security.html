@@ -1,0 +1,212 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Private Power Platform Access to Azure Key Vault (and friends) via VNet support</h1><a id="user-content-private-power-platform-access-to-azure-key-vault-and-friends-via-vnet-support" class="anchor" aria-label="Permalink: Private Power Platform Access to Azure Key Vault (and friends) via VNet support" href="#private-power-platform-access-to-azure-key-vault-and-friends-via-vnet-support"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="https://github.com/dmauser/powerplat-network-security/actions/workflows/bicep-validate.yml"><img src="https://github.com/dmauser/powerplat-network-security/actions/workflows/bicep-validate.yml/badge.svg" alt="Bicep validate" style="max-width: 100%;"></a></p>
+<p dir="auto">A low-cost, end-to-end lab that reproduces the supported configuration in the Microsoft Learn diagram
+<a href="https://learn.microsoft.com/en-us/power-platform/admin/media/vnet-support/vnet-support-configurations.png#lightbox" rel="nofollow"><strong>Virtual Network support configurations</strong></a> — i.e., how a <strong>Power Platform</strong> flow (Power Automate / Power Apps / Dataverse plug-in) reaches <strong>private</strong> Azure resources over VNet-injected subnets.</p>
+<p dir="auto">The primary demo is <strong>Azure Key Vault</strong> with <code>publicNetworkAccess=Disabled</code>, called from the built-in Power Automate <strong>Azure Key Vault</strong> connector. Three additional connectors (SQL Server, Azure Blob Storage, custom HTTP) are exercised against the same delegated subnets to prove the pattern generalizes.</p>
+<blockquote>
+<p dir="auto">This is a <strong>Power Platform</strong> demo. For Power BI / Fabric private access via <strong>VNet Data Gateway</strong>, see <a href="./docs/expansion-roadmap.md"><code>docs/expansion-roadmap.md</code></a>.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Status</h2><a id="user-content-status" class="anchor" aria-label="Permalink: Status" href="#status"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Status</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Phase 1: Azure infrastructure</strong></td>
+<td>✅ Complete</td>
+<td>VNets, private endpoints, enterprise policy deployed</td>
+</tr>
+<tr>
+<td><strong>Phase 2: Power Platform subnet injection</strong></td>
+<td>✅ Complete</td>
+<td>Managed Environment linked; 20/20 validation checks pass</td>
+</tr>
+<tr>
+<td><strong>Phase 3: Connector smoke tests</strong></td>
+<td>⏳ Next steps</td>
+<td>App Insights binding + KV/Blob tests remain; see <a href="./docs/lab-completion-checklist.md"><code>docs/lab-completion-checklist.md</code></a></td>
+</tr>
+<tr>
+<td><strong>SQL deployment</strong></td>
+<td>🔴 Deferred</td>
+<td>East US capacity exhausted; can be enabled later in alternate region</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto"><strong>Next:</strong> Complete the steps in <a href="./docs/lab-completion-checklist.md"><code>docs/lab-completion-checklist.md</code></a>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Contents</h2><a id="user-content-contents" class="anchor" aria-label="Permalink: Contents" href="#contents"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="#what-gets-deployed">What gets deployed</a></li>
+<li><a href="#prerequisites">Prerequisites</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#repo-layout">Repo layout</a></li>
+<li><a href="#roles-in-this-configuration">Roles in this configuration</a></li>
+<li><a href="#documentation-index">Documentation index</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">What gets deployed</h2><a id="user-content-what-gets-deployed" class="anchor" aria-label="Permalink: What gets deployed" href="#what-gets-deployed"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">See the topology walkthrough in <a href="./docs/architecture.md"><code>docs/architecture.md</code></a> and the diagram source in <a href="./assets/architecture-diagram.mmd"><code>assets/architecture-diagram.mmd</code></a>.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2× VNet (eastus, westus)</td>
+<td>US Power Platform geography requires <strong>two</strong> paired regions. Each has <code>snet-pp-delegated /27</code> + <code>snet-pep /27</code>. Bidirectional global peering.</td>
+</tr>
+<tr>
+<td>3× Private DNS zones</td>
+<td><code>privatelink.{vaultcore.azure.net, database.windows.net, blob.core.windows.net}</code>. <strong>Linked to both VNets.</strong></td>
+</tr>
+<tr>
+<td>Azure Key Vault</td>
+<td>RBAC mode, public access <strong>Disabled</strong>, purge protection. Bicep seeds <code>demo-secret</code> and <code>sql-connection-string</code>.</td>
+</tr>
+<tr>
+<td>Azure SQL DB</td>
+<td>Serverless GP, 1h auto-pause, AAD-only auth, public access <strong>Disabled</strong>. The logical server and database are deployed by Bicep; demo table content such as <code>dbo.Sales</code> is prepared separately for the walkthrough.</td>
+</tr>
+<tr>
+<td>Storage account</td>
+<td>GPv2, public access <strong>Disabled</strong>. Bicep creates the <code>demo</code> container; demo blob content such as <code>hello.txt</code> is prepared separately for the walkthrough.</td>
+</tr>
+<tr>
+<td>3× Private endpoints</td>
+<td>All in VNet-East / <code>snet-pep</code>. Reached from the other VNet via peering.</td>
+</tr>
+<tr>
+<td>User-assigned managed identity</td>
+<td>Used as KV Secrets User, Storage Blob Data Reader, and SQL AAD admin.</td>
+</tr>
+<tr>
+<td><code>Microsoft.PowerPlatform/enterprisePolicies</code></td>
+<td>kind = <code>NetworkInjection</code>, references both delegated subnets.</td>
+</tr>
+<tr>
+<td>Resource group and shared resource location</td>
+<td>Defaults to <code>eastus</code>, matching the primary paired region for the United States Power Platform geography (eastus + westus).</td>
+</tr>
+<tr>
+<td>Power Platform Managed Environment</td>
+<td>Provisioned manually (US geo), linked via <code>Enable-SubnetInjection</code>.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Idle Azure cost is <strong>a few USD/month</strong> — see <a href="./docs/cost-control.md"><code>docs/cost-control.md</code></a>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Prerequisites</h2><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>An Azure subscription where you can create RGs and register resource providers.</li>
+<li>An existing <strong>Power Platform Managed Environment</strong> in the <strong>United States</strong> geography. See <a href="./docs/managed-environment-setup.md"><code>docs/managed-environment-setup.md</code></a>. ME licensing (per-user Power Platform plan) is a hard prereq.</li>
+<li>Local tools: <code>az</code> (Azure CLI ≥ 2.60), <code>bicep</code> (via <code>az bicep</code>), <code>pwsh</code> 7+, <code>jq</code>, <code>bash</code>.</li>
+<li>PowerShell module <code>Microsoft.PowerPlatform.EnterprisePolicies</code> (the deploy script installs it for you).</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Quick start</h2><a id="user-content-quick-start" class="anchor" aria-label="Permalink: Quick start" href="#quick-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# 0. One-time setup: register RPs + feature flag, verify tools
+./scripts/00-prereqs.sh
+
+# 1. Deploy the Azure side (Bicep, subscription scope)
+./scripts/01-deploy.sh
+
+# 2. Link the enterprise policy to your Managed Environment
+pwsh ./scripts/02-configure-pp-vnet.ps1 -EnvironmentId &lt;your-env-guid&gt;
+
+# 3. Validate
+./scripts/03-validate-network.sh
+
+# (Optional) Run VNet diagnostic scenarios from the delegated subnet
+pwsh ./scripts/06-network-diagnostics.ps1 -Scenario All
+
+# 4. Build a flow following one of the connector guides:
+#    docs/connectors/keyvault.md       (primary use case)
+#    docs/connectors/sql.md
+#    docs/connectors/blob.md
+#    docs/connectors/custom-http.md
+
+# 5. Clean up when done
+./scripts/05-cleanup.sh --purge-kv --yes"><pre><span class="pl-c"><span class="pl-c">#</span> 0. One-time setup: register RPs + feature flag, verify tools</span>
+./scripts/00-prereqs.sh
+
+<span class="pl-c"><span class="pl-c">#</span> 1. Deploy the Azure side (Bicep, subscription scope)</span>
+./scripts/01-deploy.sh
+
+<span class="pl-c"><span class="pl-c">#</span> 2. Link the enterprise policy to your Managed Environment</span>
+pwsh ./scripts/02-configure-pp-vnet.ps1 -EnvironmentId <span class="pl-k">&lt;</span>your-env-guid<span class="pl-k">&gt;</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 3. Validate</span>
+./scripts/03-validate-network.sh
+
+<span class="pl-c"><span class="pl-c">#</span> (Optional) Run VNet diagnostic scenarios from the delegated subnet</span>
+pwsh ./scripts/06-network-diagnostics.ps1 -Scenario All
+
+<span class="pl-c"><span class="pl-c">#</span> 4. Build a flow following one of the connector guides:</span>
+<span class="pl-c"><span class="pl-c">#</span>    docs/connectors/keyvault.md       (primary use case)</span>
+<span class="pl-c"><span class="pl-c">#</span>    docs/connectors/sql.md</span>
+<span class="pl-c"><span class="pl-c">#</span>    docs/connectors/blob.md</span>
+<span class="pl-c"><span class="pl-c">#</span>    docs/connectors/custom-http.md</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 5. Clean up when done</span>
+./scripts/05-cleanup.sh --purge-kv --yes</pre></div>
+<p dir="auto">Full walkthrough: <a href="./docs/deployment-guide.md"><code>docs/deployment-guide.md</code></a>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Repo layout</h2><a id="user-content-repo-layout" class="anchor" aria-label="Permalink: Repo layout" href="#repo-layout"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="infra/                  Bicep (subscription-scope main + modules)
+scripts/                Bash + PowerShell automation
+docs/                   Architecture, deployment, demo script, troubleshooting
+docs/connectors/        Per-connector maker steps
+assets/                 Mermaid diagrams (roles, topology, sequence)
+.github/workflows/      CI: bicep build + what-if (no deploy)"><pre class="notranslate"><code>infra/                  Bicep (subscription-scope main + modules)
+scripts/                Bash + PowerShell automation
+docs/                   Architecture, deployment, demo script, troubleshooting
+docs/connectors/        Per-connector maker steps
+assets/                 Mermaid diagrams (roles, topology, sequence)
+.github/workflows/      CI: bicep build + what-if (no deploy)
+</code></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Roles in this configuration</h2><a id="user-content-roles-in-this-configuration" class="anchor" aria-label="Permalink: Roles in this configuration" href="#roles-in-this-configuration"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Mirrors the Microsoft Learn role diagram:</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./assets/roles-configuration.mmd"><img src="./assets/roles-configuration.mmd" alt="Roles" style="max-width: 100%;"></a></p>
+<ul dir="auto">
+<li><strong>Azure admin</strong> — creates the VNets, delegated subnets, private endpoints, DNS zones, and the enterprise policy. Needs <code>Network Contributor</code> on the RG.</li>
+<li><strong>Power Platform admin</strong> — promotes the environment to Managed and runs <code>Enable-SubnetInjection</code>. Needs <code>Power Platform Administrator</code> in Microsoft Entra.</li>
+<li><strong>Maker</strong> — builds the flow, picks the built-in connector, points it at the private resource by FQDN.</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Documentation index</h2><a id="user-content-documentation-index" class="anchor" aria-label="Permalink: Documentation index" href="#documentation-index"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Architecture → <a href="./docs/architecture.md"><code>docs/architecture.md</code></a></li>
+<li>Deployment guide → <a href="./docs/deployment-guide.md"><code>docs/deployment-guide.md</code></a></li>
+<li><strong>Lab completion checklist</strong> → <a href="./docs/lab-completion-checklist.md"><code>docs/lab-completion-checklist.md</code></a></li>
+<li>Managed Environment setup → <a href="./docs/managed-environment-setup.md"><code>docs/managed-environment-setup.md</code></a></li>
+<li>20-min demo script → <a href="./docs/demo-script.md"><code>docs/demo-script.md</code></a></li>
+<li>Connector how-tos → <a href="./docs/connectors/"><code>docs/connectors/</code></a></li>
+<li>Monitoring → <a href="./docs/monitoring.md"><code>docs/monitoring.md</code></a></li>
+<li>Troubleshooting → <a href="./docs/troubleshooting.md"><code>docs/troubleshooting.md</code></a></li>
+<li>Cost control → <a href="./docs/cost-control.md"><code>docs/cost-control.md</code></a></li>
+<li>Security notes → <a href="./docs/security-notes.md"><code>docs/security-notes.md</code></a></li>
+<li>Expansion roadmap (VNet DG, Fabric, on-prem) → <a href="./docs/expansion-roadmap.md"><code>docs/expansion-roadmap.md</code></a></li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">References</h2><a id="user-content-references" class="anchor" aria-label="Permalink: References" href="#references"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="https://learn.microsoft.com/en-us/power-platform/admin/vnet-support-overview" rel="nofollow">Virtual Network support overview — Power Platform</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/admin/vnet-support-setup-configure" rel="nofollow">Set up and configure Virtual Network support</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/admin/virtual-network-support-whitepaper" rel="nofollow">Virtual Network support white paper</a></li>
+<li><a href="https://learn.microsoft.com/en-us/power-platform/admin/managed-environment-overview" rel="nofollow">Managed Environments overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/key-vault/general/private-link-service" rel="nofollow">Key Vault private link</a></li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">License</h2><a id="user-content-license" class="anchor" aria-label="Permalink: License" href="#license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">MIT — see <a href="./LICENSE"><code>LICENSE</code></a>.</p>
+</article></div>

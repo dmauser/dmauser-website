@@ -1,0 +1,304 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Site-to-Site VPN between Azure and GCP (static routing)</h1><a id="user-content-site-to-site-vpn-between-azure-and-gcp-static-routing" class="anchor" aria-label="Permalink: Site-to-Site VPN between Azure and GCP (static routing)" href="#site-to-site-vpn-between-azure-and-gcp-static-routing"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Introduction</h2><a id="user-content-introduction" class="anchor" aria-label="Permalink: Introduction" href="#introduction"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">On this LAB, an S2S VPN will get created between Azure and GCP using CLI commands on both Cloud Providers. On the Azure side, we have a traditional Hub/Spoke, while on GCP we have a single VM in VPC. The main goals of this lab is to:</p>
+<ol dir="auto">
+<li>Build a IPSec site-to-site (S2S) VPN between Azure and GCP.</li>
+<li>Use GCP as an emulated On-premises environment to reach an Azure Hub/Spoke environment.</li>
+</ol>
+<p dir="auto">👉 Note: this LAB uses IPSec S2S VPN tunnel using static routing. Another similar lab, using dynamic routing (BGP) with active-active IPSec tunnel, will be available soon.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Architecture diagram</h2><a id="user-content-architecture-diagram" class="anchor" aria-label="Permalink: Architecture diagram" href="#architecture-diagram"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/azure-vpn-s2s-gcp.png"><img src="./media/azure-vpn-s2s-gcp.png" alt="Environment" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Solution components</h2><a id="user-content-solution-components" class="anchor" aria-label="Permalink: Solution components" href="#solution-components"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The components that you can deployed are exactly what is shown above on the Architecture Diagram:</p>
+<ol dir="auto">
+<li><strong>Azure Hub VNET</strong> (10.0.10.0/24) and subnets (subnet1, RouteServerSubnet, GatewaySubnet)</li>
+<li><strong>Azure Spoke1</strong> (10.0.11.0/24) and subnet1</li>
+<li><strong>Azure Spoke2</strong> (10.0.12.0/24) and subnet1</li>
+<li>Emulated <strong>On-premises</strong> on GCP VPC 192.168.0.0/24.</li>
+<li>Azure VPN Gateway: Single tunnel using static routing 192.168.0.0/24 (GCP).</li>
+<li>GCP VPN Gateway: Single tunnel using static routing to 10.0.0.0/8 (Azure).</li>
+<li>Azure VMs provisioned: <strong>Az-Hub-lxvm</strong> (10.0.10.4), <strong>Az-Spk1-lxvm</strong> (10.0.11.4), <strong>Az-Spk2-lxvm</strong> (10.0.12.4).</li>
+<li>GCP VM: <em>vpnlab-vm1</em>* (192.168.0.4).</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Lab steps</h2><a id="user-content-lab-steps" class="anchor" aria-label="Permalink: Lab steps" href="#lab-steps"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Prerequisites</h3><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">You can get Azure CLI and GCP CLI in the same OS (Linux or Windows). That will make your life easier provisioning this solution because both az and gcloud commands can consume the variables making easy to build the lab solution. The steps below have been validated on Ubuntu 18.4.</p>
+<ul dir="auto">
+<li>
+<p dir="auto">Azure CLI installation instructions: <a href="https://docs.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest" rel="nofollow">How to install the Azure CLI</a></p>
+<ul dir="auto">
+<li>Tip: to install Azure CLI on Linux just run the command:</li>
+</ul>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash"><pre>curl -sL https://aka.ms/InstallAzureCLIDeb <span class="pl-k">|</span> sudo bash</pre></div>
+</li>
+<li>
+<p dir="auto">GCP CLI instruction follow: GCP CLI: <a href="https://cloud.google.com/sdk/docs/install#deb" rel="nofollow">Installing Cloud SDK</a></p>
+<ul dir="auto">
+<li>Other useful reference: <a href="https://geekflare.com/gcloud-installation-guide/" rel="nofollow">What is gcloud and How to install on Windows, macOS and Linux?</a></li>
+</ul>
+</li>
+<li>
+<p dir="auto">Make sure you have proper subscription and permission before you proceed to the steps below.</p>
+</li>
+</ul>
+<p dir="auto">Alternatively you can open respective CLI on GCP Portal or Azure Portal and run the steps below side-by-side. However, keep in mind some of the commands may fail because of the variable parsed between both Azure and GCP CLI commands.</p>
+<p dir="auto">👉 All the commands listed in this section are also included in CLI file in this repo: <a href="">deploy.azcli</a></p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Steps</h3><a id="user-content-steps" class="anchor" aria-label="Permalink: Steps" href="#steps"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The steps listed below can be executed on Azure CLI or Google CLI, each step describes the respective Cloud provider where the command will be executed.</p>
+<ol dir="auto">
+<li><strong>(Azure)</strong> - Define variables. Make changes based on your requirements</li>
+</ol>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#Azure Variables
+rg=LAB-VPN-GCP #Define your resource group
+location=centralus #Set Region
+mypip=$(curl -4 ifconfig.io -s) #Captures your local Public IP and adds it to NSG to restrict access to SSH only for your Public IP.
+sharedkey=$(openssl rand -base64 24) #VPN Gateways S2S shared key is automatically generated. This works on Linux only.
+
+#Define parameters for Azure Hub and Spokes (Optional):
+AzurehubName=Az-Hub #Azure Hub Name
+AzurehubaddressSpacePrefix=10.0.10.0/24 #Azure Hub VNET address space
+AzurehubNamesubnetName=subnet1 #Azure Hub Subnet name where VM will be provisioned
+Azurehubsubnet1Prefix=10.0.10.0/27 #Azure Hub Subnet address prefix
+AzurehubgatewaySubnetPrefix=10.0.10.32/27 #Azure Hub Gateway Subnet address prefix
+AzurehubrssubnetPrefix=10.0.10.64/27 #Azure Hub Route Server subnet address prefix
+AzureFirewallPrefix=10.0.10.128/26 #Azure Firewall Prefix
+Azurespoke1Name=Az-Spk1 #Azure Spoke 1 name
+Azurespoke1AddressSpacePrefix=10.0.11.0/24 # Azure Spoke 1 VNET address space
+Azurespoke1Subnet1Prefix=10.0.11.0/27 # Azure Spoke 1 Subnet1 address prefix
+Azurespoke2Name=Az-Spk2 #Azure Spoke 1 name
+Azurespoke2AddressSpacePrefix=10.0.12.0/24 # Azure Spoke 1 VNET address space
+Azurespoke2Subnet1Prefix=10.0.12.0/27 # Azure Spoke 1 VNET address space
+
+#Parsing parameters above in Json format (do not change)
+JsonAzure={\&quot;hubName\&quot;:\&quot;$AzurehubName\&quot;,\&quot;addressSpacePrefix\&quot;:\&quot;$AzurehubaddressSpacePrefix\&quot;,\&quot;subnetName\&quot;:\&quot;$AzurehubNamesubnetName\&quot;,\&quot;subnet1Prefix\&quot;:\&quot;$Azurehubsubnet1Prefix\&quot;,\&quot;AzureFirewallPrefix\&quot;:\&quot;$AzureFirewallPrefix\&quot;,\&quot;gatewaySubnetPrefix\&quot;:\&quot;$AzurehubgatewaySubnetPrefix\&quot;,\&quot;rssubnetPrefix\&quot;:\&quot;$AzurehubrssubnetPrefix\&quot;,\&quot;spoke1Name\&quot;:\&quot;$Azurespoke1Name\&quot;,\&quot;spoke1AddressSpacePrefix\&quot;:\&quot;$Azurespoke1AddressSpacePrefix\&quot;,\&quot;spoke1Subnet1Prefix\&quot;:\&quot;$Azurespoke1Subnet1Prefix\&quot;,\&quot;spoke2Name\&quot;:\&quot;$Azurespoke2Name\&quot;,\&quot;spoke2AddressSpacePrefix\&quot;:\&quot;$Azurespoke2AddressSpacePrefix\&quot;,\&quot;spoke2Subnet1Prefix\&quot;:\&quot;$Azurespoke2Subnet1Prefix\&quot;}
+JsonOnPrem={\&quot;name\&quot;:\&quot;$OnPremName\&quot;,\&quot;addressSpacePrefix\&quot;:\&quot;$OnPremVnetAddressSpace\&quot;,\&quot;subnet1Prefix\&quot;:\&quot;$OnPremSubnet1prefix\&quot;,\&quot;gatewaySubnetPrefix\&quot;:\&quot;$OnPremgatewaySubnetPrefix\&quot;,\&quot;asn\&quot;:\&quot;$OnPremgatewayASN\&quot;}"><pre><span class="pl-c"><span class="pl-c">#</span>Azure Variables</span>
+rg=LAB-VPN-GCP <span class="pl-c"><span class="pl-c">#</span>Define your resource group</span>
+location=centralus <span class="pl-c"><span class="pl-c">#</span>Set Region</span>
+mypip=<span class="pl-s"><span class="pl-pds">$(</span>curl -4 ifconfig.io -s<span class="pl-pds">)</span></span> <span class="pl-c"><span class="pl-c">#</span>Captures your local Public IP and adds it to NSG to restrict access to SSH only for your Public IP.</span>
+sharedkey=<span class="pl-s"><span class="pl-pds">$(</span>openssl rand -base64 24<span class="pl-pds">)</span></span> <span class="pl-c"><span class="pl-c">#</span>VPN Gateways S2S shared key is automatically generated. This works on Linux only.</span>
+
+<span class="pl-c"><span class="pl-c">#</span>Define parameters for Azure Hub and Spokes (Optional):</span>
+AzurehubName=Az-Hub <span class="pl-c"><span class="pl-c">#</span>Azure Hub Name</span>
+AzurehubaddressSpacePrefix=10.0.10.0/24 <span class="pl-c"><span class="pl-c">#</span>Azure Hub VNET address space</span>
+AzurehubNamesubnetName=subnet1 <span class="pl-c"><span class="pl-c">#</span>Azure Hub Subnet name where VM will be provisioned</span>
+Azurehubsubnet1Prefix=10.0.10.0/27 <span class="pl-c"><span class="pl-c">#</span>Azure Hub Subnet address prefix</span>
+AzurehubgatewaySubnetPrefix=10.0.10.32/27 <span class="pl-c"><span class="pl-c">#</span>Azure Hub Gateway Subnet address prefix</span>
+AzurehubrssubnetPrefix=10.0.10.64/27 <span class="pl-c"><span class="pl-c">#</span>Azure Hub Route Server subnet address prefix</span>
+AzureFirewallPrefix=10.0.10.128/26 <span class="pl-c"><span class="pl-c">#</span>Azure Firewall Prefix</span>
+Azurespoke1Name=Az-Spk1 <span class="pl-c"><span class="pl-c">#</span>Azure Spoke 1 name</span>
+Azurespoke1AddressSpacePrefix=10.0.11.0/24 <span class="pl-c"><span class="pl-c">#</span> Azure Spoke 1 VNET address space</span>
+Azurespoke1Subnet1Prefix=10.0.11.0/27 <span class="pl-c"><span class="pl-c">#</span> Azure Spoke 1 Subnet1 address prefix</span>
+Azurespoke2Name=Az-Spk2 <span class="pl-c"><span class="pl-c">#</span>Azure Spoke 1 name</span>
+Azurespoke2AddressSpacePrefix=10.0.12.0/24 <span class="pl-c"><span class="pl-c">#</span> Azure Spoke 1 VNET address space</span>
+Azurespoke2Subnet1Prefix=10.0.12.0/27 <span class="pl-c"><span class="pl-c">#</span> Azure Spoke 1 VNET address space</span>
+
+<span class="pl-c"><span class="pl-c">#</span>Parsing parameters above in Json format (do not change)</span>
+JsonAzure={<span class="pl-cce">\"</span>hubName<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$AzurehubName</span><span class="pl-cce">\"</span>,<span class="pl-cce">\"</span>addressSpacePrefix<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$AzurehubaddressSpacePrefix</span><span class="pl-cce">\"</span>,<span class="pl-cce">\"</span>subnetName<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$AzurehubNamesubnetName</span><span class="pl-cce">\"</span>,<span class="pl-cce">\"</span>subnet1Prefix<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$Azurehubsubnet1Prefix</span><span class="pl-cce">\"</span>,<span class="pl-cce">\"</span>AzureFirewallPrefix<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$AzureFirewallPrefix</span><span class="pl-cce">\"</span>,<span class="pl-cce">\"</span>gatewaySubnetPrefix<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$AzurehubgatewaySubnetPrefix</span><span class="pl-cce">\"</span>,<span class="pl-cce">\"</span>rssubnetPrefix<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$AzurehubrssubnetPrefix</span><span class="pl-cce">\"</span>,<span class="pl-cce">\"</span>spoke1Name<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$Azurespoke1Name</span><span class="pl-cce">\"</span>,<span class="pl-cce">\"</span>spoke1AddressSpacePrefix<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$Azurespoke1AddressSpacePrefix</span><span class="pl-cce">\"</span>,<span class="pl-cce">\"</span>spoke1Subnet1Prefix<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$Azurespoke1Subnet1Prefix</span><span class="pl-cce">\"</span>,<span class="pl-cce">\"</span>spoke2Name<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$Azurespoke2Name</span><span class="pl-cce">\"</span>,<span class="pl-cce">\"</span>spoke2AddressSpacePrefix<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$Azurespoke2AddressSpacePrefix</span><span class="pl-cce">\"</span>,<span class="pl-cce">\"</span>spoke2Subnet1Prefix<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$Azurespoke2Subnet1Prefix</span><span class="pl-cce">\"</span>}
+JsonOnPrem={<span class="pl-cce">\"</span>name<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$OnPremName</span><span class="pl-cce">\"</span>,<span class="pl-cce">\"</span>addressSpacePrefix<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$OnPremVnetAddressSpace</span><span class="pl-cce">\"</span>,<span class="pl-cce">\"</span>subnet1Prefix<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$OnPremSubnet1prefix</span><span class="pl-cce">\"</span>,<span class="pl-cce">\"</span>gatewaySubnetPrefix<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$OnPremgatewaySubnetPrefix</span><span class="pl-cce">\"</span>,<span class="pl-cce">\"</span>asn<span class="pl-cce">\"</span>:<span class="pl-cce">\"</span><span class="pl-smi">$OnPremgatewayASN</span><span class="pl-cce">\"</span>}</pre></div>
+<ol start="2" dir="auto">
+<li><strong>(Azure)</strong> - Deploy Azure Hub and Spokes. This process takes about 30 minutes to complete.</li>
+</ol>
+<p dir="auto">Note: You will be prompted to add username (VmAdminUsername) and password (VmAdminPassword)</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#Deploy base lab environment = Hub + VPN Gateway + VM and two Spokes with one VM on each.
+echo &quot;***  Note you will be prompted by username and password ***&quot;
+echo &quot;*** It will take around 30 minutes to finish the deployment ***&quot;
+az group create --name $rg --location $location
+az deployment group create --name VPNERCoexist-$RANDOM --resource-group $rg \
+--template-uri https://raw.githubusercontent.com/dmauser/azure-hub-spoke-base-lab/main/azuredeploy.json \
+--parameters deployHubVPNGateway=true gatewaySku=VpnGw1 vpnGatewayGeneration=Generation1 Restrict_SSH_VM_AccessByPublicIP=$mypip sharedKey=$sharedkey deployHubERGateway=false Onprem=$JsonOnPrem Azure=$JsonAzure \
+--output none"><pre><span class="pl-c"><span class="pl-c">#</span>Deploy base lab environment = Hub + VPN Gateway + VM and two Spokes with one VM on each.</span>
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>***  Note you will be prompted by username and password ***<span class="pl-pds">"</span></span>
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>*** It will take around 30 minutes to finish the deployment ***<span class="pl-pds">"</span></span>
+az group create --name <span class="pl-smi">$rg</span> --location <span class="pl-smi">$location</span>
+az deployment group create --name VPNERCoexist-<span class="pl-smi">$RANDOM</span> --resource-group <span class="pl-smi">$rg</span> \
+--template-uri https://raw.githubusercontent.com/dmauser/azure-hub-spoke-base-lab/main/azuredeploy.json \
+--parameters deployHubVPNGateway=true gatewaySku=VpnGw1 vpnGatewayGeneration=Generation1 Restrict_SSH_VM_AccessByPublicIP=<span class="pl-smi">$mypip</span> sharedKey=<span class="pl-smi">$sharedkey</span> deployHubERGateway=false Onprem=<span class="pl-smi">$JsonOnPrem</span> Azure=<span class="pl-smi">$JsonAzure</span> \
+--output none</pre></div>
+<ol start="3" dir="auto">
+<li><strong>(GCP)</strong> - Define variables</li>
+</ol>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Define GCP variables (Mandatory: Define your GCP project as variable)
+project=&lt;add here&gt; #Set your project Name (REQUIRED). Get your PROJECT_ID use command: sudo gcloud projects list 
+region=us-central1 (OPTIONAL) #Set your region. Get Regions/Zones Use command: gcloud compute zones list
+zone=$region-c # Set availability zone: a, b or c.
+vpcrange=192.168.0.0/24
+envname=vpnlab
+vmname=vm1
+mypip=$(curl -4 ifconfig.io -s) #Gets your Home Public IP or replace with that information. It will add it to the Firewall Rule."><pre><span class="pl-c"><span class="pl-c">#</span> Define GCP variables (Mandatory: Define your GCP project as variable)</span>
+project=<span class="pl-k">&lt;</span>add here<span class="pl-k">&gt;</span> <span class="pl-c"><span class="pl-c">#</span>Set your project Name (REQUIRED). Get your PROJECT_ID use command: sudo gcloud projects list </span>
+region=us-central1 (OPTIONAL) <span class="pl-c"><span class="pl-c">#</span>Set your region. Get Regions/Zones Use command: gcloud compute zones list</span>
+zone=<span class="pl-smi">$region</span>-c <span class="pl-c"><span class="pl-c">#</span> Set availability zone: a, b or c.</span>
+vpcrange=192.168.0.0/24
+envname=vpnlab
+vmname=vm1
+mypip=<span class="pl-s"><span class="pl-pds">$(</span>curl -4 ifconfig.io -s<span class="pl-pds">)</span></span> <span class="pl-c"><span class="pl-c">#</span>Gets your Home Public IP or replace with that information. It will add it to the Firewall Rule.</span></pre></div>
+<ol start="4" dir="auto">
+<li><strong>(GCP)</strong> Deploy VPC, VPN Gateway and Linux VM.</li>
+</ol>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#Create VPC
+sudo gcloud compute networks create $envname-vpc --project=$project --subnet-mode=custom --mtu=1460 --bgp-routing-mode=regional
+gcloud compute networks subnets create $envname-subnet --project=$project --range=$vpcrange --network=$envname-vpc --region=$region
+
+#Create Firewall Rule
+sudo gcloud compute firewall-rules create $envname-allow-traffic-from-azure --network $envname-vpc --allow tcp,udp,icmp --source-ranges 192.168.0.0/16,10.0.0.0/8,172.16.0.0/16,35.235.240.0/20,$mypip/32
+
+#Create Ubuntu VM:
+sudo gcloud compute instances create $envname-vm1 --project=$project --zone=$zone --machine-type=f1-micro --network-interface=subnet=$envname-subnet,network-tier=PREMIUM --image=ubuntu-1804-bionic-v20220118 --image-project=ubuntu-os-cloud --boot-disk-size=10GB --boot-disk-type=pd-balanced --boot-disk-device-name=$envname-vm1 
+
+#GCP VPN
+sudo gcloud compute target-vpn-gateways create onpremvpn --project=$project --region=$region --network=$envname-vpc 
+sudo gcloud compute addresses create onpremvpn-pip --project=$project --region=$region
+gcpvpnpip=$(sudo gcloud compute addresses describe onpremvpn-pip --region=$region --project=$project --format='value(address)')
+sudo gcloud compute forwarding-rules create onpremvpn-rule-esp --project=$project --region=$region --address=$gcpvpnpip --ip-protocol=ESP --target-vpn-gateway=onpremvpn 
+sudo gcloud compute forwarding-rules create onpremvpn-rule-udp500 --project=$project --region=$region --address=$gcpvpnpip --ip-protocol=UDP --ports=500 --target-vpn-gateway=onpremvpn 
+sudo gcloud compute forwarding-rules create onpremvpn-rule-udp4500 --project=$project --region=$region --address=$gcpvpnpip --ip-protocol=UDP --ports=4500 --target-vpn-gateway=onpremvpn"><pre><span class="pl-c"><span class="pl-c">#</span>Create VPC</span>
+sudo gcloud compute networks create <span class="pl-smi">$envname</span>-vpc --project=<span class="pl-smi">$project</span> --subnet-mode=custom --mtu=1460 --bgp-routing-mode=regional
+gcloud compute networks subnets create <span class="pl-smi">$envname</span>-subnet --project=<span class="pl-smi">$project</span> --range=<span class="pl-smi">$vpcrange</span> --network=<span class="pl-smi">$envname</span>-vpc --region=<span class="pl-smi">$region</span>
+
+<span class="pl-c"><span class="pl-c">#</span>Create Firewall Rule</span>
+sudo gcloud compute firewall-rules create <span class="pl-smi">$envname</span>-allow-traffic-from-azure --network <span class="pl-smi">$envname</span>-vpc --allow tcp,udp,icmp --source-ranges 192.168.0.0/16,10.0.0.0/8,172.16.0.0/16,35.235.240.0/20,<span class="pl-smi">$mypip</span>/32
+
+<span class="pl-c"><span class="pl-c">#</span>Create Ubuntu VM:</span>
+sudo gcloud compute instances create <span class="pl-smi">$envname</span>-vm1 --project=<span class="pl-smi">$project</span> --zone=<span class="pl-smi">$zone</span> --machine-type=f1-micro --network-interface=subnet=<span class="pl-smi">$envname</span>-subnet,network-tier=PREMIUM --image=ubuntu-1804-bionic-v20220118 --image-project=ubuntu-os-cloud --boot-disk-size=10GB --boot-disk-type=pd-balanced --boot-disk-device-name=<span class="pl-smi">$envname</span>-vm1 
+
+<span class="pl-c"><span class="pl-c">#</span>GCP VPN</span>
+sudo gcloud compute target-vpn-gateways create onpremvpn --project=<span class="pl-smi">$project</span> --region=<span class="pl-smi">$region</span> --network=<span class="pl-smi">$envname</span>-vpc 
+sudo gcloud compute addresses create onpremvpn-pip --project=<span class="pl-smi">$project</span> --region=<span class="pl-smi">$region</span>
+gcpvpnpip=<span class="pl-s"><span class="pl-pds">$(</span>sudo gcloud compute addresses describe onpremvpn-pip --region=<span class="pl-smi">$region</span> --project=<span class="pl-smi">$project</span> --format=<span class="pl-s"><span class="pl-pds">'</span>value(address)<span class="pl-pds">'</span></span><span class="pl-pds">)</span></span>
+sudo gcloud compute forwarding-rules create onpremvpn-rule-esp --project=<span class="pl-smi">$project</span> --region=<span class="pl-smi">$region</span> --address=<span class="pl-smi">$gcpvpnpip</span> --ip-protocol=ESP --target-vpn-gateway=onpremvpn 
+sudo gcloud compute forwarding-rules create onpremvpn-rule-udp500 --project=<span class="pl-smi">$project</span> --region=<span class="pl-smi">$region</span> --address=<span class="pl-smi">$gcpvpnpip</span> --ip-protocol=UDP --ports=500 --target-vpn-gateway=onpremvpn 
+sudo gcloud compute forwarding-rules create onpremvpn-rule-udp4500 --project=<span class="pl-smi">$project</span> --region=<span class="pl-smi">$region</span> --address=<span class="pl-smi">$gcpvpnpip</span> --ip-protocol=UDP --ports=4500 --target-vpn-gateway=onpremvpn</pre></div>
+<ol start="5" dir="auto">
+<li>Setup VPN between on Azure and GCP:</li>
+</ol>
+<ul dir="auto">
+<li><strong>Azure</strong></li>
+</ul>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#Azure Local Network Gateway
+az network local-gateway create --gateway-ip-address $gcpvpnpip \
+--name lng-onprem-gcp \
+--resource-group $rg \
+--local-address-prefixes 192.168.0.0/24
+
+# Azure VPN tunnel to GCP
+gwname=Az-Hub-vpngw
+az network vpn-connection create --name Azure-to-OnpremGCP \
+--resource-group $rg \
+--vnet-gateway1 $gwname \
+--location $(az group show -n $rg --query location -o tsv) \
+--shared-key $sharedkey \
+--local-gateway2 lng-onprem-gcp"><pre><span class="pl-c"><span class="pl-c">#</span>Azure Local Network Gateway</span>
+az network local-gateway create --gateway-ip-address <span class="pl-smi">$gcpvpnpip</span> \
+--name lng-onprem-gcp \
+--resource-group <span class="pl-smi">$rg</span> \
+--local-address-prefixes 192.168.0.0/24
+
+<span class="pl-c"><span class="pl-c">#</span> Azure VPN tunnel to GCP</span>
+gwname=Az-Hub-vpngw
+az network vpn-connection create --name Azure-to-OnpremGCP \
+--resource-group <span class="pl-smi">$rg</span> \
+--vnet-gateway1 <span class="pl-smi">$gwname</span> \
+--location <span class="pl-s"><span class="pl-pds">$(</span>az group show -n <span class="pl-smi">$rg</span> --query location -o tsv<span class="pl-pds">)</span></span> \
+--shared-key <span class="pl-smi">$sharedkey</span> \
+--local-gateway2 lng-onprem-gcp</pre></div>
+<ul dir="auto">
+<li><strong>GCP</strong></li>
+</ul>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#GCP VPN Tunnel to Azure
+azgwnamepip=$(az network public-ip show -g $rg -n Az-Hub-vpngw-pip1 --query ipAddress -o tsv)
+sudo gcloud compute vpn-tunnels create vpn-to-azure --project=$project --region=$region --peer-address=$azgwnamepip --shared-secret=$sharedkey --ike-version=2 --local-traffic-selector=0.0.0.0/0 --remote-traffic-selector=0.0.0.0/0 --target-vpn-gateway=onpremvpn 
+sudo gcloud compute routes create vpn-to-azure-route-1 --project=$project --network=$envname-vpc --priority=1000 --destination-range=10.0.0.0/8 --next-hop-vpn-tunnel=vpn-to-azure --next-hop-vpn-tunnel-region=$region"><pre><span class="pl-c"><span class="pl-c">#</span>GCP VPN Tunnel to Azure</span>
+azgwnamepip=<span class="pl-s"><span class="pl-pds">$(</span>az network public-ip show -g <span class="pl-smi">$rg</span> -n Az-Hub-vpngw-pip1 --query ipAddress -o tsv<span class="pl-pds">)</span></span>
+sudo gcloud compute vpn-tunnels create vpn-to-azure --project=<span class="pl-smi">$project</span> --region=<span class="pl-smi">$region</span> --peer-address=<span class="pl-smi">$azgwnamepip</span> --shared-secret=<span class="pl-smi">$sharedkey</span> --ike-version=2 --local-traffic-selector=0.0.0.0/0 --remote-traffic-selector=0.0.0.0/0 --target-vpn-gateway=onpremvpn 
+sudo gcloud compute routes create vpn-to-azure-route-1 --project=<span class="pl-smi">$project</span> --network=<span class="pl-smi">$envname</span>-vpc --priority=1000 --destination-range=10.0.0.0/8 --next-hop-vpn-tunnel=vpn-to-azure --next-hop-vpn-tunnel-region=<span class="pl-smi">$region</span></pre></div>
+<ol start="6" dir="auto">
+<li>Check status of VPN connection</li>
+</ol>
+<ul dir="auto">
+<li><strong>Azure</strong></li>
+</ul>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# a) Check Connection Status
+az network vpn-connection show -g $rg --n Azure-to-OnpremGCP --query connectionStatus -o tsv
+
+# b) Check vpn connection IKE/SAs details
+az network vpn-connection list-ike-sas -g $rg --n Azure-to-OnpremGCP"><pre><span class="pl-c"><span class="pl-c">#</span> a) Check Connection Status</span>
+az network vpn-connection show -g <span class="pl-smi">$rg</span> --n Azure-to-OnpremGCP --query connectionStatus -o tsv
+
+<span class="pl-c"><span class="pl-c">#</span> b) Check vpn connection IKE/SAs details</span>
+az network vpn-connection list-ike-sas -g <span class="pl-smi">$rg</span> --n Azure-to-OnpremGCP</pre></div>
+<ul dir="auto">
+<li><strong>GCP</strong></li>
+</ul>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#GCP VPN Status on GCP Side
+#More info: https://cloud.google.com/network-connectivity/docs/vpn/how-to/checking-vpn-status
+sudo gcloud compute vpn-tunnels describe vpn-to-azure \
+   --region=$region \
+   --project=$project \
+   --format='flattened(status,detailedStatus)'"><pre><span class="pl-c"><span class="pl-c">#</span>GCP VPN Status on GCP Side</span>
+<span class="pl-c"><span class="pl-c">#</span>More info: https://cloud.google.com/network-connectivity/docs/vpn/how-to/checking-vpn-status</span>
+sudo gcloud compute vpn-tunnels describe vpn-to-azure \
+   --region=<span class="pl-smi">$region</span> \
+   --project=<span class="pl-smi">$project</span> \
+   --format=<span class="pl-s"><span class="pl-pds">'</span>flattened(status,detailedStatus)<span class="pl-pds">'</span></span></pre></div>
+<ol start="7" dir="auto">
+<li>Test VPN connectivity - SSH GCP VM and issue pings against Azure VMs between them.</li>
+</ol>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Get Azure Hub and Spoke VMs IPs 
+echo $AzurehubName-lxvm &amp;&amp; az network nic show --resource-group $rg -n $AzurehubName-lxvm-nic --query &quot;ipConfigurations[].privateIpAddress&quot; -o tsv &amp;&amp;
+echo $Azurespoke1Name-lxvm &amp;&amp; az network nic show --resource-group $rg -n $Azurespoke1Name-lxvm-nic --query &quot;ipConfigurations[].privateIpAddress&quot; -o tsv &amp;&amp;
+echo $Azurespoke2Name-lxvm &amp;&amp; az network nic show --resource-group $rg -n $Azurespoke2Name-lxvm-nic --query &quot;ipConfigurations[].privateIpAddress&quot; -o tsv
+
+# Log on GCP VM and try to reach all tree VMs listed above:
+sudo gcloud compute ssh $envname-vm1 --zone=$zone
+
+# Inside GCP VM ping Azure VM
+echo Az-Hub-Lxvm &amp;&amp; ping 10.0.10.4 -O -c 5
+echo Az-Spk1-lxvm &amp;&amp; ping 10.0.11.4 -O -c 5
+echo Az-Spk2-lxvm &amp;&amp; ping 10.0.12.4 -O -c 5"><pre><span class="pl-c"><span class="pl-c">#</span> Get Azure Hub and Spoke VMs IPs </span>
+<span class="pl-c1">echo</span> <span class="pl-smi">$AzurehubName</span>-lxvm <span class="pl-k">&amp;&amp;</span> az network nic show --resource-group <span class="pl-smi">$rg</span> -n <span class="pl-smi">$AzurehubName</span>-lxvm-nic --query <span class="pl-s"><span class="pl-pds">"</span>ipConfigurations[].privateIpAddress<span class="pl-pds">"</span></span> -o tsv <span class="pl-k">&amp;&amp;</span>
+<span class="pl-c1">echo</span> <span class="pl-smi">$Azurespoke1Name</span>-lxvm <span class="pl-k">&amp;&amp;</span> az network nic show --resource-group <span class="pl-smi">$rg</span> -n <span class="pl-smi">$Azurespoke1Name</span>-lxvm-nic --query <span class="pl-s"><span class="pl-pds">"</span>ipConfigurations[].privateIpAddress<span class="pl-pds">"</span></span> -o tsv <span class="pl-k">&amp;&amp;</span>
+<span class="pl-c1">echo</span> <span class="pl-smi">$Azurespoke2Name</span>-lxvm <span class="pl-k">&amp;&amp;</span> az network nic show --resource-group <span class="pl-smi">$rg</span> -n <span class="pl-smi">$Azurespoke2Name</span>-lxvm-nic --query <span class="pl-s"><span class="pl-pds">"</span>ipConfigurations[].privateIpAddress<span class="pl-pds">"</span></span> -o tsv
+
+<span class="pl-c"><span class="pl-c">#</span> Log on GCP VM and try to reach all tree VMs listed above:</span>
+sudo gcloud compute ssh <span class="pl-smi">$envname</span>-vm1 --zone=<span class="pl-smi">$zone</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Inside GCP VM ping Azure VM</span>
+<span class="pl-c1">echo</span> Az-Hub-Lxvm <span class="pl-k">&amp;&amp;</span> ping 10.0.10.4 -O -c 5
+<span class="pl-c1">echo</span> Az-Spk1-lxvm <span class="pl-k">&amp;&amp;</span> ping 10.0.11.4 -O -c 5
+<span class="pl-c1">echo</span> Az-Spk2-lxvm <span class="pl-k">&amp;&amp;</span> ping 10.0.12.4 -O -c 5</pre></div>
+<p dir="auto">Optional - You can logon on any Azure VM and ping GCP VM IP (192.168.0.2).</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Clean up</h2><a id="user-content-clean-up" class="anchor" aria-label="Permalink: Clean up" href="#clean-up"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>
+<p dir="auto"><strong>(GCP)</strong> remove lab environment.</p>
+<p dir="auto">(Note: it requires the variables defined during the setup to be effective before running the commands below)</p>
+</li>
+</ul>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# GCP
+sudo gcloud compute vpn-tunnels delete vpn-to-azure --region $region --quiet
+sudo gcloud compute routes delete vpn-to-azure-route-1 --quiet
+sudo gcloud compute forwarding-rules delete onpremvpn-rule-esp --region $region --quiet
+sudo gcloud compute forwarding-rules delete onpremvpn-rule-udp500 --region $region --quiet
+sudo gcloud compute forwarding-rules delete onpremvpn-rule-udp4500 --region $region --quiet
+sudo gcloud compute target-vpn-gateways delete onpremvpn --region $region --quiet
+sudo gcloud compute addresses delete onpremvpn-pip --region $region --quiet
+sudo gcloud compute instances delete $envname-vm1 --project=$project --zone=$zone --quiet
+sudo gcloud compute firewall-rules delete $envname-allow-traffic-from-azure --quiet
+sudo gcloud compute networks subnets delete $envname-subnet --project=$project --region=$region --quiet
+sudo gcloud compute networks delete $envname-vpc --project=$project --quiet"><pre><span class="pl-c"><span class="pl-c">#</span> GCP</span>
+sudo gcloud compute vpn-tunnels delete vpn-to-azure --region <span class="pl-smi">$region</span> --quiet
+sudo gcloud compute routes delete vpn-to-azure-route-1 --quiet
+sudo gcloud compute forwarding-rules delete onpremvpn-rule-esp --region <span class="pl-smi">$region</span> --quiet
+sudo gcloud compute forwarding-rules delete onpremvpn-rule-udp500 --region <span class="pl-smi">$region</span> --quiet
+sudo gcloud compute forwarding-rules delete onpremvpn-rule-udp4500 --region <span class="pl-smi">$region</span> --quiet
+sudo gcloud compute target-vpn-gateways delete onpremvpn --region <span class="pl-smi">$region</span> --quiet
+sudo gcloud compute addresses delete onpremvpn-pip --region <span class="pl-smi">$region</span> --quiet
+sudo gcloud compute instances delete <span class="pl-smi">$envname</span>-vm1 --project=<span class="pl-smi">$project</span> --zone=<span class="pl-smi">$zone</span> --quiet
+sudo gcloud compute firewall-rules delete <span class="pl-smi">$envname</span>-allow-traffic-from-azure --quiet
+sudo gcloud compute networks subnets delete <span class="pl-smi">$envname</span>-subnet --project=<span class="pl-smi">$project</span> --region=<span class="pl-smi">$region</span> --quiet
+sudo gcloud compute networks delete <span class="pl-smi">$envname</span>-vpc --project=<span class="pl-smi">$project</span> --quiet</pre></div>
+<ul dir="auto">
+<li><strong>(Azure)</strong> - Remove resource group via Portal or CLI:</li>
+</ul>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az group delete -g $rg --no-wait --yes"><pre>az group delete -g <span class="pl-smi">$rg</span> --no-wait --yes</pre></div>
+</article></div>

@@ -13,50 +13,82 @@ export const SITE = {
 
 export type Domain = { id: string; name: string; color: string; deep: string };
 
-// color: bright, for dots and globe arcs on the night background
-// deep: for coloured panels with white text (all at least 6:1 contrast with white)
-export const DOMAINS: Domain[] = [
-  { id: 'private', name: 'Private access', color: '#ff2e7e', deep: '#a8124c' },
-  { id: 'routing', name: 'Routing and Virtual WAN', color: '#2b8fd6', deep: '#1a5a99' },
-  { id: 'hybrid', name: 'Hybrid connectivity', color: '#f29b1d', deep: '#8a4500' },
-  { id: 'dns', name: 'DNS', color: '#19a974', deep: '#0b6644' },
-  { id: 'nva', name: 'Firewalls and NVAs', color: '#8a5cf6', deep: '#5530c2' },
-  { id: 'multi', name: 'Multicloud', color: '#e5484d', deep: '#ad2328' },
-  { id: 'ai', name: 'AI and tooling', color: '#0fb5ae', deep: '#086b66' },
+// Sections follow the GitHub profile README (github.com/dmauser). A repository goes in the first
+// section that lists it there; `match` ties each section to its heading in that README.
+// color: bright, for dots and globe arcs. deep: for coloured panels with white text (6:1 or more).
+export const DOMAINS: (Domain & { match?: RegExp })[] = [
+  { id: 'hybrid', name: 'Hybrid connectivity', color: '#f29b1d', deep: '#8a4500', match: /hybrid/i },
+  { id: 'hubspoke', name: 'Hub and spoke', color: '#2b8fd6', deep: '#1a5a99', match: /hub\s*(&|and)\s*spoke/i },
+  { id: 'vwan', name: 'Virtual WAN', color: '#6d7cff', deep: '#3a44b8', match: /virtual wan/i },
+  { id: 'routing', name: 'Routing, Route Server and NVAs', color: '#8a5cf6', deep: '#5530c2', match: /routing|route server/i },
+  { id: 'private', name: 'Private Link and DNS', color: '#ff2e7e', deep: '#a8124c', match: /private link/i },
+  { id: 'security', name: 'Firewall and network security', color: '#e5484d', deep: '#ad2328', match: /firewall|security/i },
+  { id: 'core', name: 'Core networking and edge', color: '#c9a800', deep: '#6e5500', match: /core networking|edge/i },
+  { id: 'multi', name: 'GCP and multicloud', color: '#19a974', deep: '#0b6644', match: /gcp|multi-?cloud/i },
+  { id: 'tools', name: 'Tools and extensions', color: '#0fb5ae', deep: '#086b66', match: /tools|extensions/i },
   { id: 'more', name: 'More labs', color: '#93a6c3', deep: '#34476a' },
 ];
 export const domain = (id: string) => DOMAINS.find((d) => d.id === id) ?? DOMAINS[DOMAINS.length - 1];
 
-// Pin a repository to a topic. Anything not listed is sorted by keywords (see lib/github.ts).
+// Section for repositories the profile README doesn't list yet. Others are sorted by keywords (lib/github.ts).
 export const DOMAIN_OF: Record<string, string> = {
-  PrivateLink: 'private',
-  opnazure: 'nva',
-  Lab: 'ai',
-  'azure-virtualwan': 'routing',
-  'azure-dns-private-resolver': 'dns',
-  'azure-gateway-lb': 'nva',
-  'AzureVM-Router': 'routing',
-  'azure-vnet-encryption': 'private',
-  'azure-expressroute': 'hybrid',
-  'network-desk': 'ai',
-  'azure-routeserver': 'routing',
-  'azure-virtualwan-nexthop': 'routing',
-  'azure-vpn-s2s-nat': 'hybrid',
-  'azure-hub-spoke': 'routing',
-  'gcp-network-base-lab': 'multi',
-  'azure-opnsense-labs': 'nva',
-  'ms-foundry-secure-access': 'ai',
-  'azure-er-scalablegw': 'hybrid',
-  'azure-nsp-lab': 'private',
-  'az-dnsruleset-failover': 'dns',
-  'azure-dnsresolver-failover': 'dns',
   'azure-gcp-interconnect-lab': 'multi',
-  'azure-aws-interconnect-lab': 'multi',
-  'finops-sre-agent-pack': 'ai',
+  'azure-hub-spoke-base-lab': 'hubspoke',
+  'conn-hs-vwan-diagrams': 'vwan',
+  'azure-vwan-vrf': 'vwan',
+  'azure-skytap-vwan': 'vwan',
+  'azure-nsp-lab': 'security',
+  'fabric-network-security': 'security',
+  'powerbi-network-security': 'private',
+  'powerbi-sql-networking': 'private',
+  'powerplat-network-security': 'private',
+  'azure-pls-scale': 'private',
+  'azure-dnsresolver-failover': 'private',
+  'az-dnsruleset-failover': 'private',
+  'azure-firewall': 'security',
+  'pfsense-azure': 'routing',
+  LinuxNVA: 'routing',
+  'azure-opnsense-labs': 'routing',
+  'azure-appgw-mtls': 'core',
+  'azure-loadbalancer': 'core',
+  WebAppTM: 'core',
+  'webapp-cdn-sample': 'core',
+  'azure-bastion-entra_auth': 'core',
+  'azure-subnet-ext': 'core',
+  'azure-vm-net-tools': 'tools',
+  'PS-Network-Capture': 'tools',
+  'azure-dhcp-perftest': 'core',
+  'azure-er-scalablegw': 'hybrid',
+  'azure-expressroute-deploy': 'hybrid',
+  'azure-vpn-p2s': 'hybrid',
+  'azure-p2s-er-issue-repro': 'hybrid',
+  'azure-zt-lab': 'hybrid',
+  'az-sre-dtrace-snow': 'tools',
+  'azure-monitor-workshop': 'tools',
+  'finops-sre-agent-pack': 'tools',
+  'ms-foundry-secure-access': 'security',
 };
 
 // Repositories that are not labs and should not be listed.
-export const HIDE = new Set(['dmauser', 'dmauser-website', 'dmauser.github.io', 'mauser-demo2', 'money-desk']);
+export const HIDE = new Set(['dmauser', 'dmauser-website', 'dmauser.github.io', 'mauser-demo2', 'money-desk', 'financial-services']);
+
+// Titles for repositories the profile README doesn't name and whose own README has no usable title.
+export const TITLES: Record<string, string> = {
+  'azure-bastion-entra_auth': 'Azure Bastion with Entra ID Authentication',
+  'azure-firewall': 'Azure Firewall',
+  'azure-pls-scale': 'Private Link Service at Scale',
+  'powerbi-network-security': 'Power BI Network Security Scenarios',
+  WebAppTM: 'Web Apps with Azure Traffic Manager',
+  LinuxNVA: 'Linux VM as a Network Virtual Appliance',
+  'pfsense-azure': 'pfSense Firewall on Azure',
+  'azure-loadbalancer': 'Azure Load Balancer',
+  'azure-vpn-p2s': 'Azure Point-to-Site VPN',
+  'network-desk': 'Network Desk: AI Agents for Cloud Networking',
+  'gcp-network-base-lab': 'GCP Networking Base Lab',
+  Lab: 'Networking Labs, Content and Sample Scripts',
+  'azure-opnsense-labs': 'Labs Using OPNsense on Azure',
+  'PS-Network-Capture': 'PowerShell Network Capture',
+};
 
 // Descriptions for repositories that have none on GitHub. Others get one made from the name.
 export const DESCRIPTIONS: Record<string, string> = {
@@ -95,10 +127,10 @@ export const PLACES: Record<string, [number, number, string]> = {
 
 export const ROUTES = [
   { id: 'er', t: 'ExpressRoute from on-premises', lab: 'azure-expressroute', d: 'hybrid', legs: [['dal', 'scus']], p: 'Private peering from a datacenter into Azure, with BGP you can watch.' },
-  { id: 'vwan', t: 'Virtual WAN global transit', lab: 'azure-virtualwan', d: 'routing', legs: [['scus', 'weu'], ['weu', 'sea'], ['sea', 'aue'], ['scus', 'eus']], p: 'Hubs in several regions, any-to-any routing, and routing intent through a firewall.' },
+  { id: 'vwan', t: 'Virtual WAN global transit', lab: 'azure-virtualwan', d: 'vwan', legs: [['scus', 'weu'], ['weu', 'sea'], ['sea', 'aue'], ['scus', 'eus']], p: 'Hubs in several regions, any-to-any routing, and routing intent through a firewall.' },
   { id: 'aws', t: 'Azure to AWS, privately', lab: 'azure-aws-interconnect-lab', d: 'multi', legs: [['wus2', 'aws']], p: 'VM-to-VM traffic over AWS Interconnect multicloud, built at minimum cost.' },
   { id: 'gcp', t: 'Azure to Google Cloud', lab: 'azure-gcp-interconnect-lab', d: 'multi', legs: [['eus', 'gcp']], p: 'Private connectivity over Google Cross-Cloud Interconnect.' },
   { id: 'pl', t: 'Private Link across regions', lab: 'PrivateLink', d: 'private', legs: [['jpe', 'sea']], p: 'Reach a service in another region through a private endpoint, with DNS that resolves correctly.' },
-  { id: 'fw', t: 'Firewall in the path', lab: 'opnazure', d: 'nva', legs: [['scus', 'eus']], p: 'An OPNsense firewall on Azure, single or active-active, deployed from one template.' },
+  { id: 'fw', t: 'Firewall in the path', lab: 'opnazure', d: 'routing', legs: [['scus', 'eus']], p: 'An OPNsense firewall on Azure, single or active-active, deployed from one template.' },
   { id: 'vpn', t: 'Branch VPN with NAT', lab: 'azure-vpn-s2s-nat', d: 'hybrid', legs: [['sao', 'scus']], p: 'Site-to-site VPN that survives overlapping address ranges.' },
 ];

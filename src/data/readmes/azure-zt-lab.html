@@ -1,0 +1,203 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Azure ZeroTier SD‑WAN Lab</h1><a id="user-content-azure-zerotier-sdwan-lab" class="anchor" aria-label="Permalink: Azure ZeroTier SD‑WAN Lab" href="#azure-zerotier-sdwan-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="https://github.com/dmauser/azure-zt-lab/actions/workflows/quality.yml"><img src="https://github.com/dmauser/azure-zt-lab/actions/workflows/quality.yml/badge.svg" alt="Repository quality" style="max-width: 100%;"></a></p>
+<p dir="auto">Practical, deploy‑it‑yourself labs that connect a simulated <strong>on‑premises</strong> site
+to an Azure <strong>hub‑and‑spoke</strong> network over an encrypted
+<a href="https://www.zerotier.com/" rel="nofollow">ZeroTier</a> overlay — first with <strong>static routing</strong>,
+then with <strong>dynamic BGP</strong> via <strong>Azure Route Server</strong>.</p>
+<p dir="auto">Everything is <strong>Bicep</strong> (declarative IaC) with local cloud-init and thin <code>bash</code>
+wrappers. Inputs can be supplied interactively, with flags, or through
+environment variables; no secrets are stored in the repository.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">What is ZeroTier?</h2><a id="user-content-what-is-zerotier" class="anchor" aria-label="Permalink: What is ZeroTier?" href="#what-is-zerotier"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">ZeroTier is an open‑source, software‑defined networking platform that builds a
+secure virtual <strong>overlay</strong> between devices regardless of where they sit. Each
+node installs the client, joins a network by its <strong>Network ID</strong>, and gets an
+overlay IP — traffic between members is encrypted end‑to‑end. In these labs two
+Linux <strong>NVAs</strong> join the same ZeroTier network to form the site‑to‑site tunnel.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Scenarios</h2><a id="user-content-scenarios" class="anchor" aria-label="Permalink: Scenarios" href="#scenarios"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th></th>
+<th>Scenario</th>
+<th>Routing</th>
+<th>Key Azure service</th>
+<th>Diagram</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1️⃣</td>
+<td><a href="./scenario1-static-routing/README.md"><strong>Static routing</strong></a></td>
+<td>User‑defined routes (UDRs)</td>
+<td>—</td>
+<td><a href="./scenario1-static-routing/README.md#network-diagram">view</a></td>
+</tr>
+<tr>
+<td>2️⃣</td>
+<td><a href="./scenario2-dynamic-bgp/README.md"><strong>Dynamic BGP routing</strong></a></td>
+<td>BGP (FRR) auto‑propagation</td>
+<td><strong>Azure Route Server</strong></td>
+<td><a href="./scenario2-dynamic-bgp/README.md#network-diagram">view</a></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="a3cd707e-4214-4019-909c-c1ae039efb6d" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;flowchart LR\n    OP[\&quot;on‑prem‑vnet&lt;br/&gt;192.168.100.0/24&lt;br/&gt;onprem-nva\&quot;]\n    HUB[\&quot;hub‑vnet 10.0.0.0/24&lt;br/&gt;hub-nva (+ Route Server in Scenario 2)\&quot;]\n    S1[\&quot;spoke1 10.0.1.0/24\&quot;]\n    S2[\&quot;spoke2 10.0.2.0/24\&quot;]\n    OP &lt;==&gt;|\&quot;ZeroTier overlay (encrypted)\&quot;| HUB\n    HUB &lt;--&gt; S1\n    HUB &lt;--&gt; S2\n&quot;}" data-plain="flowchart LR
+    OP[&quot;on‑prem‑vnet&lt;br/&gt;192.168.100.0/24&lt;br/&gt;onprem-nva&quot;]
+    HUB[&quot;hub‑vnet 10.0.0.0/24&lt;br/&gt;hub-nva (+ Route Server in Scenario 2)&quot;]
+    S1[&quot;spoke1 10.0.1.0/24&quot;]
+    S2[&quot;spoke2 10.0.2.0/24&quot;]
+    OP &lt;==&gt;|&quot;ZeroTier overlay (encrypted)&quot;| HUB
+    HUB &lt;--&gt; S1
+    HUB &lt;--&gt; S2
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code">flowchart LR
+    OP["on‑prem‑vnet&lt;br/&gt;192.168.100.0/24&lt;br/&gt;onprem-nva"]
+    HUB["hub‑vnet 10.0.0.0/24&lt;br/&gt;hub-nva (+ Route Server in Scenario 2)"]
+    S1["spoke1 10.0.1.0/24"]
+    S2["spoke2 10.0.2.0/24"]
+    OP &lt;==&gt;|"ZeroTier overlay (encrypted)"| HUB
+    HUB &lt;--&gt; S1
+    HUB &lt;--&gt; S2
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+<p dir="auto">Both scenarios share the same topology (hub + two spokes + on‑prem, joined by
+ZeroTier). The <strong>only</strong> difference is how routes are distributed:</p>
+<ul dir="auto">
+<li><strong>Scenario 1</strong> — Azure UDRs deliver site traffic to each NVA, and persistent
+Linux routes forward the remote prefix through the ZeroTier peer.</li>
+<li><strong>Scenario 2</strong> — Azure Route Server + FRR speak filtered BGP, so site prefixes
+propagate automatically. Azure UDRs are retained only for explicit Internet
+egress through the hub NVA.</li>
+</ul>
+<p dir="auto">Both scenarios use SSH keys, private-only workload VMs, public IPs only on the
+two NVAs, and explicit workload egress through an NVA.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Repository layout</h2><a id="user-content-repository-layout" class="anchor" aria-label="Permalink: Repository layout" href="#repository-layout"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="azure-zt-lab/
+├── modules/                  # reusable Bicep modules (vnet, nsg, linux-vm,
+│                             #   route-table, vnet-peering, route-server)
+├── scripts/                  # cloud-init, shared automation, validation
+├── docs/
+│   ├── zerotier-setup.md     # create the ZeroTier network + authorize members
+│   └── images/               # diagrams + screenshots
+├── scenario1-static-routing/ # main.bicep · deploy.sh · cleanup.sh · README
+└── scenario2-dynamic-bgp/    # main.bicep · deploy.sh · apply-frr.sh · cleanup.sh · frr/ · README"><pre class="notranslate"><code>azure-zt-lab/
+├── modules/                  # reusable Bicep modules (vnet, nsg, linux-vm,
+│                             #   route-table, vnet-peering, route-server)
+├── scripts/                  # cloud-init, shared automation, validation
+├── docs/
+│   ├── zerotier-setup.md     # create the ZeroTier network + authorize members
+│   └── images/               # diagrams + screenshots
+├── scenario1-static-routing/ # main.bicep · deploy.sh · cleanup.sh · README
+└── scenario2-dynamic-bgp/    # main.bicep · deploy.sh · apply-frr.sh · cleanup.sh · frr/ · README
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Prerequisites</h2><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Everything runs from <a href="https://shell.azure.com" rel="nofollow">Azure Cloud Shell</a> (bash), which
+already has the Azure CLI, Bicep, <code>jq</code>, <code>curl</code>, <code>base64</code>, and an SSH client. To
+run locally instead, install:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure subscription + <a href="https://learn.microsoft.com/cli/azure/install-azure-cli" rel="nofollow">Azure CLI</a></td>
+<td>run <code>az login</code> first</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/azure/azure-resource-manager/bicep/install" rel="nofollow">Bicep</a></td>
+<td>bundled with a recent <code>az</code></td>
+</tr>
+<tr>
+<td><strong>ZeroTier</strong> account, network, and optional <strong>Legacy Central API token</strong></td>
+<td>follow <a href="./docs/zerotier-setup.md">docs/zerotier-setup.md</a>; keep your <strong>Network ID</strong> handy</td>
+</tr>
+<tr>
+<td><code>bash</code>, <code>curl</code>, <code>base64</code>, <code>jq</code></td>
+<td><code>jq</code> is required by the ZeroTier API automation</td>
+</tr>
+<tr>
+<td>OpenSSH client and SSH key pair</td>
+<td>create one with <code>ssh-keygen -t ed25519</code>; the public key is passed to Bicep</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Quick start</h2><a id="user-content-quick-start" class="anchor" aria-label="Permalink: Quick start" href="#quick-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# 1. Set up your ZeroTier network + API token (once) — see docs/zerotier-setup.md
+export ZEROTIER_API_TOKEN=&quot;&lt;your-token&gt;&quot;   # enables hands-free member authorization
+
+# 2. Create an SSH key if needed:
+ssh-keygen -t ed25519
+
+# 3. Pick a scenario and deploy:
+cd scenario1-static-routing        # or scenario2-dynamic-bgp
+./deploy.sh                        # prompts for SSH key + ZeroTier Network ID,
+                                   # then authorizes both NVAs via the API
+
+# 4. Scenario 2 only — bring up BGP:
+#    ./apply-frr.sh               # auto-reads the pinned overlay IPs
+
+# 5. Verify, then tear down (see the scenario README):
+./cleanup.sh"><pre><span class="pl-c"><span class="pl-c">#</span> 1. Set up your ZeroTier network + API token (once) — see docs/zerotier-setup.md</span>
+<span class="pl-k">export</span> ZEROTIER_API_TOKEN=<span class="pl-s"><span class="pl-pds">"</span>&lt;your-token&gt;<span class="pl-pds">"</span></span>   <span class="pl-c"><span class="pl-c">#</span> enables hands-free member authorization</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 2. Create an SSH key if needed:</span>
+ssh-keygen -t ed25519
+
+<span class="pl-c"><span class="pl-c">#</span> 3. Pick a scenario and deploy:</span>
+<span class="pl-c1">cd</span> scenario1-static-routing        <span class="pl-c"><span class="pl-c">#</span> or scenario2-dynamic-bgp</span>
+./deploy.sh                        <span class="pl-c"><span class="pl-c">#</span> prompts for SSH key + ZeroTier Network ID,</span>
+                                   <span class="pl-c"><span class="pl-c">#</span> then authorizes both NVAs via the API</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 4. Scenario 2 only — bring up BGP:</span>
+<span class="pl-c"><span class="pl-c">#</span>    ./apply-frr.sh               # auto-reads the pinned overlay IPs</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 5. Verify, then tear down (see the scenario README):</span>
+./cleanup.sh</pre></div>
+<blockquote>
+<p dir="auto">Member authorization is <strong>automatic</strong> when <code>ZEROTIER_API_TOKEN</code> is set (or
+pasted at the prompt). Skip the token to fall back to authorizing the two NVAs
+manually in the portal.</p>
+</blockquote>
+<p dir="auto">Each scenario README has its own diagram, address plan, verification commands,
+and teardown steps.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Validate locally</h2><a id="user-content-validate-locally" class="anchor" aria-label="Permalink: Validate locally" href="#validate-locally"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Run all non-deployment checks before opening a pull request:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="bash scripts/validate.sh"><pre>bash scripts/validate.sh</pre></div>
+<p dir="auto">The validator builds and lints Bicep, checks Bash and ShellCheck, validates
+cloud-init when available, resolves local Markdown links, and renders Mermaid
+sources when <code>mmdc</code> is installed. The same checks run in GitHub Actions.</p>
+<p dir="auto">The <code>.mmd</code> files under <code>docs/images/</code> are the diagram source of truth. Regenerate
+the committed PNGs with:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="mmdc -i docs/images/scenario1-diagram.mmd -o docs/images/scenario1-diagram.png -b white -s 3
+mmdc -i docs/images/scenario2-diagram.mmd -o docs/images/scenario2-diagram.png -b white -s 3"><pre>mmdc -i docs/images/scenario1-diagram.mmd -o docs/images/scenario1-diagram.png -b white -s 3
+mmdc -i docs/images/scenario2-diagram.mmd -o docs/images/scenario2-diagram.png -b white -s 3</pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Cost &amp; cleanup</h2><a id="user-content-cost--cleanup" class="anchor" aria-label="Permalink: Cost &amp; cleanup" href="#cost--cleanup"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">These labs create real, billable resources: six small Ubuntu VMs, two NVA
+public IPs, disks, and networking. Scenario 2 also creates an <strong>Azure Route
+Server</strong> and its public IP, typically the largest cost. Run the scenario's
+<code>./cleanup.sh</code>; it can also remove the two recorded ZeroTier members when a
+Legacy Central API token is available.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">References</h2><a id="user-content-references" class="anchor" aria-label="Permalink: References" href="#references"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="https://www.zerotier.com/" rel="nofollow">ZeroTier</a> · <a href="https://my.zerotier.com/" rel="nofollow">Manage portal</a></li>
+<li><a href="https://learn.microsoft.com/azure/route-server/overview" rel="nofollow">Azure Route Server</a></li>
+<li><a href="https://frrouting.org/" rel="nofollow">FRRouting</a></li>
+<li><a href="https://learn.microsoft.com/azure/azure-resource-manager/bicep/" rel="nofollow">Bicep</a></li>
+</ul>
+</article></div>

@@ -1,0 +1,1447 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Network Desk</h1><a id="user-content-network-desk" class="anchor" aria-label="Permalink: Network Desk" href="#network-desk"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="LICENSE"><img src="https://camo.githubusercontent.com/f0cb8ba13592d31161791daf5df230b9e7c063b00e304ac5a2f0661e7e2c8a57/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c6963656e73652d4d49542d626c75652e737667" alt="License: MIT" data-canonical-src="https://img.shields.io/badge/License-MIT-blue.svg" style="max-width: 100%;"></a>
+<a href="https://nodejs.org/" rel="nofollow"><img src="https://camo.githubusercontent.com/b86241dd227f094d3fa9925edcb8de6276996ef867a68dbb6350d8a06df4f7c3/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6e6f64652d25334525334431382d627269676874677265656e2e737667" alt="Node.js &gt;= 18" data-canonical-src="https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg" style="max-width: 100%;"></a></p>
+<p dir="auto"><strong>Your cloud networking AI team for GitHub Copilot CLI.</strong> 20 specialist agents covering VNet design, firewalls (14 vendors), load balancing, DNS, private connectivity, IaC generation, container networking, CDN/edge, SASE/SSE, and more — routed automatically.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">📌 Table of Contents</h3><a id="user-content--table-of-contents" class="anchor" aria-label="Permalink: 📌 Table of Contents" href="#-table-of-contents"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th></th>
+<th>Section</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🚀</td>
+<td><a href="#quick-start">Quick Start</a></td>
+<td>One-command install</td>
+</tr>
+<tr>
+<td>💡</td>
+<td><a href="#what-is-network-desk">What is Network Desk?</a></td>
+<td>Overview and key concepts</td>
+</tr>
+<tr>
+<td>👥</td>
+<td><a href="#the-team">The Team</a></td>
+<td>All 20 specialists at a glance</td>
+</tr>
+<tr>
+<td>📦</td>
+<td><a href="#installation">Installation</a></td>
+<td>6 ways to install (npx user-level, npx project-level, npm, Copilot prompt, manual, native plugin)</td>
+</tr>
+<tr>
+<td>🖥️</td>
+<td><a href="#cli-reference">CLI Reference</a></td>
+<td><code>init</code>, <code>plugin build</code>, <code>update</code>, <code>status</code>, <code>uninstall</code>, <code>--version</code></td>
+</tr>
+<tr>
+<td>⚙️</td>
+<td><a href="#how-it-works">How It Works</a></td>
+<td>Architecture, routing, and workflow</td>
+</tr>
+<tr>
+<td>📚</td>
+<td><a href="#validation-first-per-cloud-documentation-mcp">Validation-first: per-cloud documentation MCP</a></td>
+<td>Authoritative validation of Azure/AWS/GCP facts</td>
+</tr>
+<tr>
+<td>📝</td>
+<td><a href="#usage-examples">Usage Examples</a></td>
+<td>Example prompts for every specialist</td>
+</tr>
+<tr>
+<td>📁</td>
+<td><a href="#output-files">Output files</a></td>
+<td>Where generated diagrams, reports, and configs are saved</td>
+</tr>
+<tr>
+<td>📂</td>
+<td><a href="#repository-structure">Repository Structure</a></td>
+<td>Full folder tree and conventions</td>
+</tr>
+<tr>
+<td>🔧</td>
+<td><a href="#troubleshooting">Troubleshooting</a></td>
+<td>Common issues and fixes</td>
+</tr>
+<tr>
+<td>🔒</td>
+<td><a href="#privacy">Privacy</a></td>
+<td>How the extension handles your data</td>
+</tr>
+<tr>
+<td>📜</td>
+<td><a href="CHANGELOG.md">Changelog</a></td>
+<td>Release notes and version history</td>
+</tr>
+<tr>
+<td>📄</td>
+<td><a href="#license">License</a></td>
+<td>MIT</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Quick Start</h2><a id="user-content-quick-start" class="anchor" aria-label="Permalink: Quick Start" href="#quick-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="npx github:dmauser/network-desk init"><pre>npx github:dmauser/network-desk init</pre></div>
+<p dir="auto">That's it. Launch Copilot CLI with experimental mode (<code>copilot --experimental</code>) in any repo and trigger the extension with <strong><code>@network-desk</code></strong> followed by what you need:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk design a hub-spoke VNet topology for a 3-tier app across dev/staging/prod"><pre class="notranslate"><code>@network-desk design a hub-spoke VNet topology for a 3-tier app across dev/staging/prod
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk generate Palo Alto rules to allow HTTPS from my app subnet to a backend on port 8443"><pre class="notranslate"><code>@network-desk generate Palo Alto rules to allow HTTPS from my app subnet to a backend on port 8443
+</code></pre></div>
+<p dir="auto">The coordinator picks the right specialist automatically and responds in plain language — no tool names to remember.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">What is Network Desk?</h2><a id="user-content-what-is-network-desk" class="anchor" aria-label="Permalink: What is Network Desk?" href="#what-is-network-desk"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Network Desk gives you a coordinated team of network specialist agents through <a href="https://docs.github.com/copilot/concepts/agents/about-copilot-cli">GitHub Copilot CLI</a>. Describe what you need — VNet design, firewall rules, DNS troubleshooting, hybrid connectivity, IaC generation, container networking, SASE architecture — and the coordinator routes your request to the right specialist automatically.</p>
+<p dir="auto">Each specialist operates within a defined area of domain expertise, supported by tailored guardrails and structured workflows. The coordinator is responsible for routing requests and orchestrating cross-domain interactions, eliminating the need for users to manage or select individual tools.</p>
+<blockquote>
+<p dir="auto"><strong>Analysis only</strong> — Network Desk produces designs, configurations, IaC templates, and analysis for human review. It generates deployment code but does not execute deployments, modify live firewalls, or make changes to production networks.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">The Team</h2><a id="user-content-the-team" class="anchor" aria-label="Permalink: The Team" href="#the-team"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th></th>
+<th>Specialist</th>
+<th><code>specialist</code></th>
+<th>What They Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🏗️</td>
+<td><strong>VNet/Subnet Architect</strong></td>
+<td><code>cn_vnet</code></td>
+<td>VNet/VPC design, hub-spoke, peering, address planning, ASCII/Mermaid/Excalidraw/draw.io diagrams</td>
+</tr>
+<tr>
+<td>🔥</td>
+<td><strong>Firewall Engineer</strong></td>
+<td><code>cn_fw</code></td>
+<td>Multi-vendor firewall rules, policies, migration, config gen (14 vendors)</td>
+</tr>
+<tr>
+<td>⚖️</td>
+<td><strong>Load Balancer</strong></td>
+<td><code>cn_lb</code></td>
+<td>LB selection, health probes, SSL offload, WAF, traffic routing</td>
+</tr>
+<tr>
+<td>🌐</td>
+<td><strong>DNS Specialist</strong></td>
+<td><code>cn_dns</code></td>
+<td>DNS zones, resolvers, record audits, migration, troubleshooting</td>
+</tr>
+<tr>
+<td>🔒</td>
+<td><strong>Private Link Engineer</strong></td>
+<td><code>cn_pl</code></td>
+<td>Private endpoints, DNS integration, service exposure, security</td>
+</tr>
+<tr>
+<td>🔗</td>
+<td><strong>Hybrid Connectivity</strong></td>
+<td><code>cn_hyb</code></td>
+<td>VPN, ExpressRoute, Direct Connect, BGP, failover design</td>
+</tr>
+<tr>
+<td>🛡️</td>
+<td><strong>Network Security</strong></td>
+<td><code>cn_nsec</code></td>
+<td>NSG audits, segmentation, DDoS, flow analysis, compliance</td>
+</tr>
+<tr>
+<td>🔧</td>
+<td><strong>Network Troubleshooter</strong></td>
+<td><code>cn_ntsh</code></td>
+<td>Connectivity tests, packet capture, latency, routing, NAT, MTU</td>
+</tr>
+<tr>
+<td>🌍</td>
+<td><strong>Virtual WAN / SD-WAN</strong></td>
+<td><code>cn_vwan</code></td>
+<td>vWAN design, routing intent, NVA integration, branch connectivity</td>
+</tr>
+<tr>
+<td>📊</td>
+<td><strong>Network Monitor</strong></td>
+<td><code>cn_nmon</code></td>
+<td>Flow logs, traffic analytics, connection monitors, dashboards, alerts</td>
+</tr>
+<tr>
+<td>☁️</td>
+<td><strong>Multi-Cloud Networking</strong></td>
+<td><code>cn_mcn</code></td>
+<td>Cross-cloud transit, addressing, service mapping, cost comparison</td>
+</tr>
+<tr>
+<td>💰</td>
+<td><strong>Pricing Analyst</strong></td>
+<td><code>cn_price</code></td>
+<td>Network cost estimation, egress calculation, pricing comparison, cost optimization</td>
+</tr>
+<tr>
+<td>📐</td>
+<td><strong>IaC Generator</strong></td>
+<td><code>cn_iac</code></td>
+<td>Bicep, Terraform, Ansible, ARM templates for networking infrastructure</td>
+</tr>
+<tr>
+<td>🐳</td>
+<td><strong>Container Networking</strong></td>
+<td><code>cn_cnet</code></td>
+<td>CNI plugins, network policies, service mesh, ingress, multi-cluster (AKS/EKS/GKE)</td>
+</tr>
+<tr>
+<td>🌐</td>
+<td><strong>CDN &amp; Edge Networking</strong></td>
+<td><code>cn_cdn</code></td>
+<td>Azure Front Door, CloudFront, Cloud CDN, edge routing, caching, WAF at edge</td>
+</tr>
+<tr>
+<td>🔄</td>
+<td><strong>Network Automation &amp; GitOps</strong></td>
+<td><code>cn_nauto</code></td>
+<td>CI/CD pipelines, drift detection, policy-as-code, testing, rollback</td>
+</tr>
+<tr>
+<td>🛡️</td>
+<td><strong>SASE / SSE</strong></td>
+<td><code>cn_sase</code></td>
+<td>ZTNA, SWG, CASB, FWaaS, SD-WAN integration, vendor comparison</td>
+</tr>
+<tr>
+<td>📏</td>
+<td><strong>Network Capacity Planning</strong></td>
+<td><code>cn_ncap</code></td>
+<td>Bandwidth forecasting, gateway sizing, throughput calculations, growth modeling</td>
+</tr>
+<tr>
+<td>🔢</td>
+<td><strong>IPv6 Migration</strong></td>
+<td><code>cn_ipv6</code></td>
+<td>Dual-stack design, transition planning, addressing, NAT64/DNS64, troubleshooting</td>
+</tr>
+<tr>
+<td>📄</td>
+<td><strong>Report Builder</strong></td>
+<td><code>cn_doc</code></td>
+<td>Packages findings into polished Markdown/HTML/PDF/DOCX reports and XLSX models with formulas</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<blockquote>
+<p dir="auto">The <code>specialist</code> column is the value the coordinator passes internally (e.g. <code>cn_role({ specialist: "cn_vnet" })</code>). The bare forms (<code>vnet</code>, <code>fw</code>, …) are still accepted as aliases. You never type these — just describe what you need after <code>@network-desk</code>.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Firewall Vendors (14)</h3><a id="user-content-firewall-vendors-14" class="anchor" aria-label="Permalink: Firewall Vendors (14)" href="#firewall-vendors-14"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Azure Firewall · AWS Network Firewall · GCP Cloud Firewall / Cloud Armor · Palo Alto (PAN-OS / Panorama / VM-Series / Prisma) · Fortinet FortiGate (FortiOS / FortiManager) · Check Point (R81+ / SmartConsole / CloudGuard) · Cisco ASA / FTD · Juniper SRX / vSRX · Zscaler (ZIA / ZPA) · Sophos XG / XGS · OPNsense · pfSense · VyOS · iptables / nftables</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Installation</h2><a id="user-content-installation" class="anchor" aria-label="Permalink: Installation" href="#installation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Prerequisites</h3><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="https://docs.github.com/copilot/concepts/agents/about-copilot-cli">GitHub Copilot CLI</a> installed and authenticated</li>
+<li><a href="https://nodejs.org/" rel="nofollow">Node.js 18+</a></li>
+<li><strong>Experimental mode</strong> (user-level install only) — enable with <code>copilot --experimental</code> or <code>/experimental</code> inside Copilot CLI. Not needed for project-level install (<code>init --project</code>)</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option A — User-level install (recommended)</h3><a id="user-content-option-a--user-level-install-recommended" class="anchor" aria-label="Permalink: Option A — User-level install (recommended)" href="#option-a--user-level-install-recommended"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The fastest way to install globally. Extensions load in every repo but require <strong>experimental mode</strong>:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="npx github:dmauser/network-desk init"><pre>npx github:dmauser/network-desk init</pre></div>
+<p dir="auto">Then launch Copilot with experimental mode:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="copilot --experimental"><pre>copilot --experimental</pre></div>
+<p dir="auto">This will:</p>
+<ol dir="auto">
+<li>Create <code>~/.copilot/extensions/network-desk/</code> if it doesn't exist</li>
+<li>Copy the extension router and all 20 specialists</li>
+<li>Remove any conflicting individual specialist extensions</li>
+<li>Display a summary of what was installed</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option B — Project-level install (no experimental mode needed)</h3><a id="user-content-option-b--project-level-install-no-experimental-mode-needed" class="anchor" aria-label="Permalink: Option B — Project-level install (no experimental mode needed)" href="#option-b--project-level-install-no-experimental-mode-needed"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Installs the extension into the current repo's <code>.github/extensions/</code> directory. Works without experimental mode, but only for this repo.</p>
+<blockquote>
+<p dir="auto"><strong>Important:</strong> You must run this from inside a git repository. If you don't have one yet, run <code>git init</code> first.</p>
+</blockquote>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# cd into your repo first
+cd my-repo
+npx github:dmauser/network-desk init --project"><pre><span class="pl-c"><span class="pl-c">#</span> cd into your repo first</span>
+<span class="pl-c1">cd</span> my-repo
+npx github:dmauser/network-desk init --project</pre></div>
+<p dir="auto">Then launch Copilot normally from the repo:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="copilot"><pre>copilot</pre></div>
+<p dir="auto">This will:</p>
+<ol dir="auto">
+<li>Create <code>.github/extensions/network-desk/</code> in the current repo</li>
+<li>Copy the extension router and all 20 specialists</li>
+<li>Add the extension directory to <code>.gitignore</code> (each developer runs init themselves)</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option C — Global install via npm</h3><a id="user-content-option-c--global-install-via-npm" class="anchor" aria-label="Permalink: Option C — Global install via npm" href="#option-c--global-install-via-npm"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">If you prefer a persistent CLI command instead of <code>npx</code>:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="npm install -g github:dmauser/network-desk
+
+# User-level install (requires experimental mode)
+network-desk init
+
+# Or project-level install (no experimental mode needed)
+network-desk init --project
+
+# Now available as a command:
+network-desk status
+network-desk --version"><pre>npm install -g github:dmauser/network-desk
+
+<span class="pl-c"><span class="pl-c">#</span> User-level install (requires experimental mode)</span>
+network-desk init
+
+<span class="pl-c"><span class="pl-c">#</span> Or project-level install (no experimental mode needed)</span>
+network-desk init --project
+
+<span class="pl-c"><span class="pl-c">#</span> Now available as a command:</span>
+network-desk status
+network-desk --version</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option D — Install from inside Copilot CLI</h3><a id="user-content-option-d--install-from-inside-copilot-cli" class="anchor" aria-label="Permalink: Option D — Install from inside Copilot CLI" href="#option-d--install-from-inside-copilot-cli"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Already have Copilot CLI open? You can install directly from the prompt — just ask Copilot to clone the repo and run the installer for you:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Clone https://github.com/dmauser/network-desk.git and run `node bin/cli.mjs init` from the cloned directory."><pre class="notranslate"><code>Clone https://github.com/dmauser/network-desk.git and run `node bin/cli.mjs init` from the cloned directory.
+</code></pre></div>
+<p dir="auto">Or if you already cloned the repo and are inside it:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Run `node bin/cli.mjs init` to install the network-desk extensions."><pre class="notranslate"><code>Run `node bin/cli.mjs init` to install the network-desk extensions.
+</code></pre></div>
+<p dir="auto">Copilot will execute the commands, copy the extensions into <code>~/.copilot/extensions/network-desk/</code>, and confirm the result. After installation, restart Copilot CLI to load the new extensions, then verify with:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="show me the network-desk capabilities"><pre class="notranslate"><code>show me the network-desk capabilities
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option E — Manual install (offline / corporate environments)</h3><a id="user-content-option-e--manual-install-offline--corporate-environments" class="anchor" aria-label="Permalink: Option E — Manual install (offline / corporate environments)" href="#option-e--manual-install-offline--corporate-environments"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<details>
+<summary>Click to expand manual steps</summary>
+<p dir="auto">Use this if you're behind a corporate proxy or don't have access to npm/npx.</p>
+<p dir="auto"><strong>Step 1 — Clone the repo:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="git clone https://github.com/dmauser/network-desk.git
+cd network-desk"><pre>git clone https://github.com/dmauser/network-desk.git
+<span class="pl-c1">cd</span> network-desk</pre></div>
+<p dir="auto"><strong>Step 2 — Copy to your Copilot extensions directory:</strong></p>
+<p dir="auto">macOS / Linux:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="mkdir -p ~/.copilot/extensions/network-desk
+cp -r extensions/network-desk/* ~/.copilot/extensions/network-desk/"><pre>mkdir -p <span class="pl-k">~</span>/.copilot/extensions/network-desk
+cp -r extensions/network-desk/<span class="pl-k">*</span> <span class="pl-k">~</span>/.copilot/extensions/network-desk/</pre></div>
+<p dir="auto">Windows (PowerShell):</p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="$dest = &quot;$env:USERPROFILE\.copilot\extensions\network-desk&quot;
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+Copy-Item -Path &quot;extensions\network-desk\*&quot; -Destination $dest -Recurse -Force"><pre><span class="pl-smi">$dest</span> <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$<span class="pl-c1">env:</span>USERPROFILE</span>\.copilot\extensions\network-desk<span class="pl-pds">"</span></span>
+<span class="pl-c1">New-Item</span> <span class="pl-k">-</span>ItemType Directory <span class="pl-k">-</span>Force <span class="pl-k">-</span>Path <span class="pl-smi">$dest</span> <span class="pl-k">|</span> <span class="pl-c1">Out-Null</span>
+<span class="pl-c1">Copy-Item</span> <span class="pl-k">-</span>Path <span class="pl-s"><span class="pl-pds">"</span>extensions\network-desk\*<span class="pl-pds">"</span></span> <span class="pl-k">-</span>Destination <span class="pl-smi">$dest</span> <span class="pl-k">-</span>Recurse <span class="pl-k">-</span>Force</pre></div>
+<p dir="auto"><strong>Step 3 — Verify the files are in place:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="ls ~/.copilot/extensions/network-desk/
+# Should show: extension.mjs  specialists/"><pre>ls <span class="pl-k">~</span>/.copilot/extensions/network-desk/
+<span class="pl-c"><span class="pl-c">#</span> Should show: extension.mjs  specialists/</span></pre></div>
+</details>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option F — Install as a native Copilot CLI plugin</h3><a id="user-content-option-f--install-as-a-native-copilot-cli-plugin" class="anchor" aria-label="Permalink: Option F — Install as a native Copilot CLI plugin" href="#option-f--install-as-a-native-copilot-cli-plugin"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Network Desk can also be installed as a <strong>native Copilot CLI plugin</strong> (the <code>copilot plugin</code> system) instead of an SDK extension. The plugin ships <strong>one coordinator agent</strong> (<code>Network Desk</code>) that routes to <strong>20 specialist skills</strong> — generated from the same single source of truth as the extension, so you get the same specialist depth.</p>
+<p dir="auto"><strong>Easiest — via the CLI helper</strong> (registers a local marketplace, then installs):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="npx github:dmauser/network-desk init --plugin
+# or, if installed globally:
+network-desk init --plugin"><pre>npx github:dmauser/network-desk init --plugin
+<span class="pl-c"><span class="pl-c">#</span> or, if installed globally:</span>
+network-desk init --plugin</pre></div>
+<p dir="auto"><strong>Manually with the <code>copilot</code> CLI:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Register the repo as a marketplace, then install by name (recommended)
+copilot plugin marketplace add dmauser/network-desk
+copilot plugin install network-desk@network-desk
+
+# Verify
+copilot plugin list"><pre><span class="pl-c"><span class="pl-c">#</span> Register the repo as a marketplace, then install by name (recommended)</span>
+copilot plugin marketplace add dmauser/network-desk
+copilot plugin install network-desk@network-desk
+
+<span class="pl-c"><span class="pl-c">#</span> Verify</span>
+copilot plugin list</pre></div>
+<p dir="auto">Remove it with <code>network-desk uninstall --plugin</code> (or <code>copilot plugin uninstall network-desk</code>).</p>
+<p dir="auto"><strong>Extension vs. plugin — which should I use?</strong></p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th></th>
+<th>Extension (<code>init</code>)</th>
+<th>Plugin (<code>init --plugin</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Install target</td>
+<td><code>~/.copilot/extensions/</code> or <code>.github/extensions/</code></td>
+<td><code>copilot plugin</code> store</td>
+</tr>
+<tr>
+<td>Routing</td>
+<td>Deterministic regex hooks + <code>cn_*</code> tools</td>
+<td>LLM-driven via the coordinator agent</td>
+</tr>
+<tr>
+<td>Experimental mode</td>
+<td>Required for user-level</td>
+<td>Not required</td>
+</tr>
+<tr>
+<td>Specialist depth</td>
+<td>Full</td>
+<td>Full (deep docs bundled as skill <code>reference/</code>)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Both are generated from the same registry. The plugin bundle lives in <a href="plugins/network-desk/"><code>plugins/network-desk/</code></a>; regenerate it after registry changes with <code>network-desk plugin build</code>.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Verify installation</h3><a id="user-content-verify-installation" class="anchor" aria-label="Permalink: Verify installation" href="#verify-installation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">After any install method, check that everything is in place:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# If you used Option A or B:
+npx github:dmauser/network-desk status
+
+# Or launch Copilot CLI and ask:
+copilot
+&gt; show me the network-desk capabilities"><pre><span class="pl-c"><span class="pl-c">#</span> If you used Option A or B:</span>
+npx github:dmauser/network-desk status
+
+<span class="pl-c"><span class="pl-c">#</span> Or launch Copilot CLI and ask:</span>
+copilot
+<span class="pl-k">&gt;</span> show me the network-desk capabilities</pre></div>
+<p dir="auto">You should see all 20 specialists listed with their tools.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Updating</h3><a id="user-content-updating" class="anchor" aria-label="Permalink: Updating" href="#updating"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The extension automatically checks GitHub for a newer version on each session start (throttled to once every 24h, fully non-blocking, never blocks load). When an update is available, you'll see a one-line <code>network-desk: update available — installed X.Y.Z, latest A.B.C</code> notice in the session log.</p>
+<p dir="auto">To update, run the <strong><code>update</code></strong> command — it auto-detects whether you have a user-level install, a project-level install (in the current repo), or both, and re-installs each in place:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="npx github:dmauser/network-desk update"><pre>npx github:dmauser/network-desk update</pre></div>
+<p dir="auto">Equivalent shortcuts (any of these re-pulls the latest):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Re-run init explicitly (replaces the existing install)
+npx github:dmauser/network-desk init             # user-level
+npx github:dmauser/network-desk init --project   # project-level
+
+# If installed globally
+npm install -g github:dmauser/network-desk
+network-desk update"><pre><span class="pl-c"><span class="pl-c">#</span> Re-run init explicitly (replaces the existing install)</span>
+npx github:dmauser/network-desk init             <span class="pl-c"><span class="pl-c">#</span> user-level</span>
+npx github:dmauser/network-desk init --project   <span class="pl-c"><span class="pl-c">#</span> project-level</span>
+
+<span class="pl-c"><span class="pl-c">#</span> If installed globally</span>
+npm install -g github:dmauser/network-desk
+network-desk update</pre></div>
+<p dir="auto"><strong>Opt out of auto-check.</strong> Set the environment variable <code>NETWORK_DESK_NO_UPDATE_CHECK=1</code> to disable the periodic GitHub poll entirely.</p>
+<p dir="auto">Each install records its version in <code>&lt;install-dir&gt;/.install-meta.json</code>, and <code>network-desk status</code> will display it alongside the install date.</p>
+<p dir="auto">See <a href="CHANGELOG.md">CHANGELOG.md</a> for what's new in each release.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Uninstall</h3><a id="user-content-uninstall" class="anchor" aria-label="Permalink: Uninstall" href="#uninstall"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Using the CLI:
+npx github:dmauser/network-desk uninstall
+
+# Or manually:
+# macOS / Linux
+rm -rf ~/.copilot/extensions/network-desk
+# Windows (PowerShell)
+Remove-Item -Recurse -Force &quot;$env:USERPROFILE\.copilot\extensions\network-desk&quot;"><pre><span class="pl-c"><span class="pl-c">#</span> Using the CLI:</span>
+npx github:dmauser/network-desk uninstall
+
+<span class="pl-c"><span class="pl-c">#</span> Or manually:</span>
+<span class="pl-c"><span class="pl-c">#</span> macOS / Linux</span>
+rm -rf <span class="pl-k">~</span>/.copilot/extensions/network-desk
+<span class="pl-c"><span class="pl-c">#</span> Windows (PowerShell)</span>
+Remove-Item -Recurse -Force <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$env</span>:USERPROFILE\.copilot\extensions\network-desk<span class="pl-pds">"</span></span></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">CLI Reference</h2><a id="user-content-cli-reference" class="anchor" aria-label="Permalink: CLI Reference" href="#cli-reference"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The <code>network-desk</code> CLI manages installation of the Copilot extensions. You can run it via <code>npx</code> or install it globally.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>network-desk init</code></td>
+<td>Install/reinstall extensions to <code>~/.copilot/extensions/</code></td>
+</tr>
+<tr>
+<td><code>network-desk init --project</code></td>
+<td>Install extensions to <code>.github/extensions/</code> in current repo</td>
+</tr>
+<tr>
+<td><code>network-desk init --plugin</code></td>
+<td>Install as a native Copilot CLI plugin (registers a local marketplace, then installs)</td>
+</tr>
+<tr>
+<td><code>network-desk plugin build</code></td>
+<td>(Re)generate the plugin bundle in <code>plugins/network-desk/</code> from the registry source</td>
+</tr>
+<tr>
+<td><code>network-desk update</code></td>
+<td>Re-install over any existing user-level and/or project-level install (pulls latest from GitHub)</td>
+</tr>
+<tr>
+<td><code>network-desk status</code></td>
+<td>Check installation status, version, and list available specialists</td>
+</tr>
+<tr>
+<td><code>network-desk uninstall</code></td>
+<td>Remove installed extensions</td>
+</tr>
+<tr>
+<td><code>network-desk uninstall --plugin</code></td>
+<td>Remove the installed Copilot CLI plugin</td>
+</tr>
+<tr>
+<td><code>network-desk --version</code></td>
+<td>Print the installed CLI version</td>
+</tr>
+<tr>
+<td><code>network-desk help</code></td>
+<td>Show CLI help</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">The extension also performs an <strong>automatic update check</strong> against GitHub once every 24 hours when a Copilot session starts, and prints a one-line notice if a newer version is available. Set <code>NETWORK_DESK_NO_UPDATE_CHECK=1</code> to disable. This is the extension's only outbound network request — see <a href="#privacy">Privacy</a> / <a href="PRIVACY.md">PRIVACY.md</a>.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">How It Works</h2><a id="user-content-how-it-works" class="anchor" aria-label="Permalink: How It Works" href="#how-it-works"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Trigger the extension with <strong><code>@network-desk</code></strong> anywhere in your prompt — or just ask a networking question. The coordinator announces itself at session start, auto-detects networking intent (even without the <code>@</code> mention), picks the right specialist(s), loads their role and skills behind the scenes via the registered tools, and replies in natural language. Each routing hint is shown once per specialist per session to keep the conversation clean.</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="You: @network-desk design a hub-spoke VNet with Azure Firewall and
+     monitor east-west traffic with flow logs
+
+         │
+         ▼
+   ┌─────────────────────────────────────────────────────────────┐
+   │ Network Desk coordinator                                    │
+   │ • Detects @network-desk mention                             │
+   │ • Identifies multi-domain intent:                           │
+   │     VNet design · Firewall · Network monitoring             │
+   │ • Engages the matching specialists in sequence              │
+   └─────────────────────────────────────────────────────────────┘
+         │
+         ▼
+   Specialists run their domain workflows and the coordinator
+   stitches the answer together in plain language."><pre class="notranslate"><code>You: @network-desk design a hub-spoke VNet with Azure Firewall and
+     monitor east-west traffic with flow logs
+
+         │
+         ▼
+   ┌─────────────────────────────────────────────────────────────┐
+   │ Network Desk coordinator                                    │
+   │ • Detects @network-desk mention                             │
+   │ • Identifies multi-domain intent:                           │
+   │     VNet design · Firewall · Network monitoring             │
+   │ • Engages the matching specialists in sequence              │
+   └─────────────────────────────────────────────────────────────┘
+         │
+         ▼
+   Specialists run their domain workflows and the coordinator
+   stitches the answer together in plain language.
+</code></pre></div>
+<p dir="auto">You never need to call individual tools — just describe what you need after <code>@network-desk</code> and the coordinator handles the rest.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Validation-first: per-cloud documentation MCP</h2><a id="user-content-validation-first-per-cloud-documentation-mcp" class="anchor" aria-label="Permalink: Validation-first: per-cloud documentation MCP" href="#validation-first-per-cloud-documentation-mcp"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Network Desk treats an <strong>official documentation MCP server</strong> as its <strong>primary source of truth for each cloud</strong>. When the relevant server is configured, specialists validate every networking fact — service SKUs/tiers, limits &amp; quotas, regional availability, feature support, pricing dimensions, and API/CLI/IaC syntax &amp; versions — against current docs <strong>before</strong> stating it, treat the docs MCP as authoritative (if it contradicts built-in knowledge, <strong>the docs MCP wins</strong>), and cite the exact doc URL(s).</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Cloud</th>
+<th>Server</th>
+<th>Tools</th>
+<th>Transport</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Azure</strong></td>
+<td><a href="https://github.com/MicrosoftDocs/mcp">Microsoft Learn MCP</a></td>
+<td><code>microsoft_docs_search</code>, <code>microsoft_docs_fetch</code>, <code>microsoft_code_sample_search</code></td>
+<td>hosted HTTP (no account/API key)</td>
+</tr>
+<tr>
+<td><strong>AWS</strong></td>
+<td><a href="https://github.com/awslabs/mcp/tree/main/src/aws-documentation-mcp-server">AWS Documentation MCP</a></td>
+<td><code>search_documentation</code>, <code>read_documentation</code>, <code>recommend</code></td>
+<td>local stdio (<code>uvx</code>)</td>
+</tr>
+<tr>
+<td><strong>GCP</strong></td>
+<td><a href="https://developers.google.com/knowledge/mcp" rel="nofollow">Developer Knowledge MCP</a></td>
+<td><code>search_documents</code>, <code>get_documents</code>, <code>answer_query</code></td>
+<td>hosted HTTP (API key or ADC)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Add the servers with <code>copilot mcp add</code> (or run <code>/mcp</code> inside a Copilot CLI session and follow the wizard):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Azure — Microsoft Learn (hosted HTTP)
+copilot mcp add --transport http microsoft-learn https://learn.microsoft.com/api/mcp
+
+# AWS — AWS Documentation MCP (local stdio; requires uv/uvx + Python ≥3.10 — https://docs.astral.sh/uv/)
+copilot mcp add aws-docs --env FASTMCP_LOG_LEVEL=ERROR --env AWS_DOCUMENTATION_PARTITION=aws -- uvx awslabs.aws-documentation-mcp-server@latest
+
+# GCP — Google Developer Knowledge MCP (hosted HTTP; needs an API key or ADC).
+#   Pass the key in the X-goog-api-key header (NOT Authorization: Bearer, NOT ?key=).
+copilot mcp add --transport http gcp-docs https://developerknowledge.googleapis.com/mcp --header &quot;X-goog-api-key: YOUR_API_KEY&quot;
+#   Prefer the /mcp wizard or JSON config? See &quot;Configuring the GCP documentation MCP&quot; below."><pre><span class="pl-c"><span class="pl-c">#</span> Azure — Microsoft Learn (hosted HTTP)</span>
+copilot mcp add --transport http microsoft-learn https://learn.microsoft.com/api/mcp
+
+<span class="pl-c"><span class="pl-c">#</span> AWS — AWS Documentation MCP (local stdio; requires uv/uvx + Python ≥3.10 — https://docs.astral.sh/uv/)</span>
+copilot mcp add aws-docs --env FASTMCP_LOG_LEVEL=ERROR --env AWS_DOCUMENTATION_PARTITION=aws -- uvx awslabs.aws-documentation-mcp-server@latest
+
+<span class="pl-c"><span class="pl-c">#</span> GCP — Google Developer Knowledge MCP (hosted HTTP; needs an API key or ADC).</span>
+<span class="pl-c"><span class="pl-c">#</span>   Pass the key in the X-goog-api-key header (NOT Authorization: Bearer, NOT ?key=).</span>
+copilot mcp add --transport http gcp-docs https://developerknowledge.googleapis.com/mcp --header <span class="pl-s"><span class="pl-pds">"</span>X-goog-api-key: YOUR_API_KEY<span class="pl-pds">"</span></span>
+<span class="pl-c"><span class="pl-c">#</span>   Prefer the /mcp wizard or JSON config? See "Configuring the GCP documentation MCP" below.</span></pre></div>
+<p dir="auto">If a cloud's docs MCP is <strong>not</strong> configured, Network Desk still works, but that cloud's answers run in a clearly-labelled <strong>unverified</strong> mode: the response is prepended with a <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> warning banner, numeric specs and limits are marked <em>indicative, unverified</em>, and the matching setup command above is included. This guarantees you can always tell whether an answer was docs-MCP-validated (with URLs) or produced from built-in knowledge alone.</p>
+<p dir="auto"><strong>Scope:</strong> Each docs MCP covers its own cloud only. For the <strong>14 firewall vendors</strong>, there is no docs MCP — Network Desk validates against the official vendor documentation and keeps its standard <em>"Analysis only — verify against vendor documentation before applying."</em> guardrail.</p>
+<p dir="auto">This is a <strong>per-user</strong> Copilot CLI setting — it is configured at the CLI level, not by this extension. It is shared across all your sessions and repos, and uninstalling Network Desk does not change it. Network Desk never edits your MCP configuration; you add or remove the server yourself.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Configuring the GCP documentation MCP (Developer Knowledge MCP)</h3><a id="user-content-configuring-the-gcp-documentation-mcp-developer-knowledge-mcp" class="anchor" aria-label="Permalink: Configuring the GCP documentation MCP (Developer Knowledge MCP)" href="#configuring-the-gcp-documentation-mcp-developer-knowledge-mcp"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">GCP's docs MCP (Google's <a href="https://developers.google.com/knowledge/mcp" rel="nofollow">Developer Knowledge MCP</a>, <code>developerknowledge.googleapis.com</code>) requires an auth header, so it is registered via the <code>/mcp</code> wizard or a JSON config block rather than a one-line <code>copilot mcp add</code>. Register it under the <strong>exact name <code>gcp-docs</code></strong> (the identifier Network Desk looks for); until it is present, GCP answers run in <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> <strong>unverified</strong> mode.</p>
+<blockquote>
+<p dir="auto"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> <strong>Auth gotcha:</strong> the API key goes in the <strong><code>X-goog-api-key</code></strong> request header — <strong>not</strong> <code>Authorization: Bearer</code> and <strong>not</strong> a <code>?key=</code> query param. A <code>401 "missing OAuth2 credential"</code> means the wrong scheme.</p>
+</blockquote>
+<p dir="auto"><strong>See the full guide:</strong> <a href="docs/gcp-docs-mcp-setup.md">Configuring the GCP documentation MCP →</a> — API enablement, API-key vs. OAuth/ADC auth, JSON config, and verification steps.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Usage Examples</h2><a id="user-content-usage-examples" class="anchor" aria-label="Permalink: Usage Examples" href="#usage-examples"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Trigger the extension with <strong><code>@network-desk</code></strong> and describe what you need in plain language — the coordinator picks the right specialist automatically.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🏗️ VNet/Subnet Architect</h3><a id="user-content-️-vnetsubnet-architect" class="anchor" aria-label="Permalink: 🏗️ VNet/Subnet Architect" href="#️-vnetsubnet-architect"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Design a hub-spoke VNet topology for a 3-tier app with separate dev/staging/prod environments."><pre class="notranslate"><code>@network-desk Design a hub-spoke VNet topology for a 3-tier app with separate dev/staging/prod environments.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Plan an IP address scheme for 12 VNets across 3 Azure regions with no overlapping CIDRs."><pre class="notranslate"><code>@network-desk Plan an IP address scheme for 12 VNets across 3 Azure regions with no overlapping CIDRs.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Generate a Mermaid diagram of my current hub-spoke peering architecture."><pre class="notranslate"><code>@network-desk Generate a Mermaid diagram of my current hub-spoke peering architecture.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🔥 Firewall Engineer</h3><a id="user-content--firewall-engineer" class="anchor" aria-label="Permalink: 🔥 Firewall Engineer" href="#-firewall-engineer"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Generate Palo Alto PAN-OS rules to allow HTTPS from my app subnet to a backend API on port 8443."><pre class="notranslate"><code>@network-desk Generate Palo Alto PAN-OS rules to allow HTTPS from my app subnet to a backend API on port 8443.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Migrate these Cisco ASA ACLs to Azure Firewall policy rules."><pre class="notranslate"><code>@network-desk Migrate these Cisco ASA ACLs to Azure Firewall policy rules.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Audit my FortiGate ruleset for shadowed, redundant, or overly permissive rules."><pre class="notranslate"><code>@network-desk Audit my FortiGate ruleset for shadowed, redundant, or overly permissive rules.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">⚖️ Load Balancer</h3><a id="user-content-️-load-balancer" class="anchor" aria-label="Permalink: ⚖️ Load Balancer" href="#️-load-balancer"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Which Azure load balancer should I use — Standard LB, App Gateway, or Front Door?"><pre class="notranslate"><code>@network-desk Which Azure load balancer should I use — Standard LB, App Gateway, or Front Door?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Design health probes for a multi-region API behind Azure Front Door."><pre class="notranslate"><code>@network-desk Design health probes for a multi-region API behind Azure Front Door.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Configure SSL offload on an Application Gateway with end-to-end TLS."><pre class="notranslate"><code>@network-desk Configure SSL offload on an Application Gateway with end-to-end TLS.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🌐 DNS Specialist</h3><a id="user-content--dns-specialist" class="anchor" aria-label="Permalink: 🌐 DNS Specialist" href="#-dns-specialist"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Design a private DNS zone architecture for 5 VNets with hub-spoke peering."><pre class="notranslate"><code>@network-desk Design a private DNS zone architecture for 5 VNets with hub-spoke peering.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Audit my DNS records for stale entries, mismatched TTLs, and missing PTR records."><pre class="notranslate"><code>@network-desk Audit my DNS records for stale entries, mismatched TTLs, and missing PTR records.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Troubleshoot — internal VMs can't resolve privatelink.blob.core.windows.net."><pre class="notranslate"><code>@network-desk Troubleshoot — internal VMs can't resolve privatelink.blob.core.windows.net.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🔒 Private Link Engineer</h3><a id="user-content--private-link-engineer" class="anchor" aria-label="Permalink: 🔒 Private Link Engineer" href="#-private-link-engineer"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Set up private endpoints for Azure SQL and Storage with proper DNS integration."><pre class="notranslate"><code>@network-desk Set up private endpoints for Azure SQL and Storage with proper DNS integration.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Review the security posture of my private endpoint configuration — any gaps?"><pre class="notranslate"><code>@network-desk Review the security posture of my private endpoint configuration — any gaps?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Expose my internal API to a partner tenant using Private Link Service."><pre class="notranslate"><code>@network-desk Expose my internal API to a partner tenant using Private Link Service.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🔗 Hybrid Connectivity</h3><a id="user-content--hybrid-connectivity" class="anchor" aria-label="Permalink: 🔗 Hybrid Connectivity" href="#-hybrid-connectivity"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Design a site-to-site VPN between Azure and our on-prem data center with BGP."><pre class="notranslate"><code>@network-desk Design a site-to-site VPN between Azure and our on-prem data center with BGP.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Plan an ExpressRoute circuit with Global Reach for US-East and West Europe."><pre class="notranslate"><code>@network-desk Plan an ExpressRoute circuit with Global Reach for US-East and West Europe.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Design a failover strategy: ExpressRoute primary, VPN backup with automatic failover."><pre class="notranslate"><code>@network-desk Design a failover strategy: ExpressRoute primary, VPN backup with automatic failover.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🛡️ Network Security</h3><a id="user-content-️-network-security" class="anchor" aria-label="Permalink: 🛡️ Network Security" href="#️-network-security"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Audit all NSGs in my subscription — flag any-any rules, unused NSGs, and overly broad ranges."><pre class="notranslate"><code>@network-desk Audit all NSGs in my subscription — flag any-any rules, unused NSGs, and overly broad ranges.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Design a micro-segmentation strategy for a PCI-DSS compliant environment."><pre class="notranslate"><code>@network-desk Design a micro-segmentation strategy for a PCI-DSS compliant environment.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Analyze NSG flow logs to identify top talkers and unexpected traffic patterns."><pre class="notranslate"><code>@network-desk Analyze NSG flow logs to identify top talkers and unexpected traffic patterns.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🔧 Network Troubleshooter</h3><a id="user-content--network-troubleshooter" class="anchor" aria-label="Permalink: 🔧 Network Troubleshooter" href="#-network-troubleshooter"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk My VM in spoke-vnet-02 can't reach the database in hub-vnet — diagnose the connectivity path."><pre class="notranslate"><code>@network-desk My VM in spoke-vnet-02 can't reach the database in hub-vnet — diagnose the connectivity path.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Run a packet capture on my NVA to debug why return traffic is being dropped."><pre class="notranslate"><code>@network-desk Run a packet capture on my NVA to debug why return traffic is being dropped.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Investigate high latency between my Azure VMs and on-prem servers — is it routing or MTU?"><pre class="notranslate"><code>@network-desk Investigate high latency between my Azure VMs and on-prem servers — is it routing or MTU?
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🌍 Virtual WAN / SD-WAN</h3><a id="user-content--virtual-wan--sd-wan" class="anchor" aria-label="Permalink: 🌍 Virtual WAN / SD-WAN" href="#-virtual-wan--sd-wan"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Design a Virtual WAN topology for 20 branch offices across 3 regions."><pre class="notranslate"><code>@network-desk Design a Virtual WAN topology for 20 branch offices across 3 regions.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Configure routing intent for internet breakout through Azure Firewall in my vWAN hub."><pre class="notranslate"><code>@network-desk Configure routing intent for internet breakout through Azure Firewall in my vWAN hub.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Integrate a Palo Alto NVA into my Virtual WAN hub for traffic inspection."><pre class="notranslate"><code>@network-desk Integrate a Palo Alto NVA into my Virtual WAN hub for traffic inspection.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">📊 Network Monitor</h3><a id="user-content--network-monitor" class="anchor" aria-label="Permalink: 📊 Network Monitor" href="#-network-monitor"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Set up NSG flow logs with Traffic Analytics for all my production VNets."><pre class="notranslate"><code>@network-desk Set up NSG flow logs with Traffic Analytics for all my production VNets.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Build a monitoring dashboard for VPN gateway throughput, latency, and tunnel status."><pre class="notranslate"><code>@network-desk Build a monitoring dashboard for VPN gateway throughput, latency, and tunnel status.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Create alert rules for when ExpressRoute circuit utilization exceeds 80%."><pre class="notranslate"><code>@network-desk Create alert rules for when ExpressRoute circuit utilization exceeds 80%.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">☁️ Multi-Cloud Networking</h3><a id="user-content-️-multi-cloud-networking" class="anchor" aria-label="Permalink: ☁️ Multi-Cloud Networking" href="#️-multi-cloud-networking"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Design a transit architecture connecting Azure, AWS, and GCP with consistent addressing."><pre class="notranslate"><code>@network-desk Design a transit architecture connecting Azure, AWS, and GCP with consistent addressing.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Map equivalent networking services across Azure, AWS, and GCP for our migration plan."><pre class="notranslate"><code>@network-desk Map equivalent networking services across Azure, AWS, and GCP for our migration plan.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Compare the cost of cross-cloud connectivity options: VPN vs dedicated interconnect vs SD-WAN."><pre class="notranslate"><code>@network-desk Compare the cost of cross-cloud connectivity options: VPN vs dedicated interconnect vs SD-WAN.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">💰 Pricing Analyst</h3><a id="user-content--pricing-analyst" class="anchor" aria-label="Permalink: 💰 Pricing Analyst" href="#-pricing-analyst"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk How much will 5TB of monthly egress from Azure East US cost?"><pre class="notranslate"><code>@network-desk How much will 5TB of monthly egress from Azure East US cost?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Compare VPN gateway costs across Azure, AWS, and GCP for 500 Mbps."><pre class="notranslate"><code>@network-desk Compare VPN gateway costs across Azure, AWS, and GCP for 500 Mbps.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Should I use ExpressRoute or S2S VPN for 2 Gbps sustained? Show me the break-even."><pre class="notranslate"><code>@network-desk Should I use ExpressRoute or S2S VPN for 2 Gbps sustained? Show me the break-even.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">📐 IaC Generator</h3><a id="user-content--iac-generator" class="anchor" aria-label="Permalink: 📐 IaC Generator" href="#-iac-generator"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Generate a Bicep template for a hub-spoke VNet with Azure Firewall and VPN Gateway."><pre class="notranslate"><code>@network-desk Generate a Bicep template for a hub-spoke VNet with Azure Firewall and VPN Gateway.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Create Terraform modules for a multi-region AWS VPC with Transit Gateway."><pre class="notranslate"><code>@network-desk Create Terraform modules for a multi-region AWS VPC with Transit Gateway.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Write an Ansible playbook to deploy NSGs and route tables for my Azure network."><pre class="notranslate"><code>@network-desk Write an Ansible playbook to deploy NSGs and route tables for my Azure network.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🐳 Container Networking</h3><a id="user-content--container-networking" class="anchor" aria-label="Permalink: 🐳 Container Networking" href="#-container-networking"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Which CNI plugin should I use for my AKS cluster — Azure CNI Overlay or Cilium?"><pre class="notranslate"><code>@network-desk Which CNI plugin should I use for my AKS cluster — Azure CNI Overlay or Cilium?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Design Kubernetes network policies to isolate namespaces while allowing shared services."><pre class="notranslate"><code>@network-desk Design Kubernetes network policies to isolate namespaces while allowing shared services.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Compare Istio vs Linkerd for my service mesh — we need mTLS and traffic splitting."><pre class="notranslate"><code>@network-desk Compare Istio vs Linkerd for my service mesh — we need mTLS and traffic splitting.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🌐 CDN &amp; Edge Networking</h3><a id="user-content--cdn--edge-networking" class="anchor" aria-label="Permalink: 🌐 CDN &amp; Edge Networking" href="#-cdn--edge-networking"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Design an Azure Front Door configuration with multi-origin failover and caching."><pre class="notranslate"><code>@network-desk Design an Azure Front Door configuration with multi-origin failover and caching.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Optimize cache hit ratio for my API responses — what cache key strategy should I use?"><pre class="notranslate"><code>@network-desk Optimize cache hit ratio for my API responses — what cache key strategy should I use?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Configure WAF rules at the edge to block bot traffic while allowing legitimate API calls."><pre class="notranslate"><code>@network-desk Configure WAF rules at the edge to block bot traffic while allowing legitimate API calls.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🔄 Network Automation &amp; GitOps</h3><a id="user-content--network-automation--gitops" class="anchor" aria-label="Permalink: 🔄 Network Automation &amp; GitOps" href="#-network-automation--gitops"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Design a GitHub Actions pipeline for deploying Terraform network changes with approval gates."><pre class="notranslate"><code>@network-desk Design a GitHub Actions pipeline for deploying Terraform network changes with approval gates.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Set up drift detection to alert when someone makes out-of-band changes to my NSGs."><pre class="notranslate"><code>@network-desk Set up drift detection to alert when someone makes out-of-band changes to my NSGs.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk What policy-as-code rules should I enforce to prevent public IP creation in production?"><pre class="notranslate"><code>@network-desk What policy-as-code rules should I enforce to prevent public IP creation in production?
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🛡️ SASE / SSE</h3><a id="user-content-️-sase--sse" class="anchor" aria-label="Permalink: 🛡️ SASE / SSE" href="#️-sase--sse"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Design a SASE architecture to replace our legacy VPN for 5,000 remote users."><pre class="notranslate"><code>@network-desk Design a SASE architecture to replace our legacy VPN for 5,000 remote users.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Compare Zscaler ZPA vs Microsoft Entra Private Access for our ZTNA implementation."><pre class="notranslate"><code>@network-desk Compare Zscaler ZPA vs Microsoft Entra Private Access for our ZTNA implementation.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk How should I integrate SD-WAN with our SASE platform for branch office connectivity?"><pre class="notranslate"><code>@network-desk How should I integrate SD-WAN with our SASE platform for branch office connectivity?
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">📏 Network Capacity Planning</h3><a id="user-content--network-capacity-planning" class="anchor" aria-label="Permalink: 📏 Network Capacity Planning" href="#-network-capacity-planning"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk What VPN Gateway SKU do I need for 800 Mbps sustained throughput with 15 tunnels?"><pre class="notranslate"><code>@network-desk What VPN Gateway SKU do I need for 800 Mbps sustained throughput with 15 tunnels?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Forecast our ExpressRoute bandwidth needs — we're growing 30% per quarter."><pre class="notranslate"><code>@network-desk Forecast our ExpressRoute bandwidth needs — we're growing 30% per quarter.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Calculate maximum single-flow TCP throughput for a 50ms RTT link with 64KB window."><pre class="notranslate"><code>@network-desk Calculate maximum single-flow TCP throughput for a 50ms RTT link with 64KB window.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🔢 IPv6 Migration</h3><a id="user-content--ipv6-migration" class="anchor" aria-label="Permalink: 🔢 IPv6 Migration" href="#-ipv6-migration"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Design a dual-stack VNet configuration for my Azure workloads."><pre class="notranslate"><code>@network-desk Design a dual-stack VNet configuration for my Azure workloads.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Plan an IPv6 migration for our Azure environment — which services support IPv6 today?"><pre class="notranslate"><code>@network-desk Plan an IPv6 migration for our Azure environment — which services support IPv6 today?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Set up NAT64/DNS64 so my IPv6-only VMs can reach IPv4-only external services."><pre class="notranslate"><code>@network-desk Set up NAT64/DNS64 so my IPv6-only VMs can reach IPv4-only external services.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">📄 Report Builder</h3><a id="user-content--report-builder" class="anchor" aria-label="Permalink: 📄 Report Builder" href="#-report-builder"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Package the firewall rule-audit findings into a polished PDF report."><pre class="notranslate"><code>@network-desk Package the firewall rule-audit findings into a polished PDF report.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Export this hub-spoke design review as a Word document with an executive summary."><pre class="notranslate"><code>@network-desk Export this hub-spoke design review as a Word document with an executive summary.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Build an XLSX capacity model with formulas for subnet sizing and growth."><pre class="notranslate"><code>@network-desk Build an XLSX capacity model with formulas for subnet sizing and growth.
+</code></pre></div>
+<blockquote>
+<p dir="auto">Report Builder is a <strong>packaging</strong> specialist — it turns another specialist's analysis into a deliverable. It does not perform networking analysis itself. Generated files land under <code>network-desk/&lt;specialist&gt;/reports/</code> (see <a href="#output-files">Output files</a>). Rendering to PDF/DOCX/XLSX uses the bundled Python renderers (<code>renderers/make_*.py</code>); when a dependency is missing the skill falls back to Markdown/HTML.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🔀 Multi-Domain (cross-specialist workflows)</h3><a id="user-content--multi-domain-cross-specialist-workflows" class="anchor" aria-label="Permalink: 🔀 Multi-Domain (cross-specialist workflows)" href="#-multi-domain-cross-specialist-workflows"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Design a hub-spoke VNet, add firewall rules for east-west traffic, and set up monitoring."><pre class="notranslate"><code>@network-desk Design a hub-spoke VNet, add firewall rules for east-west traffic, and set up monitoring.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Plan a hybrid connectivity setup with ExpressRoute, configure private endpoints for PaaS services, and audit the NSGs."><pre class="notranslate"><code>@network-desk Plan a hybrid connectivity setup with ExpressRoute, configure private endpoints for PaaS services, and audit the NSGs.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk Troubleshoot connectivity from on-prem through VPN to a private endpoint, and check DNS resolution along the path."><pre class="notranslate"><code>@network-desk Troubleshoot connectivity from on-prem through VPN to a private endpoint, and check DNS resolution along the path.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🔎 Discovery</h3><a id="user-content--discovery" class="anchor" aria-label="Permalink: 🔎 Discovery" href="#-discovery"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk what can you help me with?"><pre class="notranslate"><code>@network-desk what can you help me with?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk which specialists cover firewalls and what do they do?"><pre class="notranslate"><code>@network-desk which specialists cover firewalls and what do they do?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk I need to set up private endpoints for my storage accounts — who should handle this?"><pre class="notranslate"><code>@network-desk I need to set up private endpoints for my storage accounts — who should handle this?
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Output files</h2><a id="user-content-output-files" class="anchor" aria-label="Permalink: Output files" href="#output-files"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Specialists are <strong>analysis-first</strong> and return their findings inline in the chat. When you ask for a saved artifact — a diagram, a rendered report, or a spreadsheet model — files are written into a predictable tree rooted at <code>network-desk/</code> in your current working directory:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="network-desk/
+└── &lt;specialist&gt;/            # kebab dir name, e.g. firewall-engineer, capacity-planner
+    ├── diagrams/            # ASCII (.txt) / Mermaid / Excalidraw / draw.io sources
+    ├── reports/             # Markdown / HTML / PDF / DOCX deliverables
+    └── configs/             # generated configs / IaC / specs"><pre class="notranslate"><code>network-desk/
+└── &lt;specialist&gt;/            # kebab dir name, e.g. firewall-engineer, capacity-planner
+    ├── diagrams/            # ASCII (.txt) / Mermaid / Excalidraw / draw.io sources
+    ├── reports/             # Markdown / HTML / PDF / DOCX deliverables
+    └── configs/             # generated configs / IaC / specs
+</code></pre></div>
+<p dir="auto">Files are named <code>&lt;kebab-topic&gt;-&lt;YYYYMMDD&gt;.&lt;ext&gt;</code> by default (e.g. <code>rule-audit-20260115.pdf</code>). Example:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="network-desk/
+├── firewall-engineer/
+│   ├── reports/rule-audit-20260115.pdf
+│   └── configs/east-west-policy-20260115.json
+└── capacity-planner/
+    └── reports/ip-plan-20260115.xlsx"><pre class="notranslate"><code>network-desk/
+├── firewall-engineer/
+│   ├── reports/rule-audit-20260115.pdf
+│   └── configs/east-west-policy-20260115.json
+└── capacity-planner/
+    └── reports/ip-plan-20260115.xlsx
+</code></pre></div>
+<p dir="auto">The bundled Python renderers (<code>extensions/network-desk/renderers/make_{html,pdf,docx,xlsx}.py</code>) honor this layout: pass <code>--specialist &lt;kebab-dir&gt;</code> and they resolve the output path automatically (override with <code>--output</code>/<code>--outdir</code>). The <a href="#-report-builder">Report Builder</a> specialist orchestrates these renderers for high-quality reports.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Repository Structure</h2><a id="user-content-repository-structure" class="anchor" aria-label="Permalink: Repository Structure" href="#repository-structure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="network-desk/
+├── README.md                              # This file
+├── LICENSE                                # MIT license
+├── package.json                           # npm package config (name, bin, engines)
+├── bin/
+│   └── cli.mjs                            # CLI installer (init, uninstall, status)
+└── extensions/
+    └── network-desk/
+        ├── extension.mjs                  # Router: @network-desk mention trigger + auto-routing hook
+        └── specialists/
+            ├── vnet-architect/
+            │   ├── agents/
+            │   │   └── vnet-architect.md
+            │   └── skills/
+            │       ├── address-planner/
+            │       │   └── SKILL.md
+            │       ├── hub-spoke-design/
+            │       │   └── SKILL.md
+            │       ├── migration-planner/
+            │       │   └── SKILL.md
+            │       ├── network-diagram/
+            │       │   └── SKILL.md
+            │       ├── peering-advisor/
+            │       │   └── SKILL.md
+            │       └── subnet-calculator/
+            │           └── SKILL.md
+            ├── firewall-engineer/
+            │   ├── agents/
+            │   │   └── firewall-engineer.md
+            │   └── skills/
+            │       ├── config-gen/
+            │       │   └── SKILL.md
+            │       ├── ha-design/
+            │       │   └── SKILL.md
+            │       ├── hardening-check/
+            │       │   └── SKILL.md
+            │       ├── log-analysis/
+            │       │   └── SKILL.md
+            │       ├── policy-design/
+            │       │   └── SKILL.md
+            │       ├── rule-audit/
+            │       │   └── SKILL.md
+            │       ├── troubleshoot/
+            │       │   └── SKILL.md
+            │       └── vendor-migrate/
+            │           └── SKILL.md
+            ├── load-balancer/
+            │   ├── agents/
+            │   │   └── load-balancer.md
+            │   └── skills/
+            │       ├── health-probe-design/
+            │       │   └── SKILL.md
+            │       ├── lb-selector/
+            │       │   └── SKILL.md
+            │       ├── ssl-offload/
+            │       │   └── SKILL.md
+            │       ├── traffic-routing/
+            │       │   └── SKILL.md
+            │       ├── troubleshoot/
+            │       │   └── SKILL.md
+            │       └── waf-rules/
+            │           └── SKILL.md
+            ├── dns-specialist/
+            │   ├── agents/
+            │   │   └── dns-specialist.md
+            │   └── skills/
+            │       ├── migration-plan/
+            │       │   └── SKILL.md
+            │       ├── record-audit/
+            │       │   └── SKILL.md
+            │       ├── resolver-design/
+            │       │   └── SKILL.md
+            │       ├── troubleshoot/
+            │       │   └── SKILL.md
+            │       └── zone-design/
+            │           └── SKILL.md
+            ├── private-link/
+            │   ├── agents/
+            │   │   └── private-link.md
+            │   └── skills/
+            │       ├── dns-integration/
+            │       │   └── SKILL.md
+            │       ├── endpoint-design/
+            │       │   └── SKILL.md
+            │       ├── security-review/
+            │       │   └── SKILL.md
+            │       ├── service-exposure/
+            │       │   └── SKILL.md
+            │       └── troubleshoot/
+            │           └── SKILL.md
+            ├── hybrid-connectivity/
+            │   ├── agents/
+            │   │   └── hybrid-connectivity.md
+            │   └── skills/
+            │       ├── bandwidth-calc/
+            │       │   └── SKILL.md
+            │       ├── expressroute-design/
+            │       │   └── SKILL.md
+            │       ├── failover-design/
+            │       │   └── SKILL.md
+            │       ├── routing-design/
+            │       │   └── SKILL.md
+            │       ├── troubleshoot/
+            │       │   └── SKILL.md
+            │       └── vpn-design/
+            │           └── SKILL.md
+            ├── network-security/
+            │   ├── agents/
+            │   │   └── network-security.md
+            │   └── skills/
+            │       ├── compliance-check/
+            │       │   └── SKILL.md
+            │       ├── ddos-design/
+            │       │   └── SKILL.md
+            │       ├── flow-analysis/
+            │       │   └── SKILL.md
+            │       ├── nsg-audit/
+            │       │   └── SKILL.md
+            │       ├── segmentation-design/
+            │       │   └── SKILL.md
+            │       └── troubleshoot/
+            │           └── SKILL.md
+            ├── network-troubleshooter/
+            │   ├── agents/
+            │   │   └── network-troubleshooter.md
+            │   └── skills/
+            │       ├── connectivity-test/
+            │       │   └── SKILL.md
+            │       ├── latency-analysis/
+            │       │   └── SKILL.md
+            │       ├── mtu-path-discovery/
+            │       │   └── SKILL.md
+            │       ├── nat-debug/
+            │       │   └── SKILL.md
+            │       ├── packet-capture/
+            │       │   └── SKILL.md
+            │       └── routing-debug/
+            │           └── SKILL.md
+            ├── vwan-sdwan/
+            │   ├── agents/
+            │   │   └── vwan-sdwan.md
+            │   └── skills/
+            │       ├── branch-connectivity/
+            │       │   └── SKILL.md
+            │       ├── nva-integration/
+            │       │   └── SKILL.md
+            │       ├── routing-intent/
+            │       │   └── SKILL.md
+            │       ├── troubleshoot/
+            │       │   └── SKILL.md
+            │       └── vwan-design/
+            │           └── SKILL.md
+            ├── network-monitor/
+            │   ├── agents/
+            │   │   └── network-monitor.md
+            │   └── skills/
+            │       ├── alert-design/
+            │       │   └── SKILL.md
+            │       ├── baseline-analysis/
+            │       │   └── SKILL.md
+            │       ├── connection-monitor/
+            │       │   └── SKILL.md
+            │       ├── dashboard-build/
+            │       │   └── SKILL.md
+            │       ├── flow-log-setup/
+            │       │   └── SKILL.md
+            │       └── traffic-analytics/
+            │           └── SKILL.md
+            └── multi-cloud-net/
+                ├── agents/
+                │   └── multi-cloud-net.md
+                └── skills/
+                    ├── addressing-plan/
+                    │   └── SKILL.md
+                    ├── cost-comparison/
+                    │   └── SKILL.md
+                    ├── latency-optimization/
+                    │   └── SKILL.md
+                    ├── service-mapping/
+                    │   └── SKILL.md
+                    └── transit-design/
+                        └── SKILL.md
+            ├── pricing-analyst/         # (structure follows same pattern)
+            ├── iac-generator/
+            │   ├── agents/
+            │   │   └── iac-generator.md
+            │   └── skills/
+            │       ├── bicep-gen/
+            │       │   └── SKILL.md
+            │       ├── terraform-gen/
+            │       │   └── SKILL.md
+            │       ├── ansible-gen/
+            │       │   └── SKILL.md
+            │       └── arm-gen/
+            │           └── SKILL.md
+            ├── container-networking/
+            │   ├── agents/
+            │   │   └── container-networking.md
+            │   └── skills/
+            │       ├── cni-selection/
+            │       │   └── SKILL.md
+            │       ├── network-policy/
+            │       │   └── SKILL.md
+            │       ├── service-mesh/
+            │       │   └── SKILL.md
+            │       ├── ingress-design/
+            │       │   └── SKILL.md
+            │       ├── cross-cluster/
+            │       │   └── SKILL.md
+            │       └── troubleshoot/
+            │           └── SKILL.md
+            ├── cdn-edge/
+            │   ├── agents/
+            │   │   └── cdn-edge.md
+            │   └── skills/
+            │       ├── cdn-design/
+            │       │   └── SKILL.md
+            │       ├── edge-routing/
+            │       │   └── SKILL.md
+            │       ├── cache-optimization/
+            │       │   └── SKILL.md
+            │       ├── waf-edge/
+            │       │   └── SKILL.md
+            │       └── troubleshoot/
+            │           └── SKILL.md
+            ├── network-automation/
+            │   ├── agents/
+            │   │   └── network-automation.md
+            │   └── skills/
+            │       ├── pipeline-design/
+            │       │   └── SKILL.md
+            │       ├── drift-detection/
+            │       │   └── SKILL.md
+            │       ├── policy-as-code/
+            │       │   └── SKILL.md
+            │       ├── testing/
+            │       │   └── SKILL.md
+            │       └── rollback/
+            │           └── SKILL.md
+            ├── sase-sse/
+            │   ├── agents/
+            │   │   └── sase-sse.md
+            │   └── skills/
+            │       ├── architecture/
+            │       │   └── SKILL.md
+            │       ├── ztna-design/
+            │       │   └── SKILL.md
+            │       ├── swg-casb/
+            │       │   └── SKILL.md
+            │       ├── sdwan-integration/
+            │       │   └── SKILL.md
+            │       └── vendor-compare/
+            │           └── SKILL.md
+            ├── capacity-planner/
+            │   ├── agents/
+            │   │   └── capacity-planner.md
+            │   └── skills/
+            │       ├── bandwidth-forecast/
+            │       │   └── SKILL.md
+            │       ├── gateway-sizing/
+            │       │   └── SKILL.md
+            │       ├── throughput-calc/
+            │       │   └── SKILL.md
+            │       ├── scalability-design/
+            │       │   └── SKILL.md
+            │       └── growth-model/
+            │           └── SKILL.md
+            ├── ipv6-migration/
+                │   ├── agents/
+                │   │   └── ipv6-migration.md
+                │   └── skills/
+                │       ├── dual-stack/
+                │       │   └── SKILL.md
+                │       ├── transition-plan/
+                │       │   └── SKILL.md
+                │       ├── addressing/
+                │       │   └── SKILL.md
+                │       ├── compatibility/
+                │       │   └── SKILL.md
+                │       └── troubleshoot/
+                │           └── SKILL.md
+                └── report-builder/
+                    ├── agents/
+                    │   └── report-builder.md
+                    └── skills/
+                        ├── report-structure/
+                        │   └── SKILL.md
+                        ├── html-report/
+                        │   └── SKILL.md
+                        ├── pdf-report/
+                        │   └── SKILL.md
+                        ├── docx-report/
+                        │   └── SKILL.md
+                        └── xlsx-workbook/
+                            └── SKILL.md"><pre class="notranslate"><code>network-desk/
+├── README.md                              # This file
+├── LICENSE                                # MIT license
+├── package.json                           # npm package config (name, bin, engines)
+├── bin/
+│   └── cli.mjs                            # CLI installer (init, uninstall, status)
+└── extensions/
+    └── network-desk/
+        ├── extension.mjs                  # Router: @network-desk mention trigger + auto-routing hook
+        └── specialists/
+            ├── vnet-architect/
+            │   ├── agents/
+            │   │   └── vnet-architect.md
+            │   └── skills/
+            │       ├── address-planner/
+            │       │   └── SKILL.md
+            │       ├── hub-spoke-design/
+            │       │   └── SKILL.md
+            │       ├── migration-planner/
+            │       │   └── SKILL.md
+            │       ├── network-diagram/
+            │       │   └── SKILL.md
+            │       ├── peering-advisor/
+            │       │   └── SKILL.md
+            │       └── subnet-calculator/
+            │           └── SKILL.md
+            ├── firewall-engineer/
+            │   ├── agents/
+            │   │   └── firewall-engineer.md
+            │   └── skills/
+            │       ├── config-gen/
+            │       │   └── SKILL.md
+            │       ├── ha-design/
+            │       │   └── SKILL.md
+            │       ├── hardening-check/
+            │       │   └── SKILL.md
+            │       ├── log-analysis/
+            │       │   └── SKILL.md
+            │       ├── policy-design/
+            │       │   └── SKILL.md
+            │       ├── rule-audit/
+            │       │   └── SKILL.md
+            │       ├── troubleshoot/
+            │       │   └── SKILL.md
+            │       └── vendor-migrate/
+            │           └── SKILL.md
+            ├── load-balancer/
+            │   ├── agents/
+            │   │   └── load-balancer.md
+            │   └── skills/
+            │       ├── health-probe-design/
+            │       │   └── SKILL.md
+            │       ├── lb-selector/
+            │       │   └── SKILL.md
+            │       ├── ssl-offload/
+            │       │   └── SKILL.md
+            │       ├── traffic-routing/
+            │       │   └── SKILL.md
+            │       ├── troubleshoot/
+            │       │   └── SKILL.md
+            │       └── waf-rules/
+            │           └── SKILL.md
+            ├── dns-specialist/
+            │   ├── agents/
+            │   │   └── dns-specialist.md
+            │   └── skills/
+            │       ├── migration-plan/
+            │       │   └── SKILL.md
+            │       ├── record-audit/
+            │       │   └── SKILL.md
+            │       ├── resolver-design/
+            │       │   └── SKILL.md
+            │       ├── troubleshoot/
+            │       │   └── SKILL.md
+            │       └── zone-design/
+            │           └── SKILL.md
+            ├── private-link/
+            │   ├── agents/
+            │   │   └── private-link.md
+            │   └── skills/
+            │       ├── dns-integration/
+            │       │   └── SKILL.md
+            │       ├── endpoint-design/
+            │       │   └── SKILL.md
+            │       ├── security-review/
+            │       │   └── SKILL.md
+            │       ├── service-exposure/
+            │       │   └── SKILL.md
+            │       └── troubleshoot/
+            │           └── SKILL.md
+            ├── hybrid-connectivity/
+            │   ├── agents/
+            │   │   └── hybrid-connectivity.md
+            │   └── skills/
+            │       ├── bandwidth-calc/
+            │       │   └── SKILL.md
+            │       ├── expressroute-design/
+            │       │   └── SKILL.md
+            │       ├── failover-design/
+            │       │   └── SKILL.md
+            │       ├── routing-design/
+            │       │   └── SKILL.md
+            │       ├── troubleshoot/
+            │       │   └── SKILL.md
+            │       └── vpn-design/
+            │           └── SKILL.md
+            ├── network-security/
+            │   ├── agents/
+            │   │   └── network-security.md
+            │   └── skills/
+            │       ├── compliance-check/
+            │       │   └── SKILL.md
+            │       ├── ddos-design/
+            │       │   └── SKILL.md
+            │       ├── flow-analysis/
+            │       │   └── SKILL.md
+            │       ├── nsg-audit/
+            │       │   └── SKILL.md
+            │       ├── segmentation-design/
+            │       │   └── SKILL.md
+            │       └── troubleshoot/
+            │           └── SKILL.md
+            ├── network-troubleshooter/
+            │   ├── agents/
+            │   │   └── network-troubleshooter.md
+            │   └── skills/
+            │       ├── connectivity-test/
+            │       │   └── SKILL.md
+            │       ├── latency-analysis/
+            │       │   └── SKILL.md
+            │       ├── mtu-path-discovery/
+            │       │   └── SKILL.md
+            │       ├── nat-debug/
+            │       │   └── SKILL.md
+            │       ├── packet-capture/
+            │       │   └── SKILL.md
+            │       └── routing-debug/
+            │           └── SKILL.md
+            ├── vwan-sdwan/
+            │   ├── agents/
+            │   │   └── vwan-sdwan.md
+            │   └── skills/
+            │       ├── branch-connectivity/
+            │       │   └── SKILL.md
+            │       ├── nva-integration/
+            │       │   └── SKILL.md
+            │       ├── routing-intent/
+            │       │   └── SKILL.md
+            │       ├── troubleshoot/
+            │       │   └── SKILL.md
+            │       └── vwan-design/
+            │           └── SKILL.md
+            ├── network-monitor/
+            │   ├── agents/
+            │   │   └── network-monitor.md
+            │   └── skills/
+            │       ├── alert-design/
+            │       │   └── SKILL.md
+            │       ├── baseline-analysis/
+            │       │   └── SKILL.md
+            │       ├── connection-monitor/
+            │       │   └── SKILL.md
+            │       ├── dashboard-build/
+            │       │   └── SKILL.md
+            │       ├── flow-log-setup/
+            │       │   └── SKILL.md
+            │       └── traffic-analytics/
+            │           └── SKILL.md
+            └── multi-cloud-net/
+                ├── agents/
+                │   └── multi-cloud-net.md
+                └── skills/
+                    ├── addressing-plan/
+                    │   └── SKILL.md
+                    ├── cost-comparison/
+                    │   └── SKILL.md
+                    ├── latency-optimization/
+                    │   └── SKILL.md
+                    ├── service-mapping/
+                    │   └── SKILL.md
+                    └── transit-design/
+                        └── SKILL.md
+            ├── pricing-analyst/         # (structure follows same pattern)
+            ├── iac-generator/
+            │   ├── agents/
+            │   │   └── iac-generator.md
+            │   └── skills/
+            │       ├── bicep-gen/
+            │       │   └── SKILL.md
+            │       ├── terraform-gen/
+            │       │   └── SKILL.md
+            │       ├── ansible-gen/
+            │       │   └── SKILL.md
+            │       └── arm-gen/
+            │           └── SKILL.md
+            ├── container-networking/
+            │   ├── agents/
+            │   │   └── container-networking.md
+            │   └── skills/
+            │       ├── cni-selection/
+            │       │   └── SKILL.md
+            │       ├── network-policy/
+            │       │   └── SKILL.md
+            │       ├── service-mesh/
+            │       │   └── SKILL.md
+            │       ├── ingress-design/
+            │       │   └── SKILL.md
+            │       ├── cross-cluster/
+            │       │   └── SKILL.md
+            │       └── troubleshoot/
+            │           └── SKILL.md
+            ├── cdn-edge/
+            │   ├── agents/
+            │   │   └── cdn-edge.md
+            │   └── skills/
+            │       ├── cdn-design/
+            │       │   └── SKILL.md
+            │       ├── edge-routing/
+            │       │   └── SKILL.md
+            │       ├── cache-optimization/
+            │       │   └── SKILL.md
+            │       ├── waf-edge/
+            │       │   └── SKILL.md
+            │       └── troubleshoot/
+            │           └── SKILL.md
+            ├── network-automation/
+            │   ├── agents/
+            │   │   └── network-automation.md
+            │   └── skills/
+            │       ├── pipeline-design/
+            │       │   └── SKILL.md
+            │       ├── drift-detection/
+            │       │   └── SKILL.md
+            │       ├── policy-as-code/
+            │       │   └── SKILL.md
+            │       ├── testing/
+            │       │   └── SKILL.md
+            │       └── rollback/
+            │           └── SKILL.md
+            ├── sase-sse/
+            │   ├── agents/
+            │   │   └── sase-sse.md
+            │   └── skills/
+            │       ├── architecture/
+            │       │   └── SKILL.md
+            │       ├── ztna-design/
+            │       │   └── SKILL.md
+            │       ├── swg-casb/
+            │       │   └── SKILL.md
+            │       ├── sdwan-integration/
+            │       │   └── SKILL.md
+            │       └── vendor-compare/
+            │           └── SKILL.md
+            ├── capacity-planner/
+            │   ├── agents/
+            │   │   └── capacity-planner.md
+            │   └── skills/
+            │       ├── bandwidth-forecast/
+            │       │   └── SKILL.md
+            │       ├── gateway-sizing/
+            │       │   └── SKILL.md
+            │       ├── throughput-calc/
+            │       │   └── SKILL.md
+            │       ├── scalability-design/
+            │       │   └── SKILL.md
+            │       └── growth-model/
+            │           └── SKILL.md
+            ├── ipv6-migration/
+                │   ├── agents/
+                │   │   └── ipv6-migration.md
+                │   └── skills/
+                │       ├── dual-stack/
+                │       │   └── SKILL.md
+                │       ├── transition-plan/
+                │       │   └── SKILL.md
+                │       ├── addressing/
+                │       │   └── SKILL.md
+                │       ├── compatibility/
+                │       │   └── SKILL.md
+                │       └── troubleshoot/
+                │           └── SKILL.md
+                └── report-builder/
+                    ├── agents/
+                    │   └── report-builder.md
+                    └── skills/
+                        ├── report-structure/
+                        │   └── SKILL.md
+                        ├── html-report/
+                        │   └── SKILL.md
+                        ├── pdf-report/
+                        │   └── SKILL.md
+                        ├── docx-report/
+                        │   └── SKILL.md
+                        └── xlsx-workbook/
+                            └── SKILL.md
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Installed extension structure</h3><a id="user-content-installed-extension-structure" class="anchor" aria-label="Permalink: Installed extension structure" href="#installed-extension-structure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">After running <code>network-desk init</code>, the installed layout mirrors the <code>extensions/network-desk/</code> tree above:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="~/.copilot/extensions/network-desk/
+├── extension.mjs                          # Router + auto-routing hook
+└── specialists/                           # All 20 specialist directories
+    └── (same structure as above)"><pre class="notranslate"><code>~/.copilot/extensions/network-desk/
+├── extension.mjs                          # Router + auto-routing hook
+└── specialists/                           # All 20 specialist directories
+    └── (same structure as above)
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Specialist directory conventions</h3><a id="user-content-specialist-directory-conventions" class="anchor" aria-label="Permalink: Specialist directory conventions" href="#specialist-directory-conventions"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">All specialists follow a standard layout:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="specialist-name/
+├── agents/
+│   └── specialist-name.md    # Agent persona, workflow, guardrails
+└── skills/
+    ├── skill-name/
+    │   └── SKILL.md          # Detailed skill instructions
+    └── another-skill/
+        └── SKILL.md"><pre class="notranslate"><code>specialist-name/
+├── agents/
+│   └── specialist-name.md    # Agent persona, workflow, guardrails
+└── skills/
+    ├── skill-name/
+    │   └── SKILL.md          # Detailed skill instructions
+    └── another-skill/
+        └── SKILL.md
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Troubleshooting</h2><a id="user-content-troubleshooting" class="anchor" aria-label="Permalink: Troubleshooting" href="#troubleshooting"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extensions not loading (<code>/env</code> shows "Extensions: none")</td>
+<td>Enable experimental mode: <code>copilot --experimental</code> — or use project-level install: <code>network-desk init --project</code></td>
+</tr>
+<tr>
+<td>Tools not appearing after install</td>
+<td>Restart Copilot CLI to reload extensions</td>
+</tr>
+<tr>
+<td><code>@network-desk</code> doesn't engage</td>
+<td>Verify <code>~/.copilot/extensions/network-desk/extension.mjs</code> exists; run <code>network-desk status</code></td>
+</tr>
+<tr>
+<td>Specialist tools missing</td>
+<td>Run <code>network-desk status</code> to check — should list all 20 specialists</td>
+</tr>
+<tr>
+<td>Conflicting individual extensions</td>
+<td>Run <code>network-desk init</code> — it removes old standalone specialist installs</td>
+</tr>
+<tr>
+<td><code>npx</code> hangs or fails</td>
+<td>Use Option E (manual install) — clone the repo and copy files directly</td>
+</tr>
+<tr>
+<td>Firewall config for unsupported vendor</td>
+<td>Check the <a href="#firewall-vendors-14">14 supported vendors</a> list</td>
+</tr>
+<tr>
+<td>Version mismatch after update</td>
+<td>Run <code>network-desk status</code> — compare CLI version vs installed version</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Privacy</h2><a id="user-content-privacy" class="anchor" aria-label="Permalink: Privacy" href="#privacy"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Network Desk is a <strong>local, read-only</strong> extension. It collects <strong>no telemetry</strong> and never
+transmits your prompts, code, or generated files. Its only outbound request is an optional
+once-per-24-hours version check against GitHub, which you can disable with
+<code>NETWORK_DESK_NO_UPDATE_CHECK=1</code>.</p>
+<p dir="auto">See <a href="PRIVACY.md">PRIVACY.md</a> for full details on what data is accessed, what leaves your
+machine, the local files written, and your controls.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">License</h2><a id="user-content-license" class="anchor" aria-label="Permalink: License" href="#license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">MIT — see <a href="LICENSE">LICENSE</a>.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Changelog</h2><a id="user-content-changelog" class="anchor" aria-label="Permalink: Changelog" href="#changelog"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">See <a href="CHANGELOG.md">CHANGELOG.md</a> for a full list of releases, new specialists, skill additions, and behavior changes.</p>
+</article></div>

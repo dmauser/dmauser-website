@@ -1,0 +1,171 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Azure P2S VPN connectivity instability (Repro Lab)</h1><a id="user-content-azure-p2s-vpn-connectivity-instability-repro-lab" class="anchor" aria-label="Permalink: Azure P2S VPN connectivity instability (Repro Lab)" href="#azure-p2s-vpn-connectivity-instability-repro-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Goal</h2><a id="user-content-goal" class="anchor" aria-label="Permalink: Goal" href="#goal"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The goal of this lab is to reproduce connectivity instability observed between P2S Clients connecting over VPN Gateway using an ASN different of 65515 when ExpressRoute VPN Gateway is also present on the VNET.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Deploy based LAB</h2><a id="user-content-deploy-based-lab" class="anchor" aria-label="Permalink: Deploy based LAB" href="#deploy-based-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Deploy base lab environment. It will create the following components:</p>
+<ul dir="auto">
+<li>Hub VNET (10.0.0.0/24)
+<ul dir="auto">
+<li>Linux VM: az-hub-lxvm - 10.0.0.4</li>
+<li>VPN Gateway Active/Active + P2S enabled: az-hub-vpngw</li>
+<li>VPN Gateway ASN: 65515</li>
+<li>P2S address pool: 172.16.50.0/24</li>
+<li>ExpressRoute Gateway Standard SKU: az-hub-ergw</li>
+</ul>
+</li>
+<li>Spoke 1 VNET (10.0.1.0/24)
+<ul dir="auto">
+<li>az-spk1-lxvm (10.0.1.4)</li>
+</ul>
+</li>
+<li>Spoke 2 VNET (10.0.2.0/24)
+<ul dir="auto">
+<li>az-spk2-lxvm (10.0.2.4)</li>
+</ul>
+</li>
+</ul>
+<p dir="auto">Hub with ER and VPN Gateway + VM and two Spokes with one VM on each.
+VPN Gateway will be deployed with ASN 65515 and later we will repro the issue by change it to different ASN like 65100.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Prerequisites</h3><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>
+<p dir="auto">Log in to Azure Cloud Shell at <a href="https://shell.azure.com/" rel="nofollow">https://shell.azure.com/</a> and select Bash</p>
+</li>
+<li>
+<p dir="auto">Ensure Azure CLI and extensions are up to date:</p>
+<p dir="auto"><code>az upgrade --yes</code></p>
+</li>
+<li>
+<p dir="auto">If necessary select your target subscription:</p>
+<p dir="auto"><code>az account set --subscription &lt;Name or ID of subscription&gt;</code></p>
+</li>
+<li>
+<p dir="auto">Clone the  GitHub repository:</p>
+<p dir="auto"><code>git clone https://github.com/dmauser/azure-p2s-er-issue-repro</code></p>
+<ul dir="auto">
+<li>Change directory:</li>
+</ul>
+<p dir="auto"><code>cd ./azure-p2s-er-issue-repro</code></p>
+<ul dir="auto">
+<li>Make deployment script executable:</li>
+</ul>
+<p dir="auto"><code>chmod +xr deploy.sh</code></p>
+<ul dir="auto">
+<li>Run deployment script:</li>
+</ul>
+<p dir="auto"><code>./deploy.sh</code></p>
+<ul dir="auto">
+<li>
+<p dir="auto">You will be prompted to input on two parameters:</p>
+<p dir="auto"><strong>VmAdminUsername</strong> - set your own username</p>
+<p dir="auto"><strong>VmAdminPassword</strong> - set your own password</p>
+</li>
+</ul>
+</li>
+</ul>
+<p dir="auto">Deployment takes approximately 30 minutes.</p>
+<p dir="auto"><strong>Note:</strong> you can adjust deploy.sh script based in your requirements using vi or nano editor over Cloud Shell.</p>
+<p dir="auto">Default parameters:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#Set parameters (modify for your needs)
+rg=p2s-er-repro #Resource Group Name
+location=centralus #Region
+mypip=$(curl -4 ifconfig.io/ip -s) #if you are deploying over Cloudshell set that manually mypip=1.1.1.1"><pre><span class="pl-c"><span class="pl-c">#</span>Set parameters (modify for your needs)</span>
+rg=p2s-er-repro <span class="pl-c"><span class="pl-c">#</span>Resource Group Name</span>
+location=centralus <span class="pl-c"><span class="pl-c">#</span>Region</span>
+mypip=<span class="pl-s"><span class="pl-pds">$(</span>curl -4 ifconfig.io/ip -s<span class="pl-pds">)</span></span> <span class="pl-c"><span class="pl-c">#</span>if you are deploying over Cloudshell set that manually mypip=1.1.1.1</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Configure P2S VPN Client</h3><a id="user-content-configure-p2s-vpn-client" class="anchor" aria-label="Permalink: Configure P2S VPN Client" href="#configure-p2s-vpn-client"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Note:</strong> Azure VM VPN Client is not provisioned as part of this lab. You have to deploy your own Windows VM.</p>
+<p dir="auto">You need to go over two steps to get your P2S VPN Client ready:</p>
+<ol dir="auto">
+<li>
+<p dir="auto">Install IKEv2 VPN Client</p>
+<p dir="auto">Using VPN Client packet output URL from Cloud Shell.</p>
+<p dir="auto">Extract the zip file and install VpnClientSetupAmd64.exe under WindowsAmd64 folder.</p>
+<p dir="auto">Note: You may be prompted by Windows protected your PC. Click in More Info - set Run anyway.</p>
+</li>
+<li>
+<p dir="auto">Run the following PowerShell script to install client Certificate and psping Sysinternals tool to test connectivity over TCP port.</p>
+</li>
+</ol>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#Install Certificate on P2SVPN Client (To be executed over Powershell on P2S VPN)
+Start-BitsTransfer -source https://github.com/dmauser/azure-p2s-er-issue-repro/raw/main/cert/labuser.pfx -destination &quot;$env:temp\labuser.pfx&quot;
+$mypass=&quot;Password1234&quot; | ConvertTo-SecureString -AsPlainText -Force
+Import-PfxCertificate -FilePath $env:temp\labuser.pfx -CertStoreLocation Cert:\LocalMachine\My -Password $mypass
+# Install sysinternals psping tool
+Start-BitsTransfer -source &quot;https://live.sysinternals.com/psping.exe&quot; -destination &quot;$env:windir\system32\psping.exe&quot;"><pre><span class="pl-c"><span class="pl-c">#</span>Install Certificate on P2SVPN Client (To be executed over Powershell on P2S VPN)</span>
+<span class="pl-c1">Start-BitsTransfer</span> <span class="pl-k">-</span>source https:<span class="pl-k">//</span><span class="pl-c1">github.com</span><span class="pl-k">/</span>dmauser<span class="pl-k">/</span>azure<span class="pl-k">-</span>p2s<span class="pl-k">-</span>er<span class="pl-k">-</span>issue<span class="pl-k">-</span>repro<span class="pl-k">/</span>raw<span class="pl-k">/</span>main<span class="pl-k">/</span>cert<span class="pl-k">/</span>labuser.pfx <span class="pl-k">-</span>destination <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$<span class="pl-c1">env:</span>temp</span>\labuser.pfx<span class="pl-pds">"</span></span>
+<span class="pl-smi">$mypass</span><span class="pl-k">=</span><span class="pl-s"><span class="pl-pds">"</span>Password1234<span class="pl-pds">"</span></span> <span class="pl-k">|</span> <span class="pl-c1">ConvertTo-SecureString</span> <span class="pl-k">-</span>AsPlainText <span class="pl-k">-</span>Force
+<span class="pl-c1">Import-PfxCertificate</span> <span class="pl-k">-</span>FilePath <span class="pl-smi">$<span class="pl-c1">env:</span>temp</span>\labuser.pfx <span class="pl-k">-</span>CertStoreLocation Cert:\LocalMachine\My <span class="pl-k">-</span>Password <span class="pl-smi">$mypass</span>
+<span class="pl-c"><span class="pl-c">#</span> Install sysinternals psping tool</span>
+<span class="pl-c1">Start-BitsTransfer</span> <span class="pl-k">-</span>source <span class="pl-s"><span class="pl-pds">"</span>https://live.sysinternals.com/psping.exe<span class="pl-pds">"</span></span> <span class="pl-k">-</span>destination <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$<span class="pl-c1">env:</span>windir</span>\system32\psping.exe<span class="pl-pds">"</span></span></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Validate connectivity</h2><a id="user-content-validate-connectivity" class="anchor" aria-label="Permalink: Validate connectivity" href="#validate-connectivity"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Connected P2S VPN and Check connectivity to Hub and Spoke VMs using ping and psping to SSH port for the following targets:</p>
+<p dir="auto">Note: you can open a command prompt for each one of the commands and leave it running.</p>
+<ul dir="auto">
+<li>
+<p dir="auto">HubVM</p>
+<p dir="auto"><code>ping -t 10.0.0.4</code></p>
+<p dir="auto"><code>psping -t 10.0.0.4:22</code></p>
+</li>
+<li>
+<p dir="auto">Spoke1 VM</p>
+<p dir="auto"><code>ping -t 10.0.1.4</code></p>
+<p dir="auto"><code>psping -t 10.0.1.4:22</code></p>
+</li>
+<li>
+<p dir="auto">Spoke2 VM</p>
+<p dir="auto"><code>ping -t 10.0.1.4</code></p>
+<p dir="auto"><code>psping -t 10.0.1.4:22</code></p>
+</li>
+</ul>
+<p dir="auto">Note: If you are using Windows 11 you can use Windows Terminal and Split screen to leave both commands above running.</p>
+<p dir="auto">Expected working output is:</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/working.png"><img src="./media/working.png" alt="Connectivity working" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Repro the issue</h2><a id="user-content-repro-the-issue" class="anchor" aria-label="Permalink: Repro the issue" href="#repro-the-issue"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Set variables:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="rg=p2s-er-repro #Resource Group Name
+gwname=Az-Hub-vpngw
+vnet=Az-Hub-vnet"><pre>rg=p2s-er-repro <span class="pl-c"><span class="pl-c">#</span>Resource Group Name</span>
+gwname=Az-Hub-vpngw
+vnet=Az-Hub-vnet</pre></div>
+<p dir="auto">Change the ASN to 65050</p>
+<ol dir="auto">
+<li>
+<p dir="auto">Return to Cloud shell and run the following command:</p>
+<p dir="auto"><code>az network vnet-gateway update -g $rg -n $gwname --asn 65050</code></p>
+</li>
+<li>
+<p dir="auto">Check the status of psping connectivity over P2S and you may see connectivity failing. Ping (icmp) may start fail during the ASN configuration but it may start to work back fine. However you should see psping failing.</p>
+</li>
+</ol>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/issue.png"><img src="./media/issue.png" alt="Connectivity failing" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Resolving the issue</h2><a id="user-content-resolving-the-issue" class="anchor" aria-label="Permalink: Resolving the issue" href="#resolving-the-issue"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">You can resolve the issue by either running one of the options below:</p>
+<p dir="auto">Set variables:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="rg=p2s-er-repro #Resource Group Name
+gwname=Az-Hub-vpngw
+vnet=Az-Hub-vnet"><pre>rg=p2s-er-repro <span class="pl-c"><span class="pl-c">#</span>Resource Group Name</span>
+gwname=Az-Hub-vpngw
+vnet=Az-Hub-vnet</pre></div>
+<ol dir="auto">
+<li>
+<p dir="auto">Option 1: Set VPN Gateway to 65515 = resolves the issue</p>
+<p dir="auto"><code>az network vnet-gateway update -g $rg -n $gwname --asn 65515</code></p>
+</li>
+<li>
+<p dir="auto">Option 2: Delete ExpressRoute Gateway:</p>
+<p dir="auto"><code>az network vnet-gateway delete -g $rg -n Az-Hub-ergw</code></p>
+</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Clean up</h2><a id="user-content-clean-up" class="anchor" aria-label="Permalink: Clean up" href="#clean-up"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>
+<p dir="auto">Remove <strong>p2s-er-repro</strong> resource group via Portal or Cloud Shell</p>
+<p dir="auto"><code>az group delete --name  p2s-er-repro</code></p>
+</li>
+<li>
+<p dir="auto">Remove folder <strong>azure-p2s-er-issue-repro</strong> over Cloud Shell</p>
+<p dir="auto"><code>rm -rf azure-p2s-er-issue-repro</code></p>
+</li>
+</ul>
+</article></div>

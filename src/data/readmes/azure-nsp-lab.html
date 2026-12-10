@@ -1,0 +1,821 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Azure Network Security Perimeter Lab</h1><a id="user-content-azure-network-security-perimeter-lab" class="anchor" aria-label="Permalink: Azure Network Security Perimeter Lab" href="#azure-network-security-perimeter-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">A hands-on lab demonstrating how to migrate PaaS services (Azure Data Lake Storage Gen2 and Azure Key Vault) from their built-in network firewalls to <strong>Azure Network Security Perimeter (NSP)</strong> — the modern, unified perimeter control plane for Azure PaaS.</p>
+<blockquote>
+<p dir="auto"><strong>Microsoft Azure Verified Modules (AVM)</strong> are used throughout this lab for all infrastructure components, ensuring production-quality, well-tested Bicep deployments.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Architecture</h2><a id="user-content-architecture" class="anchor" aria-label="Permalink: Architecture" href="#architecture"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="16f47894-30aa-46ed-804f-f152063ba39f" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;graph TB\n    subgraph Internet[\&quot;🌐 External Access\&quot;]\n        CorpIP[\&quot;🏢 Corporate Office\\n/On-Premises\\n(IP CIDR Allow-List)\&quot;]\n        DevOps[\&quot;⚙️ DevOps Agents\\n(CI/CD Pipelines)\&quot;]\n    end\n\n    subgraph AzureSubscription[\&quot;Azure Subscription\&quot;]\n        subgraph RG[\&quot;📦 Resource Group: rg-nsp-lab\&quot;]\n\n            subgraph VNet[\&quot;Virtual Network: nsplab-vnet (10.10.0.0/16)\&quot;]\n                subgraph SubnetVM[\&quot;Subnet: snet-vms (10.10.1.0/24)\&quot;]\n                    VM[\&quot;🖥️ Test VM\\n(Ubuntu 22.04 LTS)\\nSystem-Assigned MSI\\nNo Public IP\&quot;]\n                end\n\n                subgraph SubnetPE[\&quot;Subnet: snet-private-endpoints (10.10.2.0/24)\&quot;]\n                    PE_Blob[\&quot;🔗 Private Endpoint\\nStorage (blob)\&quot;]\n                    PE_DFS[\&quot;🔗 Private Endpoint\\nStorage (dfs)\&quot;]\n                    PE_KV[\&quot;🔗 Private Endpoint\\nKey Vault\&quot;]\n                end\n\n                subgraph SubnetBastion[\&quot;AzureBastionSubnet (10.10.3.0/26)\&quot;]\n                    Bastion[\&quot;🛡️ Azure Bastion\\n(Secure VM Access)\&quot;]\n                end\n            end\n\n            subgraph NSP[\&quot;🔐 Network Security Perimeter: nsplab-nsp\&quot;]\n                subgraph Profile[\&quot;Profile: default-profile\&quot;]\n                    RuleInIP[\&quot;📥 Inbound Rule\\nCorporate IP Prefix\&quot;]\n                    RuleInSub[\&quot;📥 Inbound Rule\\nAzure Subscription\&quot;]\n                    RuleOut[\&quot;📤 Outbound Rule\\nAzure Monitor / Entra\&quot;]\n                end\n                AssocStorage[\&quot;Association: Storage\\n(Learning → Enforced)\&quot;]\n                AssocKV[\&quot;Association: Key Vault\\n(Learning → Enforced)\&quot;]\n            end\n\n            subgraph PaaS[\&quot;PaaS Services\&quot;]\n                Storage[\&quot;🗄️ Azure Data Lake Storage Gen2\\nnsplab-st-xxxxx\\nContainers: raw-data, processed-data, configs\&quot;]\n                KV[\&quot;🔑 Azure Key Vault\\nnsplab-kv-xxxxx\\nSecrets: db-connection-string\\napi-key, sas-token\&quot;]\n            end\n\n            subgraph DNS[\&quot;Private DNS Zones\&quot;]\n                DNS_Blob[\&quot;privatelink.blob.core.windows.net\&quot;]\n                DNS_DFS[\&quot;privatelink.dfs.core.windows.net\&quot;]\n                DNS_KV[\&quot;privatelink.vaultcore.azure.net\&quot;]\n            end\n        end\n    end\n\n    VM -- \&quot;Private Endpoint (always allowed)\&quot; --&gt; PE_Blob\n    VM -- \&quot;Private Endpoint (always allowed)\&quot; --&gt; PE_DFS\n    VM -- \&quot;Private Endpoint (always allowed)\&quot; --&gt; PE_KV\n    PE_Blob --- Storage\n    PE_DFS --- Storage\n    PE_KV --- KV\n\n    PE_Blob -. \&quot;DNS\&quot; .-&gt; DNS_Blob\n    PE_DFS -. \&quot;DNS\&quot; .-&gt; DNS_DFS\n    PE_KV -. \&quot;DNS\&quot; .-&gt; DNS_KV\n\n    Bastion -- \&quot;RDP/SSH (port 3389/22)\&quot; --&gt; VM\n\n    CorpIP -- \&quot;Phase 1: Built-in Firewall\\nPhase 2/3: NSP Inbound Rule\&quot; --&gt; Storage\n    CorpIP -- \&quot;Phase 1: Built-in Firewall\\nPhase 2/3: NSP Inbound Rule\&quot; --&gt; KV\n    DevOps -- \&quot;Phase 1: Built-in Firewall\\nPhase 2/3: NSP Inbound Rule\&quot; --&gt; KV\n\n    NSP -- \&quot;Controls\&quot; --&gt; Storage\n    NSP -- \&quot;Controls\&quot; --&gt; KV\n\n    classDef nsp fill:#ff6b35,color:#fff,stroke:#e55b25\n    classDef paas fill:#0078d4,color:#fff,stroke:#005a9e\n    classDef network fill:#107c10,color:#fff,stroke:#0a5e0a\n    classDef vm fill:#5c2d91,color:#fff,stroke:#4a2072\n    classDef dns fill:#767676,color:#fff,stroke:#505050\n\n    class NSP,Profile,RuleInIP,RuleInSub,RuleOut,AssocStorage,AssocKV nsp\n    class Storage,KV paas\n    class VNet,SubnetVM,SubnetPE,SubnetBastion,PE_Blob,PE_DFS,PE_KV,Bastion network\n    class VM vm\n    class DNS,DNS_Blob,DNS_DFS,DNS_KV dns\n&quot;}" data-plain="graph TB
+    subgraph Internet[&quot;🌐 External Access&quot;]
+        CorpIP[&quot;🏢 Corporate Office\n/On-Premises\n(IP CIDR Allow-List)&quot;]
+        DevOps[&quot;⚙️ DevOps Agents\n(CI/CD Pipelines)&quot;]
+    end
+
+    subgraph AzureSubscription[&quot;Azure Subscription&quot;]
+        subgraph RG[&quot;📦 Resource Group: rg-nsp-lab&quot;]
+
+            subgraph VNet[&quot;Virtual Network: nsplab-vnet (10.10.0.0/16)&quot;]
+                subgraph SubnetVM[&quot;Subnet: snet-vms (10.10.1.0/24)&quot;]
+                    VM[&quot;🖥️ Test VM\n(Ubuntu 22.04 LTS)\nSystem-Assigned MSI\nNo Public IP&quot;]
+                end
+
+                subgraph SubnetPE[&quot;Subnet: snet-private-endpoints (10.10.2.0/24)&quot;]
+                    PE_Blob[&quot;🔗 Private Endpoint\nStorage (blob)&quot;]
+                    PE_DFS[&quot;🔗 Private Endpoint\nStorage (dfs)&quot;]
+                    PE_KV[&quot;🔗 Private Endpoint\nKey Vault&quot;]
+                end
+
+                subgraph SubnetBastion[&quot;AzureBastionSubnet (10.10.3.0/26)&quot;]
+                    Bastion[&quot;🛡️ Azure Bastion\n(Secure VM Access)&quot;]
+                end
+            end
+
+            subgraph NSP[&quot;🔐 Network Security Perimeter: nsplab-nsp&quot;]
+                subgraph Profile[&quot;Profile: default-profile&quot;]
+                    RuleInIP[&quot;📥 Inbound Rule\nCorporate IP Prefix&quot;]
+                    RuleInSub[&quot;📥 Inbound Rule\nAzure Subscription&quot;]
+                    RuleOut[&quot;📤 Outbound Rule\nAzure Monitor / Entra&quot;]
+                end
+                AssocStorage[&quot;Association: Storage\n(Learning → Enforced)&quot;]
+                AssocKV[&quot;Association: Key Vault\n(Learning → Enforced)&quot;]
+            end
+
+            subgraph PaaS[&quot;PaaS Services&quot;]
+                Storage[&quot;🗄️ Azure Data Lake Storage Gen2\nnsplab-st-xxxxx\nContainers: raw-data, processed-data, configs&quot;]
+                KV[&quot;🔑 Azure Key Vault\nnsplab-kv-xxxxx\nSecrets: db-connection-string\napi-key, sas-token&quot;]
+            end
+
+            subgraph DNS[&quot;Private DNS Zones&quot;]
+                DNS_Blob[&quot;privatelink.blob.core.windows.net&quot;]
+                DNS_DFS[&quot;privatelink.dfs.core.windows.net&quot;]
+                DNS_KV[&quot;privatelink.vaultcore.azure.net&quot;]
+            end
+        end
+    end
+
+    VM -- &quot;Private Endpoint (always allowed)&quot; --&gt; PE_Blob
+    VM -- &quot;Private Endpoint (always allowed)&quot; --&gt; PE_DFS
+    VM -- &quot;Private Endpoint (always allowed)&quot; --&gt; PE_KV
+    PE_Blob --- Storage
+    PE_DFS --- Storage
+    PE_KV --- KV
+
+    PE_Blob -. &quot;DNS&quot; .-&gt; DNS_Blob
+    PE_DFS -. &quot;DNS&quot; .-&gt; DNS_DFS
+    PE_KV -. &quot;DNS&quot; .-&gt; DNS_KV
+
+    Bastion -- &quot;RDP/SSH (port 3389/22)&quot; --&gt; VM
+
+    CorpIP -- &quot;Phase 1: Built-in Firewall\nPhase 2/3: NSP Inbound Rule&quot; --&gt; Storage
+    CorpIP -- &quot;Phase 1: Built-in Firewall\nPhase 2/3: NSP Inbound Rule&quot; --&gt; KV
+    DevOps -- &quot;Phase 1: Built-in Firewall\nPhase 2/3: NSP Inbound Rule&quot; --&gt; KV
+
+    NSP -- &quot;Controls&quot; --&gt; Storage
+    NSP -- &quot;Controls&quot; --&gt; KV
+
+    classDef nsp fill:#ff6b35,color:#fff,stroke:#e55b25
+    classDef paas fill:#0078d4,color:#fff,stroke:#005a9e
+    classDef network fill:#107c10,color:#fff,stroke:#0a5e0a
+    classDef vm fill:#5c2d91,color:#fff,stroke:#4a2072
+    classDef dns fill:#767676,color:#fff,stroke:#505050
+
+    class NSP,Profile,RuleInIP,RuleInSub,RuleOut,AssocStorage,AssocKV nsp
+    class Storage,KV paas
+    class VNet,SubnetVM,SubnetPE,SubnetBastion,PE_Blob,PE_DFS,PE_KV,Bastion network
+    class VM vm
+    class DNS,DNS_Blob,DNS_DFS,DNS_KV dns
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code">graph TB
+    subgraph Internet["🌐 External Access"]
+        CorpIP["🏢 Corporate Office\n/On-Premises\n(IP CIDR Allow-List)"]
+        DevOps["⚙️ DevOps Agents\n(CI/CD Pipelines)"]
+    end
+
+    subgraph AzureSubscription["Azure Subscription"]
+        subgraph RG["📦 Resource Group: rg-nsp-lab"]
+
+            subgraph VNet["Virtual Network: nsplab-vnet (10.10.0.0/16)"]
+                subgraph SubnetVM["Subnet: snet-vms (10.10.1.0/24)"]
+                    VM["🖥️ Test VM\n(Ubuntu 22.04 LTS)\nSystem-Assigned MSI\nNo Public IP"]
+                end
+
+                subgraph SubnetPE["Subnet: snet-private-endpoints (10.10.2.0/24)"]
+                    PE_Blob["🔗 Private Endpoint\nStorage (blob)"]
+                    PE_DFS["🔗 Private Endpoint\nStorage (dfs)"]
+                    PE_KV["🔗 Private Endpoint\nKey Vault"]
+                end
+
+                subgraph SubnetBastion["AzureBastionSubnet (10.10.3.0/26)"]
+                    Bastion["🛡️ Azure Bastion\n(Secure VM Access)"]
+                end
+            end
+
+            subgraph NSP["🔐 Network Security Perimeter: nsplab-nsp"]
+                subgraph Profile["Profile: default-profile"]
+                    RuleInIP["📥 Inbound Rule\nCorporate IP Prefix"]
+                    RuleInSub["📥 Inbound Rule\nAzure Subscription"]
+                    RuleOut["📤 Outbound Rule\nAzure Monitor / Entra"]
+                end
+                AssocStorage["Association: Storage\n(Learning → Enforced)"]
+                AssocKV["Association: Key Vault\n(Learning → Enforced)"]
+            end
+
+            subgraph PaaS["PaaS Services"]
+                Storage["🗄️ Azure Data Lake Storage Gen2\nnsplab-st-xxxxx\nContainers: raw-data, processed-data, configs"]
+                KV["🔑 Azure Key Vault\nnsplab-kv-xxxxx\nSecrets: db-connection-string\napi-key, sas-token"]
+            end
+
+            subgraph DNS["Private DNS Zones"]
+                DNS_Blob["privatelink.blob.core.windows.net"]
+                DNS_DFS["privatelink.dfs.core.windows.net"]
+                DNS_KV["privatelink.vaultcore.azure.net"]
+            end
+        end
+    end
+
+    VM -- "Private Endpoint (always allowed)" --&gt; PE_Blob
+    VM -- "Private Endpoint (always allowed)" --&gt; PE_DFS
+    VM -- "Private Endpoint (always allowed)" --&gt; PE_KV
+    PE_Blob --- Storage
+    PE_DFS --- Storage
+    PE_KV --- KV
+
+    PE_Blob -. "DNS" .-&gt; DNS_Blob
+    PE_DFS -. "DNS" .-&gt; DNS_DFS
+    PE_KV -. "DNS" .-&gt; DNS_KV
+
+    Bastion -- "RDP/SSH (port 3389/22)" --&gt; VM
+
+    CorpIP -- "Phase 1: Built-in Firewall\nPhase 2/3: NSP Inbound Rule" --&gt; Storage
+    CorpIP -- "Phase 1: Built-in Firewall\nPhase 2/3: NSP Inbound Rule" --&gt; KV
+    DevOps -- "Phase 1: Built-in Firewall\nPhase 2/3: NSP Inbound Rule" --&gt; KV
+
+    NSP -- "Controls" --&gt; Storage
+    NSP -- "Controls" --&gt; KV
+
+    classDef nsp fill:#ff6b35,color:#fff,stroke:#e55b25
+    classDef paas fill:#0078d4,color:#fff,stroke:#005a9e
+    classDef network fill:#107c10,color:#fff,stroke:#0a5e0a
+    classDef vm fill:#5c2d91,color:#fff,stroke:#4a2072
+    classDef dns fill:#767676,color:#fff,stroke:#505050
+
+    class NSP,Profile,RuleInIP,RuleInSub,RuleOut,AssocStorage,AssocKV nsp
+    class Storage,KV paas
+    class VNet,SubnetVM,SubnetPE,SubnetBastion,PE_Blob,PE_DFS,PE_KV,Bastion network
+    class VM vm
+    class DNS,DNS_Blob,DNS_DFS,DNS_KV dns
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Real-World Use Cases</h2><a id="user-content-real-world-use-cases" class="anchor" aria-label="Permalink: Real-World Use Cases" href="#real-world-use-cases"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Use Case 1 — Data Engineering Pipeline (Storage Account)</h3><a id="user-content-use-case-1--data-engineering-pipeline-storage-account" class="anchor" aria-label="Permalink: Use Case 1 — Data Engineering Pipeline (Storage Account)" href="#use-case-1--data-engineering-pipeline-storage-account"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Before NSP</th>
+<th>After NSP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resource</td>
+<td>ADLS Gen2 for Spark/Databricks jobs</td>
+<td>Same resource</td>
+</tr>
+<tr>
+<td>Access control</td>
+<td>Storage firewall: deny-all + IP allow-list for on-prem CIDR + VNet service endpoints</td>
+<td>NSP profile: subscription-level inbound rule, IP rule for CI/CD agents</td>
+</tr>
+<tr>
+<td>Problem</td>
+<td>Every new subnet, VNet peering, or IP range change requires updating Storage firewall — error-prone, no centralised audit</td>
+<td>NSP is the single control point; changes to the perimeter are managed in one place</td>
+</tr>
+<tr>
+<td>Migration</td>
+<td>Storage <code>publicNetworkAccess</code> → <code>SecuredByPerimeter</code>; NSP association mode → <code>Enforced</code></td>
+<td>Firewall rules become redundant (can be removed)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Use Case 2 — Application Configuration Store (Key Vault)</h3><a id="user-content-use-case-2--application-configuration-store-key-vault" class="anchor" aria-label="Permalink: Use Case 2 — Application Configuration Store (Key Vault)" href="#use-case-2--application-configuration-store-key-vault"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Before NSP</th>
+<th>After NSP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resource</td>
+<td>Key Vault storing DB connection strings, API keys, TLS certificates</td>
+<td>Same resource</td>
+</tr>
+<tr>
+<td>Access control</td>
+<td>Key Vault firewall: deny-all + VNet rules for application subnet + IP list for DevOps agents</td>
+<td>NSP profile: subscription-level inbound rule, outbound rule allowing Entra ID</td>
+</tr>
+<tr>
+<td>Problem</td>
+<td>Break-glass scenarios (cert rotation from a new IP) require manual firewall updates; key rotation pipelines fail when agent IPs change</td>
+<td>NSP subscription-level rules cover all managed identities in the subscription without IP tracking</td>
+</tr>
+<tr>
+<td>Migration</td>
+<td>Key Vault <code>publicNetworkAccess</code> → <code>SecuredByPerimeter</code>; NSP association mode → <code>Enforced</code></td>
+<td>Access policies migrated to RBAC + NSP takes over network control</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Lab Phases</h2><a id="user-content-lab-phases" class="anchor" aria-label="Permalink: Lab Phases" href="#lab-phases"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="┌─────────────────────────────────────────────────────────────────────────────┐
+│  PHASE 1 – Built-in Firewall                                                │
+│  ─────────────────────────────                                               │
+│  Storage Account and Key Vault use their own network firewall rules.         │
+│  No NSP exists. This represents the typical &quot;as-is&quot; enterprise state.       │
+│                                                                              │
+│  Storage:   publicNetworkAccess=Enabled, defaultAction=Deny, ipRules=[CIDR] │
+│  Key Vault: publicNetworkAccess=Enabled, defaultAction=Deny, ipRules=[CIDR] │
+└────────────────────────────┬────────────────────────────────────────────────┘
+                             │  Deploy: nspLearning
+                             ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  PHASE 2 – NSP Learning Mode                                                │
+│  ─────────────────────────────                                               │
+│  NSP is created with associations in Learning mode.                          │
+│  Built-in firewall rules remain active (belt-and-suspenders).                │
+│  NSP observes traffic patterns and emits diagnostic logs – nothing blocked.  │
+│                                                                              │
+│  Storage:   publicNetworkAccess=SecuredByPerimeter                           │
+│  Key Vault: publicNetworkAccess=SecuredByPerimeter                           │
+│  NSP:       associations.accessMode=Learning                                 │
+└────────────────────────────┬────────────────────────────────────────────────┘
+     Review NSP logs, validate │  Deploy: nspEnforced
+     all traffic is captured   ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  PHASE 3 – NSP Enforced                                                     │
+│  ─────────────────────────────                                               │
+│  NSP profile access rules are the sole network control plane.                │
+│  Traffic not matching any rule is DENIED and logged.                         │
+│  Built-in firewall rules are overridden (can be removed for clarity).        │
+│                                                                              │
+│  Storage:   publicNetworkAccess=SecuredByPerimeter                           │
+│  Key Vault: publicNetworkAccess=SecuredByPerimeter                           │
+│  NSP:       associations.accessMode=Enforced                                 │
+└─────────────────────────────────────────────────────────────────────────────┘"><pre class="notranslate"><code>┌─────────────────────────────────────────────────────────────────────────────┐
+│  PHASE 1 – Built-in Firewall                                                │
+│  ─────────────────────────────                                               │
+│  Storage Account and Key Vault use their own network firewall rules.         │
+│  No NSP exists. This represents the typical "as-is" enterprise state.       │
+│                                                                              │
+│  Storage:   publicNetworkAccess=Enabled, defaultAction=Deny, ipRules=[CIDR] │
+│  Key Vault: publicNetworkAccess=Enabled, defaultAction=Deny, ipRules=[CIDR] │
+└────────────────────────────┬────────────────────────────────────────────────┘
+                             │  Deploy: nspLearning
+                             ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  PHASE 2 – NSP Learning Mode                                                │
+│  ─────────────────────────────                                               │
+│  NSP is created with associations in Learning mode.                          │
+│  Built-in firewall rules remain active (belt-and-suspenders).                │
+│  NSP observes traffic patterns and emits diagnostic logs – nothing blocked.  │
+│                                                                              │
+│  Storage:   publicNetworkAccess=SecuredByPerimeter                           │
+│  Key Vault: publicNetworkAccess=SecuredByPerimeter                           │
+│  NSP:       associations.accessMode=Learning                                 │
+└────────────────────────────┬────────────────────────────────────────────────┘
+     Review NSP logs, validate │  Deploy: nspEnforced
+     all traffic is captured   ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  PHASE 3 – NSP Enforced                                                     │
+│  ─────────────────────────────                                               │
+│  NSP profile access rules are the sole network control plane.                │
+│  Traffic not matching any rule is DENIED and logged.                         │
+│  Built-in firewall rules are overridden (can be removed for clarity).        │
+│                                                                              │
+│  Storage:   publicNetworkAccess=SecuredByPerimeter                           │
+│  Key Vault: publicNetworkAccess=SecuredByPerimeter                           │
+│  NSP:       associations.accessMode=Enforced                                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+</code></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Repository Structure</h2><a id="user-content-repository-structure" class="anchor" aria-label="Permalink: Repository Structure" href="#repository-structure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="azure-nsp-lab/
+├── main.bicep                         # Main orchestrator (all phases)
+├── main.bicepparam                    # Parameters – Phase 1 (builtinFirewall)
+├── parameters/
+│   ├── phase2-nsp-learning.bicepparam # Parameters – Phase 2 (nspLearning)
+│   └── phase3-nsp-enforced.bicepparam # Parameters – Phase 3 (nspEnforced)
+├── modules/
+│   ├── network.bicep                  # VNet, NSGs, Bastion, Private DNS Zones (AVM)
+│   ├── storage.bicep                  # ADLS Gen2 Storage Account (AVM)
+│   ├── keyvault.bicep                 # Key Vault (AVM)
+│   ├── vm.bicep                       # Test VM + NIC (AVM)
+│   └── nsp.bicep                      # Network Security Perimeter (native API)
+├── scripts/
+│   ├── deploy.sh                      # Bash end-to-end deploy script
+│   ├── cleanup.sh                     # Tear-down script
+│   └── test-access.ps1                # PowerShell connectivity validation
+├── LICENSE
+└── README.md"><pre class="notranslate"><code>azure-nsp-lab/
+├── main.bicep                         # Main orchestrator (all phases)
+├── main.bicepparam                    # Parameters – Phase 1 (builtinFirewall)
+├── parameters/
+│   ├── phase2-nsp-learning.bicepparam # Parameters – Phase 2 (nspLearning)
+│   └── phase3-nsp-enforced.bicepparam # Parameters – Phase 3 (nspEnforced)
+├── modules/
+│   ├── network.bicep                  # VNet, NSGs, Bastion, Private DNS Zones (AVM)
+│   ├── storage.bicep                  # ADLS Gen2 Storage Account (AVM)
+│   ├── keyvault.bicep                 # Key Vault (AVM)
+│   ├── vm.bicep                       # Test VM + NIC (AVM)
+│   └── nsp.bicep                      # Network Security Perimeter (native API)
+├── scripts/
+│   ├── deploy.sh                      # Bash end-to-end deploy script
+│   ├── cleanup.sh                     # Tear-down script
+│   └── test-access.ps1                # PowerShell connectivity validation
+├── LICENSE
+└── README.md
+</code></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Prerequisites</h2><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure subscription</td>
+<td>Contributor or Owner role on the resource group</td>
+</tr>
+<tr>
+<td>Azure CLI ≥ 2.61</td>
+<td><code>az upgrade</code> to ensure latest version</td>
+</tr>
+<tr>
+<td>Bicep CLI</td>
+<td>Installed automatically by <code>az bicep install</code></td>
+</tr>
+<tr>
+<td>Azure PowerShell</td>
+<td>For <code>test-access.ps1</code>: <code>Install-Module Az -Scope CurrentUser</code></td>
+</tr>
+<tr>
+<td>NSP region support</td>
+<td>NSP is in preview – check <a href="https://learn.microsoft.com/azure/private-link/network-security-perimeter-overview" rel="nofollow">region availability</a></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Required Azure Resource Providers</h3><a id="user-content-required-azure-resource-providers" class="anchor" aria-label="Permalink: Required Azure Resource Providers" href="#required-azure-resource-providers"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Register these providers before deploying:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az provider register --namespace Microsoft.Network
+az provider register --namespace Microsoft.Storage
+az provider register --namespace Microsoft.KeyVault
+az provider register --namespace Microsoft.Compute"><pre>az provider register --namespace Microsoft.Network
+az provider register --namespace Microsoft.Storage
+az provider register --namespace Microsoft.KeyVault
+az provider register --namespace Microsoft.Compute</pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Quick Start</h2><a id="user-content-quick-start" class="anchor" aria-label="Permalink: Quick Start" href="#quick-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">1. Clone and Configure</h3><a id="user-content-1-clone-and-configure" class="anchor" aria-label="Permalink: 1. Clone and Configure" href="#1-clone-and-configure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="git clone https://github.com/dmauser/azure-nsp-lab.git
+cd azure-nsp-lab"><pre>git clone https://github.com/dmauser/azure-nsp-lab.git
+<span class="pl-c1">cd</span> azure-nsp-lab</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">2. Gather Required Values</h3><a id="user-content-2-gather-required-values" class="anchor" aria-label="Permalink: 2. Gather Required Values" href="#2-gather-required-values"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Your Object ID (needed for Key Vault admin role assignment)
+ADMIN_OBJECT_ID=$(az ad signed-in-user show --query id -o tsv)
+echo &quot;Admin Object ID: $ADMIN_OBJECT_ID&quot;
+
+# Your public IP (for built-in firewall / NSP inbound IP rule)
+MY_IP=$(curl -s https://api.ipify.org)/32
+echo &quot;Your public IP: $MY_IP&quot;
+
+# Current Subscription ID
+SUB_ID=$(az account show --query id -o tsv)
+echo &quot;Subscription ID: $SUB_ID&quot;"><pre><span class="pl-c"><span class="pl-c">#</span> Your Object ID (needed for Key Vault admin role assignment)</span>
+ADMIN_OBJECT_ID=<span class="pl-s"><span class="pl-pds">$(</span>az ad signed-in-user show --query id -o tsv<span class="pl-pds">)</span></span>
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>Admin Object ID: <span class="pl-smi">$ADMIN_OBJECT_ID</span><span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Your public IP (for built-in firewall / NSP inbound IP rule)</span>
+MY_IP=<span class="pl-s"><span class="pl-pds">$(</span>curl -s https://api.ipify.org<span class="pl-pds">)</span></span>/32
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>Your public IP: <span class="pl-smi">$MY_IP</span><span class="pl-pds">"</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Current Subscription ID</span>
+SUB_ID=<span class="pl-s"><span class="pl-pds">$(</span>az account show --query id -o tsv<span class="pl-pds">)</span></span>
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>Subscription ID: <span class="pl-smi">$SUB_ID</span><span class="pl-pds">"</span></span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">3. Update Parameters</h3><a id="user-content-3-update-parameters" class="anchor" aria-label="Permalink: 3. Update Parameters" href="#3-update-parameters"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Edit <code>main.bicepparam</code> and replace the placeholder values:</p>
+<div class="highlight highlight-source-bicep notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="param allowedIpPrefix  = '203.0.113.50/32'  // your IP from step 2
+param adminObjectId    = '&lt;GUID from step 2&gt;'
+param adminPassword    = '&lt;strong password&gt;'"><pre><span class="pl-k">param</span> <span class="pl-smi">allowedIpPrefix</span>  = <span class="pl-s">'203.0.113.50/32'</span>  <span class="pl-c">// your IP from step 2</span>
+<span class="pl-k">param</span> <span class="pl-smi">adminObjectId</span>    = <span class="pl-s">'&lt;GUID from step 2&gt;'</span>
+<span class="pl-k">param</span> <span class="pl-smi">adminPassword</span>    = <span class="pl-s">'&lt;strong password&gt;'</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">4. Create Resource Group</h3><a id="user-content-4-create-resource-group" class="anchor" aria-label="Permalink: 4. Create Resource Group" href="#4-create-resource-group"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az group create --name rg-nsp-lab --location eastus"><pre>az group create --name rg-nsp-lab --location eastus</pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Deployment Guide</h2><a id="user-content-deployment-guide" class="anchor" aria-label="Permalink: Deployment Guide" href="#deployment-guide"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Phase 1 — Built-in Firewall (Starting State)</h3><a id="user-content-phase-1--built-in-firewall-starting-state" class="anchor" aria-label="Permalink: Phase 1 — Built-in Firewall (Starting State)" href="#phase-1--built-in-firewall-starting-state"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Deploy Storage, Key Vault, VNet, Bastion, and a test VM. NSP is <strong>not</strong> deployed. PaaS services use their own network firewall rules.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Option A – using the deploy script (recommended)
+chmod +x scripts/deploy.sh
+./scripts/deploy.sh \
+  --resource-group rg-nsp-lab \
+  --location eastus \
+  --phase builtinFirewall \
+  --object-id $ADMIN_OBJECT_ID \
+  --ip $MY_IP
+
+# Option B – using Azure CLI directly
+az deployment group create \
+  --resource-group rg-nsp-lab \
+  --template-file main.bicep \
+  --parameters main.bicepparam \
+  --parameters adminObjectId=$ADMIN_OBJECT_ID adminPassword='YourPassword123!'"><pre><span class="pl-c"><span class="pl-c">#</span> Option A – using the deploy script (recommended)</span>
+chmod +x scripts/deploy.sh
+./scripts/deploy.sh \
+  --resource-group rg-nsp-lab \
+  --location eastus \
+  --phase builtinFirewall \
+  --object-id <span class="pl-smi">$ADMIN_OBJECT_ID</span> \
+  --ip <span class="pl-smi">$MY_IP</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Option B – using Azure CLI directly</span>
+az deployment group create \
+  --resource-group rg-nsp-lab \
+  --template-file main.bicep \
+  --parameters main.bicepparam \
+  --parameters adminObjectId=<span class="pl-smi">$ADMIN_OBJECT_ID</span> adminPassword=<span class="pl-s"><span class="pl-pds">'</span>YourPassword123!<span class="pl-pds">'</span></span></pre></div>
+<p dir="auto"><strong>Expected result:</strong> Storage Account and Key Vault have a <code>defaultAction: Deny</code> firewall with your IP in the allow-list.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Phase 2 — NSP in Learning Mode</h3><a id="user-content-phase-2--nsp-in-learning-mode" class="anchor" aria-label="Permalink: Phase 2 — NSP in Learning Mode" href="#phase-2--nsp-in-learning-mode"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Add the NSP and associate it with both PaaS resources in <strong>Learning</strong> mode. The existing firewall rules remain active. NSP observes traffic and emits logs.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Option A – deploy script
+./scripts/deploy.sh \
+  --resource-group rg-nsp-lab \
+  --phase nspLearning \
+  --object-id $ADMIN_OBJECT_ID \
+  --ip $MY_IP
+
+# Option B – Azure CLI
+az deployment group create \
+  --resource-group rg-nsp-lab \
+  --template-file main.bicep \
+  --parameters parameters/phase2-nsp-learning.bicepparam \
+  --parameters adminObjectId=$ADMIN_OBJECT_ID adminPassword='YourPassword123!'"><pre><span class="pl-c"><span class="pl-c">#</span> Option A – deploy script</span>
+./scripts/deploy.sh \
+  --resource-group rg-nsp-lab \
+  --phase nspLearning \
+  --object-id <span class="pl-smi">$ADMIN_OBJECT_ID</span> \
+  --ip <span class="pl-smi">$MY_IP</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Option B – Azure CLI</span>
+az deployment group create \
+  --resource-group rg-nsp-lab \
+  --template-file main.bicep \
+  --parameters parameters/phase2-nsp-learning.bicepparam \
+  --parameters adminObjectId=<span class="pl-smi">$ADMIN_OBJECT_ID</span> adminPassword=<span class="pl-s"><span class="pl-pds">'</span>YourPassword123!<span class="pl-pds">'</span></span></pre></div>
+<p dir="auto"><strong>What changes:</strong></p>
+<ul dir="auto">
+<li><code>publicNetworkAccess</code> on both resources switches to <code>SecuredByPerimeter</code>.</li>
+<li>NSP is created with a profile containing inbound IP and subscription-level rules.</li>
+<li>NSP associations are in <code>Learning</code> mode — no traffic is blocked.</li>
+</ul>
+<p dir="auto"><strong>Action:</strong> Enable Diagnostic Settings on the NSP:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="NSP_ID=$(az network perimeter list --resource-group rg-nsp-lab --query &quot;[0].id&quot; -o tsv)
+
+az monitor diagnostic-settings create \
+  --name nsp-diag \
+  --resource $NSP_ID \
+  --logs '[{&quot;category&quot;:&quot;NspPublicInboundPerimeterRulesAllowed&quot;,&quot;enabled&quot;:true},{&quot;category&quot;:&quot;NspPublicInboundPerimeterRulesDenied&quot;,&quot;enabled&quot;:true},{&quot;category&quot;:&quot;NspPublicOutboundPerimeterRulesAllowed&quot;,&quot;enabled&quot;:true},{&quot;category&quot;:&quot;NspPublicOutboundPerimeterRulesDenied&quot;,&quot;enabled&quot;:true},{&quot;category&quot;:&quot;NspPrivateInboundAllowed&quot;,&quot;enabled&quot;:true},{&quot;category&quot;:&quot;NspPublicInboundResourceRulesAllowed&quot;,&quot;enabled&quot;:true},{&quot;category&quot;:&quot;NspPublicInboundResourceRulesDenied&quot;,&quot;enabled&quot;:true}]' \
+  --workspace &lt;LOG_ANALYTICS_WORKSPACE_RESOURCE_ID&gt;"><pre>NSP_ID=<span class="pl-s"><span class="pl-pds">$(</span>az network perimeter list --resource-group rg-nsp-lab --query <span class="pl-s"><span class="pl-pds">"</span>[0].id<span class="pl-pds">"</span></span> -o tsv<span class="pl-pds">)</span></span>
+
+az monitor diagnostic-settings create \
+  --name nsp-diag \
+  --resource <span class="pl-smi">$NSP_ID</span> \
+  --logs <span class="pl-s"><span class="pl-pds">'</span>[{"category":"NspPublicInboundPerimeterRulesAllowed","enabled":true},{"category":"NspPublicInboundPerimeterRulesDenied","enabled":true},{"category":"NspPublicOutboundPerimeterRulesAllowed","enabled":true},{"category":"NspPublicOutboundPerimeterRulesDenied","enabled":true},{"category":"NspPrivateInboundAllowed","enabled":true},{"category":"NspPublicInboundResourceRulesAllowed","enabled":true},{"category":"NspPublicInboundResourceRulesDenied","enabled":true}]<span class="pl-pds">'</span></span> \
+  --workspace <span class="pl-k">&lt;</span>LOG_ANALYTICS_WORKSPACE_RESOURCE_ID<span class="pl-k">&gt;</span></pre></div>
+<p dir="auto"><strong>Query NSP logs</strong> (Log Analytics KQL):</p>
+<div class="highlight highlight-source-kusto notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="// All traffic matched by NSP in the last hour
+NSPMatchedFlows
+| where TimeGenerated &gt; ago(1h)
+| project TimeGenerated, ResourceId, SourceIp, DestinationIp, DestinationPort, AccessRuleVersion, MatchedRule, ResultAction
+| order by TimeGenerated desc"><pre><span class="pl-c">// All traffic matched by NSP in the last hour</span>
+NSPMatchedFlows
+| <span class="pl-k">where</span> TimeGenerated &gt; <span class="pl-c1">ago</span>(<span class="pl-c1">1</span><span class="pl-c1">h</span>)
+| <span class="pl-k">project</span> TimeGenerated, ResourceId, SourceIp, DestinationIp, DestinationPort, AccessRuleVersion, MatchedRule, ResultAction
+| <span class="pl-k">order</span> <span class="pl-k">by</span> TimeGenerated <span class="pl-k">desc</span></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Phase 3 — NSP Enforced</h3><a id="user-content-phase-3--nsp-enforced" class="anchor" aria-label="Permalink: Phase 3 — NSP Enforced" href="#phase-3--nsp-enforced"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Switch NSP associations to <strong>Enforced</strong> mode. NSP is now the sole network access controller. Non-matching traffic is <strong>denied</strong>.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Option A – deploy script
+./scripts/deploy.sh \
+  --resource-group rg-nsp-lab \
+  --phase nspEnforced \
+  --object-id $ADMIN_OBJECT_ID \
+  --ip $MY_IP
+
+# Option B – Azure CLI
+az deployment group create \
+  --resource-group rg-nsp-lab \
+  --template-file main.bicep \
+  --parameters parameters/phase3-nsp-enforced.bicepparam \
+  --parameters adminObjectId=$ADMIN_OBJECT_ID adminPassword='YourPassword123!'"><pre><span class="pl-c"><span class="pl-c">#</span> Option A – deploy script</span>
+./scripts/deploy.sh \
+  --resource-group rg-nsp-lab \
+  --phase nspEnforced \
+  --object-id <span class="pl-smi">$ADMIN_OBJECT_ID</span> \
+  --ip <span class="pl-smi">$MY_IP</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Option B – Azure CLI</span>
+az deployment group create \
+  --resource-group rg-nsp-lab \
+  --template-file main.bicep \
+  --parameters parameters/phase3-nsp-enforced.bicepparam \
+  --parameters adminObjectId=<span class="pl-smi">$ADMIN_OBJECT_ID</span> adminPassword=<span class="pl-s"><span class="pl-pds">'</span>YourPassword123!<span class="pl-pds">'</span></span></pre></div>
+<p dir="auto"><strong>What changes:</strong></p>
+<ul dir="auto">
+<li>NSP association <code>accessMode</code> → <code>Enforced</code>.</li>
+<li>The NSP profile's access rules are now authoritative.</li>
+<li>Built-in firewall rules are overridden by NSP in Enforced mode.</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Testing Connectivity</h2><a id="user-content-testing-connectivity" class="anchor" aria-label="Permalink: Testing Connectivity" href="#testing-connectivity"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">From the Test VM (via Bastion)</h3><a id="user-content-from-the-test-vm-via-bastion" class="anchor" aria-label="Permalink: From the Test VM (via Bastion)" href="#from-the-test-vm-via-bastion"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>Open <a href="https://portal.azure.com" rel="nofollow">Azure Portal</a> → find <code>nsplab-vm</code></li>
+<li>Click <strong>Connect → Bastion</strong> → enter credentials</li>
+<li>Run the following commands in the VM terminal:</li>
+</ol>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Use VM managed identity
+az login --identity
+
+# Test Storage Account access via private endpoint (should always work)
+SA_NAME=$(az storage account list --resource-group rg-nsp-lab --query &quot;[0].name&quot; -o tsv)
+az storage blob list \
+  --account-name $SA_NAME \
+  --container-name raw-data \
+  --auth-mode login \
+  --output table
+
+# Test Key Vault access via private endpoint + MSI (should always work)
+KV_NAME=$(az keyvault list --resource-group rg-nsp-lab --query &quot;[0].name&quot; -o tsv)
+az keyvault secret list --vault-name $KV_NAME --output table
+az keyvault secret show --vault-name $KV_NAME --name db-connection-string --query &quot;value&quot; -o tsv"><pre><span class="pl-c"><span class="pl-c">#</span> Use VM managed identity</span>
+az login --identity
+
+<span class="pl-c"><span class="pl-c">#</span> Test Storage Account access via private endpoint (should always work)</span>
+SA_NAME=<span class="pl-s"><span class="pl-pds">$(</span>az storage account list --resource-group rg-nsp-lab --query <span class="pl-s"><span class="pl-pds">"</span>[0].name<span class="pl-pds">"</span></span> -o tsv<span class="pl-pds">)</span></span>
+az storage blob list \
+  --account-name <span class="pl-smi">$SA_NAME</span> \
+  --container-name raw-data \
+  --auth-mode login \
+  --output table
+
+<span class="pl-c"><span class="pl-c">#</span> Test Key Vault access via private endpoint + MSI (should always work)</span>
+KV_NAME=<span class="pl-s"><span class="pl-pds">$(</span>az keyvault list --resource-group rg-nsp-lab --query <span class="pl-s"><span class="pl-pds">"</span>[0].name<span class="pl-pds">"</span></span> -o tsv<span class="pl-pds">)</span></span>
+az keyvault secret list --vault-name <span class="pl-smi">$KV_NAME</span> --output table
+az keyvault secret show --vault-name <span class="pl-smi">$KV_NAME</span> --name db-connection-string --query <span class="pl-s"><span class="pl-pds">"</span>value<span class="pl-pds">"</span></span> -o tsv</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">From Your Workstation (PowerShell)</h3><a id="user-content-from-your-workstation-powershell" class="anchor" aria-label="Permalink: From Your Workstation (PowerShell)" href="#from-your-workstation-powershell"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\test-access.ps1 -ResourceGroup rg-nsp-lab"><pre>.<span class="pl-c1">\scripts\test-access.ps1</span> <span class="pl-k">-</span>ResourceGroup rg<span class="pl-k">-</span>nsp<span class="pl-k">-</span>lab</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Simulating a Block (Phase 3 Demo)</h3><a id="user-content-simulating-a-block-phase-3-demo" class="anchor" aria-label="Permalink: Simulating a Block (Phase 3 Demo)" href="#simulating-a-block-phase-3-demo"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="NSP_NAME=$(az network perimeter list -g rg-nsp-lab --query &quot;[0].name&quot; -o tsv)
+
+# Remove the IP inbound rule → should block your workstation
+az network perimeter profile access-rule delete \
+  --resource-group rg-nsp-lab \
+  --perimeter-name $NSP_NAME \
+  --profile-name default-profile \
+  --name inbound-corporate-ip --yes
+
+# Verify block: try accessing Storage from workstation → 403/timeout
+# Check logs: NSPPublicInboundPerimeterRulesDenied in Log Analytics
+
+# Restore the rule
+az network perimeter profile access-rule create \
+  --resource-group rg-nsp-lab \
+  --perimeter-name $NSP_NAME \
+  --profile-name default-profile \
+  --name inbound-corporate-ip \
+  --direction Inbound \
+  --address-prefixes &quot;$MY_IP&quot;"><pre>NSP_NAME=<span class="pl-s"><span class="pl-pds">$(</span>az network perimeter list -g rg-nsp-lab --query <span class="pl-s"><span class="pl-pds">"</span>[0].name<span class="pl-pds">"</span></span> -o tsv<span class="pl-pds">)</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Remove the IP inbound rule → should block your workstation</span>
+az network perimeter profile access-rule delete \
+  --resource-group rg-nsp-lab \
+  --perimeter-name <span class="pl-smi">$NSP_NAME</span> \
+  --profile-name default-profile \
+  --name inbound-corporate-ip --yes
+
+<span class="pl-c"><span class="pl-c">#</span> Verify block: try accessing Storage from workstation → 403/timeout</span>
+<span class="pl-c"><span class="pl-c">#</span> Check logs: NSPPublicInboundPerimeterRulesDenied in Log Analytics</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Restore the rule</span>
+az network perimeter profile access-rule create \
+  --resource-group rg-nsp-lab \
+  --perimeter-name <span class="pl-smi">$NSP_NAME</span> \
+  --profile-name default-profile \
+  --name inbound-corporate-ip \
+  --direction Inbound \
+  --address-prefixes <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$MY_IP</span><span class="pl-pds">"</span></span></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">NSP Diagnostic Logs Reference</h2><a id="user-content-nsp-diagnostic-logs-reference" class="anchor" aria-label="Permalink: NSP Diagnostic Logs Reference" href="#nsp-diagnostic-logs-reference"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Log Category</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NspPublicInboundPerimeterRulesAllowed</code></td>
+<td>Inbound public traffic allowed by NSP profile rules</td>
+</tr>
+<tr>
+<td><code>NspPublicInboundPerimeterRulesDenied</code></td>
+<td>Inbound public traffic denied by NSP profile rules</td>
+</tr>
+<tr>
+<td><code>NspPublicOutboundPerimeterRulesAllowed</code></td>
+<td>Outbound traffic allowed by profile rules</td>
+</tr>
+<tr>
+<td><code>NspPublicOutboundPerimeterRulesDenied</code></td>
+<td>Outbound traffic denied by profile rules</td>
+</tr>
+<tr>
+<td><code>NspPrivateInboundAllowed</code></td>
+<td>Private endpoint traffic (always allowed in NSP)</td>
+</tr>
+<tr>
+<td><code>NspPublicInboundResourceRulesAllowed</code></td>
+<td>Traffic allowed by resource-level firewall within NSP</td>
+</tr>
+<tr>
+<td><code>NspPublicInboundResourceRulesDenied</code></td>
+<td>Traffic denied by resource-level firewall within NSP</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Useful KQL Queries</h3><a id="user-content-useful-kql-queries" class="anchor" aria-label="Permalink: Useful KQL Queries" href="#useful-kql-queries"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-kusto notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="// Denied inbound traffic – identify missing rules
+NSPMatchedFlows
+| where TimeGenerated &gt; ago(24h)
+| where ResultAction == &quot;Deny&quot;
+| summarize Count=count() by SourceIp, DestinationIp, MatchedRule
+| order by Count desc
+
+// Traffic by source IP
+NSPMatchedFlows
+| where TimeGenerated &gt; ago(1h)
+| summarize Count=count() by SourceIp, ResultAction
+| order by Count desc"><pre><span class="pl-c">// Denied inbound traffic – identify missing rules</span>
+NSPMatchedFlows
+| <span class="pl-k">where</span> TimeGenerated &gt; <span class="pl-c1">ago</span>(<span class="pl-c1">24</span><span class="pl-c1">h</span>)
+| <span class="pl-k">where</span> ResultAction == <span class="pl-s">"Deny"</span>
+| <span class="pl-k">summarize</span> Count=<span class="pl-c1">count</span>() <span class="pl-k">by</span> SourceIp, DestinationIp, MatchedRule
+| <span class="pl-k">order</span> <span class="pl-k">by</span> Count <span class="pl-k">desc</span>
+
+<span class="pl-c">// Traffic by source IP</span>
+NSPMatchedFlows
+| <span class="pl-k">where</span> TimeGenerated &gt; <span class="pl-c1">ago</span>(<span class="pl-c1">1</span><span class="pl-c1">h</span>)
+| <span class="pl-k">summarize</span> Count=<span class="pl-c1">count</span>() <span class="pl-k">by</span> SourceIp, ResultAction
+| <span class="pl-k">order</span> <span class="pl-k">by</span> Count <span class="pl-k">desc</span></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">NSP vs. PaaS Built-in Firewall</h2><a id="user-content-nsp-vs-paas-built-in-firewall" class="anchor" aria-label="Permalink: NSP vs. PaaS Built-in Firewall" href="#nsp-vs-paas-built-in-firewall"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Built-in PaaS Firewall</th>
+<th>Azure NSP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scope</td>
+<td>Per-resource</td>
+<td>Multiple resources (Storage + KV + more)</td>
+</tr>
+<tr>
+<td>Management plane</td>
+<td>Per-resource</td>
+<td>Centralised NSP resource</td>
+</tr>
+<tr>
+<td>IP rules</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>VNet/subnet rules</td>
+<td>✅ (service endpoints)</td>
+<td>❌ (use private endpoints)</td>
+</tr>
+<tr>
+<td>Subscription rules</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>NSP peering</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>FQDN outbound rules</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Diagnostic logs</td>
+<td>Per-resource</td>
+<td>Centralised NSP logs</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Troubleshooting</h2><a id="user-content-troubleshooting" class="anchor" aria-label="Permalink: Troubleshooting" href="#troubleshooting"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>NSP not available in region:</strong> Try <code>eastus</code>, <code>westeurope</code>, or <code>southeastasia</code>.</p>
+<p dir="auto"><strong>VM cannot reach Storage/KV via private endpoint:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# From VM, check DNS resolution
+nslookup &lt;storageAccountName&gt;.blob.core.windows.net
+# Should resolve to 10.10.x.x, not a public IP"><pre><span class="pl-c"><span class="pl-c">#</span> From VM, check DNS resolution</span>
+nslookup <span class="pl-k">&lt;</span>storageAccountName<span class="pl-k">&gt;</span>.blob.core.windows.net
+<span class="pl-c"><span class="pl-c">#</span> Should resolve to 10.10.x.x, not a public IP</span></pre></div>
+<p dir="auto"><strong>Storage/KV returns 403 in Phase 3:</strong> Your IP may not be in the NSP inbound rule.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="curl https://api.ipify.org  # Get your current IP
+# Then update the NSP inbound IP rule"><pre>curl https://api.ipify.org  <span class="pl-c"><span class="pl-c">#</span> Get your current IP</span>
+<span class="pl-c"><span class="pl-c">#</span> Then update the NSP inbound IP rule</span></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Cleanup</h2><a id="user-content-cleanup" class="anchor" aria-label="Permalink: Cleanup" href="#cleanup"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/cleanup.sh --resource-group rg-nsp-lab
+# Or with auto-confirm:
+./scripts/cleanup.sh --resource-group rg-nsp-lab --yes"><pre>./scripts/cleanup.sh --resource-group rg-nsp-lab
+<span class="pl-c"><span class="pl-c">#</span> Or with auto-confirm:</span>
+./scripts/cleanup.sh --resource-group rg-nsp-lab --yes</pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Resources</h2><a id="user-content-resources" class="anchor" aria-label="Permalink: Resources" href="#resources"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure NSP Overview</td>
+<td><a href="https://learn.microsoft.com/azure/private-link/network-security-perimeter-overview" rel="nofollow">https://learn.microsoft.com/azure/private-link/network-security-perimeter-overview</a></td>
+</tr>
+<tr>
+<td>NSP Diagnostic Logs</td>
+<td><a href="https://learn.microsoft.com/azure/private-link/network-security-perimeter-diagnostic-logs" rel="nofollow">https://learn.microsoft.com/azure/private-link/network-security-perimeter-diagnostic-logs</a></td>
+</tr>
+<tr>
+<td>NSP with Storage</td>
+<td><a href="https://learn.microsoft.com/azure/storage/common/network-security-perimeter" rel="nofollow">https://learn.microsoft.com/azure/storage/common/network-security-perimeter</a></td>
+</tr>
+<tr>
+<td>NSP with Key Vault</td>
+<td><a href="https://learn.microsoft.com/azure/key-vault/general/network-security" rel="nofollow">https://learn.microsoft.com/azure/key-vault/general/network-security</a></td>
+</tr>
+<tr>
+<td>AVM – Storage Account</td>
+<td><a href="https://github.com/Azure/bicep-registry-modules/tree/main/avm/res/storage/storage-account">https://github.com/Azure/bicep-registry-modules/tree/main/avm/res/storage/storage-account</a></td>
+</tr>
+<tr>
+<td>AVM – Key Vault</td>
+<td><a href="https://github.com/Azure/bicep-registry-modules/tree/main/avm/res/key-vault/vault">https://github.com/Azure/bicep-registry-modules/tree/main/avm/res/key-vault/vault</a></td>
+</tr>
+<tr>
+<td>AVM – Virtual Network</td>
+<td><a href="https://github.com/Azure/bicep-registry-modules/tree/main/avm/res/network/virtual-network">https://github.com/Azure/bicep-registry-modules/tree/main/avm/res/network/virtual-network</a></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">License</h2><a id="user-content-license" class="anchor" aria-label="Permalink: License" href="#license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">MIT License — see <a href="LICENSE">LICENSE</a> for details.</p>
+</article></div>

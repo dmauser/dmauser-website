@@ -1,0 +1,1054 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Azure Gateway Load Balancer (Lab)</h1><a id="user-content-azure-gateway-load-balancer-lab" class="anchor" aria-label="Permalink: Azure Gateway Load Balancer (Lab)" href="#azure-gateway-load-balancer-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>In this article</strong></p>
+<ul dir="auto">
+<li><a href="#introduction">Introduction</a></li>
+<li><a href="#prerequisites">Prerequisites</a>
+<ul dir="auto">
+<li><a href="#required-environment-variables">Environment variables table</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+</ul>
+</li>
+<li><a href="#what-gets-deployed">What gets deployed</a></li>
+<li><a href="#lab-network-diagram">Network diagram</a>
+<ul dir="auto">
+<li><a href="#components-and-traffic-flow">Components and traffic flow</a></li>
+<li><a href="#considerations">Considerations</a></li>
+</ul>
+</li>
+<li><a href="#arm-template">ARM Template</a></li>
+<li><a href="#deploy-this-solution">Deploy this solution</a>
+<ul dir="auto">
+<li><a href="#lab-prerequisites">Prerequisites</a></li>
+<li><a href="#consumer">Consumer</a></li>
+<li><a href="#provider">Provider</a></li>
+</ul>
+</li>
+<li><a href="#validation-walkthrough">Validation walkthrough</a></li>
+<li><a href="#traffic-inspection">Traffic inspection</a>
+<ul dir="auto">
+<li><a href="#layer-4-firewall">Layer 4</a></li>
+<li><a href="#layer-7-inspection">Layer 7</a></li>
+<li><a href="#intrusion-detection-ids">IDS</a></li>
+</ul>
+</li>
+<li><a href="#known-constraints">Known constraints</a></li>
+<li><a href="#cleanup">Cleanup</a></li>
+<li><a href="./docs/troubleshooting.md">Troubleshooting</a></li>
+<li><a href="./docs/architecture/">Architecture decisions</a>
+<ul dir="auto">
+<li><a href="./docs/architecture/trusted-launch.md">Trusted Launch</a></li>
+<li><a href="./docs/architecture/cloud-init-migration.md">Cloud-init migration</a></li>
+</ul>
+</li>
+<li><a href="./docs/troubleshooting-freebsd-on-azure.md">FreeBSD on Azure</a></li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Introduction</h2><a id="user-content-introduction" class="anchor" aria-label="Permalink: Introduction" href="#introduction"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The goal of this lab is to allow you to play with Gateway Load Balancer (GLB) and some of its capabilities. We will also spend some time explaining the under the hood components such as VXLAN that make GLB promising by making the NVA placement easier to implement in some scenarios.</p>
+<p dir="auto">As part of the lab provisioning, two environments will be created. One is the consumer, with a simple web application exposed over an external (public) load balancer, and another for the provider using an NVA, who will be responsible for the traffic inspection.</p>
+<p dir="auto">GLB will be using a pair of open-source OPNsense NVAs as its backend, and we will explore some basic filtering capabilities initially and other advanced capabilities like IDS.</p>
+<p dir="auto"><strong>Note:</strong> for more information on OPNsense provisioning in Azure, check a dedicated repo with some other deployments: <a href="https://github.com/dmauser/opnazure">OPNSense in Azure using bootstrap</a></p>
+<p dir="auto">We assume you have some basic knowledge of what GLB is. If not, below are some references to bring you up to the speed on GLB:</p>
+<ul dir="auto">
+<li><strong>Microsoft Docs:</strong> <a href="https://learn.microsoft.com/azure/load-balancer/gateway-overview" rel="nofollow">Gateway Load Balancer</a></li>
+<li><strong>Azure Blog:</strong> <a href="https://azure.microsoft.com/en-us/blog/enhance-thirdparty-nva-availability-with-azure-gateway-load-balancer-now-in-preview/" rel="nofollow">Enhance third-party NVA availability with Azure Gateway Load Balancer—now in preview</a> - This article also goes over vendor-specific supportability for GLB</li>
+<li><strong>John Savill's video</strong>: <a href="https://www.youtube.com/watch?v=JLx7ZFzjdSs" rel="nofollow">Azure Gateway Load Balancer Deep Dive</a></li>
+<li><strong>Jose Moreno's deep dive article:</strong> <a href="https://blog.cloudtrooper.net/2021/11/11/what-language-does-the-azure-gateway-load-balancer-speak/" rel="nofollow">What language does the Azure Gateway Load Balancer speak?</a></li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Prerequisites</h2><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">System Requirements</h3><a id="user-content-system-requirements" class="anchor" aria-label="Permalink: System Requirements" href="#system-requirements"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Azure subscription with sufficient quota for: 4 VMs, 3 Public IPs, 2 Load Balancers</li>
+<li>Azure CLI installed and logged in (<code>az login</code>)</li>
+<li>Bicep CLI (the script auto-installs if missing)</li>
+<li>A strong, unique password for the consumer VM admin account (prompted interactively; see <a href="#required-environment-variables">env-vars table</a>)</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Required environment variables</h3><a id="user-content-required-environment-variables" class="anchor" aria-label="Permalink: Required environment variables" href="#required-environment-variables"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Required</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ADMIN_PASSWORD</code></td>
+<td>no</td>
+<td><em>(prompt)</em></td>
+<td>Admin password for the consumer VM. If not set, <code>deploy.azcli</code> prompts interactively with hidden input and confirmation. Azure requires 12-72 chars with uppercase, lowercase, digit, and special character. Set in advance for CI/scripted runs.</td>
+</tr>
+<tr>
+<td><code>SUBSCRIPTION_ID</code></td>
+<td>no</td>
+<td>current</td>
+<td>Azure subscription ID to deploy to; switches context before deploy</td>
+</tr>
+<tr>
+<td><code>LOCATION</code></td>
+<td>no</td>
+<td><code>westus2</code></td>
+<td>Azure region for all resources</td>
+</tr>
+<tr>
+<td><code>RG_CONSUMER</code></td>
+<td>no</td>
+<td><code>glb-consumer-rg</code></td>
+<td>Consumer resource group name</td>
+</tr>
+<tr>
+<td><code>RG_PROVIDER</code></td>
+<td>no</td>
+<td><code>glb-provider-rg</code></td>
+<td>Provider resource group name</td>
+</tr>
+<tr>
+<td><code>ADMIN_USERNAME</code></td>
+<td>no</td>
+<td><code>azureuser</code></td>
+<td>VM admin username (consumer and provider)</td>
+</tr>
+<tr>
+<td><code>BASTION_DEPLOY</code></td>
+<td>no</td>
+<td><code>false</code></td>
+<td>Set <code>true</code> to deploy Azure Bastion in both resource groups</td>
+</tr>
+<tr>
+<td><code>OPN_BOOTSTRAP_URI</code></td>
+<td>no</td>
+<td><code>https://raw.githubusercontent.com/dmauser/azure-gateway-lb/main/scripts/</code></td>
+<td>Base URI (with trailing slash) for <code>configureopnsense.sh</code> — cloud-init fetches from this URL at first boot. <strong>Must point to a public ref containing your latest script changes.</strong></td>
+</tr>
+<tr>
+<td><code>SSH_PUBLIC_KEY</code></td>
+<td>no</td>
+<td>—</td>
+<td>[Debug/optional] SSH public key for post-deploy access to the consumer VM via <code>ssh</code>. Not required for deployment.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<blockquote>
+<p dir="auto"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> <strong>Marketplace terms:</strong> <code>thefreebsdfoundation/freebsd-14_4</code> requires <code>az vm image terms accept</code> on each subscription before first deploy. <code>deploy.azcli</code> handles this automatically, but some Enterprise Agreement (EA) and CSP subscriptions have policies that prevent third-party marketplace acceptance — contact your Azure administrator if terms acceptance fails.</p>
+</blockquote>
+<blockquote>
+<p dir="auto"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> <strong><code>OPN_BOOTSTRAP_URI</code> must point to pushed code:</strong> The OPNsense NVA VMs fetch <code>configureopnsense.sh</code> from this URL at first boot. If you have local changes that haven't been pushed, set <code>OPN_BOOTSTRAP_URI</code> to point to your pushed branch before running <code>deploy.azcli</code>.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Quick start</h3><a id="user-content-quick-start" class="anchor" aria-label="Permalink: Quick start" href="#quick-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="bash deploy.azcli
+# You will be prompted: Enter admin password for consumer VM (12-72 chars, complex):"><pre>bash deploy.azcli
+<span class="pl-c"><span class="pl-c">#</span> You will be prompted: Enter admin password for consumer VM (12-72 chars, complex):</span></pre></div>
+<p dir="auto">For non-interactive / CI runs, set <code>ADMIN_PASSWORD</code> before running:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="ADMIN_PASSWORD='MyP@ssw0rd!' bash deploy.azcli"><pre>ADMIN_PASSWORD=<span class="pl-s"><span class="pl-pds">'</span>MyP@ssw0rd!<span class="pl-pds">'</span></span> bash deploy.azcli</pre></div>
+<blockquote>
+<p dir="auto"><strong>Note:</strong> If you have local changes to <code>scripts/configureopnsense.sh</code> that haven't been pushed yet, set <code>OPN_BOOTSTRAP_URI</code> to a pushed branch:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="export OPN_BOOTSTRAP_URI=&quot;https://raw.githubusercontent.com/dmauser/azure-gateway-lb/&lt;your-branch&gt;/scripts/&quot;"><pre><span class="pl-k">export</span> OPN_BOOTSTRAP_URI=<span class="pl-s"><span class="pl-pds">"</span>https://raw.githubusercontent.com/dmauser/azure-gateway-lb/&lt;your-branch&gt;/scripts/<span class="pl-pds">"</span></span></pre></div>
+</blockquote>
+<blockquote>
+<p dir="auto"><strong>Note:</strong> <code>main-two-nics.bicep</code> (single-NVA, two-NIC topology) is archived under <code>archived/</code> and is no longer maintained. The canonical deployment is the active-active topology (<code>bicep/glb-active-active.bicep</code>).</p>
+</blockquote>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">What Gets Deployed</h2><a id="user-content-what-gets-deployed" class="anchor" aria-label="Permalink: What Gets Deployed" href="#what-gets-deployed"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Running <code>bash deploy.azcli</code> creates the following resources:</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Consumer resource group (<code>$RG_CONSUMER</code>, default: <code>glb-consumer-rg</code>)</h3><a id="user-content-consumer-resource-group-rg_consumer-default-glb-consumer-rg" class="anchor" aria-label="Permalink: Consumer resource group ($RG_CONSUMER, default: glb-consumer-rg)" href="#consumer-resource-group-rg_consumer-default-glb-consumer-rg"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Type</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>consumer-vnet</code></td>
+<td>Virtual Network</td>
+<td><code>10.0.0.0/24</code> with <code>vmsubnet</code> (<code>/27</code>) and optional <code>AzureBastionSubnet</code> (<code>/27</code>)</td>
+</tr>
+<tr>
+<td><code>consumer-nsg</code></td>
+<td>NSG</td>
+<td>Allows SSH and HTTP inbound</td>
+</tr>
+<tr>
+<td><code>consumer-elb-pip</code></td>
+<td>Public IP</td>
+<td>Standard, Static — the consumer ELB public-facing IP</td>
+</tr>
+<tr>
+<td><code>consumer-elb</code></td>
+<td>External Load Balancer</td>
+<td>Standard SKU; HTTP (port 80) rule + health probe; SSH NAT rule (50000→22)</td>
+</tr>
+<tr>
+<td><code>consumer-vm</code></td>
+<td>Ubuntu 22.04 Gen2 VM</td>
+<td>Trusted Launch (Secure Boot + vTPM); nginx via cloud-init</td>
+</tr>
+<tr>
+<td><code>consumer-bastion</code></td>
+<td>Azure Bastion (optional)</td>
+<td>Deployed when <code>BASTION_DEPLOY=true</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Provider resource group (<code>$RG_PROVIDER</code>, default: <code>glb-provider-rg</code>)</h3><a id="user-content-provider-resource-group-rg_provider-default-glb-provider-rg" class="anchor" aria-label="Permalink: Provider resource group ($RG_PROVIDER, default: glb-provider-rg)" href="#provider-resource-group-rg_provider-default-glb-provider-rg"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Type</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>provider-vnet</code></td>
+<td>Virtual Network</td>
+<td><code>10.0.0.0/24</code> with <code>external</code> (<code>/27</code>), <code>internal</code> (<code>/27</code>), optional <code>AzureBastionSubnet</code> (<code>/27</code>)</td>
+</tr>
+<tr>
+<td><code>provider-nva-glb</code></td>
+<td>Gateway Load Balancer</td>
+<td>HA Ports rule; VXLAN backend (UDP 10800/10801, VNI 800/801); TCP 443 health probe</td>
+</tr>
+<tr>
+<td><code>provider-nva-elb</code></td>
+<td>External Load Balancer (management)</td>
+<td>NAT rules: 50443→443 (primary), 50444→443 (secondary)</td>
+</tr>
+<tr>
+<td><code>provider-nva-elb-pip</code></td>
+<td>Public IP</td>
+<td>Management access to OPNsense web UI</td>
+</tr>
+<tr>
+<td><code>provider-nva-primary</code></td>
+<td>FreeBSD 14.4 Gen2 VM</td>
+<td>OPNsense NVA (no Trusted Launch — platform constraint); bootstrapped via cloud-init</td>
+</tr>
+<tr>
+<td><code>provider-nva-secondary</code></td>
+<td>FreeBSD 14.4 Gen2 VM</td>
+<td>Same as primary; VXLAN peer</td>
+</tr>
+<tr>
+<td><code>provider-bastion</code></td>
+<td>Azure Bastion (optional)</td>
+<td>Deployed when <code>BASTION_DEPLOY=true</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto"><strong>GLB chain:</strong> After both sides deploy, <code>deploy.azcli</code> links <code>consumer-elb</code> frontend (<code>frontendip1</code>) to <code>provider-nva-glb</code> frontend (<code>FW</code>). All traffic through the consumer ELB is redirected to OPNsense for inspection.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Lab Network diagram</h2><a id="user-content-lab-network-diagram" class="anchor" aria-label="Permalink: Lab Network diagram" href="#lab-network-diagram"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The network diagram below gives you a visualization of the components involved in this lab:</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/base-diagram.png"><img src="./media/base-diagram.png" alt="base-diagram" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Components and traffic flow</h3><a id="user-content-components-and-traffic-flow" class="anchor" aria-label="Permalink: Components and traffic flow" href="#components-and-traffic-flow"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Consumer side</h4><a id="user-content-consumer-side" class="anchor" aria-label="Permalink: Consumer side" href="#consumer-side"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Consumer-vnet (/24) with two subnets: vmsubnet (/27), and AzureBastionSubnet (/27).</li>
+<li>Consumer-elb (External Public Load Balancer).
+<ul dir="auto">
+<li>Load Balancer rule to TCP 80 (HTTP).</li>
+<li>Probe to port 80.</li>
+<li>Inbound NAT Rule 50000 to 22 (SSH) to access consumer-vm.</li>
+<li>Backend Pool: consumer-vm.</li>
+</ul>
+</li>
+<li>Consumer-vm running Ubuntu/NGINX (From internet client you can run: curl Consumer-elb Public IP and you should get output: <em>Test Website on consumer-vm</em>)</li>
+<li>Consumer-bastion (optional)</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Provider side</h4><a id="user-content-provider-side" class="anchor" aria-label="Permalink: Provider side" href="#provider-side"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Provider-vnet (/24) with three subnets: external (/27), internal (/27), and AzureBastionSubnet (/27)</li>
+<li>Provider-nva-glb - Gateway Load Balancer with backend pool with traffic towards NVAs.
+<ul dir="auto">
+<li>Load balancer :  HA Port (All/0).</li>
+<li>Backend Pool to both Provider-nva-primary and Provider-nva-secondary.
+<ul dir="auto">
+<li>Protocol: VLXAN</li>
+<li>Type: Internal/External</li>
+<li>Internal port: 10800</li>
+<li>Internal identifier: 800</li>
+<li>External port: 10801</li>
+<li>External identifier: 801</li>
+</ul>
+</li>
+<li>Health Probe: TCP 443.</li>
+</ul>
+</li>
+<li>Provider-nva-elb - This is an external load balancer used only for management:
+<ul dir="auto">
+<li>Inbound NAT rule: 50443 to 443 (Provider-nva-primary)</li>
+<li>Inbound NAT rule: 50444 to 443 (Provider-nva-secondary)</li>
+</ul>
+</li>
+<li>Provider-nva-primary</li>
+<li>Provider-nva-secondary</li>
+<li>Provider-bastion (optional)</li>
+<li>provider-win11 (optional)</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Traffic flow</h4><a id="user-content-traffic-flow" class="anchor" aria-label="Permalink: Traffic flow" href="#traffic-flow"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Inbound traffic</strong></p>
+<ol dir="auto">
+<li>Internet client (1.1.1.1) issues a http request to 2.2.2.2</li>
+<li>Consumer ELB intercepts that traffic and forwards it to the Provider GLB. That is possible because Consumer ELB has a chain to the Provider ELB. Example:
+<a target="_blank" rel="noopener noreferrer" href="./media/consumer-elb-chain.png"><img src="./media/consumer-elb-chain.png" alt="consumer-elb-provicer-glb-chain" style="max-width: 100%;"></a></li>
+<li>Provider GLB has a VXLAN overlay network to the NVA to be inspected. <em>Vxlan0 interface for the external traffic (Inbound from the Internet)</em>.</li>
+<li>After traffic gets inspected from NVA, traffic is sent back to the GLB. <em>Vxlan1 interface for the internal traffic</em> (Outbound to the Consumer ELB).</li>
+<li>Provider GLB sends traffic back to the Consumer ELB.</li>
+<li>Consumer ELB delivers traffic back to the backend VM (consumer-vm).</li>
+</ol>
+<p dir="auto"><strong>Outbound traffic</strong></p>
+<ol dir="auto">
+<li>Consumer-vm sends outbound traffic to the Internet, for example: <em>curl ipconfig.io</em></li>
+<li>Consumer ELB intercepts the call and sends traffic to the Provider GLB.</li>
+<li>Provider GLB sends traffic to the NVA using <em>vxlan1 (internal)</em>.</li>
+<li>After traffic gets inspected by the NVA, it sends it back to the Provider GLB using <em>vxlan0 (external)</em>.</li>
+<li>Provider GLB sends traffic back to the ELB and then sends it out to the Internet.</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Inside VXLAN between GLB and backend NVA</h4><a id="user-content-inside-vxlan-between-glb-and-backend-nva" class="anchor" aria-label="Permalink: Inside VXLAN between GLB and backend NVA" href="#inside-vxlan-between-glb-and-backend-nva"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Here are some details how that VXLAN overlay is built for internal and external traffic.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/glb-vxlan-nva.png"><img src="./media/glb-vxlan-nva.png" alt="GLB and vxlan" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Considerations</h3><a id="user-content-considerations" class="anchor" aria-label="Permalink: Considerations" href="#considerations"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Consumer and Provider can be in different Azure Subscriptions or tenants.</li>
+<li>At this time only External (Public) LB is supported to chain to the Gateway LB. Therefore, only North-South/South-North traffic patterns are supported.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">ARM Template</h2><a id="user-content-arm-template" class="anchor" aria-label="Permalink: ARM Template" href="#arm-template"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Before going over all the lab steps, you can deploy the provider side of this solution in your environment using an ARM template and the "Deploy to Azure" button. The available template below assumes that you have an existing Virtual Network (VNET) and at least two subnets: Untrusted (or External) and Trusted (or Internal).
+If you deploy the provider side using that template, you will not need to go through steps of the provider unless you want to deploy Azure Bastion.</p>
+<p dir="auto"><a href="https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2Fazure-gateway-lb%2Fmain%2Fbicep%2Fglb-active-active.json" rel="nofollow"><img src="https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/1-CONTRIBUTION-GUIDE/images/deploytoazure.svg?sanitize=true" alt="Deploy To Azure" style="max-width: 100%;"></a>
+<a href="http://armviz.io/#/?load=https%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2Fazure-gateway-lb%2Fmain%2Fbicep%2Fglb-active-active.json" rel="nofollow"><img src="https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/1-CONTRIBUTION-GUIDE/images/visualizebutton.svg?sanitize=true" alt="Visualize" style="max-width: 100%;"></a></p>
+<p dir="auto">Also review the <a href="#considerations-after-provisioning-provider-nvas">Considerations after provisioning provider NVAs:</a> to properly access and managed provisioned NVAs.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Deploy this solution</h2><a id="user-content-deploy-this-solution" class="anchor" aria-label="Permalink: Deploy this solution" href="#deploy-this-solution"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">In this lab, you will deploy the Consumer and Provider in totally different networks. In this demonstration, both networks use the same address range (10.0.0.0/24) to prove that the GLB model provider side, where the traffic inspection happens, is separated from the consumer side from a networking perspective (no VNET peerings between them or connections between them). You can also deploy both Consumer and Provider in the same Subscription or separated Subscription/Tenants and build the chain between them.</p>
+<p dir="auto">👉 <strong>Note:</strong> The commands below use the bash variables format. Therefore, run them over Linux with Azure CLI or Azure Cloud Shell Bash. Variables will fail over AZ CLI in PowerShell or windows command prompt.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Lab prerequisites</h3><a id="user-content-lab-prerequisites" class="anchor" aria-label="Permalink: Lab prerequisites" href="#lab-prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Deploy this solution by using <strong>Azure CLI</strong> or <strong>Cloud Shell Bash</strong>.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az login
+#List all your subscriptions
+az account list -o table --query &quot;[].{Name:name, IsDefault:isDefault}&quot;
+#List default Subscription being used
+az account list --query &quot;[?isDefault == \`true\`].{Name:name, IsDefault:isDefault}&quot; -o table
+
+# In case you want to do it separated Subscription change your active subscription as shown
+az account set --subscription &lt;Add your Subscription Name or ID&gt;  # Change as needed"><pre>az login
+<span class="pl-c"><span class="pl-c">#</span>List all your subscriptions</span>
+az account list -o table --query <span class="pl-s"><span class="pl-pds">"</span>[].{Name:name, IsDefault:isDefault}<span class="pl-pds">"</span></span>
+<span class="pl-c"><span class="pl-c">#</span>List default Subscription being used</span>
+az account list --query <span class="pl-s"><span class="pl-pds">"</span>[?isDefault == <span class="pl-cce">\`</span>true<span class="pl-cce">\`</span>].{Name:name, IsDefault:isDefault}<span class="pl-pds">"</span></span> -o table
+
+<span class="pl-c"><span class="pl-c">#</span> In case you want to do it separated Subscription change your active subscription as shown</span>
+az account <span class="pl-c1">set</span> --subscription <span class="pl-k">&lt;</span>Add your Subscription Name or ID<span class="pl-k">&gt;</span>  <span class="pl-c"><span class="pl-c">#</span> Change as needed</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Consumer</h3><a id="user-content-consumer" class="anchor" aria-label="Permalink: Consumer" href="#consumer"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Define variables based on your requirements.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="consumer_rg=glb-lab
+consumer_location=centralus
+consumervnetcidr=&quot;10.0.0.0/24&quot;
+consumersubnet=&quot;10.0.0.0/27&quot;
+consumerbastionsubnet=&quot;10.0.0.32/27&quot;
+mypip=$(curl -4 ifconfig.io -s) # or replace with your home public ip, example mypip=&quot;1.1.1.1&quot; (required for Cloud Shell deployments)
+echo &quot;Type username and password&quot;
+read -p 'Username: ' username &amp;&amp; read -sp 'Password: ' password "><pre>consumer_rg=glb-lab
+consumer_location=centralus
+consumervnetcidr=<span class="pl-s"><span class="pl-pds">"</span>10.0.0.0/24<span class="pl-pds">"</span></span>
+consumersubnet=<span class="pl-s"><span class="pl-pds">"</span>10.0.0.0/27<span class="pl-pds">"</span></span>
+consumerbastionsubnet=<span class="pl-s"><span class="pl-pds">"</span>10.0.0.32/27<span class="pl-pds">"</span></span>
+mypip=<span class="pl-s"><span class="pl-pds">$(</span>curl -4 ifconfig.io -s<span class="pl-pds">)</span></span> <span class="pl-c"><span class="pl-c">#</span> or replace with your home public ip, example mypip="1.1.1.1" (required for Cloud Shell deployments)</span>
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>Type username and password<span class="pl-pds">"</span></span>
+<span class="pl-c1">read</span> -p <span class="pl-s"><span class="pl-pds">'</span>Username: <span class="pl-pds">'</span></span> username <span class="pl-k">&amp;&amp;</span> <span class="pl-c1">read</span> -sp <span class="pl-s"><span class="pl-pds">'</span>Password: <span class="pl-pds">'</span></span> password </pre></div>
+<p dir="auto">Run Steps below from 1 to 6 or 7 (Bastion is optional):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# 1) Create Consumer VNET and subnet
+az group create --name $consumer_rg --location $consumer_location --output none
+az network vnet create --resource-group $consumer_rg --name consumer-vnet --location $consumer_location --address-prefixes $consumervnetcidr --subnet-name vmsubnet --subnet-prefix $consumersubnet --output none
+
+# 2) NSG to restrict SSH access to Azure VMs from your Public IP only:
+az network nsg create --resource-group $consumer_rg --name consumer-nsg --location $consumer_location
+az network nsg rule create \
+    --resource-group $consumer_rg \
+    --nsg-name consumer-nsg \
+    --name AllowSSHRule \
+    --direction Inbound \
+    --priority 100 \
+    --source-address-prefixes $mypip/32 \
+    --source-port-ranges '*' \
+    --destination-address-prefixes '*' \
+    --destination-port-ranges 22 \
+    --access Allow \
+    --protocol Tcp \
+    --description &quot;Allow inbound SSH&quot; \
+    --output none
+az network nsg rule create \
+    --resource-group $consumer_rg \
+    --nsg-name consumer-nsg \
+    --name allow-http \
+    --direction Inbound \
+    --priority  101 \
+    --source-address-prefixes '*' \
+    --source-port-ranges '*' \
+    --destination-address-prefixes '*' \
+    --destination-port-ranges 80 \
+    --access Allow \
+    --protocol Tcp \
+    --description &quot;Allow inbound HTTP&quot; \
+    --output none
+az network vnet subnet update --name vmsubnet --resource-group $consumer_rg --vnet-name consumer-vnet --network-security-group consumer-nsg --output none
+
+# 3) Create Public Load Balancer
+az network lb create -g $consumer_rg --name consumer-elb --sku Standard --frontend-ip-name frontendip1 --backend-pool-name vmbackend --output none
+az network lb probe create -g $consumer_rg --lb-name consumer-elb --name httpprobe --protocol tcp --port 80 --output none
+az network lb rule create -g $consumer_rg --lb-name consumer-elb --name http-lb-rule --protocol TCP --frontend-ip-name frontendip1 --backend-pool-name vmbackend --probe-name httpprobe --frontend-port 80 --backend-port 80 --output none
+az network lb inbound-nat-rule create -g $consumer_rg --lb-name consumer-elb -n sshnat --protocol Tcp --frontend-port 50000 --backend-port 22
+
+# 4) Deploy Azure VM with NGINX using a simple test Website
+az network nic create --resource-group $consumer_rg -n consumer-vm-nic --location $consumer_location --subnet vmsubnet --vnet-name consumer-vnet --output none
+az vm create -n consumer-vm -g $consumer_rg --image Ubuntu2204 --size Standard_B1s --admin-username $username --admin-password $password --nics consumer-vm-nic --no-wait --location $consumer_location --output none
+
+# ) Attach VM to LB Rule and NAT Rule
+az network nic ip-config address-pool add --address-pool vmbackend --ip-config-name ipconfig1 --nic-name consumer-vm-nic --resource-group $consumer_rg --lb-name consumer-elb --output none
+az network nic ip-config inbound-nat-rule add --inbound-nat-rule sshnat --ip-config-name ipconfig1 --nic-name consumer-vm-nic --resource-group $consumer_rg --lb-name consumer-elb --output none
+
+# 6) Install nginx and test website (Move this to cloud.init)
+az vm extension set --resource-group $consumer_rg --vm-name consumer-vm --name CustomScript --settings '{&quot;commandToExecute&quot;: &quot;apt-get -y update &amp;&amp; apt-get -y install nginx &amp;&amp; echo Test Website on consumer-vm &gt; /var/www/html/index.html&quot;}' --publisher Microsoft.Azure.Extensions --no-wait
+
+# 7) Deploy Bastion (Optional)
+az network vnet subnet create --resource-group $consumer_rg --name AzureBastionSubnet --vnet-name consumer-vnet --address-prefixes $consumerbastionsubnet --output none
+az network public-ip create --resource-group $consumer_rg --name consumer-bastion-pip --sku Standard --location $consumer_location
+az network bastion create --name consumer-bastion --sku basic  --public-ip-address consumer-bastion-pip --resource-group $consumer_rg --vnet-name consumer-vnet --location $consumer_location"><pre><span class="pl-c"><span class="pl-c">#</span> 1) Create Consumer VNET and subnet</span>
+az group create --name <span class="pl-smi">$consumer_rg</span> --location <span class="pl-smi">$consumer_location</span> --output none
+az network vnet create --resource-group <span class="pl-smi">$consumer_rg</span> --name consumer-vnet --location <span class="pl-smi">$consumer_location</span> --address-prefixes <span class="pl-smi">$consumervnetcidr</span> --subnet-name vmsubnet --subnet-prefix <span class="pl-smi">$consumersubnet</span> --output none
+
+<span class="pl-c"><span class="pl-c">#</span> 2) NSG to restrict SSH access to Azure VMs from your Public IP only:</span>
+az network nsg create --resource-group <span class="pl-smi">$consumer_rg</span> --name consumer-nsg --location <span class="pl-smi">$consumer_location</span>
+az network nsg rule create \
+    --resource-group <span class="pl-smi">$consumer_rg</span> \
+    --nsg-name consumer-nsg \
+    --name AllowSSHRule \
+    --direction Inbound \
+    --priority 100 \
+    --source-address-prefixes <span class="pl-smi">$mypip</span>/32 \
+    --source-port-ranges <span class="pl-s"><span class="pl-pds">'</span>*<span class="pl-pds">'</span></span> \
+    --destination-address-prefixes <span class="pl-s"><span class="pl-pds">'</span>*<span class="pl-pds">'</span></span> \
+    --destination-port-ranges 22 \
+    --access Allow \
+    --protocol Tcp \
+    --description <span class="pl-s"><span class="pl-pds">"</span>Allow inbound SSH<span class="pl-pds">"</span></span> \
+    --output none
+az network nsg rule create \
+    --resource-group <span class="pl-smi">$consumer_rg</span> \
+    --nsg-name consumer-nsg \
+    --name allow-http \
+    --direction Inbound \
+    --priority  101 \
+    --source-address-prefixes <span class="pl-s"><span class="pl-pds">'</span>*<span class="pl-pds">'</span></span> \
+    --source-port-ranges <span class="pl-s"><span class="pl-pds">'</span>*<span class="pl-pds">'</span></span> \
+    --destination-address-prefixes <span class="pl-s"><span class="pl-pds">'</span>*<span class="pl-pds">'</span></span> \
+    --destination-port-ranges 80 \
+    --access Allow \
+    --protocol Tcp \
+    --description <span class="pl-s"><span class="pl-pds">"</span>Allow inbound HTTP<span class="pl-pds">"</span></span> \
+    --output none
+az network vnet subnet update --name vmsubnet --resource-group <span class="pl-smi">$consumer_rg</span> --vnet-name consumer-vnet --network-security-group consumer-nsg --output none
+
+<span class="pl-c"><span class="pl-c">#</span> 3) Create Public Load Balancer</span>
+az network lb create -g <span class="pl-smi">$consumer_rg</span> --name consumer-elb --sku Standard --frontend-ip-name frontendip1 --backend-pool-name vmbackend --output none
+az network lb probe create -g <span class="pl-smi">$consumer_rg</span> --lb-name consumer-elb --name httpprobe --protocol tcp --port 80 --output none
+az network lb rule create -g <span class="pl-smi">$consumer_rg</span> --lb-name consumer-elb --name http-lb-rule --protocol TCP --frontend-ip-name frontendip1 --backend-pool-name vmbackend --probe-name httpprobe --frontend-port 80 --backend-port 80 --output none
+az network lb inbound-nat-rule create -g <span class="pl-smi">$consumer_rg</span> --lb-name consumer-elb -n sshnat --protocol Tcp --frontend-port 50000 --backend-port 22
+
+<span class="pl-c"><span class="pl-c">#</span> 4) Deploy Azure VM with NGINX using a simple test Website</span>
+az network nic create --resource-group <span class="pl-smi">$consumer_rg</span> -n consumer-vm-nic --location <span class="pl-smi">$consumer_location</span> --subnet vmsubnet --vnet-name consumer-vnet --output none
+az vm create -n consumer-vm -g <span class="pl-smi">$consumer_rg</span> --image Ubuntu2204 --size Standard_B1s --admin-username <span class="pl-smi">$username</span> --admin-password <span class="pl-smi">$password</span> --nics consumer-vm-nic --no-wait --location <span class="pl-smi">$consumer_location</span> --output none
+
+<span class="pl-c"><span class="pl-c">#</span> ) Attach VM to LB Rule and NAT Rule</span>
+az network nic ip-config address-pool add --address-pool vmbackend --ip-config-name ipconfig1 --nic-name consumer-vm-nic --resource-group <span class="pl-smi">$consumer_rg</span> --lb-name consumer-elb --output none
+az network nic ip-config inbound-nat-rule add --inbound-nat-rule sshnat --ip-config-name ipconfig1 --nic-name consumer-vm-nic --resource-group <span class="pl-smi">$consumer_rg</span> --lb-name consumer-elb --output none
+
+<span class="pl-c"><span class="pl-c">#</span> 6) Install nginx and test website (Move this to cloud.init)</span>
+az vm extension <span class="pl-c1">set</span> --resource-group <span class="pl-smi">$consumer_rg</span> --vm-name consumer-vm --name CustomScript --settings <span class="pl-s"><span class="pl-pds">'</span>{"commandToExecute": "apt-get -y update &amp;&amp; apt-get -y install nginx &amp;&amp; echo Test Website on consumer-vm &gt; /var/www/html/index.html"}<span class="pl-pds">'</span></span> --publisher Microsoft.Azure.Extensions --no-wait
+
+<span class="pl-c"><span class="pl-c">#</span> 7) Deploy Bastion (Optional)</span>
+az network vnet subnet create --resource-group <span class="pl-smi">$consumer_rg</span> --name AzureBastionSubnet --vnet-name consumer-vnet --address-prefixes <span class="pl-smi">$consumerbastionsubnet</span> --output none
+az network public-ip create --resource-group <span class="pl-smi">$consumer_rg</span> --name consumer-bastion-pip --sku Standard --location <span class="pl-smi">$consumer_location</span>
+az network bastion create --name consumer-bastion --sku basic  --public-ip-address consumer-bastion-pip --resource-group <span class="pl-smi">$consumer_rg</span> --vnet-name consumer-vnet --location <span class="pl-smi">$consumer_location</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Provider</h3><a id="user-content-provider" class="anchor" aria-label="Permalink: Provider" href="#provider"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">You can provision both Consumer and Provider in the same Azure subscription. In case you want to do both environments separated, your can set separated subscriptions as shown below:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az login
+#List all your subscriptions
+az account list -o table --query &quot;[].{Name:name, IsDefault:isDefault}&quot;
+#List default Subscription being used
+az account list --query &quot;[?isDefault == \`true\`].{Name:name, IsDefault:isDefault}&quot; -o table
+az account set --subscription &lt;Add your Subscription Name or ID&gt;  # Change as needed"><pre>az login
+<span class="pl-c"><span class="pl-c">#</span>List all your subscriptions</span>
+az account list -o table --query <span class="pl-s"><span class="pl-pds">"</span>[].{Name:name, IsDefault:isDefault}<span class="pl-pds">"</span></span>
+<span class="pl-c"><span class="pl-c">#</span>List default Subscription being used</span>
+az account list --query <span class="pl-s"><span class="pl-pds">"</span>[?isDefault == <span class="pl-cce">\`</span>true<span class="pl-cce">\`</span>].{Name:name, IsDefault:isDefault}<span class="pl-pds">"</span></span> -o table
+az account <span class="pl-c1">set</span> --subscription <span class="pl-k">&lt;</span>Add your Subscription Name or ID<span class="pl-k">&gt;</span>  <span class="pl-c"><span class="pl-c">#</span> Change as needed</span></pre></div>
+<p dir="auto">Set variables and make changes based on your needs.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="provider_rg=glb-lab
+provider_location=centralus
+providervnetcidr=&quot;10.0.0.0/24&quot;
+providerexternalcidr=&quot;10.0.0.0/27&quot;
+providerinternalcidr=&quot;10.0.0.32/27&quot;
+providerbastionsubnet=&quot;10.0.0.64/27&quot;
+nva=provider-nva
+mypip=$(curl -4 ifconfig.io -s) # or replace with your home public ip, example mypip=&quot;1.1.1.1&quot; (required for Cloud Shell deployments)"><pre>provider_rg=glb-lab
+provider_location=centralus
+providervnetcidr=<span class="pl-s"><span class="pl-pds">"</span>10.0.0.0/24<span class="pl-pds">"</span></span>
+providerexternalcidr=<span class="pl-s"><span class="pl-pds">"</span>10.0.0.0/27<span class="pl-pds">"</span></span>
+providerinternalcidr=<span class="pl-s"><span class="pl-pds">"</span>10.0.0.32/27<span class="pl-pds">"</span></span>
+providerbastionsubnet=<span class="pl-s"><span class="pl-pds">"</span>10.0.0.64/27<span class="pl-pds">"</span></span>
+nva=provider-nva
+mypip=<span class="pl-s"><span class="pl-pds">$(</span>curl -4 ifconfig.io -s<span class="pl-pds">)</span></span> <span class="pl-c"><span class="pl-c">#</span> or replace with your home public ip, example mypip="1.1.1.1" (required for Cloud Shell deployments)</span></pre></div>
+<p dir="auto">Run Steps 1 and 2. Step 3 deploys Bastion, and it is optional:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# 1) Create provider VNET and Internal/External 
+az group create --name $provider_rg --location $provider_location --output none
+az network vnet create --resource-group $provider_rg --name provider-vnet --location $provider_location --address-prefixes $providervnetcidr --subnet-name external --subnet-prefix $providerexternalcidr --output none
+az network vnet subnet create --name internal --resource-group $provider_rg --vnet-name provider-vnet --address-prefix $providerinternalcidr --output none
+
+# 2) Deploy both OPNsense NVA (work on this)
+az deployment group create --name $nva-deploy-$RANDOM --resource-group $provider_rg \
+--template-uri &quot;https://raw.githubusercontent.com/dmauser/azure-gateway-lb/main/bicep/glb-active-active.json&quot; \
+--parameters virtualMachineSize=Standard_B2s virtualMachineName=$nva TempUsername=azureuser TempPassword=Msft123Msft123 existingVirtualNetworkName=provider-vnet existingUntrustedSubnet=external existingTrustedSubnet=internal PublicIPAddressSku=Standard \
+--no-wait
+
+# 3) Deploy Bastion (Optional) - You can access OPNSense by SSH via Bastion to perform troubleshooting.
+az network vnet subnet create --resource-group $provider_rg --name AzureBastionSubnet --vnet-name provider-vnet --address-prefixes $providerbastionsubnet --output none
+az network public-ip create --resource-group $provider_rg --name provider-bastion-pip --sku Standard --location $provider_location --output none
+az network bastion create --name provider-bastion --sku basic  --public-ip-address provider-bastion-pip --resource-group $provider_rg --vnet-name provider-vnet --location $provider_location"><pre><span class="pl-c"><span class="pl-c">#</span> 1) Create provider VNET and Internal/External </span>
+az group create --name <span class="pl-smi">$provider_rg</span> --location <span class="pl-smi">$provider_location</span> --output none
+az network vnet create --resource-group <span class="pl-smi">$provider_rg</span> --name provider-vnet --location <span class="pl-smi">$provider_location</span> --address-prefixes <span class="pl-smi">$providervnetcidr</span> --subnet-name external --subnet-prefix <span class="pl-smi">$providerexternalcidr</span> --output none
+az network vnet subnet create --name internal --resource-group <span class="pl-smi">$provider_rg</span> --vnet-name provider-vnet --address-prefix <span class="pl-smi">$providerinternalcidr</span> --output none
+
+<span class="pl-c"><span class="pl-c">#</span> 2) Deploy both OPNsense NVA (work on this)</span>
+az deployment group create --name <span class="pl-smi">$nva</span>-deploy-<span class="pl-smi">$RANDOM</span> --resource-group <span class="pl-smi">$provider_rg</span> \
+--template-uri <span class="pl-s"><span class="pl-pds">"</span>https://raw.githubusercontent.com/dmauser/azure-gateway-lb/main/bicep/glb-active-active.json<span class="pl-pds">"</span></span> \
+--parameters virtualMachineSize=Standard_B2s virtualMachineName=<span class="pl-smi">$nva</span> TempUsername=azureuser TempPassword=Msft123Msft123 existingVirtualNetworkName=provider-vnet existingUntrustedSubnet=external existingTrustedSubnet=internal PublicIPAddressSku=Standard \
+--no-wait
+
+<span class="pl-c"><span class="pl-c">#</span> 3) Deploy Bastion (Optional) - You can access OPNSense by SSH via Bastion to perform troubleshooting.</span>
+az network vnet subnet create --resource-group <span class="pl-smi">$provider_rg</span> --name AzureBastionSubnet --vnet-name provider-vnet --address-prefixes <span class="pl-smi">$providerbastionsubnet</span> --output none
+az network public-ip create --resource-group <span class="pl-smi">$provider_rg</span> --name provider-bastion-pip --sku Standard --location <span class="pl-smi">$provider_location</span> --output none
+az network bastion create --name provider-bastion --sku basic  --public-ip-address provider-bastion-pip --resource-group <span class="pl-smi">$provider_rg</span> --vnet-name provider-vnet --location <span class="pl-smi">$provider_location</span></pre></div>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Considerations after provisioning provider NVAs</h4><a id="user-content-considerations-after-provisioning-provider-nvas" class="anchor" aria-label="Permalink: Considerations after provisioning provider NVAs" href="#considerations-after-provisioning-provider-nvas"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>Password specified above is only used during deployment.</li>
+<li>After the deployment completes, you can access OPNsense by using provider-nva-elb Public IP on port 50443 (first instance), 50444 (secondary instance). Although is recommended to manage primary instance and sync configuration with the secondary NVA (see item 4)
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Get provider-nva-elb Public IP to manage both instances
+az network public-ip show -g $provider_rg --name provider-nva-elb-pip --query ipAddress -o tsv"><pre><span class="pl-c"><span class="pl-c">#</span> Get provider-nva-elb Public IP to manage both instances</span>
+az network public-ip show -g <span class="pl-smi">$provider_rg</span> --name provider-nva-elb-pip --query ipAddress -o tsv</pre></div>
+</li>
+<li>It is recommended you manage only primary and synchronize configuration with secondary.</li>
+<li>Default username is: <strong>root</strong> and default password is: <strong>opnsense</strong> (<strong>Please change the password</strong>).
+<ul dir="auto">
+<li>Because the deployment is made in HA (primary and secondary) NVAs, make sure to change the HA Configuration Synchronization Settings password too.
+<a target="_blank" rel="noopener noreferrer" href="./media/opn-system-ha-settings.png"><img src="./media/opn-system-ha-settings.png" alt="" style="max-width: 100%;"></a></li>
+</ul>
+</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Validate Deployment</h3><a id="user-content-validate-deployment" class="anchor" aria-label="Permalink: Validate Deployment" href="#validate-deployment"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Test connectivity to consumer-vm via its ELB</h4><a id="user-content-test-connectivity-to-consumer-vm-via-its-elb" class="anchor" aria-label="Permalink: Test connectivity to consumer-vm via its ELB" href="#test-connectivity-to-consumer-vm-via-its-elb"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">After deployment is ready, you don't have the traffic going to the provider yet. You have to build the chain between the consumer-elb to the provider-nva-glb. See next <a href="#build-a-chain-between-consumer-elb-and-provider-nva-glb">section</a> for more details.</p>
+<p dir="auto">To ensure everything is fine, you can run the following commands to test the connectivity. You can use the following tools:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Subscription where Consumer is (required only if consumer is on different subscription)
+az account set --subscription &lt;consumer subscription&gt;  # Change to your subscription name
+
+# Get consumer-elb public ip as variable.
+consumerelbpip=$(az network public-ip show -g $consumer_rg --name PublicIPconsumer-elb --query ipAddress -o tsv)
+echo $consumerelbpip
+
+# Use the output below to run your connectivity tests. 
+# It requires psping.exe from PSTools SysInternal
+# Tests on Windows 
+echo psping -t $consumerelbpip:80 
+echo psping -t $consumerelbpip:50000
+# Run output on windows command line.psp
+
+# Use Linux (it requires nmap and hping3 packages)
+sudo hping3 $consumerelbpip -S -p 50000
+sudo nping --tcp $consumerelbpip -p 80 -c 50000
+nc -v -z $consumerelbpip 80
+# output: Connection to 40.113.192.215 80 port [tcp/http] succeeded!
+curl $consumerelbpip
+# output: Test Website on consumer-vm"><pre><span class="pl-c"><span class="pl-c">#</span> Subscription where Consumer is (required only if consumer is on different subscription)</span>
+az account <span class="pl-c1">set</span> --subscription <span class="pl-k">&lt;</span>consumer subscription<span class="pl-k">&gt;</span>  <span class="pl-c"><span class="pl-c">#</span> Change to your subscription name</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Get consumer-elb public ip as variable.</span>
+consumerelbpip=<span class="pl-s"><span class="pl-pds">$(</span>az network public-ip show -g <span class="pl-smi">$consumer_rg</span> --name PublicIPconsumer-elb --query ipAddress -o tsv<span class="pl-pds">)</span></span>
+<span class="pl-c1">echo</span> <span class="pl-smi">$consumerelbpip</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Use the output below to run your connectivity tests. </span>
+<span class="pl-c"><span class="pl-c">#</span> It requires psping.exe from PSTools SysInternal</span>
+<span class="pl-c"><span class="pl-c">#</span> Tests on Windows </span>
+<span class="pl-c1">echo</span> psping -t <span class="pl-smi">$consumerelbpip</span>:80 
+<span class="pl-c1">echo</span> psping -t <span class="pl-smi">$consumerelbpip</span>:50000
+<span class="pl-c"><span class="pl-c">#</span> Run output on windows command line.psp</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Use Linux (it requires nmap and hping3 packages)</span>
+sudo hping3 <span class="pl-smi">$consumerelbpip</span> -S -p 50000
+sudo nping --tcp <span class="pl-smi">$consumerelbpip</span> -p 80 -c 50000
+nc -v -z <span class="pl-smi">$consumerelbpip</span> 80
+<span class="pl-c"><span class="pl-c">#</span> output: Connection to 40.113.192.215 80 port [tcp/http] succeeded!</span>
+curl <span class="pl-smi">$consumerelbpip</span>
+<span class="pl-c"><span class="pl-c">#</span> output: Test Website on consumer-vm</span></pre></div>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Build a chain between consumer-elb and provider-nva-glb</h4><a id="user-content-build-a-chain-between-consumer-elb-and-provider-nva-glb" class="anchor" aria-label="Permalink: Build a chain between consumer-elb and provider-nva-glb" href="#build-a-chain-between-consumer-elb-and-provider-nva-glb"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Leave one of the connectivity tests running above while chaining the consumer-elb to the provider-nva-glb.
+The commands below work for consumer and provider in the same or different subscriptions (Azure Portal only works for the same subscription):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Check what is the current active subscription
+az account list --query &quot;[?isDefault == \`true\`].{Name:name, IsDefault:isDefault}&quot; -o table
+# Subscription where Provider (required only if provider is on different subscription)
+az account set --subscription &lt;provider subscription&gt;  # Change to your subscription name
+# Set Gateway Load Balancer (provider-nva-glb) frontend name resource ID as variable 
+glbfeid=$(az network lb frontend-ip show -g $provider_rg --lb-name provider-nva-glb --name FW --query id --output tsv)
+echo $glbfeid
+
+# Subscription where Consumer is (required only if consumer is on different subscription)
+az account set --subscription &lt;consumer subscription&gt;  # Change to your subscription name
+# Add chain between consumer-elb and provider-nva-glb
+az network lb frontend-ip update -g $consumer_rg --name frontendip1 --lb-name consumer-elb --public-ip-address PublicIPconsumer-elb --gateway-lb $glbfeid --output none
+
+# Validate chain between consumer-elb and provider-nva-glb
+az network lb frontend-ip show -g $consumer_rg --name frontendip1 --lb-name consumer-elb --query gatewayLoadBalancer.id -o tsv
+# In case you see a resource ID it there's a chain between consumer-elb and provider-nva-glb.
+# Otherwise, empty output means there's no chain.
+
+# Remove chain between consumer-elb and provider-nva-glb
+az network lb frontend-ip update -g $consumer_rg --name frontendip1 --lb-name consumer-elb --public-ip-address PublicIPconsumer-elb --gateway-lb &quot;&quot; --output none"><pre><span class="pl-c"><span class="pl-c">#</span> Check what is the current active subscription</span>
+az account list --query <span class="pl-s"><span class="pl-pds">"</span>[?isDefault == <span class="pl-cce">\`</span>true<span class="pl-cce">\`</span>].{Name:name, IsDefault:isDefault}<span class="pl-pds">"</span></span> -o table
+<span class="pl-c"><span class="pl-c">#</span> Subscription where Provider (required only if provider is on different subscription)</span>
+az account <span class="pl-c1">set</span> --subscription <span class="pl-k">&lt;</span>provider subscription<span class="pl-k">&gt;</span>  <span class="pl-c"><span class="pl-c">#</span> Change to your subscription name</span>
+<span class="pl-c"><span class="pl-c">#</span> Set Gateway Load Balancer (provider-nva-glb) frontend name resource ID as variable </span>
+glbfeid=<span class="pl-s"><span class="pl-pds">$(</span>az network lb frontend-ip show -g <span class="pl-smi">$provider_rg</span> --lb-name provider-nva-glb --name FW --query id --output tsv<span class="pl-pds">)</span></span>
+<span class="pl-c1">echo</span> <span class="pl-smi">$glbfeid</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Subscription where Consumer is (required only if consumer is on different subscription)</span>
+az account <span class="pl-c1">set</span> --subscription <span class="pl-k">&lt;</span>consumer subscription<span class="pl-k">&gt;</span>  <span class="pl-c"><span class="pl-c">#</span> Change to your subscription name</span>
+<span class="pl-c"><span class="pl-c">#</span> Add chain between consumer-elb and provider-nva-glb</span>
+az network lb frontend-ip update -g <span class="pl-smi">$consumer_rg</span> --name frontendip1 --lb-name consumer-elb --public-ip-address PublicIPconsumer-elb --gateway-lb <span class="pl-smi">$glbfeid</span> --output none
+
+<span class="pl-c"><span class="pl-c">#</span> Validate chain between consumer-elb and provider-nva-glb</span>
+az network lb frontend-ip show -g <span class="pl-smi">$consumer_rg</span> --name frontendip1 --lb-name consumer-elb --query gatewayLoadBalancer.id -o tsv
+<span class="pl-c"><span class="pl-c">#</span> In case you see a resource ID it there's a chain between consumer-elb and provider-nva-glb.</span>
+<span class="pl-c"><span class="pl-c">#</span> Otherwise, empty output means there's no chain.</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Remove chain between consumer-elb and provider-nva-glb</span>
+az network lb frontend-ip update -g <span class="pl-smi">$consumer_rg</span> --name frontendip1 --lb-name consumer-elb --public-ip-address PublicIPconsumer-elb --gateway-lb <span class="pl-s"><span class="pl-pds">"</span><span class="pl-pds">"</span></span> --output none</pre></div>
+<p dir="auto">On the process above by adding the chain between consumer-elb and provider-nva-glb your running connectivity test should stop because there's no Firewall rule to allow traffic on the NVA. You should see a transition to disconnection as shown:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#PSping to consumer-elb public IP using port 80.
+psping -t 40.113.192.215:80 
+
+#output
+Connecting to 40.113.192.215:80: from 192.168.68.93:50642: 23.20ms
+Connecting to 40.113.192.215:80: from 192.168.68.93:50644: 22.97ms
+Connecting to 40.113.192.215:80: from 192.168.68.93:50646: 24.06ms
+Connecting to 40.113.192.215:80: from 192.168.68.93:50647: 23.41ms
+Connecting to 40.113.192.215:80: from 0.0.0.0:50648:
+This operation returned because the timeout period expired.
+Connecting to 40.113.192.215:80: from 0.0.0.0:50650:
+This operation returned because the timeout period expired.
+Connecting to 40.113.192.215:80: from 0.0.0.0:50652:
+This operation returned because the timeout period expired.
+Connecting to 40.113.192.215:80: from 0.0.0.0:50653:
+This operation returned because the timeout period expired."><pre><span class="pl-c"><span class="pl-c">#</span>PSping to consumer-elb public IP using port 80.</span>
+psping -t 40.113.192.215:80 
+
+<span class="pl-c"><span class="pl-c">#</span>output</span>
+Connecting to 40.113.192.215:80: from 192.168.68.93:50642: 23.20ms
+Connecting to 40.113.192.215:80: from 192.168.68.93:50644: 22.97ms
+Connecting to 40.113.192.215:80: from 192.168.68.93:50646: 24.06ms
+Connecting to 40.113.192.215:80: from 192.168.68.93:50647: 23.41ms
+Connecting to 40.113.192.215:80: from 0.0.0.0:50648:
+This operation returned because the timeout period expired.
+Connecting to 40.113.192.215:80: from 0.0.0.0:50650:
+This operation returned because the timeout period expired.
+Connecting to 40.113.192.215:80: from 0.0.0.0:50652:
+This operation returned because the timeout period expired.
+Connecting to 40.113.192.215:80: from 0.0.0.0:50653:
+This operation returned because the timeout period expired.</pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Traffic inspection</h2><a id="user-content-traffic-inspection" class="anchor" aria-label="Permalink: Traffic inspection" href="#traffic-inspection"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">In this section, we will explore some firewall features for traffic inspection using OPNSense Firewall over different scenarios. Let's start with simple firewall rules to allow traffic and move over other firewall capabilities such as IPDS, Proxy, DDoS protection.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Layer 4 (Firewall)</h3><a id="user-content-layer-4-firewall" class="anchor" aria-label="Permalink: Layer 4 (Firewall)" href="#layer-4-firewall"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">To begin, a simple firewall rule we will cover two traffic flows. The first one is for inbound traffic, which will simulate an internet client sending an HTTP request or probe to TCP 80, by reaching the website hosted in the consumer-vm behind the ELB which is chained to the GLB, and get the traffic inspected by the OPNsense NVAs.</p>
+<p dir="auto">The second scenario is for the customer-vm initiating an outbound call to get the reverse-path inspected.</p>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Inbound Traffic</h4><a id="user-content-inbound-traffic" class="anchor" aria-label="Permalink: Inbound Traffic" href="#inbound-traffic"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>Create a Firewall Rule under glbext (external vxlan0 interface) to allow traffic to port 80. By enabling logging on the same rule, you can see the traffic over Firewall - Log Files - Live View.
+<a target="_blank" rel="noopener noreferrer" href="./media/opn-firewall-rules-glbext-http.png"><img src="./media/opn-firewall-rules-glbext-http.png" alt="firewall-rules-glbext" style="max-width: 100%;"></a></li>
+<li>Make sure to apply changes and synchronize with settings with provider-nva-secondary by clicking on System: High Availability: Status and clicking in sync. (Note: you can also shut down one of the NVAs if you want to avoid sync whenever you make a change. You can resync later to commit the changes to the secondary).
+<a target="_blank" rel="noopener noreferrer" href="./media/opn-firewall-rules-glbext-hasync.png"><img src="./media/opn-firewall-rules-glbext-hasync.png" alt="firewall-rules-sync" style="max-width: 100%;"></a></li>
+<li>Issue a psping/nping/hping or even curl against the Public IP of the consumer-ELB to validate the connectivity. If you have a check for port 50000, it should still see failure because the rule above has been open only for TCP 80 (HTTP).
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Get consumer-elb public ip as variable.
+consumerelbpip=$(az network public-ip show -g $consumer_rg --name PublicIPconsumer-elb --query ipAddress -o tsv)
+echo $consumerelbpip
+# Use the output below to run your connectivity tests. 
+#Tests on Windows 
+echo psping -t $consumerelbpip:80 
+echo psping -t $consumerelbpip:50000
+# Run output on windows command line.
+
+# Use Linux (it requires nmap and hping3 packages)
+sudo hping3 $consumerelbpip -S -p 50000
+sudo nping --tcp $consumerelbpip -p 80 -c 50000
+nc -v -z $consumerelbpip 80
+# output: Connection to 40.113.192.215 80 port [tcp/http] succeeded!
+curl $consumerelbpip
+# output: Test Website on consumer-vm"><pre><span class="pl-c"><span class="pl-c">#</span> Get consumer-elb public ip as variable.</span>
+consumerelbpip=<span class="pl-s"><span class="pl-pds">$(</span>az network public-ip show -g <span class="pl-smi">$consumer_rg</span> --name PublicIPconsumer-elb --query ipAddress -o tsv<span class="pl-pds">)</span></span>
+<span class="pl-c1">echo</span> <span class="pl-smi">$consumerelbpip</span>
+<span class="pl-c"><span class="pl-c">#</span> Use the output below to run your connectivity tests. </span>
+<span class="pl-c"><span class="pl-c">#</span>Tests on Windows </span>
+<span class="pl-c1">echo</span> psping -t <span class="pl-smi">$consumerelbpip</span>:80 
+<span class="pl-c1">echo</span> psping -t <span class="pl-smi">$consumerelbpip</span>:50000
+<span class="pl-c"><span class="pl-c">#</span> Run output on windows command line.</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Use Linux (it requires nmap and hping3 packages)</span>
+sudo hping3 <span class="pl-smi">$consumerelbpip</span> -S -p 50000
+sudo nping --tcp <span class="pl-smi">$consumerelbpip</span> -p 80 -c 50000
+nc -v -z <span class="pl-smi">$consumerelbpip</span> 80
+<span class="pl-c"><span class="pl-c">#</span> output: Connection to 40.113.192.215 80 port [tcp/http] succeeded!</span>
+curl <span class="pl-smi">$consumerelbpip</span>
+<span class="pl-c"><span class="pl-c">#</span> output: Test Website on consumer-vm</span></pre></div>
+</li>
+<li>Play with the firewall rules as you whish by restricting to source and destination. Also check the logs.</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Outbound Traffic</h4><a id="user-content-outbound-traffic" class="anchor" aria-label="Permalink: Outbound Traffic" href="#outbound-traffic"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>
+<p dir="auto">Access the consumer-vm via Bastion and try to make an outbound call to the Internet, such as: <strong>curl ifconfig.io</strong> or <strong>nc -v -z 8.8.8.8 53</strong>. The expectation is the connectivity should fail.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="consumer-vm:~$ curl ifconfig.io
+curl: (7) Failed to connect to ifconfig.io port 80: Connection timed out
+
+consumer-vm:~$ nc -v -z 8.8.8.8 53
+nc: connect to 8.8.8.8 port 53 (tcp) failed: Connection timed out"><pre>consumer-vm:<span class="pl-k">~</span>$ curl ifconfig.io
+curl: (7) Failed to connect to ifconfig.io port 80: Connection timed out
+
+consumer-vm:<span class="pl-k">~</span>$ nc -v -z 8.8.8.8 53
+nc: connect to 8.8.8.8 port 53 (tcp) failed: Connection timed out</pre></div>
+</li>
+<li>
+<p dir="auto">Create a Firewall rule under glbint (internal vxlan1 interface) to allow outbound traffic as shown:
+<a target="_blank" rel="noopener noreferrer" href="./media/opn-firewall-rules-glbint-all.png"><img src="./media/opn-firewall-rules-glbint-all.png" alt="firewall-rules-glbint" style="max-width: 100%;"></a></p>
+</li>
+<li>
+<p dir="auto">Re-run the same commands <strong>curl ifconfig.io</strong> or <strong>nc -v -z 8.8.8.8 53</strong> and check now if you have connectivity.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="consumer-vm:~$ curl ifconfig.io
+40.113.192.215
+
+consumer-vm:~$ nc -v -z 8.8.8.8 53
+Connection to 8.8.8.8 53 port [tcp/domain] succeeded!"><pre>consumer-vm:<span class="pl-k">~</span>$ curl ifconfig.io
+40.113.192.215
+
+consumer-vm:<span class="pl-k">~</span>$ nc -v -z 8.8.8.8 53
+Connection to 8.8.8.8 53 port [tcp/domain] succeeded<span class="pl-k">!</span></pre></div>
+</li>
+<li>
+<p dir="auto">Play with the firewall rules as you whish by restricting to source and destination. Also check the logs, for example by hitting inspect over the rule and you should get all the traffic going over the rule created.
+<a target="_blank" rel="noopener noreferrer" href="./media/opn-firewall-rules-glbint-inspect.png"><img src="./media/opn-firewall-rules-glbint-inspect.png" alt="firewall-rules-glbint" style="max-width: 100%;"></a>
+<a target="_blank" rel="noopener noreferrer" href="./media/opn-firewall-rules-glbint-inspect-click.png"><img src="./media/opn-firewall-rules-glbint-inspect-click.png" alt="firewall-rules-glbint" style="max-width: 100%;"></a>
+<a target="_blank" rel="noopener noreferrer" href="./media/opn-firewall-rules-glbint-inspect-states.png"><img src="./media/opn-firewall-rules-glbint-inspect-states.png" alt="firewall-rules-glbint" style="max-width: 100%;"></a></p>
+<p dir="auto"><strong>Bonus</strong>: nslookup ifconfig.io confirms the target IPs used by curl and showed obove in the inspection:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="consumer-vm:~$ nslookup ifconfig.io
+Server:127.0.0.53
+Address:127.0.0.53#53
+
+Non-authoritative answer:
+Name:ifconfig.io
+Address: 172.67.189.102
+Name:ifconfig.io
+Address: 104.21.65.79"><pre>consumer-vm:<span class="pl-k">~</span>$ nslookup ifconfig.io
+Server:127.0.0.53
+Address:127.0.0.53#53
+
+Non-authoritative answer:
+Name:ifconfig.io
+Address: 172.67.189.102
+Name:ifconfig.io
+Address: 104.21.65.79</pre></div>
+</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Intrusion detection (IDS)</h3><a id="user-content-intrusion-detection-ids" class="anchor" aria-label="Permalink: Intrusion detection (IDS)" href="#intrusion-detection-ids"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">IDS (Intrusion Detection System) capabilities are available in OPNsense and can be configured to monitor traffic for suspicious patterns. For advanced IDS/IPS setup and threat detection, see <a href="https://docs.opnsense.org/" rel="nofollow">OPNsense IDS/IPS documentation</a>. This lab does not configure L7 IDS by default but provides the foundation to add this capability.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Layer 7 inspection</h3><a id="user-content-layer-7-inspection" class="anchor" aria-label="Permalink: Layer 7 inspection" href="#layer-7-inspection"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Layer 7 (Application layer) inspection and filtering capabilities are available in OPNsense through its proxy and content filtering features. For advanced L7 filtering setup, see <a href="https://docs.opnsense.org/" rel="nofollow">OPNsense IDS/IPS docs</a> for detailed configuration of HTTP/HTTPS inspection, DPI (Deep Packet Inspection), and application-layer threat detection. This lab does not configure L7 filtering by default but the GLB infrastructure supports adding these advanced inspection capabilities.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Validation Walkthrough</h2><a id="user-content-validation-walkthrough" class="anchor" aria-label="Permalink: Validation Walkthrough" href="#validation-walkthrough"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This section answers: <strong>"Did it work?"</strong> Each step must pass before moving to the next.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 1 — Consumer VM is running and nginx is healthy</h3><a id="user-content-step-1--consumer-vm-is-running-and-nginx-is-healthy" class="anchor" aria-label="Permalink: Step 1 — Consumer VM is running and nginx is healthy" href="#step-1--consumer-vm-is-running-and-nginx-is-healthy"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Check VM power state:
+az vm get-instance-view \
+    --resource-group &quot;$RG_CONSUMER&quot; \
+    --name consumer-vm \
+    --query 'instanceView.statuses[?code==`PowerState/running`]' \
+    -o json
+# Expected: one entry with &quot;code&quot;: &quot;PowerState/running&quot;
+
+# Verify nginx responds directly (no GLB chain yet):
+consumer_pip=$(az network public-ip show \
+    -g &quot;$RG_CONSUMER&quot; --name consumer-elb-pip --query ipAddress -o tsv)
+curl http://$consumer_pip
+# Expected: Test Website on consumer-vm"><pre><span class="pl-c"><span class="pl-c">#</span> Check VM power state:</span>
+az vm get-instance-view \
+    --resource-group <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$RG_CONSUMER</span><span class="pl-pds">"</span></span> \
+    --name consumer-vm \
+    --query <span class="pl-s"><span class="pl-pds">'</span>instanceView.statuses[?code==`PowerState/running`]<span class="pl-pds">'</span></span> \
+    -o json
+<span class="pl-c"><span class="pl-c">#</span> Expected: one entry with "code": "PowerState/running"</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Verify nginx responds directly (no GLB chain yet):</span>
+consumer_pip=<span class="pl-s"><span class="pl-pds">$(</span>az network public-ip show \</span>
+<span class="pl-s">    -g <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$RG_CONSUMER</span><span class="pl-pds">"</span></span> --name consumer-elb-pip --query ipAddress -o tsv<span class="pl-pds">)</span></span>
+curl http://<span class="pl-smi">$consumer_pip</span>
+<span class="pl-c"><span class="pl-c">#</span> Expected: Test Website on consumer-vm</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 2 — Consumer VM Trusted Launch is active</h3><a id="user-content-step-2--consumer-vm-trusted-launch-is-active" class="anchor" aria-label="Permalink: Step 2 — Consumer VM Trusted Launch is active" href="#step-2--consumer-vm-trusted-launch-is-active"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az vm show \
+    --resource-group &quot;$RG_CONSUMER&quot; \
+    --name consumer-vm \
+    --query 'securityProfile' \
+    -o json
+# Expected:
+# {
+#   &quot;securityType&quot;: &quot;TrustedLaunch&quot;,
+#   &quot;uefiSettings&quot;: { &quot;secureBootEnabled&quot;: true, &quot;vTpmEnabled&quot;: true }
+# }"><pre>az vm show \
+    --resource-group <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$RG_CONSUMER</span><span class="pl-pds">"</span></span> \
+    --name consumer-vm \
+    --query <span class="pl-s"><span class="pl-pds">'</span>securityProfile<span class="pl-pds">'</span></span> \
+    -o json
+<span class="pl-c"><span class="pl-c">#</span> Expected:</span>
+<span class="pl-c"><span class="pl-c">#</span> {</span>
+<span class="pl-c"><span class="pl-c">#</span>   "securityType": "TrustedLaunch",</span>
+<span class="pl-c"><span class="pl-c">#</span>   "uefiSettings": { "secureBootEnabled": true, "vTpmEnabled": true }</span>
+<span class="pl-c"><span class="pl-c">#</span> }</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 3 — Consumer cloud-init completed</h3><a id="user-content-step-3--consumer-cloud-init-completed" class="anchor" aria-label="Permalink: Step 3 — Consumer cloud-init completed" href="#step-3--consumer-cloud-init-completed"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# SSH into consumer-vm via ELB NAT rule (port 50000):
+ssh azureuser@$consumer_pip -p 50000
+
+# On the VM:
+cloud-init status
+# Expected: status: done
+
+sudo cat /var/log/cloud-init-output.log | tail -20
+# Expected: lines including &quot;Setting up nginx&quot; and cloud-init &quot;finished&quot; message"><pre><span class="pl-c"><span class="pl-c">#</span> SSH into consumer-vm via ELB NAT rule (port 50000):</span>
+ssh azureuser@<span class="pl-smi">$consumer_pip</span> -p 50000
+
+<span class="pl-c"><span class="pl-c">#</span> On the VM:</span>
+cloud-init status
+<span class="pl-c"><span class="pl-c">#</span> Expected: status: done</span>
+
+sudo cat /var/log/cloud-init-output.log <span class="pl-k">|</span> tail -20
+<span class="pl-c"><span class="pl-c">#</span> Expected: lines including "Setting up nginx" and cloud-init "finished" message</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 4 — OPNsense NVAs deployed (no Trusted Launch)</h3><a id="user-content-step-4--opnsense-nvas-deployed-no-trusted-launch" class="anchor" aria-label="Permalink: Step 4 — OPNsense NVAs deployed (no Trusted Launch)" href="#step-4--opnsense-nvas-deployed-no-trusted-launch"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az vm show -g &quot;$RG_PROVIDER&quot; -n provider-nva-primary --query 'securityProfile' -o json
+az vm show -g &quot;$RG_PROVIDER&quot; -n provider-nva-secondary --query 'securityProfile' -o json
+# Expected: null (no securityProfile block — FreeBSD 14.4 platform constraint)"><pre>az vm show -g <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$RG_PROVIDER</span><span class="pl-pds">"</span></span> -n provider-nva-primary --query <span class="pl-s"><span class="pl-pds">'</span>securityProfile<span class="pl-pds">'</span></span> -o json
+az vm show -g <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$RG_PROVIDER</span><span class="pl-pds">"</span></span> -n provider-nva-secondary --query <span class="pl-s"><span class="pl-pds">'</span>securityProfile<span class="pl-pds">'</span></span> -o json
+<span class="pl-c"><span class="pl-c">#</span> Expected: null (no securityProfile block — FreeBSD 14.4 platform constraint)</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 5 — OPNsense bootstrap succeeded on both NVAs</h3><a id="user-content-step-5--opnsense-bootstrap-succeeded-on-both-nvas" class="anchor" aria-label="Permalink: Step 5 — OPNsense bootstrap succeeded on both NVAs" href="#step-5--opnsense-bootstrap-succeeded-on-both-nvas"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# SSH into primary NVA via Bastion (if deployed):
+provider_elb_pip=$(az network public-ip show \
+    -g &quot;$RG_PROVIDER&quot; --name provider-nva-elb-pip --query ipAddress -o tsv)
+echo &quot;Provider ELB PIP: $provider_elb_pip&quot;
+# Access OPNsense web UI at: https://$provider_elb_pip:50443 (primary)
+#                             https://$provider_elb_pip:50444 (secondary)
+
+# If Bastion is deployed, SSH to primary:
+az network bastion ssh \
+    --name provider-bastion \
+    --resource-group &quot;$RG_PROVIDER&quot; \
+    --target-resource-id &quot;$(az vm show -g &quot;$RG_PROVIDER&quot; -n provider-nva-primary --query id -o tsv)&quot; \
+    --auth-type ssh-key \
+    --username root \
+    --ssh-key ~/.ssh/id_rsa
+
+# On the NVA — check bootstrap sentinel:
+cat /var/run/opnsense-bootstrap-done
+# Expected: bootstrap-ok-&lt;ISO8601Z timestamp&gt;
+# If absent: check /var/run/opnsense-bootstrap-failed and /var/log/opnsense-bootstrap.log
+
+# Verify OPNsense config was applied:
+grep -i hostname /usr/local/etc/config.xml
+# Expected: OPNsense-Primary (or OPNsense-Secondary)"><pre><span class="pl-c"><span class="pl-c">#</span> SSH into primary NVA via Bastion (if deployed):</span>
+provider_elb_pip=<span class="pl-s"><span class="pl-pds">$(</span>az network public-ip show \</span>
+<span class="pl-s">    -g <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$RG_PROVIDER</span><span class="pl-pds">"</span></span> --name provider-nva-elb-pip --query ipAddress -o tsv<span class="pl-pds">)</span></span>
+<span class="pl-c1">echo</span> <span class="pl-s"><span class="pl-pds">"</span>Provider ELB PIP: <span class="pl-smi">$provider_elb_pip</span><span class="pl-pds">"</span></span>
+<span class="pl-c"><span class="pl-c">#</span> Access OPNsense web UI at: https://$provider_elb_pip:50443 (primary)</span>
+<span class="pl-c"><span class="pl-c">#</span>                             https://$provider_elb_pip:50444 (secondary)</span>
+
+<span class="pl-c"><span class="pl-c">#</span> If Bastion is deployed, SSH to primary:</span>
+az network bastion ssh \
+    --name provider-bastion \
+    --resource-group <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$RG_PROVIDER</span><span class="pl-pds">"</span></span> \
+    --target-resource-id <span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>az vm show -g <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$RG_PROVIDER</span><span class="pl-pds">"</span></span> -n provider-nva-primary --query id -o tsv<span class="pl-pds">)</span></span><span class="pl-pds">"</span></span> \
+    --auth-type ssh-key \
+    --username root \
+    --ssh-key <span class="pl-k">~</span>/.ssh/id_rsa
+
+<span class="pl-c"><span class="pl-c">#</span> On the NVA — check bootstrap sentinel:</span>
+cat /var/run/opnsense-bootstrap-done
+<span class="pl-c"><span class="pl-c">#</span> Expected: bootstrap-ok-&lt;ISO8601Z timestamp&gt;</span>
+<span class="pl-c"><span class="pl-c">#</span> If absent: check /var/run/opnsense-bootstrap-failed and /var/log/opnsense-bootstrap.log</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Verify OPNsense config was applied:</span>
+grep -i hostname /usr/local/etc/config.xml
+<span class="pl-c"><span class="pl-c">#</span> Expected: OPNsense-Primary (or OPNsense-Secondary)</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 6 — GLB chain is established</h3><a id="user-content-step-6--glb-chain-is-established" class="anchor" aria-label="Permalink: Step 6 — GLB chain is established" href="#step-6--glb-chain-is-established"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az network lb frontend-ip show \
+    -g &quot;$RG_CONSUMER&quot; \
+    --lb-name consumer-elb \
+    --name frontendip1 \
+    --query gatewayLoadBalancer.id \
+    -o tsv
+# Expected: non-empty resource ID:
+# /subscriptions/.../resourceGroups/glb-provider-rg/.../provider-nva-glb/frontendIPConfigurations/FW
+# Empty output = chain not established; re-run GLB chain step from deploy.azcli"><pre>az network lb frontend-ip show \
+    -g <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$RG_CONSUMER</span><span class="pl-pds">"</span></span> \
+    --lb-name consumer-elb \
+    --name frontendip1 \
+    --query gatewayLoadBalancer.id \
+    -o tsv
+<span class="pl-c"><span class="pl-c">#</span> Expected: non-empty resource ID:</span>
+<span class="pl-c"><span class="pl-c">#</span> /subscriptions/.../resourceGroups/glb-provider-rg/.../provider-nva-glb/frontendIPConfigurations/FW</span>
+<span class="pl-c"><span class="pl-c">#</span> Empty output = chain not established; re-run GLB chain step from deploy.azcli</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 7 — VXLAN end-to-end proof (tcpdump)</h3><a id="user-content-step-7--vxlan-end-to-end-proof-tcpdump" class="anchor" aria-label="Permalink: Step 7 — VXLAN end-to-end proof (tcpdump)" href="#step-7--vxlan-end-to-end-proof-tcpdump"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<blockquote>
+<p dir="auto"><strong>This is the required validation.</strong> An nginx HTTP response alone is not sufficient — it can succeed via direct routing if the GLB chain is bypassed. The tcpdump below proves traffic is encapsulated and flowing through the OPNsense VXLAN tunnel.</p>
+</blockquote>
+<p dir="auto"><strong>Terminal 1 — Generate traffic continuously:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="consumer_pip=$(az network public-ip show \
+    -g &quot;$RG_CONSUMER&quot; --name consumer-elb-pip --query ipAddress -o tsv)
+while true; do curl -s http://$consumer_pip &gt; /dev/null; sleep 1; done"><pre>consumer_pip=<span class="pl-s"><span class="pl-pds">$(</span>az network public-ip show \</span>
+<span class="pl-s">    -g <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$RG_CONSUMER</span><span class="pl-pds">"</span></span> --name consumer-elb-pip --query ipAddress -o tsv<span class="pl-pds">)</span></span>
+<span class="pl-k">while</span> <span class="pl-c1">true</span><span class="pl-k">;</span> <span class="pl-k">do</span> curl -s http://<span class="pl-smi">$consumer_pip</span> <span class="pl-k">&gt;</span> /dev/null<span class="pl-k">;</span> sleep 1<span class="pl-k">;</span> <span class="pl-k">done</span></pre></div>
+<p dir="auto"><strong>Terminal 2 — SSH into OPNsense primary NVA and capture VXLAN:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# (SSH to NVA via Bastion or SSH NAT — see Step 5 above)
+
+# Capture VXLAN encapsulated UDP traffic on any interface:
+tcpdump -nn -i any &quot;udp port 10800 or udp port 10801&quot;"><pre><span class="pl-c"><span class="pl-c">#</span> (SSH to NVA via Bastion or SSH NAT — see Step 5 above)</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Capture VXLAN encapsulated UDP traffic on any interface:</span>
+tcpdump -nn -i any <span class="pl-s"><span class="pl-pds">"</span>udp port 10800 or udp port 10801<span class="pl-pds">"</span></span></pre></div>
+<p dir="auto"><strong>Expected output (PASS):</strong></p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="14:23:01.123456 IP 10.0.0.4.XXXXX &gt; 10.0.0.36.10800: UDP, length 78
+14:23:01.124001 IP 10.0.0.36.10801 &gt; 10.0.0.4.XXXXX: UDP, length 78"><pre class="notranslate"><code>14:23:01.123456 IP 10.0.0.4.XXXXX &gt; 10.0.0.36.10800: UDP, length 78
+14:23:01.124001 IP 10.0.0.36.10801 &gt; 10.0.0.4.XXXXX: UDP, length 78
+</code></pre></div>
+<p dir="auto">Packets arriving on UDP 10800 (inbound VXLAN from GLB) and departing on UDP 10801 (outbound VXLAN
+returning to GLB) confirm that traffic is being encapsulated and flowing through the NVA.</p>
+<p dir="auto"><strong>Alternative — capture at the vxlan interface level:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="tcpdump -nn -i vxlan0   # inbound (Internet → NVA via GLB)
+tcpdump -nn -i vxlan1   # outbound (NVA → consumer backend via GLB)"><pre>tcpdump -nn -i vxlan0   <span class="pl-c"><span class="pl-c">#</span> inbound (Internet → NVA via GLB)</span>
+tcpdump -nn -i vxlan1   <span class="pl-c"><span class="pl-c">#</span> outbound (NVA → consumer backend via GLB)</span></pre></div>
+<p dir="auto"><strong>Validate nginx response is via GLB chain:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# With traffic running and GLB chain active, this should return the expected page:
+curl http://$consumer_pip
+# Expected: Test Website on consumer-vm
+
+# To prove GLB is in path, temporarily remove chain and verify timeout:
+az network lb frontend-ip update \
+    -g &quot;$RG_CONSUMER&quot; --name frontendip1 --lb-name consumer-elb \
+    --public-ip-address consumer-elb-pip --gateway-lb &quot;&quot; --output none
+curl --max-time 5 http://$consumer_pip
+# Expected: timeout (OPNsense not configured to forward without chain)
+
+# Restore the chain:
+glbfeid=$(az network lb frontend-ip show \
+    -g &quot;$RG_PROVIDER&quot; --lb-name provider-nva-glb --name FW --query id -o tsv)
+az network lb frontend-ip update \
+    -g &quot;$RG_CONSUMER&quot; --name frontendip1 --lb-name consumer-elb \
+    --public-ip-address consumer-elb-pip --gateway-lb &quot;$glbfeid&quot; --output none"><pre><span class="pl-c"><span class="pl-c">#</span> With traffic running and GLB chain active, this should return the expected page:</span>
+curl http://<span class="pl-smi">$consumer_pip</span>
+<span class="pl-c"><span class="pl-c">#</span> Expected: Test Website on consumer-vm</span>
+
+<span class="pl-c"><span class="pl-c">#</span> To prove GLB is in path, temporarily remove chain and verify timeout:</span>
+az network lb frontend-ip update \
+    -g <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$RG_CONSUMER</span><span class="pl-pds">"</span></span> --name frontendip1 --lb-name consumer-elb \
+    --public-ip-address consumer-elb-pip --gateway-lb <span class="pl-s"><span class="pl-pds">"</span><span class="pl-pds">"</span></span> --output none
+curl --max-time 5 http://<span class="pl-smi">$consumer_pip</span>
+<span class="pl-c"><span class="pl-c">#</span> Expected: timeout (OPNsense not configured to forward without chain)</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Restore the chain:</span>
+glbfeid=<span class="pl-s"><span class="pl-pds">$(</span>az network lb frontend-ip show \</span>
+<span class="pl-s">    -g <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$RG_PROVIDER</span><span class="pl-pds">"</span></span> --lb-name provider-nva-glb --name FW --query id -o tsv<span class="pl-pds">)</span></span>
+az network lb frontend-ip update \
+    -g <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$RG_CONSUMER</span><span class="pl-pds">"</span></span> --name frontendip1 --lb-name consumer-elb \
+    --public-ip-address consumer-elb-pip --gateway-lb <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$glbfeid</span><span class="pl-pds">"</span></span> --output none</pre></div>
+<p dir="auto">See also: <a href="./docs/troubleshooting.md"><code>docs/troubleshooting.md</code></a> for detailed VXLAN debugging and
+<a href="./docs/troubleshooting-freebsd-on-azure.md"><code>docs/troubleshooting-freebsd-on-azure.md</code></a>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Known Constraints</h2><a id="user-content-known-constraints" class="anchor" aria-label="Permalink: Known Constraints" href="#known-constraints"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">FreeBSD / OPNsense on Azure</h3><a id="user-content-freebsd--opnsense-on-azure" class="anchor" aria-label="Permalink: FreeBSD / OPNsense on Azure" href="#freebsd--opnsense-on-azure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Constraint</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>No Trusted Launch</strong></td>
+<td><code>thefreebsdfoundation/freebsd-14_4</code> is not on Azure's TL allowlist. Setting <code>securityType: 'TrustedLaunch'</code> on OPNsense VMs causes <code>BadRequest</code>. OPNsense deploys as Standard Gen2.</td>
+</tr>
+<tr>
+<td><strong>No Azure VM extensions</strong></td>
+<td><code>Microsoft.OSTCExtensions.CustomScriptForLinux</code> uses Python 2 (broken on FreeBSD Python 3). <code>Microsoft.Azure.Extensions.CustomScript</code> and <code>RunCommandLinux</code> are Linux ELF binaries (cannot execute). No FreeBSD extensions exist in Azure Marketplace.</td>
+</tr>
+<tr>
+<td><strong>Cloud-init only for bootstrap</strong></td>
+<td><code>thefreebsdfoundation</code> images ship with cloud-init pre-installed. All first-boot configuration is via <code>osProfile.customData</code>.</td>
+</tr>
+<tr>
+<td><strong><code>fetch</code>, not <code>curl</code></strong></td>
+<td>FreeBSD base has <code>/usr/bin/fetch</code>. <code>curl</code> is a port, not installed by default. All scripts must use <code>fetch</code> for HTTP downloads.</td>
+</tr>
+<tr>
+<td><strong><code>python3</code>, not <code>python</code></strong></td>
+<td>FreeBSD 14.4 has <code>python3</code>/<code>python3.11</code> only. No <code>python</code> symlink in PATH. All scripts must call <code>python3</code> directly.</td>
+</tr>
+<tr>
+<td><strong>Marketplace terms per subscription</strong></td>
+<td><code>az vm image terms accept</code> required before first deploy on any subscription. <code>deploy.azcli</code> handles this automatically. EA/CSP subs may restrict marketplace purchases.</td>
+</tr>
+<tr>
+<td><strong>Image SKU</strong></td>
+<td>Current: <code>thefreebsdfoundation/freebsd-14_4/14_4-release-amd64-gen2-ufs</code>. Verify before pinning a different version.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Full details: <a href="./docs/troubleshooting-freebsd-on-azure.md"><code>docs/troubleshooting-freebsd-on-azure.md</code></a></p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">OPNsense Bootstrap</h3><a id="user-content-opnsense-bootstrap" class="anchor" aria-label="Permalink: OPNsense Bootstrap" href="#opnsense-bootstrap"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Constraint</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>OPN_BOOTSTRAP_URI</code> must be pushed</strong></td>
+<td>NVAs fetch <code>configureopnsense.sh</code> from GitHub at first boot. Unpushed local changes will not be picked up.</td>
+</tr>
+<tr>
+<td><strong>No SSH NAT rule by default</strong></td>
+<td>Current Bicep only exposes port 443 (50443/50444). Deploy with <code>BASTION_DEPLOY=true</code> for SSH access to NVAs.</td>
+</tr>
+<tr>
+<td><strong>Reboot after bootstrap</strong></td>
+<td><code>configureopnsense.sh</code> schedules a reboot. SSH sessions will drop; reconnect after ~2 minutes.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Cleanup</h2><a id="user-content-cleanup" class="anchor" aria-label="Permalink: Cleanup" href="#cleanup"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Delete both resource groups and all contained resources:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az group delete -n &quot;${RG_CONSUMER:-glb-consumer-rg}&quot; --yes --no-wait
+az group delete -n &quot;${RG_PROVIDER:-glb-provider-rg}&quot; --yes --no-wait"><pre>az group delete -n <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">${RG_CONSUMER<span class="pl-k">:-</span>glb-consumer-rg}</span><span class="pl-pds">"</span></span> --yes --no-wait
+az group delete -n <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">${RG_PROVIDER<span class="pl-k">:-</span>glb-provider-rg}</span><span class="pl-pds">"</span></span> --yes --no-wait</pre></div>
+<p dir="auto">Wait for deletion before re-deploying:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az group wait --deleted -n &quot;${RG_CONSUMER:-glb-consumer-rg}&quot;
+az group wait --deleted -n &quot;${RG_PROVIDER:-glb-provider-rg}&quot;"><pre>az group <span class="pl-c1">wait</span> --deleted -n <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">${RG_CONSUMER<span class="pl-k">:-</span>glb-consumer-rg}</span><span class="pl-pds">"</span></span>
+az group <span class="pl-c1">wait</span> --deleted -n <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">${RG_PROVIDER<span class="pl-k">:-</span>glb-provider-rg}</span><span class="pl-pds">"</span></span></pre></div>
+</article></div>

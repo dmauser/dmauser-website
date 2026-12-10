@@ -1,0 +1,771 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Azure DNS Private Resolver — Multi-Region Failover Reference Architecture</h1><a id="user-content-azure-dns-private-resolver--multi-region-failover-reference-architecture" class="anchor" aria-label="Permalink: Azure DNS Private Resolver — Multi-Region Failover Reference Architecture" href="#azure-dns-private-resolver--multi-region-failover-reference-architecture"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/305229cb77caa3bb89c3363ac68e8a58fac985b69fdeeff64b15ae994470baf4/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f417a7572652d444e53253230507269766174652532305265736f6c7665722d3030373844343f6c6f676f3d6d6963726f736f6674617a757265266c6f676f436f6c6f723d7768697465"><img src="https://camo.githubusercontent.com/305229cb77caa3bb89c3363ac68e8a58fac985b69fdeeff64b15ae994470baf4/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f417a7572652d444e53253230507269766174652532305265736f6c7665722d3030373844343f6c6f676f3d6d6963726f736f6674617a757265266c6f676f436f6c6f723d7768697465" alt="Azure" data-canonical-src="https://img.shields.io/badge/Azure-DNS%20Private%20Resolver-0078D4?logo=microsoftazure&amp;logoColor=white" style="max-width: 100%;"></a>
+<a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/fafb42843eb43a55fd13da34be6186430bb13352c838026df5e03cd94e0c5308/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4961432d42696365702d303037384434"><img src="https://camo.githubusercontent.com/fafb42843eb43a55fd13da34be6186430bb13352c838026df5e03cd94e0c5308/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4961432d42696365702d303037384434" alt="IaC" data-canonical-src="https://img.shields.io/badge/IaC-Bicep-0078D4" style="max-width: 100%;"></a>
+<a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/2f4007077599a65c6aef1e368363f4a1303048924ffd7ac0d6176093a4c0690e/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f746f706f6c6f67792d4341462532306875622d2d73706f6b652d354332443931"><img src="https://camo.githubusercontent.com/2f4007077599a65c6aef1e368363f4a1303048924ffd7ac0d6176093a4c0690e/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f746f706f6c6f67792d4341462532306875622d2d73706f6b652d354332443931" alt="Topology" data-canonical-src="https://img.shields.io/badge/topology-CAF%20hub--spoke-5C2D91" style="max-width: 100%;"></a>
+<a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/7c50cc14e00aca62892d2093220e69cf5061f50e424567786ffb9d1c1379f47f/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6c61622d76616c6964617465642d324537443332"><img src="https://camo.githubusercontent.com/7c50cc14e00aca62892d2093220e69cf5061f50e424567786ffb9d1c1379f47f/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6c61622d76616c6964617465642d324537443332" alt="Status" data-canonical-src="https://img.shields.io/badge/lab-validated-2E7D32" style="max-width: 100%;"></a></p>
+<div class="markdown-alert markdown-alert-important" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-report mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Important</p><p dir="auto"><strong>TL;DR</strong></p>
+<ul dir="auto">
+<li><strong>Problem:</strong> Azure DNS Private Resolver is zone-redundant but <strong>single-region</strong>. If a hub's resolver becomes unreachable, every spoke that points to it loses private DNS.</li>
+<li><strong>Pattern:</strong> set each spoke's custom DNS to <strong>both</strong> regional inbound endpoints, local one first. Clients fail over to the other region on their own, then fail back. No probes, record changes or runbooks.</li>
+<li><strong>Requirement:</strong> in a CAF hub-spoke, spokes need a routed path to the remote hub. Here, a router (NVA) and UDRs in each hub provide it.</li>
+<li><strong>Measured:</strong> failover gap is ≈ 5.5 s on Linux, &lt; 1 s on Windows and 1–2 s on BIND. Failback is automatic, though Windows can stay on the remote resolver for about 110 s.</li>
+<li><strong>Try it:</strong> about 30 min to deploy and about $1.25/h to run. See <a href="#7-quick-start">Quick start</a>.</li>
+</ul>
+</div>
+<p dir="auto">This repository is a <strong>reference architecture</strong> for multi-region <a href="https://learn.microsoft.com/azure/dns/dns-private-resolver-overview" rel="nofollow">Azure DNS Private Resolver</a> and a <strong>reproducible lab</strong> that proves it. With the lab you can:</p>
+<ul dir="auto">
+<li><strong>Deploy</strong> a two-region hub-spoke aligned with the Cloud Adoption Framework (CAF), with optional emulated on-premises sites.</li>
+<li><strong>Break things on purpose:</strong> block a resolver, cut the hub-to-hub peering, stop a router, or disconnect an on-premises site.</li>
+<li><strong>Measure</strong> failover and failback, second by second, for Linux, Windows and BIND clients.</li>
+</ul>
+<div class="markdown-alert markdown-alert-note" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p dir="auto">The Microsoft Learn <a href="https://learn.microsoft.com/azure/dns/tutorial-dns-private-resolver-failover" rel="nofollow">DNS failover tutorial</a> covers failover <strong>from on-premises only</strong>. This lab adds <strong>Azure-to-Azure</strong> failover. See <a href="#1-why-this-lab-exists">Why this lab exists</a>.</p>
+</div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="docs/diagrams/reference-architecture.png"><img src="docs/diagrams/reference-architecture.png" alt="Reference architecture" style="max-width: 100%;"></a></p>
+<p dir="auto"><sub>Source: <a href="docs/diagrams/reference-architecture.drawio"><code>reference-architecture.drawio</code></a> · <a href="docs/diagrams/reference-architecture.svg">SVG</a> · generated by <a href="docs/diagrams/build_reference_architecture.py"><code>build_reference_architecture.py</code></a></sub></p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Table of contents</h2><a id="user-content-table-of-contents" class="anchor" aria-label="Permalink: Table of contents" href="#table-of-contents"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li><a href="#1-why-this-lab-exists">Why this lab exists</a></li>
+<li><a href="#2-at-a-glance">At a glance</a></li>
+<li><a href="#3-architecture">Architecture</a>
+<ul dir="auto">
+<li><a href="#why-hub-spoke-with-nva-routers">Why hub-spoke with NVA routers</a></li>
+<li><a href="#address-plan">Address plan</a></li>
+<li><a href="#routing">Routing</a></li>
+<li><a href="#dns-components">DNS components</a></li>
+</ul>
+</li>
+<li><a href="#4-how-failover-and-failback-work">How failover and failback work</a></li>
+<li><a href="#5-measured-results">Measured results</a></li>
+<li><a href="#6-cost-to-run-the-lab">Cost to run the lab</a></li>
+<li><a href="#7-quick-start">Quick start</a></li>
+<li><a href="#8-on-premises-extension">On-premises extension</a></li>
+<li><a href="#9-failure-injections">Failure injections</a></li>
+<li><a href="#10-best-practices-for-production">Best practices for production</a></li>
+<li><a href="#11-further-reading">Further reading</a></li>
+<li><a href="#12-repository-layout">Repository layout</a></li>
+<li><a href="#13-lab-shortcuts-not-for-production">Lab shortcuts (not for production)</a></li>
+</ol>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">1. Why this lab exists</h2><a id="user-content-1-why-this-lab-exists" class="anchor" aria-label="Permalink: 1. Why this lab exists" href="#1-why-this-lab-exists"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">What the Microsoft Learn tutorial covers</h3><a id="user-content-what-the-microsoft-learn-tutorial-covers" class="anchor" aria-label="Permalink: What the Microsoft Learn tutorial covers" href="#what-the-microsoft-learn-tutorial-covers"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="https://learn.microsoft.com/azure/dns/tutorial-dns-private-resolver-failover" rel="nofollow">Tutorial: Set up DNS failover using private resolvers</a> removes a single point of failure <strong>in on-premises DNS</strong>. It deploys one resolver in each of two regions. Then it configures the <strong>on-premises DNS server</strong> with a conditional forwarder that lists both inbound endpoints. If one region's endpoint stops answering, the on-premises server retries the other one.</p>
+<p dir="auto">The tutorial is scoped deliberately:</p>
+<ul dir="auto">
+<li>Its scenario is two on-premises locations, each with a primary connection to its local hub and a <strong>secondary connection to the other hub</strong>.</li>
+<li>The Azure VNets keep <strong>Default (Azure-provided)</strong> DNS. The tutorial says that custom DNS settings "can also be made to work, but this is not in scope".</li>
+<li>The failure it demonstrates is a <strong>broken on-premises-to-Azure connection</strong>.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">What it leaves out: Azure workloads</h3><a id="user-content-what-it-leaves-out-azure-workloads" class="anchor" aria-label="Permalink: What it leaves out: Azure workloads" href="#what-it-leaves-out-azure-workloads"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Many enterprise landing zones use the centralized DNS pattern from <a href="https://learn.microsoft.com/azure/dns/private-resolver-architecture#centralized-dns-architecture" rel="nofollow">Private resolver architecture</a>. Each spoke VNet's <strong>custom DNS server is the hub resolver's inbound endpoint</strong> (for example <code>10.10.0.4</code>). This means every Azure VM, AKS node and App Service with VNet integration in that spoke sends its DNS queries to that single regional endpoint.</p>
+<p dir="auto">So what happens to those <strong>Azure</strong> workloads if the regional resolver becomes unreachable?</p>
+<ul dir="auto">
+<li><strong>Availability-zone failures are already handled.</strong> DNS Private Resolver is <a href="https://learn.microsoft.com/azure/reliability/reliability-dns-private-resolver#resilience-to-availability-zone-failures" rel="nofollow">zone-redundant automatically</a> in regions that support availability zones, at no extra cost and with no configuration. A zone outage is absorbed inside the region.</li>
+<li><strong>Region-level problems aren't.</strong> The resolver is <a href="https://learn.microsoft.com/azure/reliability/reliability-dns-private-resolver#resilience-to-region-wide-failures" rel="nofollow">a single-region service</a>. A regional outage, a misconfigured NSG or UDR on the endpoint subnet, or a deleted or broken endpoint all leave the spoke with no DNS server that answers. The reliability guide recommends a second resolver in another region, and links back to the on-premises-only tutorial for the steps.</li>
+</ul>
+<p dir="auto">Neither document explains how to give <strong>Azure-hosted clients</strong> a second, cross-region DNS server, or what that does to routing in a hub-spoke design. This lab fills that gap.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">What this lab adds</h3><a id="user-content-what-this-lab-adds" class="anchor" aria-label="Permalink: What this lab adds" href="#what-this-lab-adds"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th></th>
+<th>Microsoft Learn tutorial</th>
+<th>This lab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Who fails over</strong></td>
+<td>On-premises DNS servers (conditional forwarders)</td>
+<td>Azure spoke workloads (Linux and Windows VMs) <strong>and</strong> on-premises BIND servers</td>
+</tr>
+<tr>
+<td><strong>Azure VNet DNS setting</strong></td>
+<td>Default (Azure-provided)</td>
+<td>Custom DNS with <strong>both</strong> inbound endpoints, local endpoint first</td>
+</tr>
+<tr>
+<td><strong>Topology</strong></td>
+<td>Two hub VNets, each with its own hybrid link</td>
+<td>CAF multi-region hub-spoke: hubs peered globally, spokes peered to their own hub only</td>
+</tr>
+<tr>
+<td><strong>Cross-region path to the standby resolver</strong></td>
+<td>Not needed (on-premises has a link to each hub)</td>
+<td>Required: spoke → local hub NVA → remote hub NVA → remote resolver, through UDRs</td>
+</tr>
+<tr>
+<td><strong>Failures tested</strong></td>
+<td>Disconnecting one on-premises link</td>
+<td>Resolver endpoint blocked, hub-to-hub peering lost, router down, endpoint deleted, UDP-only and TCP-only loss, on-premises link break</td>
+</tr>
+<tr>
+<td><strong>What is measured</strong></td>
+<td>Whether <code>nslookup</code> still works</td>
+<td>Per-second probes: failover gap, time on the standby resolver, failback time, per OS and per resolver stack</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">In short, the tutorial answers: <em>"If on-premises loses one path to Azure, does it still resolve Azure private names?"</em> This lab answers: <em>"If an Azure region's resolver goes away, do the Azure workloads in that region still resolve names? How quickly do they fail over, and do they come back on their own?"</em></p>
+<div class="markdown-alert markdown-alert-tip" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-light-bulb mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path></svg>Tip</p><p dir="auto">The <a href="#8-on-premises-extension">on-premises extension</a> reproduces the tutorial's forwarder-based failover with BIND. It shows the other side of the tutorial's design: a site with a <strong>single</strong> link to one hub has no DNS failover path (≈ 180 s outage in the link-break test). That is why the tutorial gives each site a secondary connection to the other hub.</p>
+</div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">2. At a glance</h2><a id="user-content-2-at-a-glance" class="anchor" aria-label="Permalink: 2. At a glance" href="#2-at-a-glance"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Topology</strong></td>
+<td>Two regional hubs (East US 2, Central US). Each hub has one spoke. Global peering connects the two hubs only.</td>
+</tr>
+<tr>
+<td><strong>Cross-region routing</strong></td>
+<td>One Linux NVA router per hub. Spoke and hub UDRs send traffic for the other region to the local NVA, and the NVA forwards it to the NVA in the other hub.</td>
+</tr>
+<tr>
+<td><strong>DNS</strong></td>
+<td>One DNS Private Resolver per hub, each with an inbound and an outbound endpoint. Private DNS zones are linked to <strong>both</strong> hubs.</td>
+</tr>
+<tr>
+<td><strong>Client DNS settings</strong></td>
+<td>r1 spoke → <code>10.10.0.4, 10.20.0.4</code>; r2 spoke → <code>10.20.0.4, 10.10.0.4</code> (the local endpoint is listed first).</td>
+</tr>
+<tr>
+<td><strong>On-premises (optional)</strong></td>
+<td>Two emulated sites with BIND. Each site attaches to its regional hub only, over VNet peering (default) or VPN with BGP.</td>
+</tr>
+<tr>
+<td><strong>Failover time</strong></td>
+<td>Linux ≈ 5.5 s · Windows &lt; 1 s gap · BIND ≈ 1–2 s (see <a href="#5-measured-results">results</a>)</td>
+</tr>
+<tr>
+<td><strong>Lab cost</strong></td>
+<td>≈ $1.25/h (≈ $30/day) for the core lab (see <a href="#6-cost-to-run-the-lab">cost</a>)</td>
+</tr>
+<tr>
+<td><strong>Deploy time</strong></td>
+<td>≈ 30 min core lab · +5 min on-prem (peering) or +45 min (VPN)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">3. Architecture</h2><a id="user-content-3-architecture" class="anchor" aria-label="Permalink: 3. Architecture" href="#3-architecture"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Why hub-spoke with NVA routers</h3><a id="user-content-why-hub-spoke-with-nva-routers" class="anchor" aria-label="Permalink: Why hub-spoke with NVA routers" href="#why-hub-spoke-with-nva-routers"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The Azure guidance for multi-region networks is a hub-spoke per region, with the two <strong>hubs</strong> peered to each other. Spokes peer <strong>only with their own hub</strong>. Peering isn't transitive, so a spoke can't reach the other region on its own. Traffic between regions is sent through a routing appliance in the hub (Azure Firewall or an NVA) by user-defined routes (UDRs).</p>
+<ul dir="auto">
+<li><a href="https://learn.microsoft.com/azure/firewall/firewall-multi-hub-spoke#multi-region-hub-and-spoke-architecture" rel="nofollow">Use Azure Firewall to route a multi hub and spoke topology</a></li>
+<li><a href="https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke#recommendations" rel="nofollow">Hub-spoke network topology in Azure — recommendations</a></li>
+<li><a href="https://learn.microsoft.com/azure/architecture/reference-architectures/hybrid-networking/virtual-network-peering#spoke-to-spoke-communication-patterns" rel="nofollow">Spoke-to-spoke communication patterns</a></li>
+<li><a href="https://learn.microsoft.com/azure/networking/design-guide/cross-region#design-considerations" rel="nofollow">Cross-region connectivity design considerations</a></li>
+</ul>
+<p dir="auto">The lab follows that guidance. It uses a small Linux VM with IP forwarding (<code>vm-dnsfo-nva-rN</code>) as the routing component, which keeps the cost low and makes the routing easy to inspect.</p>
+<div class="markdown-alert markdown-alert-warning" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-alert mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p><p dir="auto"><strong>The single NVA per hub is a lab simplification and a single point of failure.</strong> In production, use Azure Firewall, or a pair of NVAs behind an internal Standard Load Balancer with HA ports. Failure F3 below shows what happens when the NVA goes down.</p>
+</div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Address plan</h3><a id="user-content-address-plan" class="anchor" aria-label="Permalink: Address plan" href="#address-plan"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Region 1 — East US 2</th>
+<th>Region 2 — Central US</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hub VNet</td>
+<td><code>10.10.0.0/22</code></td>
+<td><code>10.20.0.0/22</code></td>
+</tr>
+<tr>
+<td>Resolver inbound endpoint</td>
+<td><strong><code>10.10.0.4</code></strong></td>
+<td><strong><code>10.20.0.4</code></strong></td>
+</tr>
+<tr>
+<td>NVA router</td>
+<td><code>10.10.3.68</code></td>
+<td><code>10.20.3.68</code></td>
+</tr>
+<tr>
+<td>Spoke VNet</td>
+<td><code>10.11.0.0/16</code></td>
+<td><code>10.21.0.0/16</code></td>
+</tr>
+<tr>
+<td>On-prem site (optional)</td>
+<td><code>10.110.0.0/16</code></td>
+<td><code>10.120.0.0/16</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Routing</h3><a id="user-content-routing" class="anchor" aria-label="Permalink: Routing" href="#routing"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Route table</th>
+<th>Attached to</th>
+<th>Routes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rt-dnsfo-spoke-rN</code></td>
+<td>Spoke workload subnets</td>
+<td>Other region's hub, spoke and on-prem ranges → <strong>local NVA</strong></td>
+</tr>
+<tr>
+<td><code>rt-dnsfo-hub-rN</code></td>
+<td>Hub subnets (resolver endpoints, shared services)</td>
+<td>Other region's ranges → <strong>local NVA</strong></td>
+</tr>
+<tr>
+<td><code>rt-dnsfo-hub-rN-nva</code></td>
+<td>NVA subnet</td>
+<td>Other region's ranges → <strong>remote NVA</strong> (across the hub-to-hub peering)</td>
+</tr>
+<tr>
+<td><code>rt-dnsfo-opN</code></td>
+<td>On-prem site subnets (Peering mode)</td>
+<td>Azure and other-site ranges → <strong>regional NVA</strong></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Every peering sets <code>allowForwardedTraffic</code>, so packets the NVAs forward are accepted at the far end.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">DNS components</h3><a id="user-content-dns-components" class="anchor" aria-label="Permalink: DNS components" href="#dns-components"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Private DNS zones <code>azure.contoso.internal</code>, <code>lab.contoso.internal</code>, <code>privatelink.blob.core.windows.net</code></td>
+<td>Linked to <strong>both</strong> hub VNets, so either resolver can answer every query.</td>
+</tr>
+<tr>
+<td>DNS Private Resolver per hub (inbound + outbound endpoints)</td>
+<td>Both are active. Each inbound endpoint has a static IP (<code>.0.4</code>).</td>
+</tr>
+<tr>
+<td>DNS forwarding ruleset per region</td>
+<td>Forwards <code>onprem.contoso.internal</code> to the on-prem BIND servers (on-prem extension only).</td>
+</tr>
+<tr>
+<td><code>lab.contoso.internal/whoami</code></td>
+<td>Each region gets a different answer (<code>10.255.1.1</code> / <code>10.255.2.2</code>), so the probes can tell which resolver replied.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">4. How failover and failback work</h2><a id="user-content-4-how-failover-and-failback-work" class="anchor" aria-label="Permalink: 4. How failover and failback work" href="#4-how-failover-and-failback-work"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Failover is client-side: the client walks its list of DNS servers. Nothing in Azure has to detect the outage or change configuration.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Linux (systemd-resolved)</th>
+<th>Windows DNS Client</th>
+<th>On-prem BIND forwarder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Normal</strong></td>
+<td>Queries the first server (local inbound endpoint). The remote endpoint is a hot standby.</td>
+<td>Same</td>
+<td>Picks the forwarder with the lowest smoothed RTT.</td>
+</tr>
+<tr>
+<td><strong>Failover</strong></td>
+<td>After ≈ 5 s of timeouts it switches to the next server and stays there.</td>
+<td>Retries the next server within about a second, then keeps preferring it for a while (≈ 110 s in this lab). Earlier runs measured 17–56 s, so plan for the worst case.</td>
+<td>Marks the forwarder down within one query timeout (&lt; 1 s).</td>
+</tr>
+<tr>
+<td><strong>Failback</strong></td>
+<td>Goes back to the first server once it answers again (on the next query or retry cycle).</td>
+<td>Returns once its server-priority reset happens (about every 15 minutes, or on a network change).</td>
+<td>Goes back as the RTT of the recovered forwarder improves.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content=" Spoke r1 client ──(1) 10.10.0.4 ✔──► Resolver r1                         normal
+ Spoke r1 client ──(1) 10.10.0.4 ✖
+                 └─(2) 10.20.0.4 ──► NVA r1 ─► NVA r2 ─► Resolver r2      failover"><pre lang="text" class="notranslate"><code> Spoke r1 client ──(1) 10.10.0.4 ✔──► Resolver r1                         normal
+ Spoke r1 client ──(1) 10.10.0.4 ✖
+                 └─(2) 10.20.0.4 ──► NVA r1 ─► NVA r2 ─► Resolver r2      failover
+</code></pre></div>
+<div class="markdown-alert markdown-alert-note" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p dir="auto">Client behavior in this table was <strong>observed in the lab</strong>, not taken from a specification. Resolver libraries and OS versions differ, so measure your own client mix with the probes in this repo before you commit to an RTO.</p>
+</div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">5. Measured results</h2><a id="user-content-5-measured-results" class="anchor" aria-label="Permalink: 5. Measured results" href="#5-measured-results"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Measured on this topology in an Azure test subscription. The raw data is in <a href="results/raw/"><code>results/raw/</code></a> and the analysis in <a href="results/summary.md"><code>results/summary.md</code></a>.</p>
+
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>What fails</th>
+<th>Clients using the OS resolver / BIND</th>
+<th>Failback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>F1a</strong> – primary inbound endpoint blocked (NSG deny 53)</td>
+<td>Resolver r1</td>
+<td><strong>100 % success.</strong> Linux: max gap ≈ 5.5 s, on r2 after ≈ 8.5 s. Windows: max gap &lt; 1 s, stays on r2 ≈ 110 s. On-prem BIND: 0.5–1.8 s. r2 clients unaffected.</td>
+<td>Linux immediate · Windows 0.3–39 s · BIND &lt; 1 s</td>
+</tr>
+<tr>
+<td><strong>F2</strong> – hub ↔ hub peering deleted</td>
+<td>Cross-region path</td>
+<td><strong>100 % success</strong>, gaps 0.5–1.4 s. Only direct queries to the remote endpoint fail.</td>
+<td>≤ 0.5 s</td>
+</tr>
+<tr>
+<td><strong>F3</strong> – r1 NVA deallocated</td>
+<td>Cross-region router</td>
+<td><strong>100 % success</strong>, gaps 0.5–1.4 s (one 7.5 s Windows SRV gap). Only direct queries to the remote endpoint fail.</td>
+<td>≤ 0.5 s</td>
+</tr>
+<tr>
+<td><strong>On-prem link break</strong> – site 1 ↔ hub r1</td>
+<td>Site 1's only hybrid link</td>
+<td><strong>Site 1 lost Azure private names for the whole fault (≈ 180 s).</strong> Internet names kept working. Site 2 unaffected.</td>
+<td>Immediate</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto"><strong>Takeaways</strong></p>
+<ul dir="auto">
+<li>Each region resolves locally, so losing the hub peering or a router never breaks DNS for clients. It only removes the standby path.</li>
+<li>A resolver outage is absorbed by client-side failover in seconds.</li>
+<li>An on-prem site with a single link to one hub has <strong>no DNS failover path</strong>. In production, use redundant ExpressRoute/VPN connections, or connect each site to both regional hubs.</li>
+</ul>
+
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">6. Cost to run the lab</h2><a id="user-content-6-cost-to-run-the-lab" class="anchor" aria-label="Permalink: 6. Cost to run the lab" href="#6-cost-to-run-the-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Indicative pay-as-you-go <strong>list prices in USD</strong>, taken from the <a href="https://learn.microsoft.com/rest/api/cost-management/retail-prices/azure-retail-prices" rel="nofollow">Azure Retail Prices API</a> and the <a href="https://azure.microsoft.com/pricing/details/dns/" rel="nofollow">Azure DNS pricing page</a> when the lab was built. Prices change and vary by region and agreement, so check the <a href="https://azure.microsoft.com/pricing/calculator/" rel="nofollow">Azure pricing calculator</a> before you deploy.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Deployment</th>
+<th>What it adds</th>
+<th>≈ per hour</th>
+<th>≈ per day</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Core lab</strong> (<code>deploy.ps1</code>)</td>
+<td>2 resolvers (2 inbound + 2 outbound endpoints), 2 rulesets, 6 Linux VMs (2 NVAs, 2 clients, 2 dnsmasq), 2 Windows clients, zones, Log Analytics</td>
+<td><strong>$1.25</strong></td>
+<td><strong>$30</strong></td>
+</tr>
+<tr>
+<td>Core lab without Windows (<code>-p deployWindows=false</code>)</td>
+<td>Same, minus the 2 Windows VMs</td>
+<td>$1.08</td>
+<td>$26</td>
+</tr>
+<tr>
+<td>+ On-prem extension, <strong>peering</strong> (default)</td>
+<td>4 Linux VMs (2 BIND, 2 clients), 2 peerings</td>
+<td>+$0.04</td>
+<td>+$1</td>
+</tr>
+<tr>
+<td>+ On-prem extension, <strong>VPN</strong></td>
+<td>Same VMs plus 4 × <code>VpnGw1AZ</code> gateways and public IPs</td>
+<td>+$0.85 to +$0.90</td>
+<td>+$21</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto"><strong>Where the money goes:</strong> the four resolver endpoints (≈ $0.98/h) are about 80 % of the core lab cost. They are billed per endpoint per hour, <strong>whether or not the VMs are running</strong>. Auto-shutdown and deallocating VMs only save the VM part.</p>
+<div class="markdown-alert markdown-alert-important" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-report mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Important</p><p dir="auto"><strong>Tear the lab down when you finish</strong> (<code>scripts/teardown.ps1</code>). Leaving it deployed with the VMs stopped still costs ≈ $1/h. A typical test session (deploy, baseline, three failure tests, analysis, teardown) takes 2–3 hours, or roughly <strong>$3–4</strong>.</p>
+</div>
+<p dir="auto">The full breakdown is in <a href="docs/cost.md">docs/cost.md</a>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">7. Quick start</h2><a id="user-content-7-quick-start" class="anchor" aria-label="Permalink: 7. Quick start" href="#7-quick-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Prerequisites</h3><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>PowerShell 7+</li>
+<li>Azure CLI 2.60 or later</li>
+<li>Python 3.10+ with <code>pandas</code> and <code>matplotlib</code></li>
+<li>Contributor and User Access Administrator on the target subscription</li>
+<li>Quota for about 8 B-series vCPUs in each region (12 with the on-prem extension)</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Deploy and test</h3><a id="user-content-deploy-and-test" class="anchor" aria-label="Permalink: Deploy and test" href="#deploy-and-test"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# 1. Sign in
+az login
+
+# 2. Deploy the hub-spoke lab (shows a what-if preview first; takes about 30 min)
+pwsh scripts\deploy.ps1 -SubscriptionId &lt;sub-id&gt; -Owner you@contoso.com
+
+# 3. (Optional) add the emulated on-premises sites
+pwsh scripts\deploy-onprem.ps1 -SubscriptionId &lt;sub-id&gt; -Owner you@contoso.com -Connectivity Peering
+
+# 4. Wait about 5 minutes for the probes to start, then run a baseline
+pwsh scripts\run-test.ps1 -Failure none -BaselineSec 60 -FailureSec 0 -RecoverySec 0
+
+# 5. Run failover/failback experiments
+pwsh scripts\run-test.ps1 -Failure F1a
+pwsh scripts\run-test.ps1 -Failure F1a -OnPremOnly
+
+# 6. Analyze
+python scripts\analyze.py --all
+
+# 7. Tear down
+pwsh scripts\teardown.ps1 -SubscriptionId &lt;sub-id&gt;"><pre><span class="pl-c"><span class="pl-c">#</span> 1. Sign in</span>
+az login
+
+<span class="pl-c"><span class="pl-c">#</span> 2. Deploy the hub-spoke lab (shows a what-if preview first; takes about 30 min)</span>
+pwsh scripts\deploy.ps1 <span class="pl-k">-</span>SubscriptionId <span class="pl-k">&lt;</span>sub<span class="pl-k">-</span>id<span class="pl-k">&gt;</span> <span class="pl-k">-</span>Owner you<span class="pl-smi">@contoso<span class="pl-smi">.com</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> 3. (Optional) add the emulated on-premises sites</span>
+pwsh <span class="pl-c1">scripts\deploy-onprem.ps1</span> <span class="pl-k">-</span>SubscriptionId <span class="pl-k">&lt;</span>sub<span class="pl-k">-</span>id<span class="pl-k">&gt;</span> <span class="pl-k">-</span>Owner you<span class="pl-smi">@contoso<span class="pl-smi">.com</span></span> <span class="pl-k">-</span>Connectivity Peering
+
+<span class="pl-c"><span class="pl-c">#</span> 4. Wait about 5 minutes for the probes to start, then run a baseline</span>
+pwsh scripts\run<span class="pl-k">-</span>test.ps1 <span class="pl-k">-</span>Failure none <span class="pl-k">-</span>BaselineSec <span class="pl-c1">60</span> <span class="pl-k">-</span>FailureSec <span class="pl-c1">0</span> <span class="pl-k">-</span>RecoverySec <span class="pl-c1">0</span>
+
+<span class="pl-c"><span class="pl-c">#</span> 5. Run failover/failback experiments</span>
+pwsh scripts\run<span class="pl-k">-</span>test.ps1 <span class="pl-k">-</span>Failure F1a
+pwsh scripts\run<span class="pl-k">-</span>test.ps1 <span class="pl-k">-</span>Failure F1a <span class="pl-k">-</span>OnPremOnly
+
+<span class="pl-c"><span class="pl-c">#</span> 6. Analyze</span>
+python scripts\analyze.py <span class="pl-k">--</span>all
+
+<span class="pl-c"><span class="pl-c">#</span> 7. Tear down</span>
+pwsh scripts\teardown.ps1 <span class="pl-k">-</span>SubscriptionId <span class="pl-k">&lt;</span>sub<span class="pl-k">-</span>id<span class="pl-k">&gt;</span></pre></div>
+<div class="markdown-alert markdown-alert-important" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-report mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Important</p><p dir="auto">By default every VM shuts down automatically at <strong>03:00 UTC</strong> (<code>enableAutoShutdown</code>). Start the VMs again before running tests the next day.</p>
+</div>
+<p dir="auto">Useful deployment parameters: <code>-p deployWindows=false</code> skips the Windows clients (saves ≈ $0.17/h). <code>primaryLocation</code> and <code>secondaryLocation</code> change the regions.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">8. On-premises extension</h2><a id="user-content-8-on-premises-extension" class="anchor" aria-label="Permalink: 8. On-premises extension" href="#8-on-premises-extension"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><code>infra/onprem.bicep</code> (deployed with <code>scripts/deploy-onprem.ps1</code>) adds two emulated datacenters. Each one attaches <strong>only to its own regional hub</strong>, which is how a real branch connects through its nearest ExpressRoute or VPN location.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Site</th>
+<th>Region</th>
+<th>Address space</th>
+<th>BIND server</th>
+<th>Client</th>
+<th>Preferred forwarder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>on-prem 1</td>
+<td>East US 2</td>
+<td><code>10.110.0.0/16</code></td>
+<td><code>10.110.0.10</code></td>
+<td><code>10.110.1.20</code></td>
+<td><code>10.10.0.4</code>, then <code>10.20.0.4</code></td>
+</tr>
+<tr>
+<td>on-prem 2</td>
+<td>Central US</td>
+<td><code>10.120.0.0/16</code></td>
+<td><code>10.120.0.10</code></td>
+<td><code>10.120.1.20</code></td>
+<td><code>10.20.0.4</code>, then <code>10.10.0.4</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">BIND uses <code>forward only</code> for the three Azure zones and lists <strong>both</strong> inbound endpoints as forwarders. It also hosts <code>onprem.contoso.internal</code>, which the Azure outbound endpoints reach through the forwarding rulesets.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th><code>-Connectivity</code></th>
+<th>How the site connects</th>
+<th>Deploy time</th>
+<th>Extra cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Peering</code> (default)</td>
+<td>VNet peering to the regional hub, plus a UDR to the regional NVA</td>
+<td>≈ 5 min</td>
+<td>≈ $0.04/h</td>
+</tr>
+<tr>
+<td><code>Vpn</code></td>
+<td>S2S VPN with BGP (VpnGw1AZ in hub and site, ASNs 65511/65512 ↔ 65521/65522)</td>
+<td>≈ 45 min</td>
+<td>≈ $0.85–0.90/h</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Notes:</p>
+<ul dir="auto">
+<li>BIND chooses between forwarders by RTT, not by their order in the list. Failover is therefore nearly instant: it skips a dead forwarder after one timeout.</li>
+<li>VPN mode adds a <code>GatewaySubnet</code> to each hub. Running <code>deploy.ps1</code> again removes it, so redeploy the on-prem extension afterwards.</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">9. Failure injections</h2><a id="user-content-9-failure-injections" class="anchor" aria-label="Permalink: 9. Failure injections" href="#9-failure-injections"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><code>scripts/run-test.ps1 -Failure &lt;id&gt;</code> follows a baseline → fault → recovery timeline. All faults affect <strong>region 1 only</strong>.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>What it breaks</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>F1a</code></td>
+<td>NSG denies TCP/UDP 53 on the r1 inbound-endpoint subnet</td>
+<td>Regional resolver outage → failover to r2 and failback</td>
+</tr>
+<tr>
+<td><code>F1c</code></td>
+<td>F1a plus blocks the r1 outbound-endpoint subnet</td>
+<td>Outage including on-prem forwarding</td>
+</tr>
+<tr>
+<td><code>F2</code></td>
+<td>Deletes and recreates the hub-to-hub peering</td>
+<td>Remote path lost; clients keep resolving through their local resolver</td>
+</tr>
+<tr>
+<td><code>F3</code></td>
+<td>Deallocates the r1 NVA</td>
+<td>Router failure; remote endpoint unreachable through r1</td>
+</tr>
+<tr>
+<td><code>F4</code></td>
+<td>Deletes and recreates the r1 inbound endpoint</td>
+<td>Control-plane loss of the endpoint (same static IP restored)</td>
+</tr>
+<tr>
+<td><code>F5u</code> / <code>F5t</code></td>
+<td>Like F1a, but UDP only / TCP only</td>
+<td>Protocol-specific behavior (TCP fallback)</td>
+</tr>
+<tr>
+<td><code>onprem-link-break</code></td>
+<td>Breaks the on-prem site 1 ↔ hub r1 link</td>
+<td>Shows that a site's single hub link is a single point of failure for Azure private names</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Useful switches: <code>-LinuxProfile resolved-default|glibc-default|glibc-tuned</code>, <code>-Repeat N</code>, <code>-NoWindows</code>, <code>-NoOnPrem</code>, <code>-OnPremOnly</code>.</p>
+<div class="markdown-alert markdown-alert-tip" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-light-bulb mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path></svg>Tip</p><p dir="auto"><strong>Why an NSG?</strong> You can't stop a managed resolver on demand. An NSG rule that denies port 53 on the inbound-endpoint subnet looks exactly like an unreachable resolver to clients, and it's reversible in seconds. Use the same technique for game-day tests in a non-production environment.</p>
+</div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">10. Best practices for production</h2><a id="user-content-10-best-practices-for-production" class="anchor" aria-label="Permalink: 10. Best practices for production" href="#10-best-practices-for-production"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">These recommendations come from the lab results and the linked Microsoft Learn guidance. Treat them as a checklist when you design multi-region private DNS.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Resolver design</h3><a id="user-content-resolver-design" class="anchor" aria-label="Permalink: Resolver design" href="#resolver-design"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Practice</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Deploy a resolver in every region that hosts workloads, and run them active-active.</strong></td>
+<td>The resolver is zone-redundant but <a href="https://learn.microsoft.com/azure/reliability/reliability-dns-private-resolver#resilience-to-region-wide-failures" rel="nofollow">single-region</a>. A second region is the only protection against a regional fault.</td>
+</tr>
+<tr>
+<td><strong>Use static IP addresses for inbound endpoints.</strong></td>
+<td>These IPs are written into VNet DNS settings and on-premises forwarders. A <a href="https://learn.microsoft.com/azure/dns/private-resolver-endpoints-rulesets#static-and-dynamic-endpoint-ip-addresses" rel="nofollow">static address</a> survives endpoint re-creation (see F4).</td>
+</tr>
+<tr>
+<td><strong>Give each endpoint its own delegated subnet, /28 at minimum.</strong></td>
+<td>Endpoints can't share a subnet, and the subnet must be <a href="https://learn.microsoft.com/azure/dns/dns-private-resolver-overview#subnet-restrictions" rel="nofollow">between /28 and /24</a> and delegated to <code>Microsoft.Network/dnsResolvers</code>.</td>
+</tr>
+<tr>
+<td><strong>Size for the per-endpoint limit.</strong></td>
+<td>Each endpoint handles up to <a href="https://learn.microsoft.com/azure/dns/dns-private-resolver-overview#restrictions" rel="nofollow">10,000 QPS</a>. During failover, one endpoint receives <strong>both</strong> regions' load, so plan capacity for the combined peak.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Client DNS configuration</h3><a id="user-content-client-dns-configuration" class="anchor" aria-label="Permalink: Client DNS configuration" href="#client-dns-configuration"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Practice</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>List the local inbound endpoint first and the remote one second</strong> in each spoke's custom DNS servers.</td>
+<td>Clients normally stay in-region (lower latency, no cross-region data charges) and fail over only when the local endpoint stops answering.</td>
+</tr>
+<tr>
+<td><strong>Make sure every DNS server in the list returns the same answers.</strong></td>
+<td>Clients treat the servers as interchangeable. Link every private DNS zone, including <code>privatelink.*</code> zones, to <strong>both</strong> hubs, or failover returns NXDOMAIN.</td>
+</tr>
+<tr>
+<td><strong>Renew DHCP leases after changing VNet DNS servers.</strong></td>
+<td>VMs pick up a new DNS server list only after a <a href="https://learn.microsoft.com/azure/virtual-network/virtual-networks-faq#name-resolution-dns" rel="nofollow">DHCP lease renewal or restart</a>.</td>
+</tr>
+<tr>
+<td><strong>Keep client timeouts short and TTLs balanced.</strong></td>
+<td>Microsoft recommends a <a href="https://learn.microsoft.com/azure/reliability/reliability-dns-private-resolver#resilience-to-transient-faults" rel="nofollow">2–5 s DNS client timeout</a>. Very low TTLs add load and more chances to hit a fault. Very high TTLs keep stale answers after a change.</td>
+</tr>
+<tr>
+<td><strong>Know your clients' failback behavior.</strong></td>
+<td>Windows kept using the secondary for up to ≈ 110 s after recovery in this lab. That is harmless for correctness but means cross-region traffic continues for a while.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Network path to the standby resolver</h3><a id="user-content-network-path-to-the-standby-resolver" class="anchor" aria-label="Permalink: Network path to the standby resolver" href="#network-path-to-the-standby-resolver"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Practice</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Treat the cross-region router as part of the DNS path.</strong></td>
+<td>The standby resolver is only useful if spokes can reach it. Use Azure Firewall or highly available NVAs, not a single VM.</td>
+</tr>
+<tr>
+<td><strong>Allow both UDP and TCP 53</strong> to the inbound endpoint subnets in NSGs and firewalls.</td>
+<td>DNS falls back to TCP for large responses. Blocking only one protocol produces partial failures that are harder to diagnose; use the <code>F5u</code>/<code>F5t</code> injections to reproduce them.</td>
+</tr>
+<tr>
+<td><strong>Enable <code>allowForwardedTraffic</code> on every peering, and keep routing symmetric.</strong></td>
+<td>Forwarded packets are dropped without it. Asymmetric return paths through stateful firewalls break DNS replies.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Hybrid (on-premises) connectivity</h3><a id="user-content-hybrid-on-premises-connectivity" class="anchor" aria-label="Permalink: Hybrid (on-premises) connectivity" href="#hybrid-on-premises-connectivity"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Practice</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Configure on-premises forwarders with both inbound endpoints.</strong></td>
+<td>This is the pattern in the <a href="https://learn.microsoft.com/azure/dns/tutorial-dns-private-resolver-failover" rel="nofollow">Microsoft Learn tutorial</a>.</td>
+</tr>
+<tr>
+<td><strong>Give every site a path to both regions</strong> (redundant ExpressRoute/VPN, or a secondary connection to the other hub).</td>
+<td>With a single link, the lab's site lost all Azure private names for the full ≈ 180 s outage.</td>
+</tr>
+<tr>
+<td><strong>Keep forwarding rulesets identical in both regions,</strong> and deploy them from the same IaC.</td>
+<td>After failover, queries from Azure to on-premises go through the other region's outbound endpoint and ruleset.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Monitoring and operations</h3><a id="user-content-monitoring-and-operations" class="anchor" aria-label="Permalink: Monitoring and operations" href="#monitoring-and-operations"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Practice</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Alert on the resolver's per-endpoint <em>Queries Per Second</em> metric.</strong></td>
+<td>The <a href="https://learn.microsoft.com/azure/azure-monitor/reference/supported-metrics/microsoft-network-dnsresolvers-metrics" rel="nofollow"><code>Microsoft.Network/dnsResolvers</code> metrics</a> can be split by endpoint. A sudden drop on the primary and a rise on the secondary is a clear failover signal.</td>
+</tr>
+<tr>
+<td><strong>Set up Resource Health and Service Health alerts.</strong></td>
+<td>Microsoft <a href="https://learn.microsoft.com/azure/reliability/reliability-dns-private-resolver#behavior-during-a-zone-failure" rel="nofollow">doesn't notify you automatically</a> when a resolver is impaired.</td>
+</tr>
+<tr>
+<td><strong>Log DNS queries with a DNS security policy.</strong></td>
+<td><a href="https://learn.microsoft.com/azure/dns/dns-traffic-log-how-to#view-and-test-dns-logs" rel="nofollow"><code>DNSQueryLogs</code></a> in Log Analytics shows which clients query which names, which is useful for checking that failback finished.</td>
+</tr>
+<tr>
+<td><strong>Run synthetic DNS probes from each spoke and site.</strong></td>
+<td>Platform metrics don't show what a client experiences. The lab's probes (<code>scripts/probe/</code>) are a template.</td>
+</tr>
+<tr>
+<td><strong>Test failover regularly, and keep everything in IaC.</strong></td>
+<td>Multi-region failover is a <a href="https://learn.microsoft.com/azure/reliability/reliability-dns-private-resolver#custom-multiregion-solutions-for-resiliency" rel="nofollow">customer-built solution</a>, so test it. The resolver stores no data; recovery means <a href="https://learn.microsoft.com/azure/reliability/reliability-dns-private-resolver#backup-and-restore" rel="nofollow">redeploying from templates</a>.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">11. Further reading</h2><a id="user-content-11-further-reading" class="anchor" aria-label="Permalink: 11. Further reading" href="#11-further-reading"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>In this repository</strong></p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Document</th>
+<th>What's inside</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="docs/why-this-design.md">Why this design</a></td>
+<td>Comparison of the four candidate designs (A–D), with the measurements that led to this reference architecture</td>
+</tr>
+<tr>
+<td><a href="results/summary.md">Results summary</a></td>
+<td>Per-run failover/failback tables and charts</td>
+</tr>
+<tr>
+<td><a href="docs/cost.md">Cost</a></td>
+<td>Hourly cost breakdown and ways to save</td>
+</tr>
+<tr>
+<td><a href="docs/blog-post.md">Blog post</a></td>
+<td>A narrative walkthrough of the findings</td>
+</tr>
+<tr>
+<td><a href="docs/doc-feedback.md">Documentation feedback</a></td>
+<td>Suggested improvements to the public Microsoft Learn tutorial</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto"><strong>Microsoft Learn</strong></p>
+<ul dir="auto">
+<li><a href="https://learn.microsoft.com/azure/dns/dns-private-resolver-overview" rel="nofollow">What is Azure DNS Private Resolver?</a></li>
+<li><a href="https://learn.microsoft.com/azure/dns/private-resolver-architecture" rel="nofollow">Private resolver architecture</a></li>
+<li><a href="https://learn.microsoft.com/azure/dns/tutorial-dns-private-resolver-failover" rel="nofollow">Tutorial: Set up DNS failover using private resolvers</a></li>
+<li><a href="https://learn.microsoft.com/azure/reliability/reliability-dns-private-resolver" rel="nofollow">Reliability in Azure DNS Private Resolver</a></li>
+<li><a href="https://learn.microsoft.com/azure/virtual-network/virtual-networks-name-resolution-for-vms-and-role-instances" rel="nofollow">Name resolution for resources in Azure virtual networks</a></li>
+<li><a href="https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke" rel="nofollow">Hub-spoke network topology in Azure</a></li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">12. Repository layout</h2><a id="user-content-12-repository-layout" class="anchor" aria-label="Permalink: 12. Repository layout" href="#12-repository-layout"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="infra/               Bicep: main.bicep (hub-spoke lab), onprem.bicep (on-prem extension), modules/
+scripts/             deploy, deploy-onprem, run-test, inject, collect, analyze, teardown
+scripts/probe/       DNS probe agents (Linux: probe.py, Windows: probe.ps1)
+results/raw/         One folder per experiment run (events.csv, timeline, metadata)
+results/summary.md   Generated analysis
+docs/                Design rationale, cost, blog post, diagrams"><pre lang="text" class="notranslate"><code>infra/               Bicep: main.bicep (hub-spoke lab), onprem.bicep (on-prem extension), modules/
+scripts/             deploy, deploy-onprem, run-test, inject, collect, analyze, teardown
+scripts/probe/       DNS probe agents (Linux: probe.py, Windows: probe.ps1)
+results/raw/         One folder per experiment run (events.csv, timeline, metadata)
+results/summary.md   Generated analysis
+docs/                Design rationale, cost, blog post, diagrams
+</code></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">13. Lab shortcuts (not for production)</h2><a id="user-content-13-lab-shortcuts-not-for-production" class="anchor" aria-label="Permalink: 13. Lab shortcuts (not for production)" href="#13-lab-shortcuts-not-for-production"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>VMs have no public IPs. Use <code>az vm run-command</code> to access them. Subnets use <code>defaultOutboundAccess: true</code> so package installs work.</li>
+<li>The routers are single Linux VMs (see the warning in <a href="#why-hub-spoke-with-nva-routers">Architecture</a>).</li>
+<li>Probes send their results to a <code>DnsProbe_CL</code> table through the Logs Ingestion API, using managed identity. The lab doesn't use a storage account.</li>
+<li>Every resource has <code>owner</code> and <code>ttl</code> tags. Delete everything with <code>scripts/teardown.ps1</code>.</li>
+</ul>
+<hr>
+<p dir="auto"><em>Analysis only — verify against vendor documentation before applying.</em></p>
+</article></div>

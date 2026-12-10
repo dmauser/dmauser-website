@@ -1,0 +1,232 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Azure Hub and Spoke Labs</h1><a id="user-content-azure-hub-and-spoke-labs" class="anchor" aria-label="Permalink: Azure Hub and Spoke Labs" href="#azure-hub-and-spoke-labs"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Labs and articles related to Hub and Spoke network architecture on Azure. Each lab focuses on a specific connectivity or routing scenario using ExpressRoute, VPN Gateway, Azure Route Server, and NVAs such as OPNSense.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Labs</h2><a id="user-content-labs" class="anchor" aria-label="Permalink: Labs" href="#labs"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#1-expressroute-hub-transit">ExpressRoute Hub Transit</a></td>
+<td>Route traffic between two hubs via ExpressRoute circuits</td>
+</tr>
+<tr>
+<td><a href="#2-expressroute-migration">ExpressRoute Migration</a></td>
+<td>Migrate hub and spoke workloads to Azure via ExpressRoute from GCP on-premises</td>
+</tr>
+<tr>
+<td><a href="#3-hub-with-dmz-firewall-opnsense">Hub with DMZ Firewall (OPNSense)</a></td>
+<td>Hub and spoke with a dedicated DMZ VNET using OPNSense NVA as firewall</td>
+</tr>
+<tr>
+<td><a href="#4-hub-ervpn-transit-with-opnsense">Hub ER+VPN Transit with OPNSense</a></td>
+<td>Hub transit using both ExpressRoute and VPN Gateway with OPNSense on-prem emulation</td>
+</tr>
+<tr>
+<td><a href="#5-hub-and-spoke-with-expressroute-gateway-scaling">Hub and Spoke with ExpressRoute Gateway Scaling</a></td>
+<td>Test ExpressRoute gateway scaling in a hub and spoke topology</td>
+</tr>
+<tr>
+<td><a href="#6-hub-and-spoke-with-on-premises-via-expressroute-azure">Hub and Spoke with On-Premises via ExpressRoute (Azure)</a></td>
+<td>Hub and spoke connected to an Azure-emulated on-premises via ExpressRoute</td>
+</tr>
+<tr>
+<td><a href="#7-hub-and-spoke-with-on-premises-via-expressroute-gcp">Hub and Spoke with On-Premises via ExpressRoute (GCP)</a></td>
+<td>Hub and spoke connected to a GCP-based on-premises via ExpressRoute</td>
+</tr>
+<tr>
+<td><a href="#8-expressroute-msee-hairpin">ExpressRoute MSEE Hairpin</a></td>
+<td>Intra-region and inter-region traffic hairpinning through MSEE on ExpressRoute</td>
+</tr>
+<tr>
+<td><a href="#9-multi-region-expressroute-with-azure-route-server">Multi-Region ExpressRoute with Azure Route Server</a></td>
+<td>Multi-region hub and spoke with ExpressRoute and Azure Route Server</td>
+</tr>
+<tr>
+<td><a href="#10-sd-wan-with-traffic-inspection">SD-WAN with Traffic Inspection</a></td>
+<td>Hub and spoke with OPNSense as SD-WAN NVA and next-hop firewall load balancer</td>
+</tr>
+<tr>
+<td><a href="#11-single-region-vpn--expressroute-coexistence">Single Region VPN + ExpressRoute Coexistence</a></td>
+<td>Hub and spoke with coexisting VPN Gateway and ExpressRoute Gateway in a single region</td>
+</tr>
+<tr>
+<td><a href="#12-vendor-vnet-with-azure-route-server">Vendor VNET with Azure Route Server</a></td>
+<td>Third-party SD-WAN vendor VNET integrated with Azure Route Server</td>
+</tr>
+<tr>
+<td><a href="#13-third-party-vnet-integration-with-expressroute">Third-Party VNET Integration with ExpressRoute</a></td>
+<td>Vendor VNET integration scenarios with ExpressRoute using static or BGP routing</td>
+</tr>
+<tr>
+<td><a href="#14-vnet-with-azure-route-server-expressroute-and-opnsense">VNET with Azure Route Server, ExpressRoute, and OPNSense</a></td>
+<td>Branch VNET using OPNSense NVA connected to hub via Azure Route Server and ExpressRoute</td>
+</tr>
+<tr>
+<td><a href="#15-ipsec-vpn-over-expressroute-hub-and-spoke">IPSec VPN over ExpressRoute (Hub and Spoke)</a></td>
+<td>IPSec tunnel over ExpressRoute private peering with Azure Route Server hub routing preference</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">1. ExpressRoute Hub Transit</h2><a id="user-content-1-expressroute-hub-transit" class="anchor" aria-label="Permalink: 1. ExpressRoute Hub Transit" href="#1-expressroute-hub-transit"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Folder:</strong> <a href="./er-hub-transit/">er-hub-transit</a></p>
+<p dir="auto">Deploys two hub and spoke environments (Hub1 and Hub2) and establishes ExpressRoute-based transit between them. Creates ExpressRoute circuits via a provider (e.g., Megaport) and connects them to each hub. Useful for validating inter-hub connectivity via ExpressRoute transit.</p>
+<p dir="auto"><strong>Key scripts:</strong></p>
+<ul dir="auto">
+<li><a href="./er-hub-transit/deploy.azcli">deploy.azcli</a> – Deploys both hubs and creates/connects ExpressRoute circuits</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">2. ExpressRoute Migration</h2><a id="user-content-2-expressroute-migration" class="anchor" aria-label="Permalink: 2. ExpressRoute Migration" href="#2-expressroute-migration"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Folder:</strong> <a href="./er-migration/">er-migration</a></p>
+<p dir="auto">Simulates a migration scenario where an on-premises environment (emulated with GCP) is connected to Azure via ExpressRoute. Includes hub and spoke topology with Azure Route Server, GCP partner interconnect setup via Megaport, and subnet prefix management tasks.</p>
+<p dir="auto"><strong>Key scripts:</strong></p>
+<ul dir="auto">
+<li><a href="./er-migration/1-hub-spk.sh">1-hub-spk.sh</a> – Deploys Azure hub and spoke environment</li>
+<li><a href="./er-migration/2-gcp-er.sh">2-gcp-er.sh</a> – Sets up GCP VPC and partner interconnect</li>
+<li><a href="./er-migration/3-add-subnetprefix.sh">3-add-subnetprefix.sh</a> – Adds subnet prefixes post-migration</li>
+<li><a href="./er-migration/4-validation.sh">4-validation.sh</a> – Validates connectivity</li>
+<li><a href="./er-migration/5-clean-up.sh">5-clean-up.sh</a> – Cleans up lab resources</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">3. Hub with DMZ Firewall (OPNSense)</h2><a id="user-content-3-hub-with-dmz-firewall-opnsense" class="anchor" aria-label="Permalink: 3. Hub with DMZ Firewall (OPNSense)" href="#3-hub-with-dmz-firewall-opnsense"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Folder:</strong> <a href="./hub-dmz-fw/">hub-dmz-fw</a></p>
+<p dir="auto">Deploys a hub and spoke topology with a dedicated DMZ VNET acting as a security perimeter. OPNSense is deployed as a firewall NVA in the DMZ VNET to inspect and control traffic between spokes and on-premises. Includes Azure Route Server and on-premises connectivity via ExpressRoute and GCP.</p>
+<p dir="auto"><strong>Key scripts:</strong></p>
+<ul dir="auto">
+<li><a href="./hub-dmz-fw/1-hub-opnfw.azcli">1-hub-opnfw.azcli</a> – Deploys hub, spokes, and OPNSense NVA</li>
+<li><a href="./hub-dmz-fw/2-dmz-vnet.azcli">2-dmz-vnet.azcli</a> – Creates DMZ VNET and additional OPNSense instance</li>
+<li><a href="./hub-dmz-fw/3-onprem-gcp-er.azcli">3-onprem-gcp-er.azcli</a> – Provisions GCP-based on-premises and ExpressRoute</li>
+<li><a href="./hub-dmz-fw/4-config-dmzfw.azcli">4-config-dmzfw.azcli</a> – Configures DMZ firewall routing and policies</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">4. Hub ER+VPN Transit with OPNSense</h2><a id="user-content-4-hub-ervpn-transit-with-opnsense" class="anchor" aria-label="Permalink: 4. Hub ER+VPN Transit with OPNSense" href="#4-hub-ervpn-transit-with-opnsense"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Folder:</strong> <a href="./hub-ervpn-transit-opn/">hub-ervpn-transit-opn</a></p>
+<p dir="auto">Deploys a hub and spoke environment with both an ExpressRoute gateway and a VPN gateway enabled for transit. OPNSense is used to emulate on-premises equipment. Azure Route Server with Branch-to-Branch is enabled to support routing between VPN and ER connections.</p>
+<p dir="auto"><strong>Key scripts:</strong></p>
+<ul dir="auto">
+<li><a href="./hub-ervpn-transit-opn/deploy.azcli">deploy.azcli</a> – Deploys hub, spokes, OPNSense, and Azure Route Server</li>
+<li><a href="./hub-ervpn-transit-opn/connect-er.azcli">connect-er.azcli</a> – Connects ExpressRoute circuit to the gateway</li>
+<li><a href="./hub-ervpn-transit-opn/validation.azcli">validation.azcli</a> – Validates routing and connectivity</li>
+<li><a href="./hub-ervpn-transit-opn/onprem-gcp.sh">onprem-gcp.sh</a> – Sets up GCP-side on-premises via partner interconnect</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">5. Hub and Spoke with ExpressRoute Gateway Scaling</h2><a id="user-content-5-hub-and-spoke-with-expressroute-gateway-scaling" class="anchor" aria-label="Permalink: 5. Hub and Spoke with ExpressRoute Gateway Scaling" href="#5-hub-and-spoke-with-expressroute-gateway-scaling"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Folder:</strong> <a href="./hubspk-ergwscale/">hubspk-ergwscale</a></p>
+<p dir="auto">Explores ExpressRoute gateway scaling configurations in a hub and spoke topology. Provisions an ExpressRoute circuit via Megaport (Chicago) and evaluates the impact of gateway SKU and scaling settings on throughput and routing.</p>
+<p dir="auto"><strong>Key scripts:</strong></p>
+<ul dir="auto">
+<li><a href="./hubspk-ergwscale/1-hub-spk-er-scale.azcli">1-hub-spk-er-scale.azcli</a> – Deploys hub, spokes, and ExpressRoute circuit</li>
+<li><a href="./hubspk-ergwscale/2-gcp-er.azcli">2-gcp-er.azcli</a> – Creates GCP partner interconnect for on-premises emulation</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">6. Hub and Spoke with On-Premises via ExpressRoute (Azure)</h2><a id="user-content-6-hub-and-spoke-with-on-premises-via-expressroute-azure" class="anchor" aria-label="Permalink: 6. Hub and Spoke with On-Premises via ExpressRoute (Azure)" href="#6-hub-and-spoke-with-on-premises-via-expressroute-azure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Folder:</strong> <a href="./hubspk-onprem-er-azure/">hubspk-onprem-er-azure</a></p>
+<p dir="auto">Deploys a hub and spoke topology in Azure and establishes ExpressRoute connectivity to an on-premises environment emulated inside Azure using a separate VNET and ExpressRoute gateway. Includes an optional Azure Route Server + OPNSense branch scenario.</p>
+<p dir="auto"><strong>Key scripts:</strong></p>
+<ul dir="auto">
+<li><a href="./hubspk-onprem-er-azure/1-hub-spk.azcli">1-hub-spk.azcli</a> – Deploys Azure hub and spokes</li>
+<li><a href="./hubspk-onprem-er-azure/2-branch.azcli">2-branch.azcli</a> – Deploys on-premises branch environment</li>
+<li><a href="./hubspk-onprem-er-azure/3-er-conn.azcli">3-er-conn.azcli</a> – Creates and connects ExpressRoute circuits</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">7. Hub and Spoke with On-Premises via ExpressRoute (GCP)</h2><a id="user-content-7-hub-and-spoke-with-on-premises-via-expressroute-gcp" class="anchor" aria-label="Permalink: 7. Hub and Spoke with On-Premises via ExpressRoute (GCP)" href="#7-hub-and-spoke-with-on-premises-via-expressroute-gcp"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Folder:</strong> <a href="./hubspk-onprem-er-gcp/">hubspk-onprem-er-gcp</a></p>
+<p dir="auto">Connects an Azure hub and spoke environment to an on-premises network emulated in GCP via ExpressRoute (Equinix or Megaport). Demonstrates cross-cloud connectivity patterns through ExpressRoute partner interconnects.</p>
+<p dir="auto"><strong>Key scripts:</strong></p>
+<ul dir="auto">
+<li><a href="./hubspk-onprem-er-gcp/1-hub-spk.azcli">1-hub-spk.azcli</a> – Deploys Azure hub and spoke</li>
+<li><a href="./hubspk-onprem-er-gcp/1-hub-spk-equinix.azcli">1-hub-spk-equinix.azcli</a> – Variant using Equinix as provider</li>
+<li><a href="./hubspk-onprem-er-gcp/2-gcp-er.azcli">2-gcp-er.azcli</a> – Sets up GCP VPC and partner interconnect</li>
+<li><a href="./hubspk-onprem-er-gcp/3-validation.azcli">3-validation.azcli</a> – Validates end-to-end connectivity</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">8. ExpressRoute MSEE Hairpin</h2><a id="user-content-8-expressroute-msee-hairpin" class="anchor" aria-label="Permalink: 8. ExpressRoute MSEE Hairpin" href="#8-expressroute-msee-hairpin"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Folder:</strong> <a href="./msee-hairpin/">msee-hairpin</a></p>
+<p dir="auto">Builds a scenario to test MSEE (Microsoft Enterprise Edge) hairpin behavior over ExpressRoute, where traffic between two virtual networks — in the same region (intra-region) or across regions (inter-region) — is routed through the ExpressRoute circuit.</p>
+<p dir="auto"><strong>Key scripts:</strong></p>
+<ul dir="auto">
+<li><a href="./msee-hairpin/1-az-deploy.azcli">1-az-deploy.azcli</a> – Deploys the Azure environment</li>
+<li><a href="./msee-hairpin/2-gcp-deploy.azcli">2-gcp-deploy.azcli</a> – Deploys GCP on-premises side</li>
+<li><a href="./msee-hairpin/3-validation.azcli">3-validation.azcli</a> – Validates hairpin routing behavior</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">9. Multi-Region ExpressRoute with Azure Route Server</h2><a id="user-content-9-multi-region-expressroute-with-azure-route-server" class="anchor" aria-label="Permalink: 9. Multi-Region ExpressRoute with Azure Route Server" href="#9-multi-region-expressroute-with-azure-route-server"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Folder:</strong> <a href="./multi-region-er-ars/">multi-region-er-ars</a></p>
+<p dir="auto">Deploys hub and spoke environments in two Azure regions (East US 2 and Central US) and connects them via ExpressRoute using Azure Route Server to manage routing. Includes an OPNSense-based on-premises branch and tests cross-region routing behavior.</p>
+<p dir="auto"><strong>Key scripts:</strong></p>
+<ul dir="auto">
+<li><a href="./multi-region-er-ars/1-deploy-hubs.azcli">1-deploy-hubs.azcli</a> – Deploys Hub1 and Hub2 with ExpressRoute gateways</li>
+<li><a href="./multi-region-er-ars/2-deploy-opn-hub.azcli">2-deploy-opn-hub.azcli</a> – Deploys OPNSense NVA in the hub</li>
+<li><a href="./multi-region-er-ars/3-deploy-branch.azcli">3-deploy-branch.azcli</a> – Deploys on-premises branch environment</li>
+<li><a href="./multi-region-er-ars/4-onprem-gcp.azcli">4-onprem-gcp.azcli</a> – Sets up GCP on-premises via partner interconnect</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">10. SD-WAN with Traffic Inspection</h2><a id="user-content-10-sd-wan-with-traffic-inspection" class="anchor" aria-label="Permalink: 10. SD-WAN with Traffic Inspection" href="#10-sd-wan-with-traffic-inspection"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Folder:</strong> <a href="./sd-wan-inspection/">sd-wan-inspection</a></p>
+<p dir="auto">Deploys a hub and spoke environment where OPNSense acts as an SD-WAN NVA. Traffic from branches is forwarded to the hub and inspected by a next-hop firewall load balancer (NHFW LB). Demonstrates traffic steering and inspection integration in a hub and spoke design.</p>
+<p dir="auto"><strong>Key scripts:</strong></p>
+<ul dir="auto">
+<li><a href="./sd-wan-inspection/1-hub-sdwan-fw.azcli">1-hub-sdwan-fw.azcli</a> – Deploys hub, spokes, and SD-WAN/firewall NVAs</li>
+<li><a href="./sd-wan-inspection/2-branch.azcli">2-branch.azcli</a> – Deploys branch environment</li>
+<li><a href="./sd-wan-inspection/3-dc.azcli">3-dc.azcli</a> – Deploys data center environment</li>
+<li><a href="./sd-wan-inspection/4-scenario1-sdwan-nhfwlb.azcli">4-scenario1-sdwan-nhfwlb.azcli</a> – Configures SD-WAN with next-hop firewall load balancer</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">11. Single Region VPN + ExpressRoute Coexistence</h2><a id="user-content-11-single-region-vpn--expressroute-coexistence" class="anchor" aria-label="Permalink: 11. Single Region VPN + ExpressRoute Coexistence" href="#11-single-region-vpn--expressroute-coexistence"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Folder:</strong> <a href="./single-region-vpn-er/">single-region-vpn-er</a></p>
+<p dir="auto">Deploys a hub and spoke topology with both a VPN gateway and an ExpressRoute gateway coexisting in a single Azure region. Useful for testing routing behavior and failover when both connectivity options are present.</p>
+<p dir="auto"><strong>Key scripts:</strong></p>
+<ul dir="auto">
+<li><a href="./single-region-vpn-er/azure-deploy.azcli">azure-deploy.azcli</a> – Deploys Azure hub, spokes, and both gateways</li>
+<li><a href="./single-region-vpn-er/gcp-er.azcli">gcp-er.azcli</a> – Sets up GCP partner interconnect for ExpressRoute</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">12. Vendor VNET with Azure Route Server</h2><a id="user-content-12-vendor-vnet-with-azure-route-server" class="anchor" aria-label="Permalink: 12. Vendor VNET with Azure Route Server" href="#12-vendor-vnet-with-azure-route-server"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Folder:</strong> <a href="./vendor-vnet-ars/">vendor-vnet-ars</a></p>
+<p dir="auto">Deploys a scenario where a third-party SD-WAN vendor VNET uses Azure Route Server (ARS) to exchange routes with the Azure hub. OPNSense is used as the NVA in the vendor transit VNET, with separate vendor1 and vendor2 VNETs peering into the solution.</p>
+<p dir="auto"><strong>Key scripts:</strong></p>
+<ul dir="auto">
+<li><a href="./vendor-vnet-ars/1-hub-sdwan-fw.azcli">1-hub-sdwan-fw.azcli</a> – Deploys hub, spokes, and firewall NVA</li>
+<li><a href="./vendor-vnet-ars/2-vendor-transit.azcli">2-vendor-transit.azcli</a> – Deploys vendor transit VNET with OPNSense and ARS</li>
+<li><a href="./vendor-vnet-ars/3-branch.azcli">3-branch.azcli</a> – Deploys branch environment</li>
+<li><a href="./vendor-vnet-ars/4-dc.azcli">4-dc.azcli</a> – Deploys data center environment</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">13. Third-Party VNET Integration with ExpressRoute</h2><a id="user-content-13-third-party-vnet-integration-with-expressroute" class="anchor" aria-label="Permalink: 13. Third-Party VNET Integration with ExpressRoute" href="#13-third-party-vnet-integration-with-expressroute"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Folder:</strong> <a href="./vendor-vnet-er/">vendor-vnet-er</a></p>
+<p dir="auto">Covers integration scenarios for third-party vendor VNETs connected to the hub via ExpressRoute. Includes both static routing and BGP-based routing configurations to support vendor appliance deployments.</p>
+<p dir="auto"><strong>Key scripts:</strong></p>
+<ul dir="auto">
+<li><a href="./vendor-vnet-er/deploy.azcli">deploy.azcli</a> – Deploys the full environment</li>
+<li><a href="./vendor-vnet-er/onprem-gcp.sh">onprem-gcp.sh</a> – Deploys GCP on-premises side</li>
+<li><a href="./vendor-vnet-er/validate.azcli">validate.azcli</a> – Validates routing and connectivity</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">14. VNET with Azure Route Server, ExpressRoute, and OPNSense</h2><a id="user-content-14-vnet-with-azure-route-server-expressroute-and-opnsense" class="anchor" aria-label="Permalink: 14. VNET with Azure Route Server, ExpressRoute, and OPNSense" href="#14-vnet-with-azure-route-server-expressroute-and-opnsense"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Folder:</strong> <a href="./vnet-ars-er-opn/">vnet-ars-er-opn</a></p>
+<p dir="auto">Deploys a branch VNET using OPNSense as a network virtual appliance, connected back to the hub via Azure Route Server and an ExpressRoute circuit. Demonstrates how ARS enables dynamic route exchange between the NVA and ExpressRoute gateway.</p>
+<p dir="auto"><strong>Key scripts:</strong></p>
+<ul dir="auto">
+<li><a href="./vnet-ars-er-opn/deploy.azcli">deploy.azcli</a> – Deploys branch VNET with OPNSense and ARS</li>
+<li><a href="./vnet-ars-er-opn/connect-er.azcli">connect-er.azcli</a> – Connects the ExpressRoute circuit</li>
+<li><a href="./vnet-ars-er-opn/linux.azcli">linux.azcli</a> – Deploys Linux VMs for validation</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">15. IPSec VPN over ExpressRoute (Hub and Spoke)</h2><a id="user-content-15-ipsec-vpn-over-expressroute-hub-and-spoke" class="anchor" aria-label="Permalink: 15. IPSec VPN over ExpressRoute (Hub and Spoke)" href="#15-ipsec-vpn-over-expressroute-hub-and-spoke"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Folder:</strong> <a href="./vpner-hub-spoke/">vpner-hub-spoke</a></p>
+<p dir="auto">Deep dive into IPSec/IKE VPN tunnels established over the ExpressRoute private peering. Includes a hub and spoke environment in Azure and an on-premises network emulated using OPNSense. The second part covers how Azure Route Server hub routing preference manages routing when the same prefix is advertised via both ExpressRoute and VPN.</p>
+<p dir="auto"><strong>Key scripts:</strong></p>
+<ul dir="auto">
+<li><a href="./vpner-hub-spoke/1-deploy-hubspk.azcli">1-deploy-hubspk.azcli</a> – Deploys Azure hub and spoke</li>
+<li><a href="./vpner-hub-spoke/2-deploy-branch.azcli">2-deploy-branch.azcli</a> – Deploys on-premises branch with OPNSense</li>
+<li><a href="./vpner-hub-spoke/3-deploy-nva-lnx.azcli">3-deploy-nva-lnx.azcli</a> – Deploys Linux NVA variant</li>
+<li><a href="./vpner-hub-spoke/3-deploy-nva-windows.azcli">3-deploy-nva-windows.azcli</a> – Deploys Windows NVA variant</li>
+<li><a href="./vpner-hub-spoke/4-connect-ervpn-bgp.azcli">4-connect-ervpn-bgp.azcli</a> – Connects ER+VPN with BGP routing</li>
+<li><a href="./vpner-hub-spoke/4-connect-ervpn-static.azcli">4-connect-ervpn-static.azcli</a> – Connects ER+VPN with static routing</li>
+<li><a href="./vpner-hub-spoke/4-validation.azcli">4-validation.azcli</a> – Validates routing and connectivity</li>
+</ul>
+</article></div>

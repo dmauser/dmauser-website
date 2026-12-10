@@ -1,0 +1,740 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 align="center" class="heading-element" dir="auto">Azure VM as Router</h1><a id="user-content-azure-vm-as-router" class="anchor" aria-label="Permalink: Azure VM as Router" href="#azure-vm-as-router"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p align="center" dir="auto">
+  Deploy an Azure VM (Linux or Windows) with IP forwarding enabled, to be used as a router / Network Virtual Appliance (NVA).
+</p>
+<p align="center" dir="auto">
+  <a href="https://github.com/dmauser/AzureVM-Router/actions/workflows/validate-templates.yml"><img alt="Validate templates" src="https://github.com/dmauser/AzureVM-Router/actions/workflows/validate-templates.yml/badge.svg" style="max-width: 100%;"></a>
+  <a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/32a88aa160cfbe97476a985abdb11d9f7ac09f9b2453c5d0aad307f76cba5cf1/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4961432d42696365702d626c7565"><img alt="Bicep" src="https://camo.githubusercontent.com/32a88aa160cfbe97476a985abdb11d9f7ac09f9b2453c5d0aad307f76cba5cf1/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4961432d42696365702d626c7565" data-canonical-src="https://img.shields.io/badge/IaC-Bicep-blue" style="max-width: 100%;"></a>
+  <a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/43d6d55609196624d6af23e8e6a47416e3808e7e440d2249906b800f2d30c054/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f5562756e74752d32342e303425323025374325323032322e30342d4539353432303f6c6f676f3d7562756e7475266c6f676f436f6c6f723d7768697465"><img alt="Ubuntu" src="https://camo.githubusercontent.com/43d6d55609196624d6af23e8e6a47416e3808e7e440d2249906b800f2d30c054/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f5562756e74752d32342e303425323025374325323032322e30342d4539353432303f6c6f676f3d7562756e7475266c6f676f436f6c6f723d7768697465" data-canonical-src="https://img.shields.io/badge/Ubuntu-24.04%20%7C%2022.04-E95420?logo=ubuntu&amp;logoColor=white" style="max-width: 100%;"></a>
+  <a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/766eef0f76c45f73b8ccbf0dee7454c1ad49fad8901d4a1b11088552ff5a09c1/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f57696e646f77732532305365727665722d3230323525323025374325323032303232253230253743253230323031392d3030373844343f6c6f676f3d77696e646f7773266c6f676f436f6c6f723d7768697465"><img alt="Windows Server" src="https://camo.githubusercontent.com/766eef0f76c45f73b8ccbf0dee7454c1ad49fad8901d4a1b11088552ff5a09c1/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f57696e646f77732532305365727665722d3230323525323025374325323032303232253230253743253230323031392d3030373844343f6c6f676f3d77696e646f7773266c6f676f436f6c6f723d7768697465" data-canonical-src="https://img.shields.io/badge/Windows%20Server-2025%20%7C%202022%20%7C%202019-0078D4?logo=windows&amp;logoColor=white" style="max-width: 100%;"></a>
+  <a href="LICENSE"><img alt="License" src="https://camo.githubusercontent.com/983d4359659e5a2c96c77d98d5ef94b6b62d718a4a78082edf59726cc3a1903f/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6c6963656e73652d4d49542d677265656e" data-canonical-src="https://img.shields.io/badge/license-MIT-green" style="max-width: 100%;"></a>
+</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Table of contents</h2><a id="user-content-table-of-contents" class="anchor" aria-label="Permalink: Table of contents" href="#table-of-contents"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="#overview">Overview</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#repository-structure">Repository structure</a></li>
+<li><a href="#network-modes">Network modes</a></li>
+<li><a href="#linux-router">Linux router</a>
+<ul dir="auto">
+<li><a href="#linux-parameters">Parameters</a></li>
+</ul>
+</li>
+<li><a href="#windows-router">Windows router</a>
+<ul dir="auto">
+<li><a href="#windows-parameters">Parameters</a></li>
+</ul>
+</li>
+<li><a href="#network-security-defaults">Network security defaults</a></li>
+<li><a href="#using-the-router">Using the router</a></li>
+<li><a href="#deploying-from-the-command-line">Deploying from the command line</a></li>
+<li><a href="#publishing-as-a-template-spec">Publishing as a template spec</a></li>
+<li><a href="#setup-scripts">Setup scripts</a></li>
+<li><a href="#lab-deployment-scripts">Lab deployment scripts</a></li>
+<li><a href="#working-with-the-templates">Working with the templates</a></li>
+<li><a href="#recent-improvements">Recent improvements</a></li>
+<li><a href="#roadmap">Roadmap</a></li>
+<li><a href="#contributing">Contributing</a></li>
+<li><a href="#license">License</a></li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Overview</h2><a id="user-content-overview" class="anchor" aria-label="Permalink: Overview" href="#overview"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">These templates build a single-NIC virtual machine with <strong>IP forwarding enabled</strong> on both the Azure NIC and inside the guest OS, so it can route traffic on behalf of other subnets. A Custom Script Extension applies the in-guest configuration at provisioning time.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th></th>
+<th>Linux router</th>
+<th>Windows router</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Operating system</td>
+<td>Ubuntu 24.04 LTS (default) or 22.04 LTS</td>
+<td>Windows Server 2025 / 2022 / 2019, Server Core, small disk, Gen 2</td>
+</tr>
+<tr>
+<td>IPv4 + IPv6 forwarding</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>NAT / SNAT to the internet</td>
+<td>Yes (<code>iptables</code> masquerade, persisted)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>ICMP echo reply enabled</td>
+<td>Yes</td>
+<td>Yes (Windows Firewall rule enabled by the script)</td>
+</tr>
+<tr>
+<td>Trusted Launch</td>
+<td>No</td>
+<td>Yes (Secure Boot + vTPM)</td>
+</tr>
+<tr>
+<td>Default size</td>
+<td><code>Standard_B2s</code></td>
+<td><code>Standard_B2s</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-alert markdown-alert-note" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p dir="auto">The ARM JSON under <code>infra/arm/</code> is <strong>generated</strong> from the Bicep sources under <code>infra/bicep/</code>. Edit the Bicep, then rebuild — never hand-edit the JSON. CI enforces this.</p>
+</div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Quick start</h2><a id="user-content-quick-start" class="anchor" aria-label="Permalink: Quick start" href="#quick-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Pick a template and deploy straight to the portal. Each one can join an existing subnet, add a subnet to an existing VNET, or build the VNET from scratch — see <a href="#network-modes">Network modes</a>.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Template</th>
+<th>Use when</th>
+<th>Deploy</th>
+<th>Visualize</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Linux router</strong></td>
+<td>You want an Ubuntu router with forwarding and SNAT</td>
+<td><a href="https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2FAzureVM-Router%2Fmaster%2Finfra%2Farm%2Flinux-router.json" rel="nofollow"><img src="https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/1-CONTRIBUTION-GUIDE/images/deploytoazure.svg?sanitize=true" alt="Deploy To Azure" style="max-width: 100%;"></a></td>
+<td><a href="http://armviz.io/#/?load=https%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2FAzureVM-Router%2Fmaster%2Finfra%2Farm%2Flinux-router.json" rel="nofollow"><img src="https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/1-CONTRIBUTION-GUIDE/images/visualizebutton.svg?sanitize=true" alt="Visualize" style="max-width: 100%;"></a></td>
+</tr>
+<tr>
+<td><strong>Windows router</strong></td>
+<td>You want a Windows Server router</td>
+<td><a href="https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2FAzureVM-Router%2Fmaster%2Finfra%2Farm%2Fwindows-router.json" rel="nofollow"><img src="https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/1-CONTRIBUTION-GUIDE/images/deploytoazure.svg?sanitize=true" alt="Deploy To Azure" style="max-width: 100%;"></a></td>
+<td><a href="http://armviz.io/#/?load=https%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2FAzureVM-Router%2Fmaster%2Finfra%2Farm%2Fwindows-router.json" rel="nofollow"><img src="https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/1-CONTRIBUTION-GUIDE/images/visualizebutton.svg?sanitize=true" alt="Visualize" style="max-width: 100%;"></a></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-alert markdown-alert-important" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-report mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Important</p><p dir="auto">Set <strong><code>allowSshFromAddressPrefix</code></strong> (Linux) or <strong><code>allowRdpFromAddressPrefix</code></strong> (Windows) to your own public IP, e.g. <code>203.0.113.4/32</code>. Standard SKU public IPs block <strong>all</strong> inbound traffic unless an NSG allows it. See <a href="#network-security-defaults">Network security defaults</a>.</p>
+</div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Repository structure</h2><a id="user-content-repository-structure" class="anchor" aria-label="Permalink: Repository structure" href="#repository-structure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content=".
+├── .github/workflows/    CI: Bicep build + lint, ARM drift check, shell syntax / CRLF check
+├── infra/
+│   ├── bicep/            Template sources — edit these
+│   └── arm/              Generated ARM JSON — deploy these, never hand-edit
+├── scripts/
+│   ├── linux/            Custom Script Extension payloads (.sh) and cloud-init
+│   └── windows/          Custom Script Extension payload (.ps1)
+├── labs/
+│   ├── *.azcli           End-to-end Azure CLI lab builds
+│   └── conf/             Large BGP route lists used for scale testing
+├── tools/                Helper scripts for publishing template specs
+├── docs/                 Supporting notes
+└── README.md"><pre class="notranslate"><code>.
+├── .github/workflows/    CI: Bicep build + lint, ARM drift check, shell syntax / CRLF check
+├── infra/
+│   ├── bicep/            Template sources — edit these
+│   └── arm/              Generated ARM JSON — deploy these, never hand-edit
+├── scripts/
+│   ├── linux/            Custom Script Extension payloads (.sh) and cloud-init
+│   └── windows/          Custom Script Extension payload (.ps1)
+├── labs/
+│   ├── *.azcli           End-to-end Azure CLI lab builds
+│   └── conf/             Large BGP route lists used for scale testing
+├── tools/                Helper scripts for publishing template specs
+├── docs/                 Supporting notes
+└── README.md
+</code></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Network modes</h2><a id="user-content-network-modes" class="anchor" aria-label="Permalink: Network modes" href="#network-modes"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Both templates take a <strong><code>networkMode</code></strong> parameter that decides how the router attaches to the network, so a single template covers every starting point.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th><code>networkMode</code></th>
+<th>Virtual network</th>
+<th>Subnet</th>
+<th>NSG placement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ExistingSubnet</code> <em>(default)</em></td>
+<td>Must already exist</td>
+<td>Must already exist</td>
+<td>On the <strong>NIC</strong>, so an NSG already attached to that subnet is never overwritten</td>
+</tr>
+<tr>
+<td><code>NewSubnet</code></td>
+<td>Must already exist</td>
+<td><strong>Created</strong> using <code>subnetAddressPrefix</code></td>
+<td>On the <strong>new subnet</strong></td>
+</tr>
+<tr>
+<td><code>NewVnet</code></td>
+<td><strong>Created</strong> using <code>virtualNetworkAddressPrefix</code></td>
+<td><strong>Created</strong> using <code>subnetAddressPrefix</code></td>
+<td>On the <strong>new subnet</strong></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">The parameters that apply to each mode:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th><code>ExistingSubnet</code></th>
+<th><code>NewSubnet</code></th>
+<th><code>NewVnet</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>virtualNetworkName</code></td>
+<td>Name of the existing VNET</td>
+<td>Name of the existing VNET</td>
+<td>Name of the VNET to create</td>
+</tr>
+<tr>
+<td><code>virtualNetworkAddressPrefix</code></td>
+<td>Ignored</td>
+<td>Ignored</td>
+<td>Address space of the new VNET</td>
+</tr>
+<tr>
+<td><code>subnetName</code></td>
+<td>Name of the existing subnet</td>
+<td>Name of the subnet to create</td>
+<td>Name of the subnet to create</td>
+</tr>
+<tr>
+<td><code>subnetAddressPrefix</code></td>
+<td>Ignored</td>
+<td>CIDR of the new subnet</td>
+<td>CIDR of the new subnet</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-alert markdown-alert-note" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p dir="auto">In the two subnet-creating modes the NSG is always created, because the template owns the new subnet. In <code>ExistingSubnet</code> mode the NSG is only created when you set <code>allowSshFromAddressPrefix</code> / <code>allowRdpFromAddressPrefix</code>, so a deployment into an existing subnet never attaches an unexpected NSG.</p>
+</div>
+<p dir="auto">Every deployment returns the values you need for a route table:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Output</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>privateIpAddress</code></td>
+<td>Private IP of the router — use this as the UDR next hop</td>
+</tr>
+<tr>
+<td><code>publicIpAddress</code></td>
+<td>Public IP, empty when <code>deployPublicIpAddress</code> is <code>false</code></td>
+</tr>
+<tr>
+<td><code>subnetId</code></td>
+<td>Resource ID of the subnet the router joined</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Linux router</h2><a id="user-content-linux-router" class="anchor" aria-label="Permalink: Linux router" href="#linux-router"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Deploys an Ubuntu router with a single NIC and IP forwarding enabled. The setup script enables IPv4 and IPv6 forwarding, disables ICMP redirects, configures <code>iptables</code> SNAT (masquerade) to the internet for private-range sources, and persists all of it across reboots with <code>netfilter-persistent</code>.</p>
+<p dir="auto"><a id="user-content-linux-parameters"></a></p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Parameters</h3><a id="user-content-parameters" class="anchor" aria-label="Permalink: Parameters" href="#parameters"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>virtualMachineName</code></td>
+<td>string</td>
+<td><em>(required)</em></td>
+<td>Name of the router VM.</td>
+</tr>
+<tr>
+<td><code>adminUsername</code></td>
+<td>string</td>
+<td><em>(required)</em></td>
+<td>Local admin user name.</td>
+</tr>
+<tr>
+<td><code>adminPassword</code></td>
+<td>secure string</td>
+<td><em>(required)</em></td>
+<td>Local admin password.</td>
+</tr>
+<tr>
+<td><code>networkMode</code></td>
+<td>string</td>
+<td><code>ExistingSubnet</code></td>
+<td><code>ExistingSubnet</code>, <code>NewSubnet</code> or <code>NewVnet</code> — see <a href="#network-modes">Network modes</a>.</td>
+</tr>
+<tr>
+<td><code>virtualNetworkName</code></td>
+<td>string</td>
+<td><em>(required)</em></td>
+<td>VNET to join, or to create in <code>NewVnet</code> mode.</td>
+</tr>
+<tr>
+<td><code>virtualNetworkAddressPrefix</code></td>
+<td>string</td>
+<td><code>10.100.0.0/16</code></td>
+<td>Address space for the new VNET. <code>NewVnet</code> only.</td>
+</tr>
+<tr>
+<td><code>subnetName</code></td>
+<td>string</td>
+<td><em>(required)</em></td>
+<td>Subnet to join, or to create in <code>NewSubnet</code> / <code>NewVnet</code> mode.</td>
+</tr>
+<tr>
+<td><code>subnetAddressPrefix</code></td>
+<td>string</td>
+<td><code>10.100.0.0/24</code></td>
+<td>CIDR for the new subnet, can be as small as /29. <code>NewSubnet</code> / <code>NewVnet</code> only.</td>
+</tr>
+<tr>
+<td><code>osVersion</code></td>
+<td>string</td>
+<td><code>24.04</code></td>
+<td>Ubuntu LTS version — <code>24.04</code> or <code>22.04</code>.</td>
+</tr>
+<tr>
+<td><code>virtualMachineSize</code></td>
+<td>string</td>
+<td><code>Standard_B2s</code></td>
+<td>VM size.</td>
+</tr>
+<tr>
+<td><code>osDiskType</code></td>
+<td>string</td>
+<td><code>Standard_LRS</code></td>
+<td><code>Premium_LRS</code>, <code>StandardSSD_LRS</code> or <code>Standard_LRS</code>.</td>
+</tr>
+<tr>
+<td><code>deployPublicIpAddress</code></td>
+<td>bool</td>
+<td><code>true</code></td>
+<td>Create a Standard SKU static public IP.</td>
+</tr>
+<tr>
+<td><code>allowSshFromAddressPrefix</code></td>
+<td>string</td>
+<td><code>''</code></td>
+<td>Source prefix allowed inbound on TCP 22. Empty means no SSH rule.</td>
+</tr>
+<tr>
+<td><code>scriptUri</code></td>
+<td>string</td>
+<td>resolved from the template's own URL</td>
+<td>Setup script to run.</td>
+</tr>
+<tr>
+<td><code>scriptCmd</code></td>
+<td>string</td>
+<td><code>sh linuxrouter.sh</code></td>
+<td>Command used to run the script.</td>
+</tr>
+<tr>
+<td><code>location</code></td>
+<td>string</td>
+<td>resource group location</td>
+<td>Azure region.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Windows router</h2><a id="user-content-windows-router" class="anchor" aria-label="Permalink: Windows router" href="#windows-router"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Deploys a <strong>Windows Server Core, small disk, Generation 2</strong> router with Trusted Launch (Secure Boot + vTPM) enabled. The setup script enables IPv4 and IPv6 forwarding on all interfaces and enables the inbound ICMPv4/ICMPv6 echo request firewall rules, which Windows blocks by default.</p>
+<div class="markdown-alert markdown-alert-note" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p dir="auto">The Windows router forwards traffic but does <strong>not</strong> perform NAT. If you need SNAT to the internet, use the Linux router or add Routing and Remote Access / NAT separately.</p>
+</div>
+<p dir="auto"><a id="user-content-windows-parameters"></a></p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Parameters</h3><a id="user-content-parameters-1" class="anchor" aria-label="Permalink: Parameters" href="#parameters-1"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>virtualMachineName</code></td>
+<td>string</td>
+<td><em>(required)</em></td>
+<td>Name of the router VM.</td>
+</tr>
+<tr>
+<td><code>adminUsername</code></td>
+<td>string</td>
+<td><em>(required)</em></td>
+<td>Local admin user name.</td>
+</tr>
+<tr>
+<td><code>adminPassword</code></td>
+<td>secure string</td>
+<td><em>(required)</em></td>
+<td>Local admin password.</td>
+</tr>
+<tr>
+<td><code>networkMode</code></td>
+<td>string</td>
+<td><code>ExistingSubnet</code></td>
+<td><code>ExistingSubnet</code>, <code>NewSubnet</code> or <code>NewVnet</code> — see <a href="#network-modes">Network modes</a>.</td>
+</tr>
+<tr>
+<td><code>virtualNetworkName</code></td>
+<td>string</td>
+<td><em>(required)</em></td>
+<td>VNET to join, or to create in <code>NewVnet</code> mode.</td>
+</tr>
+<tr>
+<td><code>virtualNetworkAddressPrefix</code></td>
+<td>string</td>
+<td><code>10.100.0.0/16</code></td>
+<td>Address space for the new VNET. <code>NewVnet</code> only.</td>
+</tr>
+<tr>
+<td><code>subnetName</code></td>
+<td>string</td>
+<td><em>(required)</em></td>
+<td>Subnet to join, or to create in <code>NewSubnet</code> / <code>NewVnet</code> mode.</td>
+</tr>
+<tr>
+<td><code>subnetAddressPrefix</code></td>
+<td>string</td>
+<td><code>10.100.0.0/24</code></td>
+<td>CIDR for the new subnet, can be as small as /29. <code>NewSubnet</code> / <code>NewVnet</code> only.</td>
+</tr>
+<tr>
+<td><code>osVersion</code></td>
+<td>string</td>
+<td><code>2025</code></td>
+<td>Windows Server version — <code>2025</code>, <code>2022</code> or <code>2019</code>.</td>
+</tr>
+<tr>
+<td><code>virtualMachineSize</code></td>
+<td>string</td>
+<td><code>Standard_B2s</code></td>
+<td>VM size.</td>
+</tr>
+<tr>
+<td><code>osDiskType</code></td>
+<td>string</td>
+<td><code>Standard_LRS</code></td>
+<td><code>Premium_LRS</code>, <code>StandardSSD_LRS</code> or <code>Standard_LRS</code>.</td>
+</tr>
+<tr>
+<td><code>deployPublicIpAddress</code></td>
+<td>bool</td>
+<td><code>true</code></td>
+<td>Create a Standard SKU static public IP.</td>
+</tr>
+<tr>
+<td><code>allowRdpFromAddressPrefix</code></td>
+<td>string</td>
+<td><code>''</code></td>
+<td>Source prefix allowed inbound on TCP 3389. Empty means no RDP rule.</td>
+</tr>
+<tr>
+<td><code>scriptUri</code></td>
+<td>string</td>
+<td>resolved from the template's own URL</td>
+<td>Setup script to run.</td>
+</tr>
+<tr>
+<td><code>scriptCmd</code></td>
+<td>string</td>
+<td><code>powershell.exe -ExecutionPolicy Unrestricted -File winrouter.ps1</code></td>
+<td>Command used to run the script.</td>
+</tr>
+<tr>
+<td><code>location</code></td>
+<td>string</td>
+<td>resource group location</td>
+<td>Azure region.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Network security defaults</h2><a id="user-content-network-security-defaults" class="anchor" aria-label="Permalink: Network security defaults" href="#network-security-defaults"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The templates deploy a <strong>Standard SKU</strong> public IP, because the Basic SKU was retired by Azure in September 2025. Standard public IPs are <em>secure by default</em>, which changes the out-of-the-box behaviour compared to older versions of these templates:</p>
+<ul dir="auto">
+<li><strong>Inbound internet traffic is blocked</strong> unless an NSG explicitly allows it. Set <code>allowSshFromAddressPrefix</code> / <code>allowRdpFromAddressPrefix</code> to a trusted source — <code>203.0.113.4/32</code> for a single address, or a CIDR range for an office network. The template then creates an NSG with the matching management rule (priority 200) plus an RFC 1918 allow rule (priority 300) so forwarded traffic keeps flowing under the new default-deny. Leaving the parameter empty keeps the previous behaviour and means you manage the VM from inside your network or through Azure Bastion. Setting it to <code>Internet</code> or <code>*</code> allows access from anywhere and is <strong>not recommended</strong>.</li>
+<li><strong>Outbound internet traffic is allowed.</strong> NSGs permit outbound by default, and the attached public IP provides an <em>explicit</em> outbound method (SNAT), so the setup script can install packages during provisioning. This also keeps the templates working after Azure's retirement of default outbound access for new deployments.</li>
+<li><strong>If you set <code>deployPublicIpAddress=false</code></strong>, make sure the subnet has another explicit outbound method — a NAT Gateway, a route through Azure Firewall or another NVA, or Load Balancer outbound rules. Without one, the VM has no internet access on a modern VNET and the setup script cannot install its packages.</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Using the router</h2><a id="user-content-using-the-router" class="anchor" aria-label="Permalink: Using the router" href="#using-the-router"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Deploying the VM does not by itself send any traffic through it. To route traffic:</p>
+<ol dir="auto">
+<li>Create a <strong>route table</strong> and add a user-defined route, for example <code>0.0.0.0/0</code> with next hop type <strong>Virtual appliance</strong> and the router's <strong>private</strong> IP as the next hop address.</li>
+<li>Associate the route table with the source subnets whose traffic should traverse the router.</li>
+<li>Make sure the router's NSG allows the traffic you intend to forward — the templates add an RFC 1918 allow rule for exactly this reason.</li>
+</ol>
+<div class="markdown-alert markdown-alert-tip" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-light-bulb mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path></svg>Tip</p><p dir="auto">Do <strong>not</strong> associate the route table with the router's own subnet using a default route pointing at itself; that creates a routing loop.</p>
+</div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Deploying from the command line</h2><a id="user-content-deploying-from-the-command-line" class="anchor" aria-label="Permalink: Deploying from the command line" href="#deploying-from-the-command-line"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Deploy the generated ARM template directly from GitHub. Joining an existing subnet:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az group create -n rg-nva -l eastus
+
+az deployment group create \
+  -g rg-nva \
+  --template-uri https://raw.githubusercontent.com/dmauser/AzureVM-Router/master/infra/arm/linux-router.json \
+  --parameters \
+      virtualMachineName=nva1 \
+      adminUsername=azureuser \
+      adminPassword='&lt;your-password&gt;' \
+      networkMode=ExistingSubnet \
+      virtualNetworkName=vnet1 \
+      subnetName=nva-subnet \
+      allowSshFromAddressPrefix=&quot;$(curl -s ifconfig.me)/32&quot;"><pre>az group create -n rg-nva -l eastus
+
+az deployment group create \
+  -g rg-nva \
+  --template-uri https://raw.githubusercontent.com/dmauser/AzureVM-Router/master/infra/arm/linux-router.json \
+  --parameters \
+      virtualMachineName=nva1 \
+      adminUsername=azureuser \
+      adminPassword=<span class="pl-s"><span class="pl-pds">'</span>&lt;your-password&gt;<span class="pl-pds">'</span></span> \
+      networkMode=ExistingSubnet \
+      virtualNetworkName=vnet1 \
+      subnetName=nva-subnet \
+      allowSshFromAddressPrefix=<span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>curl -s ifconfig.me<span class="pl-pds">)</span></span>/32<span class="pl-pds">"</span></span></pre></div>
+<p dir="auto">Building the VNET and subnet from scratch:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az deployment group create \
+  -g rg-nva \
+  --template-uri https://raw.githubusercontent.com/dmauser/AzureVM-Router/master/infra/arm/linux-router.json \
+  --parameters \
+      virtualMachineName=nva1 \
+      adminUsername=azureuser \
+      adminPassword='&lt;your-password&gt;' \
+      networkMode=NewVnet \
+      virtualNetworkName=vnet-nva \
+      virtualNetworkAddressPrefix=10.100.0.0/16 \
+      subnetName=lxnva-subnet \
+      subnetAddressPrefix=10.100.0.0/24 \
+      allowSshFromAddressPrefix=&quot;$(curl -s ifconfig.me)/32&quot;"><pre>az deployment group create \
+  -g rg-nva \
+  --template-uri https://raw.githubusercontent.com/dmauser/AzureVM-Router/master/infra/arm/linux-router.json \
+  --parameters \
+      virtualMachineName=nva1 \
+      adminUsername=azureuser \
+      adminPassword=<span class="pl-s"><span class="pl-pds">'</span>&lt;your-password&gt;<span class="pl-pds">'</span></span> \
+      networkMode=NewVnet \
+      virtualNetworkName=vnet-nva \
+      virtualNetworkAddressPrefix=10.100.0.0/16 \
+      subnetName=lxnva-subnet \
+      subnetAddressPrefix=10.100.0.0/24 \
+      allowSshFromAddressPrefix=<span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>curl -s ifconfig.me<span class="pl-pds">)</span></span>/32<span class="pl-pds">"</span></span></pre></div>
+<p dir="auto">Use <code>networkMode=NewSubnet</code> to add the subnet to a VNET that already exists.</p>
+<div class="markdown-alert markdown-alert-warning" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-alert mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p><p dir="auto"><code>scriptUri</code> defaults to a path resolved <strong>relative to the template's own URL</strong>, so it automatically follows the branch or fork you deploy from. That resolution relies on <code>deployment().properties.templateLink</code>, which is not populated when you deploy a local file with <code>--template-file</code> or from a template spec. In those cases the default falls back to the <code>master</code> branch on GitHub. Pass the script location explicitly to pin it elsewhere:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="--parameters scriptUri=https://raw.githubusercontent.com/dmauser/AzureVM-Router/master/scripts/linux/linuxrouter.sh"><pre>--parameters scriptUri=https://raw.githubusercontent.com/dmauser/AzureVM-Router/master/scripts/linux/linuxrouter.sh</pre></div>
+</div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Publishing as a template spec</h2><a id="user-content-publishing-as-a-template-spec" class="anchor" aria-label="Permalink: Publishing as a template spec" href="#publishing-as-a-template-spec"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="https://learn.microsoft.com/azure/azure-resource-manager/templates/template-specs" rel="nofollow">Template specs</a> let you store a versioned template in your own subscription and share it through Azure RBAC, so consumers deploy it without needing access to this repository. <code>tools/publish-templatespecs.sh</code> publishes both routers:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./tools/publish-templatespecs.sh rg-templatespecs 1.0.0 eastus"><pre>./tools/publish-templatespecs.sh rg-templatespecs 1.0.0 eastus</pre></div>
+<p dir="auto">Then deploy from the spec:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az deployment group create \
+  -g rg-nva \
+  --template-spec &quot;$(az ts show -g rg-templatespecs -n linux-router --version 1.0.0 --query id -o tsv)&quot; \
+  --parameters \
+      virtualMachineName=nva1 \
+      adminUsername=azureuser \
+      adminPassword='&lt;your-password&gt;' \
+      networkMode=NewVnet \
+      virtualNetworkName=vnet-nva \
+      subnetName=lxnva-subnet \
+      allowSshFromAddressPrefix=&quot;$(curl -s ifconfig.me)/32&quot;"><pre>az deployment group create \
+  -g rg-nva \
+  --template-spec <span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>az ts show -g rg-templatespecs -n linux-router --version 1.0.0 --query id -o tsv<span class="pl-pds">)</span></span><span class="pl-pds">"</span></span> \
+  --parameters \
+      virtualMachineName=nva1 \
+      adminUsername=azureuser \
+      adminPassword=<span class="pl-s"><span class="pl-pds">'</span>&lt;your-password&gt;<span class="pl-pds">'</span></span> \
+      networkMode=NewVnet \
+      virtualNetworkName=vnet-nva \
+      subnetName=lxnva-subnet \
+      allowSshFromAddressPrefix=<span class="pl-s"><span class="pl-pds">"</span><span class="pl-s"><span class="pl-pds">$(</span>curl -s ifconfig.me<span class="pl-pds">)</span></span>/32<span class="pl-pds">"</span></span></pre></div>
+<div class="markdown-alert markdown-alert-note" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p dir="auto">A template spec deployment does not expose the original template URL, so <code>scriptUri</code> falls back to the <code>master</code> branch of this repository. Pass <code>scriptUri</code> explicitly if you host the setup scripts somewhere else.</p>
+</div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Setup scripts</h2><a id="user-content-setup-scripts" class="anchor" aria-label="Permalink: Setup scripts" href="#setup-scripts"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Custom Script Extension payloads under <code>scripts/</code>.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>linux/linuxrouter.sh</code></td>
+<td><strong>Default.</strong> IPv4/IPv6 forwarding, no ICMP redirects, <code>iptables</code> SNAT to the internet, persisted with <code>netfilter-persistent</code>.</td>
+</tr>
+<tr>
+<td><code>linux/linuxrouterv2.sh</code></td>
+<td>Same as above, using <code>/etc/sysctl.d/</code> drop-ins instead of editing <code>/etc/sysctl.conf</code>.</td>
+</tr>
+<tr>
+<td><code>linux/linuxrouteronly.sh</code></td>
+<td>Minimal — enables forwarding only, no NAT and no packages installed.</td>
+</tr>
+<tr>
+<td><code>linux/linuxrouterbgp.sh</code></td>
+<td>Router plus <strong>Quagga</strong> BGP, peering with two route server / peer IPs.</td>
+</tr>
+<tr>
+<td><code>linux/linuxrouterbgpnh.sh</code></td>
+<td>Quagga BGP with an explicit <strong>next-hop</strong> override for advertised routes.</td>
+</tr>
+<tr>
+<td><code>linux/linuxrouterbgpfrr.sh</code></td>
+<td>Router plus <strong>FRRouting</strong> BGP.</td>
+</tr>
+<tr>
+<td><code>linux/linuxrouterbgpfrr2.sh</code></td>
+<td>FRRouting variant used for the second NVA in dual-NVA labs.</td>
+</tr>
+<tr>
+<td><code>linux/linuxrouterbgpfrr2nh.sh</code></td>
+<td>FRRouting second-NVA variant with a next-hop override.</td>
+</tr>
+<tr>
+<td><code>linux/cloud-init.txt</code></td>
+<td>cloud-init alternative to the Custom Script Extension.</td>
+</tr>
+<tr>
+<td><code>windows/winrouter.ps1</code></td>
+<td>Enables forwarding on all interfaces and allows inbound ICMP echo.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-alert markdown-alert-note" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p dir="auto">Every script that installs packages first runs <code>cloud-init status --wait</code>. Without it the extension can race cloud-init while it is still switching the VM to the regional Azure apt mirror, which leaves the on-disk package indexes pointing at the superseded mirror and makes installs fail with <code>Unable to locate package</code>.</p>
+</div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Lab deployment scripts</h2><a id="user-content-lab-deployment-scripts" class="anchor" aria-label="Permalink: Lab deployment scripts" href="#lab-deployment-scripts"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">End-to-end environment builds under <code>labs/</code>, intended to be run interactively line by line.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Builds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deploylinuxnva.azcli</code></td>
+<td>A VNET with a Linux NVA plus spoke/test VMs and UDRs to validate routing through it.</td>
+</tr>
+<tr>
+<td><code>deploylinuxnvabgp.azcli</code></td>
+<td>A Linux NVA running BGP, peered with an Azure Route Server.</td>
+</tr>
+<tr>
+<td><code>deploylinuxnvabgpnp.azcli</code></td>
+<td>The BGP lab with a custom next-hop, plus network test tooling on the test VMs.</td>
+</tr>
+<tr>
+<td><code>conf/*-bgproutes.txt</code></td>
+<td>Pre-generated route lists (999 to 10240 prefixes) for BGP scale testing.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Working with the templates</h2><a id="user-content-working-with-the-templates" class="anchor" aria-label="Permalink: Working with the templates" href="#working-with-the-templates"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Rebuild the ARM JSON after changing any Bicep file:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az bicep build --file infra/bicep/linux-router.bicep   --outfile infra/arm/linux-router.json
+az bicep build --file infra/bicep/windows-router.bicep --outfile infra/arm/windows-router.json"><pre>az bicep build --file infra/bicep/linux-router.bicep   --outfile infra/arm/linux-router.json
+az bicep build --file infra/bicep/windows-router.bicep --outfile infra/arm/windows-router.json</pre></div>
+<p dir="auto">CI runs <code>bicep lint</code>, rebuilds every template and fails if <code>infra/arm/</code> differs from the committed output. It also checks the shell scripts for syntax errors and rejects CRLF line endings, which break the shebang when the Custom Script Extension runs a script on Linux.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Recent improvements</h2><a id="user-content-recent-improvements" class="anchor" aria-label="Permalink: Recent improvements" href="#recent-improvements"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The templates and scripts were modernised after several Azure platform retirements broke the original versions.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Infrastructure as code</strong></td>
+<td>Templates converted to <strong>Bicep</strong>; the ARM JSON is now generated output, kept in sync by CI.</td>
+</tr>
+<tr>
+<td><strong>Operating systems</strong></td>
+<td>Ubuntu 18.04 and the retired <code>UbuntuLTS</code> / <code>ubuntults</code> CLI aliases replaced with <strong>Ubuntu 24.04 LTS</strong> (default) and 22.04 LTS. Windows moved from Server 2019 to <strong>Server 2025</strong> Core / small disk / Gen 2, with Trusted Launch.</td>
+</tr>
+<tr>
+<td><strong>Public IP</strong></td>
+<td>Basic SKU (retired September 2025) replaced with <strong>Standard SKU, static allocation</strong> across all templates and lab scripts.</td>
+</tr>
+<tr>
+<td><strong>Network security</strong></td>
+<td>Added <code>allowSshFromAddressPrefix</code> / <code>allowRdpFromAddressPrefix</code> so the templates can create the NSG that Standard SKU public IPs now require, together with an RFC 1918 rule so forwarded traffic still flows. Lab scripts that previously created no NSG now create one.</td>
+</tr>
+<tr>
+<td><strong>Provisioning reliability</strong></td>
+<td>Fixed a latent <strong>cloud-init race</strong> that intermittently failed package installation with <code>Unable to locate package netfilter-persistent</code>. All package-installing scripts now wait for cloud-init to finish first.</td>
+</tr>
+<tr>
+<td><strong>Repository layout</strong></td>
+<td>Reorganised into <code>infra/</code>, <code>scripts/</code>, <code>labs/</code>, <code>tools/</code> and <code>docs/</code>, with consistent file naming.</td>
+</tr>
+<tr>
+<td><strong>Consolidated network modes</strong></td>
+<td>The separate "existing subnet" and "new subnet" templates were merged into one template per OS. A <code>networkMode</code> parameter now selects <strong><code>ExistingSubnet</code></strong>, <strong><code>NewSubnet</code></strong> or <strong><code>NewVnet</code></strong>, and the capability was extended to Windows, which previously only supported an existing subnet. Templates now also emit <code>privateIpAddress</code>, <code>publicIpAddress</code> and <code>subnetId</code> outputs.</td>
+</tr>
+<tr>
+<td><strong>Template specs</strong></td>
+<td>Added <code>tools/publish-templatespecs.sh</code> and made <code>scriptUri</code> resolve safely when <code>deployment().properties.templateLink</code> is unavailable, so the templates work identically from a URL, a local file or a template spec.</td>
+</tr>
+<tr>
+<td><strong>Quality gates</strong></td>
+<td>Added GitHub Actions validation and a <code>.gitattributes</code> that pins shell scripts to LF.</td>
+</tr>
+<tr>
+<td><strong>Documentation</strong></td>
+<td>Rewrote this README with parameter references, network mode guidance, security guidance and coverage of every script in the repository.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">All templates and the affected lab scripts were verified by deploying them to Azure and confirming NSG placement, inbound reachability, extension success, in-guest forwarding and NAT state, end-to-end egress through the NVA, and persistence across a reboot.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Roadmap</h2><a id="user-content-roadmap" class="anchor" aria-label="Permalink: Roadmap" href="#roadmap"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Add a VMSS option for both Linux and Windows deployments</h3><a id="user-content-add-a-vmss-option-for-both-linux-and-windows-deployments" class="anchor" aria-label="Permalink: Add a VMSS option for both Linux and Windows deployments" href="#add-a-vmss-option-for-both-linux-and-windows-deployments"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Replace the single-VM deployment with a <strong>Virtual Machine Scale Set in Flexible orchestration mode</strong> so the router tier can scale out and survive the loss of an instance.</p>
+<ul dir="auto">
+<li>Place the scale set behind an <strong>internal Standard Load Balancer</strong> with an <strong>HA Ports</strong> rule, so all protocols and ports are distributed, and a health probe that removes unhealthy instances from rotation.</li>
+<li>Point user-defined routes at the <strong>load balancer's frontend IP</strong> instead of a single VM's private IP, so the next hop stays valid as instances come and go.</li>
+<li>Spread instances across <strong>availability zones</strong> for zone resilience, and apply the existing setup scripts through the scale set's extension profile so every new instance is configured identically.</li>
+<li>Design consideration: stateful features such as <code>iptables</code> SNAT require <strong>flow symmetry</strong>, so return traffic must reach the same instance that handled the outbound flow. The NAT-to-internet scenario therefore needs per-instance outbound addressing or a NAT Gateway on the subnet rather than per-instance masquerade. Pure forwarding and BGP scenarios do not have this constraint.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Add an Accelerated Networking option</h3><a id="user-content-add-an-accelerated-networking-option" class="anchor" aria-label="Permalink: Add an Accelerated Networking option" href="#add-an-accelerated-networking-option"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Expose an <code>acceleratedNetworking</code> parameter that sets <code>enableAcceleratedNetworking</code> on the NIC. Accelerated Networking gives the VM <strong>SR-IOV</strong>, bypassing the host virtual switch to deliver substantially lower latency and jitter, far higher packets-per-second, and lower CPU utilisation per gigabit — all of which are the main throughput limits for a software NVA.</p>
+<ul dir="auto">
+<li>Requires a <strong>supported VM size</strong>. The current <code>Standard_B2s</code> default is a burstable size and does <strong>not</strong> support Accelerated Networking, so enabling it also means moving to a size such as <code>Standard_D2s_v5</code> or larger.</li>
+<li>Should ship with clear guidance mapping expected throughput to VM size, since the NIC setting alone does not lift the size's own bandwidth cap.</li>
+<li>Plan to validate the flag against every supported OS image, since enabling it on an unsupported size or image causes the deployment to fail rather than silently degrade.</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Contributing</h2><a id="user-content-contributing" class="anchor" aria-label="Permalink: Contributing" href="#contributing"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Issues and pull requests are welcome. When changing a template, edit the Bicep under <code>infra/bicep/</code>, rebuild the ARM JSON, and commit both — CI will fail if they drift apart.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">License</h2><a id="user-content-license" class="anchor" aria-label="Permalink: License" href="#license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Released under the <a href="LICENSE">MIT License</a>.</p>
+</article></div>

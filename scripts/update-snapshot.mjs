@@ -1,7 +1,7 @@
 // Saves the current list of repositories to src/data/labs-snapshot.json.
 // The site uses this file when the GitHub API can't be reached during a build.
 // Run: npm run snapshot   (set GITHUB_TOKEN first to avoid rate limits)
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 
 const user = 'dmauser';
 const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'portfolio-site-build' };
@@ -19,4 +19,15 @@ for (let page = 1; page <= 5; page++) {
 const u = await (await fetch(`https://api.github.com/users/${user}`, { headers })).json();
 const out = { savedAt: new Date().toISOString(), publicRepos: repos.filter((r) => !r.fork).length, followers: u.followers, repos };
 await writeFile(new URL('../src/data/labs-snapshot.json', import.meta.url), JSON.stringify(out, null, 1) + '\n');
+// READMEs as GitHub-rendered HTML, so lab pages and titles work without a token at build time.
+const dir = new URL('../src/data/readmes/', import.meta.url);
+await mkdir(dir, { recursive: true });
+let saved = 0;
+for (const r of repos.filter((r) => !r.fork && !r.archived)) {
+  const res = await fetch(`https://api.github.com/repos/${user}/${r.name}/readme`, { headers: { ...headers, Accept: 'application/vnd.github.html+json' } });
+  if (!res.ok) continue;
+  await writeFile(new URL(`${r.name}.html`, dir), await res.text());
+  saved++;
+}
+console.log(`Saved ${saved} READMEs.`);
 console.log(`Saved ${repos.length} repositories (${out.publicRepos} not forks), ${u.followers} followers.`);

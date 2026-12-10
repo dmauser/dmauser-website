@@ -1,0 +1,850 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">FinOps Pack for Azure SRE Agent</h1><a id="user-content-finops-pack-for-azure-sre-agent" class="anchor" aria-label="Permalink: FinOps Pack for Azure SRE Agent" href="#finops-pack-for-azure-sre-agent"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Turn <a href="https://azure.microsoft.com/en-us/products/sre-agent" rel="nofollow">Azure SRE Agent</a> into a read-only FinOps
+analyst.</strong> The pack adds 16 skills, the <code>finops-investigator</code> agent, and 13 scheduled Live Reports.
+Together they cover cost visibility, allocation, anomaly detection, optimization, commitments,
+budgets, AI and SRE Agent spend, sustainability, and the monthly FinOps review. The guidance follows
+the <a href="https://learn.microsoft.com/en-us/cloud-computing/finops/" rel="nofollow">Microsoft FinOps Framework</a>.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/25f22433216f57b7e8ab05cd38038bf35055fcebc89a3139af90122b9342a7b0/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6c6963656e73652d4d49542d626c7565"><img src="https://camo.githubusercontent.com/25f22433216f57b7e8ab05cd38038bf35055fcebc89a3139af90122b9342a7b0/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6c6963656e73652d4d49542d626c7565" alt="License: MIT" data-canonical-src="https://img.shields.io/badge/license-MIT-blue" style="max-width: 100%;"></a>
+<a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/e9e1a91f2f0f4c01d2be9ddcf7e59e2b3499a430d2965641a5e5255d76f5074d/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f417a7572652d5352452532304167656e742d303037384434"><img src="https://camo.githubusercontent.com/e9e1a91f2f0f4c01d2be9ddcf7e59e2b3499a430d2965641a5e5255d76f5074d/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f417a7572652d5352452532304167656e742d303037384434" alt="Azure SRE Agent" data-canonical-src="https://img.shields.io/badge/Azure-SRE%20Agent-0078D4" style="max-width: 100%;"></a>
+<a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/8b99a5efa05808e0fd2595d4585d87ece854f836b6327d00dac97d0f4a5098a3/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f417a7572652532306163636573732d726561642d2d6f6e6c792d324541303433"><img src="https://camo.githubusercontent.com/8b99a5efa05808e0fd2595d4585d87ece854f836b6327d00dac97d0f4a5098a3/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f417a7572652532306163636573732d726561642d2d6f6e6c792d324541303433" alt="Read-only" data-canonical-src="https://img.shields.io/badge/Azure%20access-read--only-2EA043" style="max-width: 100%;"></a>
+<a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/acb70842ad0832dd98928b3914073a0db0929c1506e594f42910a46843c4ac32/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f74657374732d6f66666c696e652532307079746573742d324541303433"><img src="https://camo.githubusercontent.com/acb70842ad0832dd98928b3914073a0db0929c1506e594f42910a46843c4ac32/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f74657374732d6f66666c696e652532307079746573742d324541303433" alt="Tests" data-canonical-src="https://img.shields.io/badge/tests-offline%20pytest-2EA043" style="max-width: 100%;"></a></p>
+<blockquote>
+<p dir="auto"><strong>Note:</strong> These skills are built for Azure SRE Agent and may not work with other coding agents.
+They are packaged as <strong>skills + agents</strong>; they make no changes to the SRE Agent product.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Table of contents</h2><a id="user-content-table-of-contents" class="anchor" aria-label="Permalink: Table of contents" href="#table-of-contents"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="#why-this-pack">Why this pack</a></li>
+<li><a href="#architecture">Architecture</a></li>
+<li><a href="#capabilities">Capabilities</a>
+<ul dir="auto">
+<li><a href="#skills">Skills</a></li>
+<li><a href="#the-finops-investigator-agent">The finops-investigator agent</a></li>
+<li><a href="#finops-framework-coverage">FinOps Framework coverage</a></li>
+</ul>
+</li>
+<li><a href="#live-reports">Live Reports</a>
+<ul dir="auto">
+<li><a href="#report-catalog">Report catalog</a></li>
+<li><a href="#report-gallery">Report gallery</a></li>
+<li><a href="#estimated-cost">Estimated cost</a></li>
+<li><a href="docs/REPORTS.md">How to read the reports</a></li>
+</ul>
+</li>
+<li><a href="#example-prompts">Example prompts</a></li>
+<li><a href="#managed-scope">Managed scope</a></li>
+<li><a href="#safety-model">Safety model</a></li>
+<li><a href="#install">Install</a>
+<ul dir="auto">
+<li><a href="#install-with-github-copilot">Install with GitHub Copilot</a></li>
+<li><a href="#automated-deployment">Automated deployment</a></li>
+<li><a href="#manual-portal">Manual (portal)</a></li>
+<li><a href="#installer-for-an-existing-agent">Installer for an existing agent</a></li>
+<li><a href="#permissions">Permissions</a></li>
+</ul>
+</li>
+<li><a href="#repository-layout">Repository layout</a></li>
+<li><a href="#test">Test</a></li>
+<li><a href="#contributing">Contributing</a></li>
+<li><a href="#contributing-another-plugin">Contributing another plugin</a></li>
+<li><a href="#background">Background</a></li>
+<li><a href="#acknowledgments">Acknowledgments</a></li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Why this pack</h2><a id="user-content-why-this-pack" class="anchor" aria-label="Permalink: Why this pack" href="#why-this-pack"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Cloud cost work usually means checking several portals, exporting spreadsheets, and rebuilding the
+same analysis every month. This pack gives SRE Agent the procedures, deterministic Python helpers,
+and report templates to do that work on a schedule and on demand:</p>
+<ul dir="auto">
+<li><strong>One source of truth for scope.</strong> Every run reads the agent's own managed resources, so reports
+never drift outside the boundary you configured.</li>
+<li><strong>Deterministic numbers.</strong> Costs are computed by tested Python helpers, not estimated by the
+model, and reconcile with Azure Cost Management. In live validation every report matched Cost
+Management month-to-date amortized cost within 1.3%.</li>
+<li><strong>Honest data quality.</strong> Each report shows a <em>Data quality</em> panel listing billing lag, missing
+permissions, partial data, and scope coverage instead of hiding gaps.</li>
+<li><strong>Recommend, never act.</strong> Every Azure call is read-only. Savings are labeled as estimates, and
+every cost-affecting change needs a human decision.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Architecture</h2><a id="user-content-architecture" class="anchor" aria-label="Permalink: Architecture" href="#architecture"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="e9c4b198-953c-4148-8ace-f22179d7729a" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;flowchart LR\n    subgraph Triggers\n        U[Engineer in chat&lt;br/&gt;or /agent finops-investigator]\n        S[13 scheduled tasks]\n    end\n    subgraph Agent[\&quot;Azure SRE Agent\&quot;]\n        I[finops-investigator]\n        MS[finops-managed-scope&lt;br/&gt;scope guard]\n        SK[13 analysis skills&lt;br/&gt;+ Python helpers]\n        R[finops-report-renderer]\n    end\n    subgraph Azure[\&quot;Azure (read-only)\&quot;]\n        CM[Cost Management&lt;br/&gt;UsageDetails · Budgets]\n        ADV[Advisor]\n        ARG[Resource Graph]\n        MON[Azure Monitor&lt;br/&gt;metrics · alerts]\n        RH[Resource Health]\n        RES[Reservations ·&lt;br/&gt;Savings plans]\n        CO[Carbon Optimization]\n    end\n    U --&gt; I\n    S --&gt; I\n    I --&gt; MS --&gt; SK\n    SK --&gt; CM &amp; ADV &amp; ARG &amp; MON &amp; RH &amp; RES &amp; CO\n    SK --&gt; R --&gt; LR[(Live Reports&lt;br/&gt;Operations Hub)]\n    I --&gt; CHAT[Chat answer]\n&quot;}" data-plain="flowchart LR
+    subgraph Triggers
+        U[Engineer in chat&lt;br/&gt;or /agent finops-investigator]
+        S[13 scheduled tasks]
+    end
+    subgraph Agent[&quot;Azure SRE Agent&quot;]
+        I[finops-investigator]
+        MS[finops-managed-scope&lt;br/&gt;scope guard]
+        SK[13 analysis skills&lt;br/&gt;+ Python helpers]
+        R[finops-report-renderer]
+    end
+    subgraph Azure[&quot;Azure (read-only)&quot;]
+        CM[Cost Management&lt;br/&gt;UsageDetails · Budgets]
+        ADV[Advisor]
+        ARG[Resource Graph]
+        MON[Azure Monitor&lt;br/&gt;metrics · alerts]
+        RH[Resource Health]
+        RES[Reservations ·&lt;br/&gt;Savings plans]
+        CO[Carbon Optimization]
+    end
+    U --&gt; I
+    S --&gt; I
+    I --&gt; MS --&gt; SK
+    SK --&gt; CM &amp; ADV &amp; ARG &amp; MON &amp; RH &amp; RES &amp; CO
+    SK --&gt; R --&gt; LR[(Live Reports&lt;br/&gt;Operations Hub)]
+    I --&gt; CHAT[Chat answer]
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code">flowchart LR
+    subgraph Triggers
+        U[Engineer in chat&lt;br/&gt;or /agent finops-investigator]
+        S[13 scheduled tasks]
+    end
+    subgraph Agent["Azure SRE Agent"]
+        I[finops-investigator]
+        MS[finops-managed-scope&lt;br/&gt;scope guard]
+        SK[13 analysis skills&lt;br/&gt;+ Python helpers]
+        R[finops-report-renderer]
+    end
+    subgraph Azure["Azure (read-only)"]
+        CM[Cost Management&lt;br/&gt;UsageDetails · Budgets]
+        ADV[Advisor]
+        ARG[Resource Graph]
+        MON[Azure Monitor&lt;br/&gt;metrics · alerts]
+        RH[Resource Health]
+        RES[Reservations ·&lt;br/&gt;Savings plans]
+        CO[Carbon Optimization]
+    end
+    U --&gt; I
+    S --&gt; I
+    I --&gt; MS --&gt; SK
+    SK --&gt; CM &amp; ADV &amp; ARG &amp; MON &amp; RH &amp; RES &amp; CO
+    SK --&gt; R --&gt; LR[(Live Reports&lt;br/&gt;Operations Hub)]
+    I --&gt; CHAT[Chat answer]
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Capabilities</h2><a id="user-content-capabilities" class="anchor" aria-label="Permalink: Capabilities" href="#capabilities"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Skills</h3><a id="user-content-skills" class="anchor" aria-label="Permalink: Skills" href="#skills"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Skill</th>
+<th>What it does</th>
+<th>Typical question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>finops-managed-scope</code></td>
+<td>Reads the agent's <code>managedResources</code>, expands management groups, filters UsageDetails to the exact boundary, and reports included, excluded, and unattributed cost. Used by every other skill.</td>
+<td><em>"Which subscriptions are you analyzing?"</em></td>
+</tr>
+<tr>
+<td><code>finops-cost-anomaly-detection</code></td>
+<td>Detects daily cost spikes per service and meter, then correlates them with Azure changes (and GitHub deployments when configured).</td>
+<td><em>"Why did our bill jump on Tuesday?"</em></td>
+</tr>
+<tr>
+<td><code>finops-cost-allocation</code></td>
+<td>Showback by owner, team, cost center, or another tag; shows tag coverage, inherited tags, untagged spend, and month-over-month change.</td>
+<td><em>"How much does each team spend?"</em></td>
+</tr>
+<tr>
+<td><code>finops-rightsizing-advisor</code></td>
+<td>Validates Advisor cost recommendations against real CPU utilization and actual cost before recommending a smaller SKU or shutdown.</td>
+<td><em>"Which VMs are oversized?"</em></td>
+</tr>
+<tr>
+<td><code>finops-waste-finder</code></td>
+<td>Finds orphaned and idle resources: unattached disks and public IPs, empty load balancers and gateways, dead private endpoints, old snapshots, stopped-but-allocated VMs.</td>
+<td><em>"What are we paying for that nobody uses?"</em></td>
+</tr>
+<tr>
+<td><code>finops-commitment-advisor</code></td>
+<td>Reservation and savings plan inventory, utilization, expiry, coverage, purchase recommendations, and Azure Hybrid Benefit candidates.</td>
+<td><em>"Should we buy a savings plan?"</em></td>
+</tr>
+<tr>
+<td><code>finops-budget-governance</code></td>
+<td>Checks every budget against its amount, forecast, and alert thresholds; flags budgets that need a decision.</td>
+<td><em>"Are we on track for budget?"</em></td>
+</tr>
+<tr>
+<td><code>finops-budget-editor</code></td>
+<td>Proposes budget amounts and thresholds and produces a validated shell script <strong>for a human to run</strong>; the agent never applies it.</td>
+<td><em>"Create a budget for the data platform RG."</em></td>
+</tr>
+<tr>
+<td><code>finops-for-ai</code></td>
+<td>Azure OpenAI, AI Foundry, Cognitive Services, and ML spend per resource and model, with token versus compute split.</td>
+<td><em>"What is our GPT-4o spend this month?"</em></td>
+</tr>
+<tr>
+<td><code>finops-sre-agent</code></td>
+<td>Azure Agent Unit (AAU) spend per SRE Agent, always-on versus active flow, top threads, and monthly-limit headroom.</td>
+<td><em>"How much do our SRE Agents cost?"</em></td>
+</tr>
+<tr>
+<td><code>finops-carbon-optimization</code></td>
+<td>Carbon emissions (kgCO2e) trend, top emitters, regions, and largest increases from Azure Carbon Optimization.</td>
+<td><em>"What is our cloud carbon footprint?"</em></td>
+</tr>
+<tr>
+<td><code>finops-cost-vs-reliability</code></td>
+<td>Joins cost with alerts, Resource Health, and Advisor high-availability findings to show where spend and reliability pain overlap.</td>
+<td><em>"Where should we invest in reliability, and what can we safely cut?"</em></td>
+</tr>
+<tr>
+<td><code>finops-cost-estimator</code></td>
+<td>Pre-deployment (shift-left) estimate for a Terraform plan, Bicep/ARM what-if, or resource list: monthly cost from Azure Retail Prices, delta versus the current run-rate, reservation and savings plan prices for awareness, and cheaper regions or SKUs when price data supports them. Unmatched prices are reported as unknown, never guessed.</td>
+<td><em>"How much will this Terraform plan add to our bill?"</em></td>
+</tr>
+<tr>
+<td><code>finops-kpi-scorecard</code></td>
+<td>Month-end and next-month forecast, unit economics, FinOps KPIs with a Crawl/Walk/Run maturity score, and one action list per owner.</td>
+<td><em>"Run our monthly FinOps review."</em></td>
+</tr>
+<tr>
+<td><code>finops-cost-optimization-report</code></td>
+<td>Executive rollup of anomalies, rightsizing, waste, commitments, SRE Agent spend, budgets, and governance into one prioritized action list.</td>
+<td><em>"Give me a cost optimization summary for leadership."</em></td>
+</tr>
+<tr>
+<td><code>finops-report-renderer</code></td>
+<td>Renders the structured results as escaped, CSP-safe Live Report HTML with metrics, charts, tables, and data-quality warnings.</td>
+<td><em>(used by scheduled tasks)</em></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">The finops-investigator agent</h3><a id="user-content-the-finops-investigator-agent" class="anchor" aria-label="Permalink: The finops-investigator agent" href="#the-finops-investigator-agent"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><code>finops-investigator</code> is a dedicated subagent that you call with <code>/agent finops-investigator</code> in
+chat, and it is the agent that runs all scheduled tasks. It:</p>
+<ul dir="auto">
+<li>loads <code>finops-managed-scope</code> before every request and stays inside the managed boundary;</li>
+<li>picks the right skills for the question and ranks findings by dollar impact and operational risk;</li>
+<li>recommends usage optimization (rightsizing, waste) <strong>before</strong> rate optimization (commitments), so
+purchases are not sized to capacity that is about to be removed;</li>
+<li>routes findings to owners by their <code>owner</code> or <code>team</code> tags;</li>
+<li>separates savings, anomalous spend, budget exposure, and governance findings instead of adding
+unlike numbers together.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">FinOps Framework coverage</h3><a id="user-content-finops-framework-coverage" class="anchor" aria-label="Permalink: FinOps Framework coverage" href="#finops-framework-coverage"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>FinOps domain</th>
+<th>Capabilities in this pack</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Understand usage and cost</strong></td>
+<td>Data ingestion with managed-scope filtering, allocation and showback, reporting and analytics, anomaly management</td>
+</tr>
+<tr>
+<td><strong>Quantify business value</strong></td>
+<td>Forecasting, budgeting, unit economics, KPI benchmarking</td>
+</tr>
+<tr>
+<td><strong>Optimize usage and cost</strong></td>
+<td>Workload optimization (rightsizing, waste), rate optimization (reservations, savings plans, Hybrid Benefit), licensing, cloud sustainability, AI and SRE Agent spend</td>
+</tr>
+<tr>
+<td><strong>Manage the FinOps practice</strong></td>
+<td>Monthly review cadence, maturity scoring, policy and tag governance, owner accountability</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Live Reports</h2><a id="user-content-live-reports" class="anchor" aria-label="Permalink: Live Reports" href="#live-reports"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Each scheduled task saves or refreshes a <strong>Live Report</strong> in the SRE Agent Operations Hub. Reports
+include a refresh timestamp, the managed scope, a data-quality panel, headline metrics, charts, and
+ranked tables. They render on desktop and mobile.</p>
+<blockquote>
+<p dir="auto"><strong>New to the reports?</strong> Start with <strong><a href="docs/REPORTS.md">How to read the FinOps reports</a></strong>: a plain-language
+guide to what each report answers, how its scores and thresholds are calculated, and why it matters for FinOps.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Report catalog</h3><a id="user-content-report-catalog" class="anchor" aria-label="Permalink: Report catalog" href="#report-catalog"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Live Report</th>
+<th>Schedule (UTC)</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>FinOps: Cost Overview</strong></td>
+<td>Daily 14:30</td>
+<td>Total spend, daily trend, top services and resource groups</td>
+</tr>
+<tr>
+<td><strong>FinOps: Cost Anomalies</strong></td>
+<td>Daily 14:00</td>
+<td>Detected spikes with cause, impact, and correlated changes; emails only when a spike is found</td>
+</tr>
+<tr>
+<td><strong>FinOps: Budget Status</strong></td>
+<td>Daily 16:00</td>
+<td>Each budget's spend, forecast, threshold status, and budgets that need a decision</td>
+</tr>
+<tr>
+<td><strong>FinOps: Rightsizing Savings</strong></td>
+<td>Mon 15:00</td>
+<td>Validated rightsizing and idle-resource savings, ranked, plus items to review</td>
+</tr>
+<tr>
+<td><strong>FinOps: Cost Allocation</strong></td>
+<td>Mon 15:30</td>
+<td>Showback by the best-populated ownership tag, unallocated spend, tag hygiene</td>
+</tr>
+<tr>
+<td><strong>FinOps: Waste Cleanup</strong></td>
+<td>Mon 16:30</td>
+<td>Orphaned, idle, and stale resources with monthly savings</td>
+</tr>
+<tr>
+<td><strong>FinOps: Cost Optimization</strong></td>
+<td>Mon 17:00</td>
+<td>Executive rollup with one prioritized action list</td>
+</tr>
+<tr>
+<td><strong>FinOps: Commitments</strong></td>
+<td>Mon 17:30</td>
+<td>Reservation and savings plan recommendations, coverage, unused commitment, Hybrid Benefit</td>
+</tr>
+<tr>
+<td><strong>FinOps: AI Spend</strong></td>
+<td>Mon 18:00</td>
+<td>AI cost by resource, model, and service; token versus compute</td>
+</tr>
+<tr>
+<td><strong>FinOps: SRE Agent Spend</strong></td>
+<td>Mon 18:30</td>
+<td>AAU cost per agent, always-on versus active flow, limit headroom</td>
+</tr>
+<tr>
+<td><strong>FinOps: Cost vs Reliability</strong></td>
+<td>Mon 19:00</td>
+<td>Cost versus alerts, Resource Health, and HA findings; invest and verify-before-cutting lists</td>
+</tr>
+<tr>
+<td><strong>FinOps: Monthly Review</strong></td>
+<td>1st of month 15:00</td>
+<td>KPI scorecard, maturity, forecast, month-over-month variance, owner actions</td>
+</tr>
+<tr>
+<td><strong>FinOps: Executive Value</strong></td>
+<td>3rd of Jan, Apr, Jul, Oct 19:30</td>
+<td>Quarter spend vs plan, unit cost, Effective Savings Rate, realized savings, decisions needed, maturity</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Schedules, names, and model tiers can be overridden at install time; see
+<a href="plugins/finops/scheduled-tasks/task-manifest.json"><code>task-manifest.json</code></a>.</p>
+<p dir="auto"><strong>What do the numbers mean?</strong> <a href="docs/REPORTS.md">How to read the FinOps reports</a> explains, in plain
+language, what question each report answers, how its scores and thresholds are calculated (for
+example the Cost vs Reliability score and the Monthly Review maturity level), and why it matters
+for FinOps.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Estimated cost</h3><a id="user-content-estimated-cost" class="anchor" aria-label="Permalink: Estimated cost" href="#estimated-cost"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Each report run uses SRE Agent active flow AAUs. In our lab measurements, a run used about 24–75 AAUs
+(about $2.40–$7.50 at $0.10 per AAU). The default install (Cost Optimization only) was about $26 a month
+of active flow. The 12 daily, weekly, and monthly reports came to about $495 a month, on top of the agent's
+always-on cost; the quarterly Executive Value report has not been measured yet. <strong>These are
+estimates only: your consumption will differ with your environment size, data volume, and model.</strong> Enable
+only the reports you need. See <strong><a href="docs/COST.md">docs/COST.md</a></strong> for per-report estimates, the method,
+and how to keep costs predictable.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Report gallery</h3><a id="user-content-report-gallery" class="anchor" aria-label="Permalink: Report gallery" href="#report-gallery"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">These reports use <strong>fictional sample data</strong> for a made-up "Contoso" estate; no customer data is shown.
+<a href="docs/samples/generate_samples.py"><code>docs/samples/generate_samples.py</code></a> passes the sample data through the
+same skill helpers and renderer that the scheduled tasks use, so each report looks exactly like a live one.
+Click an image to view it full size, or <strong>View as HTML</strong> to open the interactive report. Source files are in <a href="docs/samples/"><code>docs/samples/</code></a>.
+For what each number means, see <a href="docs/REPORTS.md">How to read the FinOps reports</a>.</p>
+<markdown-accessiblity-table><table>
+  <tbody><tr>
+    <td width="50%"><b>Cost Overview</b><br><a href="docs/images/reports/cost-overview.png"><img src="docs/images/reports/cost-overview.png" alt="Cost Overview Live Report" style="max-width: 100%;"></a><br><a href="https://raw.githack.com/dmauser/finops-sre-agent-pack/main/docs/samples/cost-overview.html" rel="nofollow">View as HTML</a></td>
+    <td width="50%"><b>Monthly Review (KPI scorecard)</b><br><a href="docs/images/reports/monthly-review.png"><img src="docs/images/reports/monthly-review.png" alt="Monthly Review Live Report" style="max-width: 100%;"></a><br><a href="https://raw.githack.com/dmauser/finops-sre-agent-pack/main/docs/samples/monthly-review.html" rel="nofollow">View as HTML</a></td>
+  </tr>
+  <tr>
+    <td><b>Cost Optimization</b><br><a href="docs/images/reports/cost-optimization.png"><img src="docs/images/reports/cost-optimization.png" alt="Cost Optimization Live Report" style="max-width: 100%;"></a><br><a href="https://raw.githack.com/dmauser/finops-sre-agent-pack/main/docs/samples/cost-optimization.html" rel="nofollow">View as HTML</a></td>
+    <td><b>Cost Anomalies</b><br><a href="docs/images/reports/cost-anomalies.png"><img src="docs/images/reports/cost-anomalies.png" alt="Cost Anomalies Live Report" style="max-width: 100%;"></a><br><a href="https://raw.githack.com/dmauser/finops-sre-agent-pack/main/docs/samples/cost-anomalies.html" rel="nofollow">View as HTML</a></td>
+  </tr>
+  <tr>
+    <td><b>Budget Status</b><br><a href="docs/images/reports/budget-status.png"><img src="docs/images/reports/budget-status.png" alt="Budget Status Live Report" style="max-width: 100%;"></a><br><a href="https://raw.githack.com/dmauser/finops-sre-agent-pack/main/docs/samples/budget-status.html" rel="nofollow">View as HTML</a></td>
+    <td><b>Cost Allocation</b><br><a href="docs/images/reports/cost-allocation.png"><img src="docs/images/reports/cost-allocation.png" alt="Cost Allocation Live Report" style="max-width: 100%;"></a><br><a href="https://raw.githack.com/dmauser/finops-sre-agent-pack/main/docs/samples/cost-allocation.html" rel="nofollow">View as HTML</a></td>
+  </tr>
+  <tr>
+    <td><b>Rightsizing Savings</b><br><a href="docs/images/reports/rightsizing-savings.png"><img src="docs/images/reports/rightsizing-savings.png" alt="Rightsizing Savings Live Report" style="max-width: 100%;"></a><br><a href="https://raw.githack.com/dmauser/finops-sre-agent-pack/main/docs/samples/rightsizing-savings.html" rel="nofollow">View as HTML</a></td>
+    <td><b>Waste Cleanup</b><br><a href="docs/images/reports/waste-cleanup.png"><img src="docs/images/reports/waste-cleanup.png" alt="Waste Cleanup Live Report" style="max-width: 100%;"></a><br><a href="https://raw.githack.com/dmauser/finops-sre-agent-pack/main/docs/samples/waste-cleanup.html" rel="nofollow">View as HTML</a></td>
+  </tr>
+  <tr>
+    <td><b>Commitments</b><br><a href="docs/images/reports/commitments.png"><img src="docs/images/reports/commitments.png" alt="Commitments Live Report" style="max-width: 100%;"></a><br><a href="https://raw.githack.com/dmauser/finops-sre-agent-pack/main/docs/samples/commitments.html" rel="nofollow">View as HTML</a></td>
+    <td><b>SRE Agent Spend</b><br><a href="docs/images/reports/sre-agent-spend.png"><img src="docs/images/reports/sre-agent-spend.png" alt="SRE Agent Spend Live Report" style="max-width: 100%;"></a><br><a href="https://raw.githack.com/dmauser/finops-sre-agent-pack/main/docs/samples/sre-agent-spend.html" rel="nofollow">View as HTML</a></td>
+  </tr>
+  <tr>
+    <td><b>Cost vs Reliability</b><br><a href="docs/images/reports/cost-vs-reliability.png"><img src="docs/images/reports/cost-vs-reliability.png" alt="Cost vs Reliability Live Report" style="max-width: 100%;"></a><br><a href="https://raw.githack.com/dmauser/finops-sre-agent-pack/main/docs/samples/cost-vs-reliability.html" rel="nofollow">View as HTML</a></td>
+    <td><b>AI Spend</b><br><a href="docs/images/reports/ai-spend.png"><img src="docs/images/reports/ai-spend.png" alt="AI Spend Live Report" style="max-width: 100%;"></a><br><a href="https://raw.githack.com/dmauser/finops-sre-agent-pack/main/docs/samples/ai-spend.html" rel="nofollow">View as HTML</a></td>
+  </tr>
+      <tr>
+        <td><b>Executive Value (quarterly)</b><br><a href="docs/images/reports/executive-value.png"><img src="docs/images/reports/executive-value.png" alt="Executive Value Live Report" style="max-width: 100%;"></a><br><a href="https://raw.githack.com/dmauser/finops-sre-agent-pack/main/docs/samples/executive-value.html" rel="nofollow">View as HTML</a></td>
+        <td></td>
+      </tr>
+</tbody></table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Example prompts</h2><a id="user-content-example-prompts" class="anchor" aria-label="Permalink: Example prompts" href="#example-prompts"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Use these in SRE Agent chat, either directly or after <code>/agent finops-investigator</code>:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Prompt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Explain a spike</td>
+<td><em>"Our Azure bill went up 40% yesterday. Find the cause and the change that triggered it."</em></td>
+</tr>
+<tr>
+<td>Showback</td>
+<td><em>"Break down this month's cost by team tag and list the biggest untagged resources."</em></td>
+</tr>
+<tr>
+<td>Quick savings</td>
+<td><em>"Find orphaned and idle resources and rank them by monthly savings."</em></td>
+</tr>
+<tr>
+<td>Rightsizing</td>
+<td><em>"Which VMs are oversized based on the last 7 days of CPU utilization?"</em></td>
+</tr>
+<tr>
+<td>Commitments</td>
+<td><em>"Do we have enough steady usage to justify a 1-year savings plan?"</em></td>
+</tr>
+<tr>
+<td>Budget check</td>
+<td><em>"Are any budgets forecast to go over this month?"</em></td>
+</tr>
+<tr>
+<td>New budget</td>
+<td><em>"Propose a monthly budget for rg-data with alerts at 80% and 100%."</em></td>
+</tr>
+<tr>
+<td>AI spend</td>
+<td><em>"What do our Azure OpenAI deployments cost per model this month?"</em></td>
+</tr>
+<tr>
+<td>Agent spend</td>
+<td><em>"How much are our SRE Agents costing, and how much is always-on?"</em></td>
+</tr>
+<tr>
+<td>Sustainability</td>
+<td><em>"Show our carbon emissions trend and the top emitting resources."</em></td>
+</tr>
+<tr>
+<td>Reliability trade-off</td>
+<td><em>"Where are we spending a lot but still getting paged?"</em></td>
+</tr>
+<tr>
+<td>Monthly review</td>
+<td><em>"Run the monthly FinOps review and give each owner their action list."</em></td>
+</tr>
+<tr>
+<td>On-demand report</td>
+<td><em>"Generate the Cost Allocation Live Report now."</em></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Managed scope</h2><a id="user-content-managed-scope" class="anchor" aria-label="Permalink: Managed scope" href="#managed-scope"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Every FinOps run reads <code>properties.knowledgeGraphConfiguration.managedResources</code> from the SRE Agent
+ARM resource identified by <code>AGENT_RESOURCE_ID</code>. Subscription, resource-group, and management-group
+scopes are supported. Change the agent's managed resources and the new boundary applies on the next
+run; you do not need to reinstall the plugin.</p>
+<ul dir="auto">
+<li><strong>Scheduled tasks</strong> are bound to the current managed scope and fail closed: if scope discovery or
+management-group expansion fails, they do not query cost data, send email, or save a report.</li>
+<li><strong>Interactive requests</strong> use the managed scope by default. A request outside it proceeds only
+after the exact outside scopes are shown and the user confirms them in a later turn.</li>
+<li><strong>Scope coverage</strong> is disclosed: UsageDetails-based reports show included, excluded, and
+unattributed row counts and costs.</li>
+<li><strong>RBAC does not widen scope.</strong> Broad inherited or historical role assignments do not expand the
+boundary. Installation does not revoke old broad grants.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Safety model</h2><a id="user-content-safety-model" class="anchor" aria-label="Permalink: Safety model" href="#safety-model"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Guarantee</th>
+<th>How it is enforced</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read-only Azure access</td>
+<td>Azure is reached only through <code>RunAzCliReadCommands</code> and sandbox Python; the agent has no Azure write tool (report tools only save Live Reports)</td>
+</tr>
+<tr>
+<td>No silent scope creep</td>
+<td><code>finops-managed-scope</code> filters every dataset; scheduled tasks fail closed</td>
+</tr>
+<tr>
+<td>Human-in-the-loop changes</td>
+<td>Budget changes are delivered as a reviewed script that a person runs with their own permissions</td>
+</tr>
+<tr>
+<td>No invented savings</td>
+<td>Estimates are labeled as estimates; rightsizing requires metric evidence</td>
+</tr>
+<tr>
+<td>Transparent gaps</td>
+<td>Each report lists billing lag, missing permissions, and partial data in a <em>Data quality</em> panel</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Install</h2><a id="user-content-install" class="anchor" aria-label="Permalink: Install" href="#install"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Choose one path. Every path installs the same plugin, skills, and <code>finops-investigator</code>; they differ in
+whether they create the agent and how many scheduled tasks they add by default. See
+<strong><a href="docs/ONBOARDING.md">docs/ONBOARDING.md</a></strong> for the full guide. Each report adds active flow AAU cost, so enable
+only the ones you need; see <a href="docs/COST.md">Estimated cost</a>.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Creates the agent</th>
+<th>Default scheduled tasks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#install-with-github-copilot">Install with GitHub Copilot</a></td>
+<td>Optional (runs <code>deploy.sh</code>)</td>
+<td>You choose</td>
+</tr>
+<tr>
+<td><a href="#automated-deployment">Automated deployment</a> (<code>deploy.sh</code>)</td>
+<td>Yes, or reuses an existing one</td>
+<td>Cost Optimization only (<code>--tasks all</code> for all 13), created <strong>Paused</strong> (<code>--enable-tasks</code> to start)</td>
+</tr>
+<tr>
+<td><a href="#manual-portal">Manual (portal)</a></td>
+<td>Yes, by hand</td>
+<td>The ones you create</td>
+</tr>
+<tr>
+<td><a href="#installer-for-an-existing-agent">Installer for an existing agent</a> (<code>install-api.sh</code>)</td>
+<td>No</td>
+<td>All 13 (<code>TASK_IDS</code> to limit), created <strong>Paused</strong> (<code>ENABLE_TASKS=1</code> to start)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Install with GitHub Copilot</h3><a id="user-content-install-with-github-copilot" class="anchor" aria-label="Permalink: Install with GitHub Copilot" href="#install-with-github-copilot"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Let an AI coding agent run the install for you. This works with <a href="https://github.com/features/copilot/cli">GitHub Copilot CLI</a>
+or Copilot agent mode in VS Code, on a machine with <code>az</code>, <code>git</code>, <code>curl</code>, <code>python3</code>, and bash (WSL on
+Windows). Sign in first with <code>az login</code>, then paste this prompt:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Install the Azure SRE Agent FinOps pack from https://github.com/dmauser/finops-sre-agent-pack.
+
+1. Clone the repository and read README.md and docs/ONBOARDING.md.
+2. Check the prerequisites: az (signed in), git, curl, python3, bash. Show me the current
+   subscription with `az account show` and confirm it is the right one.
+3. Ask me whether to create a new SRE Agent or add the pack to an existing one.
+   - New agent: ask for the agent name, Azure region, and resource group.
+   - Existing agent: ask for the agent name and resource group.
+4. Ask whether to schedule only the weekly Cost Optimization report (default) or all reports,
+   and whether to start them now (--enable-tasks) or leave them paused (the default).
+5. Run plugins/finops/deploy/deploy.sh with --dry-run first, show me the plan, and wait for my
+   approval. Then run it for real, for example:
+     ./plugins/finops/deploy/deploy.sh -n &lt;agent&gt; -l &lt;region&gt; -g &lt;rg&gt; [--tasks all] [--enable-tasks]
+   If the run fails because the service cannot clone the repository, re-run the same command
+   once; deploy.sh is idempotent.
+6. List the optional roles from the README &quot;Permissions&quot; table that are still missing
+   (Reservations Reader, Savings plan Reader, Carbon Optimization Reader). They go to the
+   agent's managed identity, not to my user: give the exact az commands using its principal ID
+   with --assignee-principal-type ServicePrincipal, but do not run them without my approval.
+7. Summarize what was installed, the roles that were granted, and each task's schedule. Remind
+   me that tasks are paused unless I chose --enable-tasks, that no Live Report exists until a
+   task runs, and explain how to resume a task, use Run now, and open Operations Hub &gt; Live
+   Reports in the SRE Agent portal.
+8. If you changed my default az subscription, switch it back.
+
+Do not modify or delete any existing Azure resources other than the SRE Agent you create or
+the agent I name."><pre lang="text" class="notranslate"><code>Install the Azure SRE Agent FinOps pack from https://github.com/dmauser/finops-sre-agent-pack.
+
+1. Clone the repository and read README.md and docs/ONBOARDING.md.
+2. Check the prerequisites: az (signed in), git, curl, python3, bash. Show me the current
+   subscription with `az account show` and confirm it is the right one.
+3. Ask me whether to create a new SRE Agent or add the pack to an existing one.
+   - New agent: ask for the agent name, Azure region, and resource group.
+   - Existing agent: ask for the agent name and resource group.
+4. Ask whether to schedule only the weekly Cost Optimization report (default) or all reports,
+   and whether to start them now (--enable-tasks) or leave them paused (the default).
+5. Run plugins/finops/deploy/deploy.sh with --dry-run first, show me the plan, and wait for my
+   approval. Then run it for real, for example:
+     ./plugins/finops/deploy/deploy.sh -n &lt;agent&gt; -l &lt;region&gt; -g &lt;rg&gt; [--tasks all] [--enable-tasks]
+   If the run fails because the service cannot clone the repository, re-run the same command
+   once; deploy.sh is idempotent.
+6. List the optional roles from the README "Permissions" table that are still missing
+   (Reservations Reader, Savings plan Reader, Carbon Optimization Reader). They go to the
+   agent's managed identity, not to my user: give the exact az commands using its principal ID
+   with --assignee-principal-type ServicePrincipal, but do not run them without my approval.
+7. Summarize what was installed, the roles that were granted, and each task's schedule. Remind
+   me that tasks are paused unless I chose --enable-tasks, that no Live Report exists until a
+   task runs, and explain how to resume a task, use Run now, and open Operations Hub &gt; Live
+   Reports in the SRE Agent portal.
+8. If you changed my default az subscription, switch it back.
+
+Do not modify or delete any existing Azure resources other than the SRE Agent you create or
+the agent I name.
+</code></pre></div>
+<p dir="auto">The agent asks before it creates anything, and the pack itself stays read-only after install (see
+<a href="#safety-model">Safety model</a>).</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Automated deployment</h3><a id="user-content-automated-deployment" class="anchor" aria-label="Permalink: Automated deployment" href="#automated-deployment"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">One command creates the SRE Agent (Bicep), installs the plugin from this repository with
+auto-update, creates <code>finops-investigator</code>, and schedules the weekly Cost Optimization Live Report.
+It prompts only for the agent name, region, and resource group:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./plugins/finops/deploy/deploy.sh            # add --tasks all for every report, -y for CI"><pre>./plugins/finops/deploy/deploy.sh            <span class="pl-c"><span class="pl-c">#</span> add --tasks all for every report, -y for CI</span></pre></div>
+<p dir="auto"><strong>Scheduled tasks are created Paused</strong>, so a new install spends no active flow until you opt in.
+Pass <code>--enable-tasks</code> (or <code>ENABLE_TASKS=1</code>) to start them Active, or resume the ones you want later
+under <strong>Scheduled tasks</strong> in the SRE Agent portal. Re-running the installer keeps each task's current
+Active or Paused state; <code>--enable-tasks</code> resumes the selected tasks that are paused.</p>
+<p dir="auto">To add the pack to an agent that already exists, run <code>deploy.sh -n &lt;agent&gt; -g &lt;rg&gt;</code>.</p>
+<p dir="auto">A new deployment creates exactly four resources in the resource group: the SRE Agent, a
+user-assigned managed identity, a Log Analytics workspace, and Application Insights. The agent's
+managed scope is the whole subscription. The script also grants the roles marked <em>deploy.sh</em> in
+<a href="#permissions">Permissions</a>, including <strong>SRE Agent Administrator</strong> for you on the agent.</p>
+<p dir="auto">Optional settings (environment variables):</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Effect when unset</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ALERT_EMAIL</code></td>
+<td>No alert emails; findings appear only in task results and Live Reports</td>
+</tr>
+<tr>
+<td><code>GITHUB_REPO</code></td>
+<td>Cost changes are not correlated with GitHub commits and deployments</td>
+</tr>
+<tr>
+<td><code>COST_OPT_CRON</code> and the other <code>*_CRON</code> variables</td>
+<td>Each task uses its schedule from <a href="#live-reports">Live Reports</a></td>
+</tr>
+<tr>
+<td><code>GRANT_COMMITMENT_READERS=1</code></td>
+<td>Reservations Reader and Savings plan Reader are not granted (needs tenant-level access)</td>
+</tr>
+<tr>
+<td><code>REPO_SLUG</code>, <code>GITHUB_PAT</code></td>
+<td>The plugin installs from this public repository</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">First run and troubleshooting</h4><a id="user-content-first-run-and-troubleshooting" class="anchor" aria-label="Permalink: First run and troubleshooting" href="#first-run-and-troubleshooting"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><strong>No reports yet?</strong> A Live Report is created on its task's first run, and tasks start Paused. In
+<a href="https://sre.azure.com" rel="nofollow">sre.azure.com</a>, open the agent, go to <strong>Scheduled tasks</strong>, choose a FinOps
+task, <strong>Resume</strong> it so it runs on schedule, and select <strong>Run now</strong> for a first report. Then open <strong>Operations Hub → Live Reports</strong>.</li>
+<li><strong>Plugin clone failed.</strong> The agent service occasionally fails to clone the repository on the first
+attempt. Re-run the same <code>deploy.sh</code> command; it never re-provisions an existing agent and only
+upserts the configuration.</li>
+<li><strong>Data-plane 403 right after deployment.</strong> The SRE Agent Administrator role can take a few minutes
+to propagate. The script retries automatically; if it still fails, wait and re-run.</li>
+<li><strong><code>/agent finops-investigator</code> is missing in chat.</strong> Start a new chat or hard-refresh the page.</li>
+<li><strong>Default subscription changed.</strong> Passing <code>-s</code> runs <code>az account set</code>. Switch back afterward with
+<code>az account set --subscription &lt;id&gt;</code>.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Manual (portal)</h3><a id="user-content-manual-portal" class="anchor" aria-label="Permalink: Manual (portal)" href="#manual-portal"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Create the agent, then use <em>Install from URL</em>, add the subagent YAML, and create the scheduled task
+by hand. See <a href="docs/ONBOARDING.md#option-b-manual-portal">Option B</a>.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Installer for an existing agent</h3><a id="user-content-installer-for-an-existing-agent" class="anchor" aria-label="Permalink: Installer for an existing agent" href="#installer-for-an-existing-agent"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><code>install-api.sh</code> installs the complete <strong><code>finops</code> plugin package</strong>: all 16 skills,
+<code>finops-investigator</code>, 13 scheduled tasks, and 13 Live Reports. It does not install unrelated
+plugins from the marketplace. It requires <code>az</code>, <code>curl</code>, and <code>python3</code>, and <code>AGENT_RESOURCE_ID</code> is
+mandatory so the managed scope can be discovered. Sign in with <code>az login</code> as an identity that can
+manage the agent and create role assignments on it:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="AGENT_RESOURCE_ID=/subscriptions/&lt;sub&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.App/agents/&lt;agent&gt; \
+  ./plugins/finops/install-api.sh"><pre>AGENT_RESOURCE_ID=/subscriptions/<span class="pl-k">&lt;</span>sub<span class="pl-k">&gt;</span>/resourceGroups/<span class="pl-k">&lt;</span>rg<span class="pl-k">&gt;</span>/providers/Microsoft.App/agents/<span class="pl-k">&lt;</span>agent<span class="pl-k">&gt;</span> \
+  ./plugins/finops/install-api.sh</pre></div>
+<p dir="auto">If you install from a private fork, the agent service needs a GitHub token to clone it. Create a
+<strong>fine-grained personal access token</strong> limited to that one repository with <strong>Contents: Read-only</strong>
+and nothing else. The installer sends the token to the agent service, which <strong>stores it</strong> for later
+clones, so do not use a token that can reach your other repositories (a classic PAT, or the output
+of the GitHub CLI's token command, usually can). Read it from a prompt so it stays out of your
+shell history:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="read -rs GITHUB_PAT &amp;&amp; export GITHUB_PAT
+REPO_SLUG=&lt;owner&gt;/&lt;fork&gt; \
+AGENT_RESOURCE_ID=/subscriptions/&lt;sub&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.App/agents/&lt;agent&gt; \
+  ./plugins/finops/install-api.sh"><pre><span class="pl-c1">read</span> -rs GITHUB_PAT <span class="pl-k">&amp;&amp;</span> <span class="pl-k">export</span> GITHUB_PAT
+REPO_SLUG=<span class="pl-k">&lt;</span>owner<span class="pl-k">&gt;</span>/<span class="pl-k">&lt;</span>fork<span class="pl-k">&gt;</span> \
+AGENT_RESOURCE_ID=/subscriptions/<span class="pl-k">&lt;</span>sub<span class="pl-k">&gt;</span>/resourceGroups/<span class="pl-k">&lt;</span>rg<span class="pl-k">&gt;</span>/providers/Microsoft.App/agents/<span class="pl-k">&lt;</span>agent<span class="pl-k">&gt;</span> \
+  ./plugins/finops/install-api.sh</pre></div>
+<p dir="auto"><strong>Control what runs on your agent.</strong> By default the plugin follows the <code>main</code> branch of the source
+repository (auto-update), so skill changes reach your agent without a review on your side. To decide
+yourself, fork the repository, review the fork, and install from it with auto-update off; update by
+merging into your fork and re-running the installer:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="REPO_SLUG=&lt;owner&gt;/&lt;fork&gt; PLUGIN_SOURCE=direct PLUGIN_AUTO_UPDATE=0 \
+AGENT_RESOURCE_ID=/subscriptions/&lt;sub&gt;/resourceGroups/&lt;rg&gt;/providers/Microsoft.App/agents/&lt;agent&gt; \
+  ./plugins/finops/install-api.sh"><pre>REPO_SLUG=<span class="pl-k">&lt;</span>owner<span class="pl-k">&gt;</span>/<span class="pl-k">&lt;</span>fork<span class="pl-k">&gt;</span> PLUGIN_SOURCE=direct PLUGIN_AUTO_UPDATE=0 \
+AGENT_RESOURCE_ID=/subscriptions/<span class="pl-k">&lt;</span>sub<span class="pl-k">&gt;</span>/resourceGroups/<span class="pl-k">&lt;</span>rg<span class="pl-k">&gt;</span>/providers/Microsoft.App/agents/<span class="pl-k">&lt;</span>agent<span class="pl-k">&gt;</span> \
+  ./plugins/finops/install-api.sh</pre></div>
+<p dir="auto"><code>PLUGIN_AUTO_UPDATE</code> applies to <code>PLUGIN_SOURCE=direct</code> installs (the mode <code>deploy.sh</code> uses).</p>
+<p dir="auto"><strong>Re-running keeps your settings.</strong> A task that already exists keeps its schedule, model tier, email
+recipient, GitHub repository and Active or Paused state unless you set the matching variable again;
+the installer prints one line for each value it kept. Its instructions are always replaced with
+the pack's current prompt. <code>RESET_TASK_SETTINGS=1</code> applies the pack defaults instead. The subagent
+keeps connectors and MCP tools it already has. See
+<a href="docs/ONBOARDING.md#updating-an-existing-deployment">Updating an existing deployment</a>.</p>
+<p dir="auto">See the <a href="plugins/finops/README.md#install-everything-recommended">FinOps plugin documentation</a> for
+all configuration options, and <a href="docs/ONBOARDING.md#uninstall">Uninstall</a> to remove the pack.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Permissions</h3><a id="user-content-permissions" class="anchor" aria-label="Permalink: Permissions" href="#permissions"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">All roles except SRE Agent Administrator are assigned to the <strong>agent's managed identity</strong>, not to
+your user account.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Scope</th>
+<th>Granted by</th>
+<th>Needed for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reader</td>
+<td>The agent ARM resource</td>
+<td>deploy.sh, installer (always)</td>
+<td>Reading <code>managedResources</code></td>
+</tr>
+<tr>
+<td>Reader, Log Analytics Reader</td>
+<td>Subscription</td>
+<td>deploy.sh</td>
+<td>Resource Graph, Advisor, Monitor, Resource Health, logs</td>
+</tr>
+<tr>
+<td>Cost Management Reader</td>
+<td>Managed subscriptions</td>
+<td>deploy.sh; installer when <code>MI_OBJECT_ID</code> is set</td>
+<td>UsageDetails, budgets, forecasts</td>
+</tr>
+<tr>
+<td>Monitoring Reader</td>
+<td>Subscription</td>
+<td>deploy.sh</td>
+<td>Read-only monitoring access for FinOps investigations</td>
+</tr>
+<tr>
+<td>Monitoring Contributor</td>
+<td>The agent's resource group only</td>
+<td>deploy.sh</td>
+<td>Standard SRE Agent monitoring setup. The only non-read role; the FinOps pack never uses it to write</td>
+</tr>
+<tr>
+<td>SRE Agent Administrator</td>
+<td>The agent (assigned to <strong>you</strong>)</td>
+<td>deploy.sh</td>
+<td>Data-plane access to configure the agent</td>
+</tr>
+<tr>
+<td>Reader</td>
+<td>Managed scopes</td>
+<td>You (existing agents)</td>
+<td>Resource Graph, Advisor, Monitor, Resource Health</td>
+</tr>
+<tr>
+<td>Reservations Reader, Savings plan Reader</td>
+<td>Tenant (<code>/providers/Microsoft.Capacity</code>, <code>/providers/Microsoft.BillingBenefits</code>)</td>
+<td>You, or <code>GRANT_COMMITMENT_READERS=1</code></td>
+<td>Existing commitment inventory and utilization</td>
+</tr>
+<tr>
+<td>Carbon Optimization Reader</td>
+<td>Managed subscriptions</td>
+<td>You</td>
+<td>Carbon emissions analysis (<code>finops-carbon-optimization</code>)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Grant the optional roles to the managed identity's principal ID (shown in the portal under the
+identity, or with <code>az identity show --query principalId</code>):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="MI=&lt;managed-identity-principal-id&gt;
+az role assignment create --assignee-object-id $MI --assignee-principal-type ServicePrincipal \
+  --role &quot;Reservations Reader&quot; --scope /providers/Microsoft.Capacity
+az role assignment create --assignee-object-id $MI --assignee-principal-type ServicePrincipal \
+  --role &quot;Savings plan Reader&quot; --scope /providers/Microsoft.BillingBenefits
+az role assignment create --assignee-object-id $MI --assignee-principal-type ServicePrincipal \
+  --role &quot;Carbon Optimization Reader&quot; --scope /subscriptions/&lt;sub-id&gt;"><pre>MI=<span class="pl-k">&lt;</span>managed-identity-principal-id<span class="pl-k">&gt;</span>
+az role assignment create --assignee-object-id <span class="pl-smi">$MI</span> --assignee-principal-type ServicePrincipal \
+  --role <span class="pl-s"><span class="pl-pds">"</span>Reservations Reader<span class="pl-pds">"</span></span> --scope /providers/Microsoft.Capacity
+az role assignment create --assignee-object-id <span class="pl-smi">$MI</span> --assignee-principal-type ServicePrincipal \
+  --role <span class="pl-s"><span class="pl-pds">"</span>Savings plan Reader<span class="pl-pds">"</span></span> --scope /providers/Microsoft.BillingBenefits
+az role assignment create --assignee-object-id <span class="pl-smi">$MI</span> --assignee-principal-type ServicePrincipal \
+  --role <span class="pl-s"><span class="pl-pds">"</span>Carbon Optimization Reader<span class="pl-pds">"</span></span> --scope /subscriptions/<span class="pl-k">&lt;</span>sub-id<span class="pl-k">&gt;</span></pre></div>
+<p dir="auto">For a resource-group boundary, Azure exposes UsageDetails only at the subscription endpoint, so Cost
+Management Reader is granted at that subscription while the pack still reports only the managed
+resource groups. No budget-write permission is ever added.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Repository layout</h2><a id="user-content-repository-layout" class="anchor" aria-label="Permalink: Repository layout" href="#repository-layout"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="plugins/finops/
+├── skills/              # 16 skills: SKILL.md procedures + deterministic Python helpers
+├── agents/              # finops-investigator subagent definition
+├── scheduled-tasks/     # 13 task YAMLs, prompts, and task-manifest.json
+├── deploy/              # deploy.sh + Bicep for the automated onboarding path
+└── install-api.sh       # package installer for an existing agent
+docs/                    # onboarding, report guide (REPORTS.md), cost estimates, samples, screenshots
+evals/                   # evaluation scenarios
+tests/                   # offline pytest suite"><pre lang="text" class="notranslate"><code>plugins/finops/
+├── skills/              # 16 skills: SKILL.md procedures + deterministic Python helpers
+├── agents/              # finops-investigator subagent definition
+├── scheduled-tasks/     # 13 task YAMLs, prompts, and task-manifest.json
+├── deploy/              # deploy.sh + Bicep for the automated onboarding path
+└── install-api.sh       # package installer for an existing agent
+docs/                    # onboarding, report guide (REPORTS.md), cost estimates, samples, screenshots
+evals/                   # evaluation scenarios
+tests/                   # offline pytest suite
+</code></pre></div>
+<p dir="auto">The structure mirrors <a href="https://github.com/Azure/sre-agent-plugins">Azure/sre-agent-plugins</a>.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Test</h2><a id="user-content-test" class="anchor" aria-label="Permalink: Test" href="#test"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="pip install -r requirements-dev.txt
+pytest tests/          # offline: scope guard, usage pipeline, renderer, installers, every skill helper
+python evals/finops/run.py --with-tests   # the same suite plus the evaluation gates CI runs"><pre>pip install -r requirements-dev.txt
+pytest tests/          <span class="pl-c"><span class="pl-c">#</span> offline: scope guard, usage pipeline, renderer, installers, every skill helper</span>
+python evals/finops/run.py --with-tests   <span class="pl-c"><span class="pl-c">#</span> the same suite plus the evaluation gates CI runs</span></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Contributing</h2><a id="user-content-contributing" class="anchor" aria-label="Permalink: Contributing" href="#contributing"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Contributions are welcome: bug fixes, skill and report improvements, synthetic customer scenarios,
+tests, and documentation. See <a href="CONTRIBUTING.md">CONTRIBUTING.md</a> for development setup, issue and PR
+guidance, testing expectations, safe example data, and the changelog/release process.</p>
+<p dir="auto">Start with a focused customer question and reproducible expected behavior. Never publish raw customer
+billing data, logs, credentials, or live report snapshots in issues, PRs, or fixtures.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Contributing another plugin</h3><a id="user-content-contributing-another-plugin" class="anchor" aria-label="Permalink: Contributing another plugin" href="#contributing-another-plugin"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This section is for repository contributors, not an extra installation step:</p>
+<ol dir="auto">
+<li>Add the new plugin directory under <code>plugins/</code>.</li>
+<li>Add its marketplace entry to <a href=".github/plugin/marketplace.json"><code>.github/plugin/marketplace.json</code></a>.</li>
+<li>Provide a plugin-specific installer or extend the package installer on purpose; the existing
+<code>plugins/finops/install-api.sh</code> installs only the <code>finops</code> package.</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Background</h2><a id="user-content-background" class="anchor" aria-label="Permalink: Background" href="#background"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Every Azure data source the skills use was validated against a deployed SRE Agent, and the Live
+Reports were reconciled with Azure Cost Management. Guidance is aligned with the
+<a href="https://learn.microsoft.com/en-us/cloud-computing/finops/" rel="nofollow">Microsoft FinOps documentation</a>. See
+<a href="CHANGELOG.md">CHANGELOG.md</a> for release history, <a href="CONTRIBUTING.md">CONTRIBUTING.md</a> for contribution
+and release guidance, and <a href="SECURITY.md">SECURITY.md</a> to report security issues.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Acknowledgments</h2><a id="user-content-acknowledgments" class="anchor" aria-label="Permalink: Acknowledgments" href="#acknowledgments"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This project started from <a href="https://github.com/nirmash/finops-sre-agent-pack">nirmash/finops-sre-agent-pack</a>
+by <a href="https://github.com/nirmash">Nir Mashkowski</a>, which introduced the idea of packaging FinOps skills and
+agents for Azure SRE Agent. This repository has since been developed independently. The original MIT
+copyright notice is retained in <a href="LICENSE">LICENSE</a>.</p>
+</article></div>

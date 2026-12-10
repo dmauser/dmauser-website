@@ -1,0 +1,34 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Azure Route Server</h1><a id="user-content-azure-route-server" class="anchor" aria-label="Permalink: Azure Route Server" href="#azure-route-server"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This repo is consolidation important references about Azure Route Server:</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Azure Route Server</h2><a id="user-content-azure-route-server-1" class="anchor" aria-label="Permalink: Azure Route Server" href="#azure-route-server-1"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="https://github.com/dmauser/Lab/tree/master/RS-AA-OPNsense-ForceTunnel-ER">Forced Tunneling of Internet traffic through Active-Active OPNsense Firewalls using Azure Route Server (ExpressRoute)</a></li>
+<li><a href="https://github.com/dmauser/Lab/tree/master/RS-ER-VPN-Gateway-Transit">Transit between ExpressRoute and Azure S2S VPN using Route Server</a></li>
+<li><a href="https://github.com/dmauser/Lab/tree/master/RS-ER-VPN-Gateway-Transit-AzFW">Using Azure Firewall to inspect traffic between VPN and ExpressRoute</a></li>
+<li><a href="https://github.com/dmauser/azure-routeserver/tree/main/ars-nhip">LAB: High Available NVAs with Azure Route Server</a></li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Considerations</h2><a id="user-content-considerations" class="anchor" aria-label="Permalink: Considerations" href="#considerations"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Default route (0.0.0.0/0) does not propagate over VPN Virtual Network Gateway (VNG).
+<ul dir="auto">
+<li>Solution: Split 0.0.0.0/0 in two networks 0.0.0.0/1 and 128.0.0.0/1 and VPN VNG will be able to advertise that split range to the other side.</li>
+</ul>
+</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Recommended references</h2><a id="user-content-recommended-references" class="anchor" aria-label="Permalink: Recommended references" href="#recommended-references"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>
+<p dir="auto">Hands-on learning using <a href="https://github.com/malgebary/Azure-Route-Server-MicroHack">Azure Route Server Microhack</a>.</p>
+</li>
+<li>
+<p dir="auto"><strong>Cloudtrooper Blog</strong> by <a href="https://github.com/erjosito/">Jose Moreno</a> - A must read blog for several scenarios related to <a href="https://github.com/erjosito">Azure Route Server</a>.</p>
+</li>
+<li>
+<p dir="auto">Recommended links to review before deploying Azure Route Server:</p>
+<ul dir="auto">
+<li><a href="https://docs.microsoft.com/en-us/azure/route-server/route-server-faq" rel="nofollow">Azure Route Server FAQ</a></li>
+<li><a href="https://docs.microsoft.com/en-us/azure/route-server/troubleshoot-route-server" rel="nofollow">Troubleshooting Azure Route Server issues</a></li>
+</ul>
+</li>
+</ul>
+</article></div>

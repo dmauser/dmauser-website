@@ -1,0 +1,1491 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 align="center" class="heading-element" dir="auto">Azure ⇄ AWS Multicloud Interconnect Lab</h1><a id="user-content-azure--aws-multicloud-interconnect-lab" class="anchor" aria-label="Permalink: Azure ⇄ AWS Multicloud Interconnect Lab" href="#azure--aws-multicloud-interconnect-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p align="center" dir="auto">
+  Private, minimum-cost VM-to-VM connectivity between <b>Azure</b> and <b>AWS</b><br>
+  over an <b>AWS Interconnect – multicloud</b> link paired with an
+  <b>Azure Multicloud Interconnect</b> circuit.
+</p>
+<p align="center" dir="auto">
+  <a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/68fefd53ed9c1c7fb077b6e803f81dce390567bf810eed9cfe67297f718343a1/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f5465727261666f726d2d312e352532422d3742343242433f6c6f676f3d7465727261666f726d266c6f676f436f6c6f723d7768697465"><img alt="Terraform" src="https://camo.githubusercontent.com/68fefd53ed9c1c7fb077b6e803f81dce390567bf810eed9cfe67297f718343a1/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f5465727261666f726d2d312e352532422d3742343242433f6c6f676f3d7465727261666f726d266c6f676f436f6c6f723d7768697465" data-canonical-src="https://img.shields.io/badge/Terraform-1.5%2B-7B42BC?logo=terraform&amp;logoColor=white" style="max-width: 100%;"></a>
+  <a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/f43bf5af78dfdd93fcbd4b8353c5d1ebc8588f54b09a644fc64e7571637215ea/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f417a7572652d45787072657373526f7574652d3030373844343f6c6f676f3d6d6963726f736f6674617a757265266c6f676f436f6c6f723d7768697465"><img alt="Azure" src="https://camo.githubusercontent.com/f43bf5af78dfdd93fcbd4b8353c5d1ebc8588f54b09a644fc64e7571637215ea/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f417a7572652d45787072657373526f7574652d3030373844343f6c6f676f3d6d6963726f736f6674617a757265266c6f676f436f6c6f723d7768697465" data-canonical-src="https://img.shields.io/badge/Azure-ExpressRoute-0078D4?logo=microsoftazure&amp;logoColor=white" style="max-width: 100%;"></a>
+  <a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/cfb46c8943753ef880a7cb38729c790aa57d2793df126eb424bb8e9617ee5840/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4157532d446972656374253230436f6e6e6563742d4646393930303f6c6f676f3d616d617a6f6e617773266c6f676f436f6c6f723d7768697465"><img alt="AWS" src="https://camo.githubusercontent.com/cfb46c8943753ef880a7cb38729c790aa57d2793df126eb424bb8e9617ee5840/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4157532d446972656374253230436f6e6e6563742d4646393930303f6c6f676f3d616d617a6f6e617773266c6f676f436f6c6f723d7768697465" data-canonical-src="https://img.shields.io/badge/AWS-Direct%20Connect-FF9900?logo=amazonaws&amp;logoColor=white" style="max-width: 100%;"></a>
+  <a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/b268cbe38fbb92df05cce20644cf79d8dc90b2a9f0aa2a02ceccffcd9e3f8019/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f636f73742d7e2532343137372532466d6f2d627269676874677265656e"><img alt="Cost" src="https://camo.githubusercontent.com/b268cbe38fbb92df05cce20644cf79d8dc90b2a9f0aa2a02ceccffcd9e3f8019/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f636f73742d7e2532343137372532466d6f2d627269676874677265656e" data-canonical-src="https://img.shields.io/badge/cost-~%24177%2Fmo-brightgreen" style="max-width: 100%;"></a>
+  <a target="_blank" rel="noopener noreferrer nofollow" href="https://camo.githubusercontent.com/441ba78bd7e80066755866d2453c8e646274365635fde297db02f9eca9d7bc68/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6465706c6f792d7e33302532306d696e2d626c7565"><img alt="Deploy time" src="https://camo.githubusercontent.com/441ba78bd7e80066755866d2453c8e646274365635fde297db02f9eca9d7bc68/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6465706c6f792d7e33302532306d696e2d626c7565" data-canonical-src="https://img.shields.io/badge/deploy-~30%20min-blue" style="max-width: 100%;"></a>
+</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">TL;DR</h2><a id="user-content-tldr" class="anchor" aria-label="Permalink: TL;DR" href="#tldr"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Private VM-to-VM connectivity between Azure and AWS in <strong>~30 minutes</strong> for <strong>~$177/mo</strong>,
+with <strong>no VPN, no BGP, no VLANs and no partner router</strong>. Terraform builds both landing
+zones; Microsoft and AWS own the underlay in between.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>What you get</strong></td>
+<td>Two Linux VMs reaching each other on <strong>private IPs only</strong>, ~4 ms East US ⇄ <code>us-east-1</code></td>
+</tr>
+<tr>
+<td><strong>What you need</strong></td>
+<td>An Azure subscription, an AWS account, and an existing <a href="#where-the-interconnect-comes-from">MCI circuit + AWS Interconnect pair</a> — or let Terraform build one</td>
+</tr>
+<tr>
+<td><strong>Cost</strong></td>
+<td><strong>~$177/mo</strong>, <strong>~85% of it the ExpressRoute gateway</strong> — <a href="#step-4--tear-down">tear it down</a> when idle</td>
+</tr>
+<tr>
+<td><strong>Time</strong></td>
+<td>~30 min, almost all of it the gateway build</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="pwsh scripts/00-configure.ps1     # tooling, sign-in, discovery, writes terraform.tfvars
+cd terraform; terraform init; terraform plan -out=tfplan; terraform apply tfplan
+pwsh scripts/02-verify.ps1        # proves the private path end to end
+pwsh scripts/05-latency.ps1       # measures what that path costs in milliseconds
+pwsh scripts/99-destroy.ps1       # when you are done - most of the cost is hourly"><pre>pwsh scripts<span class="pl-k">/</span><span class="pl-c1">00</span><span class="pl-k">-</span>configure.ps1     <span class="pl-c"><span class="pl-c">#</span> tooling, sign-in, discovery, writes terraform.tfvars</span>
+cd terraform; terraform init; terraform plan <span class="pl-k">-</span>out<span class="pl-k">=</span>tfplan; terraform apply tfplan
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">02</span><span class="pl-k">-</span>verify.ps1        <span class="pl-c"><span class="pl-c">#</span> proves the private path end to end</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">05</span><span class="pl-k">-</span>latency.ps1       <span class="pl-c"><span class="pl-c">#</span> measures what that path costs in milliseconds</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">99</span><span class="pl-k">-</span>destroy.ps1       <span class="pl-c"><span class="pl-c">#</span> when you are done - most of the cost is hourly</span></pre></div>
+<p dir="auto"><strong>Four things that surprise people:</strong></p>
+<ul dir="auto">
+<li>
+<p dir="auto"><strong>This is not Megaport or Equinix.</strong> There is no BGP session, VLAN tag, MD5 key or
+<code>169.254.x.x</code> peering to configure. The providers own the underlay, so there is
+nothing there for you to get wrong.</p>
+</li>
+<li>
+<p dir="auto"><strong>The link is four parallel links, not one.</strong> The underlay is <strong>4 × ECMP with one BGP
+session per link</strong>, and you can see them — the AWS prefix is learned <strong>four times</strong>, once
+per next hop <code>10.100.0.4</code> – <code>.7</code>, each with <code>asPath 12076-64512</code> (Microsoft's ASN, then
+the DXGW's). Fewer than four rows means links are down: traffic still flows, but the
+redundancy and throughput headroom are gone.</p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="pwsh scripts/04-routes.ps1                 # both ends, incl. BGP peer status - bash: ./scripts/04-routes.sh
+
+# or straight from the gateway
+az network vnet-gateway list-learned-routes  -g rg-mcilab-azure -n ergw-mcilab -o table
+az network vnet-gateway list-bgp-peer-status -g rg-mcilab-azure -n ergw-mcilab -o table"><pre>pwsh scripts<span class="pl-k">/</span><span class="pl-c1">04</span><span class="pl-k">-</span>routes.ps1                 <span class="pl-c"><span class="pl-c">#</span> both ends, incl. BGP peer status - bash: ./scripts/04-routes.sh</span>
+
+<span class="pl-c"><span class="pl-c">#</span> or straight from the gateway</span>
+az network vnet<span class="pl-k">-</span>gateway list<span class="pl-k">-</span>learned<span class="pl-k">-</span>routes  <span class="pl-k">-</span>g rg<span class="pl-k">-</span>mcilab<span class="pl-k">-</span>azure <span class="pl-k">-</span>n ergw<span class="pl-k">-</span>mcilab <span class="pl-k">-</span>o table
+az network vnet<span class="pl-k">-</span>gateway list<span class="pl-k">-</span>bgp<span class="pl-k">-</span>peer<span class="pl-k">-</span>status <span class="pl-k">-</span>g rg<span class="pl-k">-</span>mcilab<span class="pl-k">-</span>azure <span class="pl-k">-</span>n ergw<span class="pl-k">-</span>mcilab <span class="pl-k">-</span>o table</pre></div>
+<p dir="auto">Annotated healthy output for both clouds: <a href="docs/control-plane.md">docs/control-plane.md</a>.</p>
+</li>
+<li>
+<p dir="auto"><strong>The gateway is in East US but the VM is in East US 2</strong> — forced, not a preference. A
+<code>MultiCloud</code> circuit is evaluated as a <em>Local</em> circuit and attaches only to its peering
+location, while this subscription has <strong>zero</strong> VM capacity in East US. That split costs
+<strong>~4 ms, about half</strong> the measured RTT, which is precisely why the
+<a href="#latency-probe">latency probe</a> exists.</p>
+</li>
+<li>
+<p dir="auto"><strong>MTU is 1400</strong> on both VMs. ExpressRoute caps payload there and will not fragment.</p>
+</li>
+</ul>
+<hr>
+<p dir="auto">Two Linux VMs — one in each cloud — talk to each other over <strong>private addresses only</strong>,
+with no VPN, no public hops, and no BGP to configure. Terraform builds both landing zones
+and attaches them to the provider-managed interconnect; four commands take you from an
+empty subscription to a verified end-to-end path.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>I want to…</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Understand what the path looks like</td>
+<td><a href="#architecture">Architecture</a></td>
+</tr>
+<tr>
+<td><strong>Check I have everything I need</strong></td>
+<td><strong><a href="#prerequisites-checklist">Prerequisites checklist</a></strong></td>
+</tr>
+<tr>
+<td>Know what it costs</td>
+<td><a href="#cost">Cost</a></td>
+</tr>
+<tr>
+<td><strong>Bring the lab up</strong></td>
+<td><strong><a href="#deploy">Deploy</a></strong></td>
+</tr>
+<tr>
+<td>Prove it actually works</td>
+<td><a href="#verify">Verify</a></td>
+</tr>
+<tr>
+<td><strong>Measure what the path costs in milliseconds</strong></td>
+<td><strong><a href="#latency-probe">Latency probe</a></strong></td>
+</tr>
+<tr>
+<td>Change region, prefix, or CIDRs</td>
+<td><a href="#configuration">Configuration</a></td>
+</tr>
+<tr>
+<td>Read the routing in detail</td>
+<td><a href="docs/control-plane.md">docs/control-plane.md</a></td>
+</tr>
+<tr>
+<td>See what went wrong along the way</td>
+<td><a href="docs/lessons-learned.md">docs/lessons-learned.md</a></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Architecture</h2><a id="user-content-architecture" class="anchor" aria-label="Permalink: Architecture" href="#architecture"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">End-to-end topology</h3><a id="user-content-end-to-end-topology" class="anchor" aria-label="Permalink: End-to-end topology" href="#end-to-end-topology"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p align="center" dir="auto">
+  <themed-picture data-catalyst-inline="true"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/az-aws-interconnect-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/az-aws-interconnect.svg">
+    <img src="docs/az-aws-interconnect.svg" alt="Azure to AWS Multicloud Interconnect — end-to-end path: an Azure spoke VNet peers to a hub VNet holding an ExpressRoute gateway, which connects over a provider-managed interconnect to an AWS Direct Connect gateway, a virtual private gateway, and finally the AWS VPC. A dashed measurement plane shows a Container Instances prober in the hub and the spoke VM both probing the AWS private IP and reporting to a collector on the VM." width="100%">
+  </picture></themed-picture>
+</p>
+<p align="center" dir="auto">
+  <a href="https://app.diagrams.net/?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2Fazure-aws-interconnect-lab%2Fmain%2Fdocs%2Faz-aws-interconnect.drawio" rel="nofollow">
+    <img alt="Open in diagrams.net" src="https://camo.githubusercontent.com/f087b267a36c9e1537194915a77b8b9b7f121012870d23320c94c865d9fbdf15/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4f70656e253230696e2d6469616772616d732e6e65742d4630383730353f6c6f676f3d6469616772616d73646f746e6574266c6f676f436f6c6f723d7768697465" data-canonical-src="https://img.shields.io/badge/Open%20in-diagrams.net-F08705?logo=diagramsdotnet&amp;logoColor=white" style="max-width: 100%;">
+  </a>
+</p>
+<div class="markdown-alert markdown-alert-note" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p dir="auto"><strong>Why the VM is in East US 2 while the gateway is in East US.</strong> This is not a design
+choice — it is two constraints colliding. A <code>MultiCloud</code> circuit is evaluated as a <em>Local</em>
+circuit, so its gateway can only attach to the region matching the circuit's peering
+location (<code>useast</code> → East US). But this subscription has <strong>no VM capacity in East US at
+all</strong>: all ~1420 SKUs report a restriction of <code>type: Location</code>, which is capacity, not
+quota, so a quota request will not clear it. Gateways are not VMs, so only the VM had to
+move. Hence the hub/spoke split, and hence the <a href="#latency-probe">latency probe</a> — it exists
+to measure how much of the end-to-end latency is this forced extra hop rather than the
+interconnect. Full detail in <a href="#why-hubspoke-instead-of-one-vnet">Why hub/spoke instead of one VNet</a>.</p>
+</div>
+<details>
+<summary><b>Same topology as a Mermaid diagram</b> — renders inline, easier to diff in pull requests</summary>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="ff99925a-0491-4757-b7fa-8f78a167327a" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;%%{init: {\&quot;theme\&quot;:\&quot;base\&quot;,\&quot;themeVariables\&quot;:{\&quot;fontFamily\&quot;:\&quot;Segoe UI, Helvetica, Arial, sans-serif\&quot;,\&quot;lineColor\&quot;:\&quot;#8C9AAB\&quot;,\&quot;edgeLabelBackground\&quot;:\&quot;#EDF2F7\&quot;}}}%%\nflowchart TB\n    classDef azure  fill:#1668C1,stroke:#7CC3FF,stroke-width:1.5px,color:#FFFFFF\n    classDef aws    fill:#C2660A,stroke:#FBBF24,stroke-width:1.5px,color:#FFFFFF\n    classDef fabric fill:#4B5563,stroke:#D1D5DB,stroke-width:1.5px,color:#FFFFFF\n    classDef net    fill:#334155,stroke:#94A3B8,stroke-width:1.5px,color:#E2E8F0\n    classDef probe  fill:#0E7490,stroke:#67E8F9,stroke-width:1.5px,color:#FFFFFF\n\n    OPERATOR[\&quot;&lt;b&gt;Operator browser&lt;/b&gt;&lt;br/&gt;http://&amp;lt;vm public ip&amp;gt;:8080&lt;br/&gt;&lt;i&gt;NSG-restricted to the operator /32&lt;/i&gt;\&quot;]:::probe\n\n    subgraph AZURE[\&quot;☁️ Microsoft Azure · your subscription\&quot;]\n        direction TB\n        AZVM[\&quot;&lt;b&gt;vm-mcilab-azure&lt;/b&gt;&lt;br/&gt;Standard_B1s · Ubuntu 24.04&lt;br/&gt;10.100.1.4 · MTU 1400&lt;br/&gt;prober + collector + dashboard :8080&lt;br/&gt;&lt;i&gt;spoke vnet-mcilab-spoke · 10.100.1.0/24 · East US 2&lt;/i&gt;&lt;br/&gt;&lt;i&gt;in East US 2 only because East US has no VM capacity&lt;/i&gt;\&quot;]:::azure\n        ERGW[\&quot;&lt;b&gt;ergw-mcilab&lt;/b&gt;&lt;br/&gt;ExpressRoute gateway · Standard SKU&lt;br/&gt;BGP peers 10.100.0.4 – .7&lt;br/&gt;&lt;i&gt;hub vnet-mcilab-hub · GatewaySubnet 10.100.0.0/27 · East US&lt;/i&gt;&lt;br/&gt;&lt;i&gt;must be East US — a MultiCloud circuit is Local to its peering location&lt;/i&gt;\&quot;]:::azure\n        ACIPROBE[\&quot;&lt;b&gt;ci-mcilab-probe&lt;/b&gt;&lt;br/&gt;Container Instances · 0.5 vCPU / 0.5 GB&lt;br/&gt;ICMP + TCP-connect RTT prober&lt;br/&gt;&lt;i&gt;snet-mcilab-probe · 10.100.0.32/27 · delegated · East US&lt;/i&gt;\&quot;]:::probe\n        AZSEC[\&quot;nsg-mcilab-vm&lt;br/&gt;SSH from operator /32&lt;br/&gt;any from 10.200.0.0/16\&quot;]:::net\n    end\n\n    subgraph EDGE[\&quot;🔗 Provider-managed interconnect · existing, or built by Terraform\&quot;]\n        direction TB\n        CKT[\&quot;&lt;b&gt;Multicloud Interconnect circuit&lt;/b&gt;&lt;br/&gt;tier MultiCloud · peering location useast · azapi\&quot;]:::fabric\n        ICX[\&quot;&lt;b&gt;AWS Interconnect - multicloud&lt;/b&gt;&lt;br/&gt;mcc-… · awscc\&quot;]:::fabric\n    end\n\n    subgraph AWSC[\&quot;🟧 Amazon Web Services · your account · us-east-1\&quot;]\n        direction TB\n        DXGW[\&quot;&lt;b&gt;Direct Connect gateway&lt;/b&gt;&lt;br/&gt;the interconnect attach point&lt;br/&gt;Amazon-side ASN 64512\&quot;]:::aws\n        VGW[\&quot;&lt;b&gt;Virtual private gateway&lt;/b&gt;&lt;br/&gt;free, vs. Transit Gateway at ~36 USD/mo\&quot;]:::aws\n        AWSVM[\&quot;&lt;b&gt;vm-mcilab-aws&lt;/b&gt;&lt;br/&gt;t4g.nano · Amazon Linux 2023 arm64&lt;br/&gt;10.200.1.x · MTU 1400&lt;br/&gt;&lt;i&gt;VPC 10.200.0.0/16 · subnet 10.200.1.0/24&lt;/i&gt;\&quot;]:::aws\n        AWSSEC[\&quot;sg mcilab-vm&lt;br/&gt;SSH from operator /32&lt;br/&gt;any from 10.100.0.0/16\&quot;]:::net\n        RT[\&quot;rt-mcilab-vm&lt;br/&gt;propagating_vgws enabled\&quot;]:::net\n    end\n\n    AZVM ==&gt;|\&quot;VNet peering · allow_gateway_transit + use_remote_gateways\&quot;| ERGW\n    ERGW ==&gt;|\&quot;ExpressRoute connection · conn-mcilab-to-aws\&quot;| CKT\n    CKT &lt;==&gt;|\&quot;managed underlay · 4 x ECMP · MACsec&lt;br/&gt;no VLAN · no BGP · no MD5 to configure\&quot;| ICX\n    ICX ==&gt;|\&quot;DXGW association · state = associated\&quot;| DXGW\n    DXGW &lt;==&gt; VGW\n    VGW ==&gt;|\&quot;route propagation\&quot;| AWSVM\n\n    AZVM --- AZSEC\n    AWSVM --- AWSSEC\n    VGW --- RT\n\n    ACIPROBE -. \&quot;latency samples · HTTP POST over the peering\&quot; .-&gt; AZVM\n    OPERATOR -. \&quot;dashboard · TCP 8080\&quot; .-&gt; AZVM\n    ACIPROBE -. \&quot;ICMP + TCP 22 RTT · East US vantage point\&quot; .-&gt; AWSVM\n    AZVM -. \&quot;ICMP + TCP 22 RTT · East US 2 vantage point\&quot; .-&gt; AWSVM\n\n    style AZURE fill:#0F1B2D,stroke:#2E90FA,stroke-width:2px,color:#7CC3FF\n    style EDGE  fill:#1A1F27,stroke:#9CA3AF,stroke-width:2px,color:#D1D5DB\n    style AWSC  fill:#241A0C,stroke:#F59E0B,stroke-width:2px,color:#FBBF24\n&quot;}" data-plain="%%{init: {&quot;theme&quot;:&quot;base&quot;,&quot;themeVariables&quot;:{&quot;fontFamily&quot;:&quot;Segoe UI, Helvetica, Arial, sans-serif&quot;,&quot;lineColor&quot;:&quot;#8C9AAB&quot;,&quot;edgeLabelBackground&quot;:&quot;#EDF2F7&quot;}}}%%
+flowchart TB
+    classDef azure  fill:#1668C1,stroke:#7CC3FF,stroke-width:1.5px,color:#FFFFFF
+    classDef aws    fill:#C2660A,stroke:#FBBF24,stroke-width:1.5px,color:#FFFFFF
+    classDef fabric fill:#4B5563,stroke:#D1D5DB,stroke-width:1.5px,color:#FFFFFF
+    classDef net    fill:#334155,stroke:#94A3B8,stroke-width:1.5px,color:#E2E8F0
+    classDef probe  fill:#0E7490,stroke:#67E8F9,stroke-width:1.5px,color:#FFFFFF
+
+    OPERATOR[&quot;&lt;b&gt;Operator browser&lt;/b&gt;&lt;br/&gt;http://&amp;lt;vm public ip&amp;gt;:8080&lt;br/&gt;&lt;i&gt;NSG-restricted to the operator /32&lt;/i&gt;&quot;]:::probe
+
+    subgraph AZURE[&quot;☁️ Microsoft Azure · your subscription&quot;]
+        direction TB
+        AZVM[&quot;&lt;b&gt;vm-mcilab-azure&lt;/b&gt;&lt;br/&gt;Standard_B1s · Ubuntu 24.04&lt;br/&gt;10.100.1.4 · MTU 1400&lt;br/&gt;prober + collector + dashboard :8080&lt;br/&gt;&lt;i&gt;spoke vnet-mcilab-spoke · 10.100.1.0/24 · East US 2&lt;/i&gt;&lt;br/&gt;&lt;i&gt;in East US 2 only because East US has no VM capacity&lt;/i&gt;&quot;]:::azure
+        ERGW[&quot;&lt;b&gt;ergw-mcilab&lt;/b&gt;&lt;br/&gt;ExpressRoute gateway · Standard SKU&lt;br/&gt;BGP peers 10.100.0.4 – .7&lt;br/&gt;&lt;i&gt;hub vnet-mcilab-hub · GatewaySubnet 10.100.0.0/27 · East US&lt;/i&gt;&lt;br/&gt;&lt;i&gt;must be East US — a MultiCloud circuit is Local to its peering location&lt;/i&gt;&quot;]:::azure
+        ACIPROBE[&quot;&lt;b&gt;ci-mcilab-probe&lt;/b&gt;&lt;br/&gt;Container Instances · 0.5 vCPU / 0.5 GB&lt;br/&gt;ICMP + TCP-connect RTT prober&lt;br/&gt;&lt;i&gt;snet-mcilab-probe · 10.100.0.32/27 · delegated · East US&lt;/i&gt;&quot;]:::probe
+        AZSEC[&quot;nsg-mcilab-vm&lt;br/&gt;SSH from operator /32&lt;br/&gt;any from 10.200.0.0/16&quot;]:::net
+    end
+
+    subgraph EDGE[&quot;🔗 Provider-managed interconnect · existing, or built by Terraform&quot;]
+        direction TB
+        CKT[&quot;&lt;b&gt;Multicloud Interconnect circuit&lt;/b&gt;&lt;br/&gt;tier MultiCloud · peering location useast · azapi&quot;]:::fabric
+        ICX[&quot;&lt;b&gt;AWS Interconnect - multicloud&lt;/b&gt;&lt;br/&gt;mcc-… · awscc&quot;]:::fabric
+    end
+
+    subgraph AWSC[&quot;🟧 Amazon Web Services · your account · us-east-1&quot;]
+        direction TB
+        DXGW[&quot;&lt;b&gt;Direct Connect gateway&lt;/b&gt;&lt;br/&gt;the interconnect attach point&lt;br/&gt;Amazon-side ASN 64512&quot;]:::aws
+        VGW[&quot;&lt;b&gt;Virtual private gateway&lt;/b&gt;&lt;br/&gt;free, vs. Transit Gateway at ~36 USD/mo&quot;]:::aws
+        AWSVM[&quot;&lt;b&gt;vm-mcilab-aws&lt;/b&gt;&lt;br/&gt;t4g.nano · Amazon Linux 2023 arm64&lt;br/&gt;10.200.1.x · MTU 1400&lt;br/&gt;&lt;i&gt;VPC 10.200.0.0/16 · subnet 10.200.1.0/24&lt;/i&gt;&quot;]:::aws
+        AWSSEC[&quot;sg mcilab-vm&lt;br/&gt;SSH from operator /32&lt;br/&gt;any from 10.100.0.0/16&quot;]:::net
+        RT[&quot;rt-mcilab-vm&lt;br/&gt;propagating_vgws enabled&quot;]:::net
+    end
+
+    AZVM ==&gt;|&quot;VNet peering · allow_gateway_transit + use_remote_gateways&quot;| ERGW
+    ERGW ==&gt;|&quot;ExpressRoute connection · conn-mcilab-to-aws&quot;| CKT
+    CKT &lt;==&gt;|&quot;managed underlay · 4 x ECMP · MACsec&lt;br/&gt;no VLAN · no BGP · no MD5 to configure&quot;| ICX
+    ICX ==&gt;|&quot;DXGW association · state = associated&quot;| DXGW
+    DXGW &lt;==&gt; VGW
+    VGW ==&gt;|&quot;route propagation&quot;| AWSVM
+
+    AZVM --- AZSEC
+    AWSVM --- AWSSEC
+    VGW --- RT
+
+    ACIPROBE -. &quot;latency samples · HTTP POST over the peering&quot; .-&gt; AZVM
+    OPERATOR -. &quot;dashboard · TCP 8080&quot; .-&gt; AZVM
+    ACIPROBE -. &quot;ICMP + TCP 22 RTT · East US vantage point&quot; .-&gt; AWSVM
+    AZVM -. &quot;ICMP + TCP 22 RTT · East US 2 vantage point&quot; .-&gt; AWSVM
+
+    style AZURE fill:#0F1B2D,stroke:#2E90FA,stroke-width:2px,color:#7CC3FF
+    style EDGE  fill:#1A1F27,stroke:#9CA3AF,stroke-width:2px,color:#D1D5DB
+    style AWSC  fill:#241A0C,stroke:#F59E0B,stroke-width:2px,color:#FBBF24
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code">%%{init: {"theme":"base","themeVariables":{"fontFamily":"Segoe UI, Helvetica, Arial, sans-serif","lineColor":"#8C9AAB","edgeLabelBackground":"#EDF2F7"}}}%%
+flowchart TB
+    classDef azure  fill:#1668C1,stroke:#7CC3FF,stroke-width:1.5px,color:#FFFFFF
+    classDef aws    fill:#C2660A,stroke:#FBBF24,stroke-width:1.5px,color:#FFFFFF
+    classDef fabric fill:#4B5563,stroke:#D1D5DB,stroke-width:1.5px,color:#FFFFFF
+    classDef net    fill:#334155,stroke:#94A3B8,stroke-width:1.5px,color:#E2E8F0
+    classDef probe  fill:#0E7490,stroke:#67E8F9,stroke-width:1.5px,color:#FFFFFF
+
+    OPERATOR["&lt;b&gt;Operator browser&lt;/b&gt;&lt;br/&gt;http://&amp;lt;vm public ip&amp;gt;:8080&lt;br/&gt;&lt;i&gt;NSG-restricted to the operator /32&lt;/i&gt;"]:::probe
+
+    subgraph AZURE["☁️ Microsoft Azure · your subscription"]
+        direction TB
+        AZVM["&lt;b&gt;vm-mcilab-azure&lt;/b&gt;&lt;br/&gt;Standard_B1s · Ubuntu 24.04&lt;br/&gt;10.100.1.4 · MTU 1400&lt;br/&gt;prober + collector + dashboard :8080&lt;br/&gt;&lt;i&gt;spoke vnet-mcilab-spoke · 10.100.1.0/24 · East US 2&lt;/i&gt;&lt;br/&gt;&lt;i&gt;in East US 2 only because East US has no VM capacity&lt;/i&gt;"]:::azure
+        ERGW["&lt;b&gt;ergw-mcilab&lt;/b&gt;&lt;br/&gt;ExpressRoute gateway · Standard SKU&lt;br/&gt;BGP peers 10.100.0.4 – .7&lt;br/&gt;&lt;i&gt;hub vnet-mcilab-hub · GatewaySubnet 10.100.0.0/27 · East US&lt;/i&gt;&lt;br/&gt;&lt;i&gt;must be East US — a MultiCloud circuit is Local to its peering location&lt;/i&gt;"]:::azure
+        ACIPROBE["&lt;b&gt;ci-mcilab-probe&lt;/b&gt;&lt;br/&gt;Container Instances · 0.5 vCPU / 0.5 GB&lt;br/&gt;ICMP + TCP-connect RTT prober&lt;br/&gt;&lt;i&gt;snet-mcilab-probe · 10.100.0.32/27 · delegated · East US&lt;/i&gt;"]:::probe
+        AZSEC["nsg-mcilab-vm&lt;br/&gt;SSH from operator /32&lt;br/&gt;any from 10.200.0.0/16"]:::net
+    end
+
+    subgraph EDGE["🔗 Provider-managed interconnect · existing, or built by Terraform"]
+        direction TB
+        CKT["&lt;b&gt;Multicloud Interconnect circuit&lt;/b&gt;&lt;br/&gt;tier MultiCloud · peering location useast · azapi"]:::fabric
+        ICX["&lt;b&gt;AWS Interconnect - multicloud&lt;/b&gt;&lt;br/&gt;mcc-… · awscc"]:::fabric
+    end
+
+    subgraph AWSC["🟧 Amazon Web Services · your account · us-east-1"]
+        direction TB
+        DXGW["&lt;b&gt;Direct Connect gateway&lt;/b&gt;&lt;br/&gt;the interconnect attach point&lt;br/&gt;Amazon-side ASN 64512"]:::aws
+        VGW["&lt;b&gt;Virtual private gateway&lt;/b&gt;&lt;br/&gt;free, vs. Transit Gateway at ~36 USD/mo"]:::aws
+        AWSVM["&lt;b&gt;vm-mcilab-aws&lt;/b&gt;&lt;br/&gt;t4g.nano · Amazon Linux 2023 arm64&lt;br/&gt;10.200.1.x · MTU 1400&lt;br/&gt;&lt;i&gt;VPC 10.200.0.0/16 · subnet 10.200.1.0/24&lt;/i&gt;"]:::aws
+        AWSSEC["sg mcilab-vm&lt;br/&gt;SSH from operator /32&lt;br/&gt;any from 10.100.0.0/16"]:::net
+        RT["rt-mcilab-vm&lt;br/&gt;propagating_vgws enabled"]:::net
+    end
+
+    AZVM ==&gt;|"VNet peering · allow_gateway_transit + use_remote_gateways"| ERGW
+    ERGW ==&gt;|"ExpressRoute connection · conn-mcilab-to-aws"| CKT
+    CKT &lt;==&gt;|"managed underlay · 4 x ECMP · MACsec&lt;br/&gt;no VLAN · no BGP · no MD5 to configure"| ICX
+    ICX ==&gt;|"DXGW association · state = associated"| DXGW
+    DXGW &lt;==&gt; VGW
+    VGW ==&gt;|"route propagation"| AWSVM
+
+    AZVM --- AZSEC
+    AWSVM --- AWSSEC
+    VGW --- RT
+
+    ACIPROBE -. "latency samples · HTTP POST over the peering" .-&gt; AZVM
+    OPERATOR -. "dashboard · TCP 8080" .-&gt; AZVM
+    ACIPROBE -. "ICMP + TCP 22 RTT · East US vantage point" .-&gt; AWSVM
+    AZVM -. "ICMP + TCP 22 RTT · East US 2 vantage point" .-&gt; AWSVM
+
+    style AZURE fill:#0F1B2D,stroke:#2E90FA,stroke-width:2px,color:#7CC3FF
+    style EDGE  fill:#1A1F27,stroke:#9CA3AF,stroke-width:2px,color:#D1D5DB
+    style AWSC  fill:#241A0C,stroke:#F59E0B,stroke-width:2px,color:#FBBF24
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+<p dir="auto">The dotted teal edges are the <strong>measurement plane</strong>. They observe the path; they never
+carry it. Nothing about the circuit, the interconnect, the DXGW, the VGW or the gateway
+changes when the probe is enabled.</p>
+</details>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">The one thing to understand first</h3><a id="user-content-the-one-thing-to-understand-first" class="anchor" aria-label="Permalink: The one thing to understand first" href="#the-one-thing-to-understand-first"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This is <strong>not</strong> a Megaport/Equinix cloud-router setup. It uses
+<a href="https://docs.aws.amazon.com/interconnect/latest/userguide/what-is-interconnect.html" rel="nofollow">AWS Interconnect – multicloud</a>
+paired with
+<a href="https://learn.microsoft.com/azure/multicloud-interconnect/overview" rel="nofollow">Azure Multicloud Interconnect (Preview)</a>,
+and the two cloud providers own everything in between.</p>
+<div class="markdown-alert markdown-alert-important" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-report mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Important</p><p dir="auto"><strong>There is no BGP session, VLAN, MD5 key, or 169.254.x.x peering to configure anywhere
+in this lab.</strong> Every instinct carried over from a traditional ExpressRoute or Direct
+Connect build is wrong here.</p>
+</div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>The underlay</strong></td>
+<td>Owned by AWS and Microsoft — MACsec-encrypted, 4-link ECMP. The activation-key exchange between the clouds has already happened.</td>
+</tr>
+<tr>
+<td><strong>AWS attach point</strong></td>
+<td><em>Always</em> a Direct Connect Gateway. <code>aws interconnect list-connections</code> reports it as <code>attachPoint.directConnectGateway</code>.</td>
+</tr>
+<tr>
+<td><strong>Azure attach point</strong></td>
+<td>A normal ExpressRoute gateway + connection.</td>
+</tr>
+<tr>
+<td><strong>Preview limit</strong></td>
+<td>Exactly <strong>one</strong> gateway connection per interconnect.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Why hub/spoke instead of one VNet</h3><a id="user-content-why-hubspoke-instead-of-one-vnet" class="anchor" aria-label="Permalink: Why hub/spoke instead of one VNet" href="#why-hubspoke-instead-of-one-vnet"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Two hard constraints collide, and the hub/spoke shape is the only thing that satisfies
+both:</p>
+<markdown-accessiblity-table><table>
+<tbody><tr><th width="50%">1 · The gateway must be in East US</th><th width="50%">2 · The VM could not be in East US</th></tr>
+<tr valign="top"><td>
+<p dir="auto">A <strong>MultiCloud-tier</strong> circuit is treated as a <strong>Local</strong> ExpressRoute circuit, and a Local
+circuit attaches only to the one Azure region designated for its peering location
+(<code>useast</code> → <strong>East US</strong>). Anything else is rejected:</p>
+<blockquote>
+<p dir="auto"><code>InvalidParameter: your circuit in useast cannot be connected to East US 2 on a Local circuit. […] Please upgrade the circuit to Standard SKU or Premium SKU.</code></p>
+</blockquote>
+<p dir="auto">MultiCloud tier has <strong>no Standard/Premium upgrade path</strong>, so that advice is a dead end.</p>
+</td><td>
+<p dir="auto">East US had <strong>no VM capacity</strong> for this subscription — all 1420 sizes were restricted at
+<code>type: Location</code>, so the VM had to land in <strong>East US 2</strong>.</p>
+<p dir="auto">This one is subscription- and time-specific. Check yours:</p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az vm list-skus -l eastus --size Standard_B1s --all -o table"><pre>az vm list<span class="pl-k">-</span>skus <span class="pl-k">-</span>l eastus <span class="pl-k">--</span>size Standard_B1s <span class="pl-k">--</span>all <span class="pl-k">-</span>o table</pre></div>
+<p dir="auto">If East US works for you, set <code>azure_location = "eastus"</code> and the two VNets collapse into
+one.</p>
+</td></tr>
+</tbody></table></markdown-accessiblity-table>
+<p dir="auto"><strong>Gateways are not virtual machines</strong>, so the gateway is perfectly happy in East US — only
+the VM has to move. The spoke reaches AWS through the hub's gateway via peering with
+<code>allow_gateway_transit</code> + <code>use_remote_gateways</code>, and ExpressRoute advertises the spoke
+prefix to AWS automatically.</p>
+<p dir="auto"><sub>Full detail in <a href="docs/lessons-learned.md">lessons 1–3</a>.</sub></p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">What this repo builds</h3><a id="user-content-what-this-repo-builds" class="anchor" aria-label="Permalink: What this repo builds" href="#what-this-repo-builds"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="                    built by this repo          never touched by this repo
+  Azure   ─────────────────────────────────    ──────────────────────────────
+          hub VNet + GatewaySubnet                 the MCI circuit *
+          ExpressRoute gateway (Standard)
+          ExpressRoute connection
+          spoke VNet + peering (both ways)
+          NSG, public IP, Ubuntu VM
+
+  AWS     VPC, subnet, IGW, route table           the AWS Interconnect *
+          Virtual Private Gateway                 the Direct Connect Gateway *
+          DXGW association
+          security group, EIP, AL2023 VM
+
+  * unless interconnect_mode = &quot;create&quot; — see Configuration"><pre class="notranslate"><code>                    built by this repo          never touched by this repo
+  Azure   ─────────────────────────────────    ──────────────────────────────
+          hub VNet + GatewaySubnet                 the MCI circuit *
+          ExpressRoute gateway (Standard)
+          ExpressRoute connection
+          spoke VNet + peering (both ways)
+          NSG, public IP, Ubuntu VM
+
+  AWS     VPC, subnet, IGW, route table           the AWS Interconnect *
+          Virtual Private Gateway                 the Direct Connect Gateway *
+          DXGW association
+          security group, EIP, AL2023 VM
+
+  * unless interconnect_mode = "create" — see Configuration
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content=".
+├── terraform/            one root module; Azure and AWS split into separate files
+│   ├── interconnect.tf   only used when interconnect_mode = &quot;create&quot;
+│   ├── observability.tf  Log Analytics + Connection Monitor (optional)
+│   └── cloudinit/        MTU 1400 clamp on both VMs
+├── scripts/              00-configure · 00-prereqs · 01-discover · 02-verify · 04-routes
+│                         05-latency · 99-destroy
+│                         (.ps1 everywhere, .sh twins for configure/verify/routes/latency/destroy)
+└── docs/                 control-plane.md · lessons-learned.md · sample-routes.txt · editable .drawio"><pre class="notranslate"><code>.
+├── terraform/            one root module; Azure and AWS split into separate files
+│   ├── interconnect.tf   only used when interconnect_mode = "create"
+│   ├── observability.tf  Log Analytics + Connection Monitor (optional)
+│   └── cloudinit/        MTU 1400 clamp on both VMs
+├── scripts/              00-configure · 00-prereqs · 01-discover · 02-verify · 04-routes
+│                         05-latency · 99-destroy
+│                         (.ps1 everywhere, .sh twins for configure/verify/routes/latency/destroy)
+└── docs/                 control-plane.md · lessons-learned.md · sample-routes.txt · editable .drawio
+</code></pre></div>
+<p dir="auto">Every script is PowerShell-first; five of them ship a bash twin that takes the same flags.
+There is no <code>03-</code> — the numbering gap is deliberate.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Script</th>
+<th>PowerShell</th>
+<th>bash</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>00-prereqs</code></td>
+<td><code>pwsh scripts/00-prereqs.ps1</code></td>
+<td>—</td>
+<td>Tooling and sign-in check for both clouds.</td>
+</tr>
+<tr>
+<td><code>aws-login</code></td>
+<td><code>pwsh scripts/aws-login.ps1</code></td>
+<td>—</td>
+<td>Stores the <code>mcilab</code> AWS profile; never echoes the secret.</td>
+</tr>
+<tr>
+<td><code>00-configure</code></td>
+<td><code>pwsh scripts/00-configure.ps1</code></td>
+<td><code>./scripts/00-configure.sh</code></td>
+<td>Interactive setup end to end; writes <code>terraform.tfvars</code>.</td>
+</tr>
+<tr>
+<td><code>01-discover</code></td>
+<td><code>pwsh scripts/01-discover.ps1</code></td>
+<td>—</td>
+<td>Authoritative dump of circuit + interconnect + DXGW state.</td>
+</tr>
+<tr>
+<td><code>02-verify</code></td>
+<td><code>pwsh scripts/02-verify.ps1</code></td>
+<td><code>./scripts/02-verify.sh</code></td>
+<td>Post-deploy: routes, propagation, DXGW state, ping, MTU.</td>
+</tr>
+<tr>
+<td><code>04-routes</code></td>
+<td><code>pwsh scripts/04-routes.ps1</code></td>
+<td><code>./scripts/04-routes.sh</code></td>
+<td>Read-only routing dump on both ends.</td>
+</tr>
+<tr>
+<td><strong><code>05-latency</code></strong></td>
+<td><strong><code>pwsh scripts/05-latency.ps1</code></strong></td>
+<td><strong><code>./scripts/05-latency.sh</code></strong></td>
+<td><strong>Reads the collector and prints the two vantage points' min/p50/p95. See <a href="#latency-probe">Latency probe</a>.</strong></td>
+</tr>
+<tr>
+<td><code>99-destroy</code></td>
+<td><code>pwsh scripts/99-destroy.ps1</code></td>
+<td><code>./scripts/99-destroy.sh</code></td>
+<td>Teardown, plus a check that the ER gateway is really gone.</td>
+</tr>
+<tr>
+<td><code>render-diagrams</code></td>
+<td><code>pwsh scripts/render-diagrams.ps1</code></td>
+<td>—</td>
+<td>Docs tooling, not part of the lab lifecycle. Rebuilds both SVGs from the drawio source.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-alert markdown-alert-tip" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-light-bulb mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path></svg>Tip</p><p dir="auto"><strong>Editing the diagram?</strong> Change <code>docs/az-aws-interconnect.drawio</code>, then run
+<code>pwsh scripts/render-diagrams.ps1</code> — never hand-edit the SVGs. A bare
+<code>draw.io --export</code> is not enough: five Azure icons live inside draw.io's own <code>app.asar</code>
+and come out as <code>file:///C:/Users/&lt;you&gt;/...</code> references that render broken for everyone
+else, <code>--embed-images</code> does not fix it, and there is no <code>--background</code> flag. The script
+handles all three, and pins draw.io's random per-export id salt so the diff stays
+readable. It fails loudly rather than writing a broken diagram. Keep the Mermaid block
+above in sync by hand, and recapture <code>docs/latency-dashboard.png</code> if the dashboard UI
+changed.</p>
+</div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Before you start</h2><a id="user-content-before-you-start" class="anchor" aria-label="Permalink: Before you start" href="#before-you-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-alert markdown-alert-important" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-report mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Important</p><p dir="auto"><strong>The lab will not run without all five items below.</strong> <code>scripts/00-configure</code> checks
+every one of them and stops with a specific message if something is missing — run it
+first and let it tell you, rather than finding out 25 minutes into a gateway build.</p>
+</div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Prerequisites checklist</h3><a id="user-content-prerequisites-checklist" class="anchor" aria-label="Permalink: Prerequisites checklist" href="#prerequisites-checklist"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>✔</th>
+<th>You need</th>
+<th>How to get it / check it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>An Azure subscription</strong> — and its subscription ID</td>
+<td><code>az login</code> then <code>az account show --query id -o tsv</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>An AWS account</strong> — and its 12-digit account ID</td>
+<td><code>aws sts get-caller-identity --query Account --output text</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>An Azure Multicloud Interconnect circuit</strong> (SKU <code>MultiCloud_MeteredData</code>), with <strong>zero</strong> gateway connections already on it</td>
+<td><code>az network express-route list --query "[?sku.tier=='MultiCloud'].{name:name,rg:resourceGroup,peering:serviceProviderProperties.peeringLocation}" -o table</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>An AWS Interconnect – multicloud</strong> connection, already paired with that circuit, plus the <strong>Direct Connect Gateway</strong> it attaches to</td>
+<td><code>aws interconnect list-connections --output json</code> → note <code>attachPoint.directConnectGateway</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Permissions in both clouds</strong></td>
+<td>see <a href="#permissions">Permissions</a> below</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-alert markdown-alert-note" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p dir="auto"><strong>Items 3 and 4 already exist?</strong> That is the default — <code>interconnect_mode = "existing"</code>,
+and <code>scripts/00-configure</code> discovers both IDs for you, so you never type them by hand.</p>
+<p dir="auto"><strong>Don't have them yet?</strong> Terraform can build both, Azure-first, with
+<code>interconnect_mode = "create"</code>. Then you only need items 1, 2 and 5 — but read the
+<a href="#where-the-interconnect-comes-from">billing warning</a> first, because the AWS side is
+charged per port-hour.</p>
+</div>
+<p dir="auto">Two more things, both handled for you:</p>
+<ul dir="auto">
+<li><strong>SSH key</strong> — generated lab-scoped into <code>ssh/</code> by Terraform. Set <code>ssh_public_key</code> to
+reuse your own instead.</li>
+<li><strong>Your public IP</strong> — auto-detected via <code>ifconfig.me</code> and pinned as a <code>/32</code> into both the
+NSG and the AWS security group. Override with <code>my_public_ip</code> if detection is wrong (VPN,
+CGNAT, split tunnel).</li>
+</ul>
+<div class="markdown-alert markdown-alert-warning" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-alert mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p><p dir="auto"><strong>Azure MCI is in preview and allows exactly one gateway connection per interconnect.</strong>
+If your circuit already has a connection, this lab cannot attach to it — delete the
+existing connection first, or use a different circuit. <code>scripts/01-discover.ps1</code> checks
+this explicitly.</p>
+</div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Tooling</h3><a id="user-content-tooling" class="anchor" aria-label="Permalink: Tooling" href="#tooling"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Install (Windows)</th>
+<th>Install (macOS/Linux)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure CLI</td>
+<td><code>winget install Microsoft.AzureCLI</code></td>
+<td><code>brew install azure-cli</code></td>
+</tr>
+<tr>
+<td>Terraform ≥ 1.5</td>
+<td><code>winget install Hashicorp.Terraform</code></td>
+<td><code>brew install terraform</code></td>
+</tr>
+<tr>
+<td>AWS CLI v2</td>
+<td><code>winget install Amazon.AWSCLI</code></td>
+<td><code>brew install awscli</code></td>
+</tr>
+<tr>
+<td><code>jq</code> (bash scripts only)</td>
+<td>—</td>
+<td><code>brew install jq</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Run <code>pwsh scripts/00-prereqs.ps1</code> to verify all three are installed, on <code>PATH</code>, and
+signed in.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Permissions</h3><a id="user-content-permissions" class="anchor" aria-label="Permalink: Permissions" href="#permissions"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Cloud</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Azure</strong></td>
+<td>Contributor on the subscription, plus at least Network Contributor on the resource group holding the circuit. Same subscription, so no circuit authorization key is required.</td>
+</tr>
+<tr>
+<td><strong>AWS</strong></td>
+<td><code>ec2:*</code>, <code>directconnect:Describe*</code>, <code>directconnect:*DirectConnectGatewayAssociation</code>, and <code>interconnect:List*</code> for discovery.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<details>
+<summary>Signing in to AWS</summary>
+<p dir="auto">The scripts default to an AWS CLI profile named <code>mcilab</code>. Create it with either:</p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="pwsh scripts/aws-login.ps1          # prompts for an access key, never echoes the secret
+aws configure sso --profile mcilab  # or use SSO if your org requires it"><pre>pwsh scripts<span class="pl-k">/</span>aws<span class="pl-k">-</span>login.ps1          <span class="pl-c"><span class="pl-c">#</span> prompts for an access key, never echoes the secret</span>
+aws configure sso <span class="pl-k">--</span>profile mcilab  <span class="pl-c"><span class="pl-c">#</span> or use SSO if your org requires it</span></pre></div>
+<p dir="auto">Then pass <code>-AwsProfile &lt;name&gt;</code> / set <code>aws_profile</code> if you used a different name.</p>
+</details>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Cost</h3><a id="user-content-cost" class="anchor" aria-label="Permalink: Cost" href="#cost"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>~USD/mo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Azure ExpressRoute gateway (<code>Standard</code>)</strong></td>
+<td><strong>~140</strong></td>
+</tr>
+<tr>
+<td>Azure public IP (VM only — the gateway's is platform-managed and free)</td>
+<td>~4</td>
+</tr>
+<tr>
+<td>Azure VM <code>Standard_B1s</code> + 30 GB <code>Standard_LRS</code></td>
+<td>~9</td>
+</tr>
+<tr>
+<td>AWS <code>t4g.nano</code> + 8 GB gp3</td>
+<td>~4</td>
+</tr>
+<tr>
+<td>AWS public IPv4</td>
+<td>~4</td>
+</tr>
+<tr>
+<td>AWS VGW / DXGW / DXGW association</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Azure MCI circuit + egress</td>
+<td><strong>0</strong> (free during preview)</td>
+</tr>
+<tr>
+<td>Azure Container Instances <code>ci-mcilab-probe</code> — 0.5 vCPU / 0.5 GB, <strong>always-on</strong></td>
+<td>~16</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>~177</strong></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-alert markdown-alert-warning" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-alert mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p><p dir="auto"><strong>~85% of the cost is the ExpressRoute gateway</strong>, and <code>Standard</code> is already the cheapest
+ExpressRoute-capable SKU — there is no cheaper option. It bills hourly from the moment it
+exists. <strong>Run <a href="#step-4--tear-down">the teardown</a> when you are done.</strong></p>
+</div>
+<div class="markdown-alert markdown-alert-important" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-report mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Important</p><p dir="auto"><strong>The <a href="#latency-probe">latency probe</a> container group is a real recurring cost.</strong> Azure
+Container Instances bills <strong>per vCPU-second and per GB-second</strong> for the lifetime of the
+container group — metered from the first image pull until the group terminates, with
+deployment time excluded. The probe is sized <strong>0.5 vCPU / 0.5 GB</strong> and runs continuously,
+so the charge scales with uptime rather than with traffic.</p>
+<p dir="auto">At East US Consumption rates of <strong>$0.0405 per vCPU-hour</strong> and <strong>$0.00445 per GB-hour</strong>,
+730 hours comes to <strong>~$16.41/mo</strong> (<code>0.5 × 730 × 0.0405</code> + <code>0.5 × 730 × 0.00445</code>). Rates
+fetched from the <a href="https://learn.microsoft.com/rest/api/cost-management/retail-prices/azure-retail-prices" rel="nofollow">Azure Retail Prices API</a>
+on 2026-09-18 with:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="https://prices.azure.com/api/retail/prices?$filter=serviceName eq 'Container Instances'
+  and armRegionName eq 'eastus' and priceType eq 'Consumption'"><pre class="notranslate"><code>https://prices.azure.com/api/retail/prices?$filter=serviceName eq 'Container Instances'
+  and armRegionName eq 'eastus' and priceType eq 'Consumption'
+</code></pre></div>
+<p dir="auto">Rates are region-specific and change — re-run that query for your own region rather than
+trusting this number, and set <code>enable_latency_probe = false</code> if you do not want the
+charge. Destroy the group with the rest of the lab either way.</p>
+</div>
+<details>
+<summary>Cost choices baked into the design</summary>
+<ul dir="auto">
+<li><strong>VGW, not Transit Gateway</strong> — a DXGW→VGW association is free; a TGW attachment is
+~$36/mo plus per-GB. The trade-off is that a VGW cannot fan out to multiple VPCs.</li>
+<li><strong>Public IPs, not Azure Bastion (<del>$140/mo) or AWS SSM VPC endpoints (</del>$21/mo)</strong>, locked
+to your detected <code>/32</code>.</li>
+<li><code>Standard_LRS</code> disks, smallest burstable sizes, nightly auto-shutdown on the Azure VM.</li>
+<li>Flow logs are <strong>off</strong> by default — see <a href="#optional-features"><code>enable_flow_logs</code></a>.</li>
+</ul>
+</details>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Deploy</h2><a id="user-content-deploy" class="anchor" aria-label="Permalink: Deploy" href="#deploy"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<blockquote>
+<p dir="auto">Total wall-clock: <strong>~30 minutes</strong>, almost all of it the ExpressRoute gateway.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 1 — Configure</h3><a id="user-content-step-1--configure" class="anchor" aria-label="Permalink: Step 1 — Configure" href="#step-1--configure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<blockquote>
+<p dir="auto">First confirm you have everything on the
+<strong><a href="#prerequisites-checklist">prerequisites checklist</a></strong> — most notably an Azure
+subscription, an AWS account, and (by default) an existing interconnect pair.</p>
+</blockquote>
+<p dir="auto">One interactive script validates your tooling, signs you in to both clouds, picks the
+subscription and AWS profile, chooses the <a href="#where-the-interconnect-comes-from">interconnect mode</a>,
+discovers the circuit and DXGW, and writes <code>terraform.tfvars</code> for you. <strong>You should not
+need to look up a single ID by hand.</strong></p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="pwsh scripts/00-configure.ps1          # bash: ./scripts/00-configure.sh"><pre>pwsh scripts<span class="pl-k">/</span><span class="pl-c1">00</span><span class="pl-k">-</span>configure.ps1          <span class="pl-c"><span class="pl-c">#</span> bash: ./scripts/00-configure.sh</span></pre></div>
+<details>
+<summary>Non-interactive, or doing it by hand</summary>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Non-interactive
+pwsh scripts/00-configure.ps1 -InterconnectMode existing -NonInteractive
+pwsh scripts/00-configure.ps1 -InterconnectMode create              # billed, see below
+
+# Or step by step
+pwsh scripts/00-prereqs.ps1     # tooling + sign-in
+pwsh scripts/aws-login.ps1      # first run only: configure the AWS profile
+pwsh scripts/01-discover.ps1    # find the circuit and the interconnect's DXGW
+
+cd terraform
+cp terraform.tfvars.example terraform.tfvars    # then fill in the discovered ids"><pre><span class="pl-c"><span class="pl-c">#</span> Non-interactive</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">00</span><span class="pl-k">-</span>configure.ps1 <span class="pl-k">-</span>InterconnectMode existing <span class="pl-k">-</span>NonInteractive
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">00</span><span class="pl-k">-</span>configure.ps1 <span class="pl-k">-</span>InterconnectMode create              <span class="pl-c"><span class="pl-c">#</span> billed, see below</span>
+
+<span class="pl-c"><span class="pl-c">#</span> Or step by step</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">00</span><span class="pl-k">-</span>prereqs.ps1     <span class="pl-c"><span class="pl-c">#</span> tooling + sign-in</span>
+pwsh scripts<span class="pl-k">/</span>aws<span class="pl-k">-</span>login.ps1      <span class="pl-c"><span class="pl-c">#</span> first run only: configure the AWS profile</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">01</span><span class="pl-k">-</span>discover.ps1    <span class="pl-c"><span class="pl-c">#</span> find the circuit and the interconnect's DXGW</span>
+
+cd terraform
+cp terraform.tfvars.example terraform.tfvars    <span class="pl-c"><span class="pl-c">#</span> then fill in the discovered ids</span></pre></div>
+</details>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 2 — Build</h3><a id="user-content-step-2--build" class="anchor" aria-label="Permalink: Step 2 — Build" href="#step-2--build"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="cd terraform
+terraform init
+terraform plan -out=tfplan
+terraform apply tfplan"><pre>cd terraform
+terraform init
+terraform plan <span class="pl-k">-</span>out<span class="pl-k">=</span>tfplan
+terraform apply tfplan</pre></div>
+<p dir="auto">⏱ <strong>~20–30 min.</strong> The ExpressRoute gateway dominates; timeouts are set to 90 minutes.
+This is normal — go and do something else.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 3 — Verify</h3><a id="user-content-step-3--verify" class="anchor" aria-label="Permalink: Step 3 — Verify" href="#step-3--verify"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="cd ..
+pwsh scripts/02-verify.ps1             # bash: ./scripts/02-verify.sh"><pre>cd ..
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">02</span><span class="pl-k">-</span>verify.ps1             <span class="pl-c"><span class="pl-c">#</span> bash: ./scripts/02-verify.sh</span></pre></div>
+<p dir="auto">See <a href="#verify">Verify</a> for what it checks and what healthy output looks like.
+<code>terraform output next_steps</code> prints ready-to-paste SSH and test commands.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 4 — Tear down</h3><a id="user-content-step-4--tear-down" class="anchor" aria-label="Permalink: Step 4 — Tear down" href="#step-4--tear-down"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="pwsh scripts/99-destroy.ps1            # bash: ./scripts/99-destroy.sh"><pre>pwsh scripts<span class="pl-k">/</span><span class="pl-c1">99</span><span class="pl-k">-</span>destroy.ps1            <span class="pl-c"><span class="pl-c">#</span> bash: ./scripts/99-destroy.sh</span></pre></div>
+<p dir="auto">⏱ <strong>~10–20 min.</strong> Do not skip this — the gateway is billed hourly. In
+<code>interconnect_mode = "existing"</code> the circuit and the AWS interconnect are left completely
+untouched.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Verify</h2><a id="user-content-verify" class="anchor" aria-label="Permalink: Verify" href="#verify"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><code>scripts/02-verify.ps1</code> checks five things, in this order:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Check</th>
+<th>Healthy result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Azure gateway learned routes</td>
+<td><code>10.200.0.0/16</code> present, origin <code>EBgp</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>AWS route table propagation</td>
+<td>Azure <strong>spoke</strong> <code>10.100.1.0/24</code> present, origin <code>EnableVgwRoutePropagation</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>DXGW association</td>
+<td>state <code>associated</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Data plane</td>
+<td>each VM pings the other's <strong>private</strong> IP</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Path is private</td>
+<td><code>traceroute</code> shows no public hops</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="[ok] Azure is learning 10.200.0.0/16 from AWS.
+[ok] AWS route table has 10.100.1.0/24 (origin: EnableVgwRoutePropagation).
+[ok] at least one association is in state &quot;associated&quot;.
+64 bytes from 10.200.1.219: icmp_seq=1 ttl=125 time=7.31 ms
+All checks passed - the private cross-cloud path is up."><pre class="notranslate"><code>[ok] Azure is learning 10.200.0.0/16 from AWS.
+[ok] AWS route table has 10.100.1.0/24 (origin: EnableVgwRoutePropagation).
+[ok] at least one association is in state "associated".
+64 bytes from 10.200.1.219: icmp_seq=1 ttl=125 time=7.31 ms
+All checks passed - the private cross-cloud path is up.
+</code></pre></div>
+<div class="markdown-alert markdown-alert-note" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p dir="auto">ExpressRoute advertises the <strong>individual VNet prefixes</strong>, not the <code>10.100.0.0/16</code>
+supernet. The supernet exists only so the AWS security group can allow the whole Azure
+range in one rule.</p>
+</div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Dumping every routing table</h3><a id="user-content-dumping-every-routing-table" class="anchor" aria-label="Permalink: Dumping every routing table" href="#dumping-every-routing-table"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><code>02-verify</code> answers <em>"is the path up?"</em>. When you need to see <strong>what each device
+actually believes</strong>, use the route dump instead — it is strictly read-only:</p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="pwsh scripts/04-routes.ps1                       # bash: ./scripts/04-routes.sh
+pwsh scripts/04-routes.ps1 -IncludeGuest         # also SSH for the kernel route tables
+pwsh scripts/04-routes.ps1 -Json | ConvertFrom-Json
+pwsh scripts/04-routes.ps1 -OutFile routes.txt   # keep a transcript"><pre>pwsh scripts<span class="pl-k">/</span><span class="pl-c1">04</span><span class="pl-k">-</span>routes.ps1                       <span class="pl-c"><span class="pl-c">#</span> bash: ./scripts/04-routes.sh</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">04</span><span class="pl-k">-</span>routes.ps1 <span class="pl-k">-</span>IncludeGuest         <span class="pl-c"><span class="pl-c">#</span> also SSH for the kernel route tables</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">04</span><span class="pl-k">-</span>routes.ps1 <span class="pl-k">-</span>Json <span class="pl-k">|</span> <span class="pl-c1">ConvertFrom-Json</span>
+pwsh scripts<span class="pl-k">/</span><span class="pl-c1">04</span><span class="pl-k">-</span>routes.ps1 <span class="pl-k">-</span>OutFile routes.txt   <span class="pl-c"><span class="pl-c">#</span> keep a transcript</span></pre></div>
+<p dir="auto">📄 <strong>Sample output → <a href="docs/sample-routes.txt"><code>docs/sample-routes.txt</code></a></strong> — a complete
+<code>-IncludeGuest</code> dump taken from a live deployment of this lab. Compare your run against
+it: every private address, BGP value and resource ID is verbatim, so a healthy lab should
+match it almost line for line.</p>
+<details>
+<summary>The two lines that prove the interconnect is carrying traffic</summary>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="=== Azure 1/4  ExpressRoute gateway - LEARNED routes (inbound) ===
+
+network       origin  asPath      sourcePeer  nextHop    weight
+-------       ------  ------      ----------  -------    ------
+10.200.0.0/16 EBgp    12076-64512 10.100.0.4  10.100.0.4  32769   &lt;- AWS prefix, learned over BGP
+
+=== AWS 1/3  VPC route table ===
+
+DestinationCidrBlock GatewayId             Origin                    State
+-------------------- ---------             ------                    -----
+10.100.1.0/24        vgw-048ddcbedd408ab16 EnableVgwRoutePropagation active   &lt;- Azure prefix, propagated"><pre lang="text" class="notranslate"><code>=== Azure 1/4  ExpressRoute gateway - LEARNED routes (inbound) ===
+
+network       origin  asPath      sourcePeer  nextHop    weight
+-------       ------  ------      ----------  -------    ------
+10.200.0.0/16 EBgp    12076-64512 10.100.0.4  10.100.0.4  32769   &lt;- AWS prefix, learned over BGP
+
+=== AWS 1/3  VPC route table ===
+
+DestinationCidrBlock GatewayId             Origin                    State
+-------------------- ---------             ------                    -----
+10.100.1.0/24        vgw-048ddcbedd408ab16 EnableVgwRoutePropagation active   &lt;- Azure prefix, propagated
+</code></pre></div>
+<p dir="auto"><code>origin EBgp</code> on the Azure side and <code>EnableVgwRoutePropagation</code> on the AWS side are the
+two facts that distinguish a working interconnect from a merely <em>provisioned</em> one.</p>
+</details>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Section</th>
+<th>Answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ER gateway <strong>learned</strong> routes</td>
+<td>what Azure received from AWS</td>
+</tr>
+<tr>
+<td>2</td>
+<td>BGP peer status</td>
+<td>are the four sessions up, and how long</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ER gateway <strong>advertised</strong> routes</td>
+<td>what Azure sent to AWS</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Effective routes on the VM NIC</td>
+<td>what the Azure data plane actually uses</td>
+</tr>
+<tr>
+<td>5</td>
+<td>VPC route table</td>
+<td>what the AWS subnet uses</td>
+</tr>
+<tr>
+<td>6</td>
+<td>VGW propagation</td>
+<td>is AWS allowed to install the Azure prefixes</td>
+</tr>
+<tr>
+<td>7</td>
+<td>DXGW association</td>
+<td>state and <code>allowedPrefixes</code> filter</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Kernel routes on both VMs</td>
+<td>with <code>-IncludeGuest</code>, incl. the 1400 MTU</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-alert markdown-alert-tip" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-light-bulb mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path></svg>Tip</p><p dir="auto">Sections 2 and 3 are the ones <code>02-verify</code> never shows, and they are where
+one-way failures hide. <strong>If AWS cannot reach the Azure spoke, check section 3
+first</strong> — a missing <code>10.100.1.0/24</code> there means gateway transit on the hub/spoke
+peering is not set up, which no amount of AWS-side debugging will reveal.</p>
+</div>
+<p dir="auto">Every section runs independently, so a failure in one still prints the rest — which is
+precisely what you need when the path is half-broken.</p>
+<div class="markdown-alert markdown-alert-note" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p dir="auto"><code>-OutFile</code> writes <strong>only</strong> the routing output. The PowerShell transcript banner — which
+records your username, machine name and full command line — is stripped, so the file is
+safe to paste into an issue. <code>routes.txt</code> is gitignored; the VM public IPs it contains
+are redacted in the committed sample.</p>
+</div>
+<p dir="auto"><strong>If only one direction works, or a prefix is missing</strong> →
+<a href="docs/control-plane.md">docs/control-plane.md</a> explains how the two sides exchange
+prefixes and how to read the output of each.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Latency probe</h2><a id="user-content-latency-probe" class="anchor" aria-label="Permalink: Latency probe" href="#latency-probe"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><code>02-verify</code> answers <em>"is the path up?"</em>. The latency probe answers <em>"what does the path
+cost in milliseconds, and how much of that is the lab's own topology?"</em></p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">What it measures</h3><a id="user-content-what-it-measures" class="anchor" aria-label="Permalink: What it measures" href="#what-it-measures"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Two vantage points probe the <strong>same</strong> target — the AWS EC2 <strong>private</strong> IP across the
+interconnect — with the same prober:</p>
+<ul dir="auto">
+<li><strong>ICMP echo</strong> (raw socket), and</li>
+<li><strong>TCP-connect RTT to port 22</strong>, which is the number that matters, because it measures a
+full handshake through the same path a real application would take.</li>
+</ul>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Vantage point</th>
+<th>Where it runs</th>
+<th>Why it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>East US hub</strong></td>
+<td><code>ci-mcilab-probe</code>, an Azure Container Instances group in <code>snet-mcilab-probe</code> (<code>10.100.0.32/27</code>), sitting <strong>beside the ExpressRoute gateway</strong></td>
+<td>The floor. This is as close to the circuit as anything in the lab can get.</td>
+</tr>
+<tr>
+<td><strong>East US 2 spoke</strong></td>
+<td><code>vm-mcilab-azure</code>, the VM that was already there</td>
+<td>What a workload in this lab actually experiences, one VNet peering hop further out.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Both POST their samples over the existing hub↔spoke peering to a collector on
+<code>vm-mcilab-azure</code> (<code>10.100.1.4:8080</code>), which also serves the dashboard. <strong>Nothing about
+the transport layer changes</strong> — the circuit, the interconnect, the DXGW, the VGW, the
+peering and the gateway are all untouched.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Results</h3><a id="user-content-results" class="anchor" aria-label="Permalink: Results" href="#results"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">A representative one-hour window, <strong>720 samples per vantage point per metric, 0% loss</strong>,
+measured against the AWS EC2 <strong>private</strong> IP:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Vantage point</th>
+<th>metric</th>
+<th>min</th>
+<th>p50</th>
+<th>p95</th>
+<th>p99</th>
+<th>max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>East US hub</strong> — ACI, beside the ER gateway</td>
+<td>TCP/22</td>
+<td>2.89 ms</td>
+<td><strong>3.94 ms</strong></td>
+<td>6.94 ms</td>
+<td>11.42 ms</td>
+<td>314.62 ms</td>
+</tr>
+<tr>
+<td><strong>East US hub</strong> — ACI, beside the ER gateway</td>
+<td>ICMP</td>
+<td>2.76 ms</td>
+<td><strong>3.15 ms</strong></td>
+<td>5.59 ms</td>
+<td>9.30 ms</td>
+<td>20.57 ms</td>
+</tr>
+<tr>
+<td>East US 2 spoke — the existing VM</td>
+<td>TCP/22</td>
+<td>6.98 ms</td>
+<td>8.06 ms</td>
+<td>8.93 ms</td>
+<td>10.44 ms</td>
+<td>29.46 ms</td>
+</tr>
+<tr>
+<td>East US 2 spoke — the existing VM</td>
+<td>ICMP</td>
+<td>7.31 ms</td>
+<td>7.76 ms</td>
+<td>8.83 ms</td>
+<td>18.77 ms</td>
+<td>27.69 ms</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto"><strong>The forced region split costs 4.12 ms of RTT at p50 — 51% of the spoke measurement.</strong></p>
+<p dir="auto">Read the <strong>p50</strong>, not the tails. This is a shared lab on burstable instances (<code>Standard_B1s</code>
+and <code>t4g.nano</code>), so p99 and max pick up scheduling noise that has nothing to do with the
+interconnect — the 314 ms hub outlier is one TCP handshake out of 720, and the p50 either
+side of it never moved. ICMP runs consistently below TCP because it is answered by the
+kernel rather than by <code>sshd</code> accepting a connection.</p>
+<p dir="auto">Your own numbers will differ; regenerate them any time with <code>05-latency.ps1</code>.</p>
+<p dir="auto">That is the price of <a href="docs/lessons-learned.md">lesson 1 and lesson 2</a> colliding: a
+MultiCloud circuit is evaluated as a <em>Local</em> circuit and attaches only to East US, but
+this subscription cannot deploy VMs in East US at all. The gateway has to live in the hub
+and the VM in the spoke, and the extra region hop is measurable. On a subscription that
+can build VMs in the gateway region, collapsing to a single VNet should recover most of
+that 4.12 ms.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Viewing the dashboard</h3><a id="user-content-viewing-the-dashboard" class="anchor" aria-label="Permalink: Viewing the dashboard" href="#viewing-the-dashboard"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="pwsh scripts/05-latency.ps1            # bash: ./scripts/05-latency.sh"><pre>pwsh scripts<span class="pl-k">/</span><span class="pl-c1">05</span><span class="pl-k">-</span>latency.ps1            <span class="pl-c"><span class="pl-c">#</span> bash: ./scripts/05-latency.sh</span></pre></div>
+<p dir="auto">It prints the current percentiles for both vantage points, the region-split delta, and the
+URL of the live chart:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="=== 1/4  Hub prober (container group) ===
+  state        : Running
+  private IP   : 10.100.0.36
+  restarts     : 0
+
+=== 2/4  Collector health ===
+  status       : ok
+  samples held : 1843
+
+=== 3/4  Percentiles by vantage point ===
+
+vantage             metric samples min  p50  p95  p99   max    loss%
+-------             ------ ------- ---  ---  ---  ---   ---    -----
+azure-hub-eastus    tcp/22     720 3.00 4.09 7.29 11.45 18.39  0.0
+azure-hub-eastus    icmp       720 2.83 3.21 5.93 14.37 20.11  0.0
+azure-spoke-eastus2 tcp/22     719 7.16 8.07 8.93 11.79 112.44 0.0
+azure-spoke-eastus2 icmp       719 7.31 7.76 8.42 11.97 20.48  0.0
+
+  All figures are milliseconds round-trip to the AWS instance PRIVATE IP.
+
+=== 4/4  Cost of the region split ===
+  azure-hub-eastus           p50     4.09 ms
+  azure-spoke-eastus2        p50     8.07 ms
+
+  region-split cost : 3.98 ms  (49% of the spoke figure)
+  That much of the spoke measurement is the inter-region hop, not the interconnect.
+
+  Live chart: http://&lt;vm public ip&gt;:8080"><pre class="notranslate"><code>=== 1/4  Hub prober (container group) ===
+  state        : Running
+  private IP   : 10.100.0.36
+  restarts     : 0
+
+=== 2/4  Collector health ===
+  status       : ok
+  samples held : 1843
+
+=== 3/4  Percentiles by vantage point ===
+
+vantage             metric samples min  p50  p95  p99   max    loss%
+-------             ------ ------- ---  ---  ---  ---   ---    -----
+azure-hub-eastus    tcp/22     720 3.00 4.09 7.29 11.45 18.39  0.0
+azure-hub-eastus    icmp       720 2.83 3.21 5.93 14.37 20.11  0.0
+azure-spoke-eastus2 tcp/22     719 7.16 8.07 8.93 11.79 112.44 0.0
+azure-spoke-eastus2 icmp       719 7.31 7.76 8.42 11.97 20.48  0.0
+
+  All figures are milliseconds round-trip to the AWS instance PRIVATE IP.
+
+=== 4/4  Cost of the region split ===
+  azure-hub-eastus           p50     4.09 ms
+  azure-spoke-eastus2        p50     8.07 ms
+
+  region-split cost : 3.98 ms  (49% of the spoke figure)
+  That much of the spoke measurement is the inter-region hop, not the interconnect.
+
+  Live chart: http://&lt;vm public ip&gt;:8080
+</code></pre></div>
+<p dir="auto">The NSG restricts port 8080 to the operator <code>/32</code> that <code>00-configure</code> detected, exactly
+like SSH. <code>terraform output resource_names</code> has the VM's public IP if you need it by hand.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">What the dashboard looks like</h3><a id="user-content-what-the-dashboard-looks-like" class="anchor" aria-label="Permalink: What the dashboard looks like" href="#what-the-dashboard-looks-like"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="docs/latency-dashboard.png"><img src="docs/latency-dashboard.png" alt="The latency dashboard, showing the region-split banner, the measured path, per-vantage percentiles and the median-RTT chart" style="max-width: 100%;"></a></p>
+<p dir="auto">Top to bottom:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>What it tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Window selector</strong> — <code>15m</code> / <code>1h</code> / <code>6h</code> / <code>24h</code> / <code>7d</code></td>
+<td>Re-aggregates everything on the page. <code>7d</code> is the full retention.</td>
+</tr>
+<tr>
+<td><strong>Region-split banner</strong></td>
+<td>The headline: hub p50 vs spoke p50, the delta, and what share of the spoke figure is the inter-region hop rather than the interconnect.</td>
+</tr>
+<tr>
+<td><strong>Measured path</strong></td>
+<td>A live topology of the path being timed, with each prober's current p50 rendered onto its node. The green boxes are the transport this lab does not manage; the dashed line is samples flowing back to the collector.</td>
+</tr>
+<tr>
+<td><strong>Vantage cards</strong></td>
+<td>Per-vantage <code>min</code>/<code>p50</code>/<code>p95</code>/<code>p99</code>/<code>max</code>/<code>loss</code> for TCP and ICMP, plus an <code>ICMP ok</code> badge and a <em>last seen</em> stamp so a silently dead prober is obvious.</td>
+</tr>
+<tr>
+<td><strong>Median RTT over time</strong></td>
+<td>Both vantage points on one axis. Gaps mean no successful probe in that bucket, so packet loss shows up as a hole rather than a straight line across it.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Every label — CIDRs, region names, the AWS target, the port — is passed in from Terraform.
+The page never carries its own copy of a value that lives in <code>variables.tf</code>, so it cannot
+drift from the deployment the way a hand-drawn diagram does.</p>
+<div class="markdown-alert markdown-alert-note" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p dir="auto">The screenshot is a real capture of this lab, not a mockup. Regenerate it after a
+topology change so the documentation keeps matching what the page actually renders.</p>
+</div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Sharing the dashboard</h3><a id="user-content-sharing-the-dashboard" class="anchor" aria-label="Permalink: Sharing the dashboard" href="#sharing-the-dashboard"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">To let colleagues see it, widen the NSG source list:</p>
+<div class="highlight highlight-source-hcl notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# terraform.tfvars
+probe_dashboard_allowed_cidrs = [&quot;0.0.0.0/0&quot;]   # null = operator IP only (default)"><pre><span class="pl-c"><span class="pl-c">#</span> terraform.tfvars<span class="pl-c"></span></span>
+<span class="pl-v"><span class="pl-smi">probe_dashboard_allowed_cidrs</span> <span class="pl-k">=</span> </span>[<span class="pl-s"><span class="pl-pds">"</span>0.0.0.0/0<span class="pl-pds">"</span></span>]   <span class="pl-c"><span class="pl-c">#</span> null = operator IP only (default)<span class="pl-c"></span></span></pre></div>
+<p dir="auto">Know what that does before you set it:</p>
+<ul dir="auto">
+<li>The dashboard is <strong>plain HTTP with no authentication</strong>. The VM has a bare public IP and
+no DNS name, so there is nothing to put a certificate on.</li>
+<li>Anyone who finds the address can read your topology, your CIDRs and the AWS target's
+private IP.</li>
+<li>It does <strong>not</strong> open the write path. The collector rejects <code>POST /ingest</code> from anything
+outside <code>COLLECTOR_INGEST_CIDRS</code> (private space by default), so a reader on the internet
+cannot poison the measurements or fill the disk. That check lives in the application
+rather than the NSG because reads and writes share one port.</li>
+<li>SSH stays restricted to your own IP regardless of this setting.</li>
+</ul>
+<p dir="auto">Treat an open value as temporary and set it back to <code>null</code> when you are done sharing.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Why the dashboard lives on the East US 2 VM</h3><a id="user-content-why-the-dashboard-lives-on-the-east-us-2-vm" class="anchor" aria-label="Permalink: Why the dashboard lives on the East US 2 VM" href="#why-the-dashboard-lives-on-the-east-us-2-vm"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Not a design preference — the only option left standing. Hosting it in the East US hub,
+next to the probe, was tried first and failed three different ways:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Option in East US</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Another VM</td>
+<td><strong>Impossible.</strong> All 1420 VM SKUs report a <code>type: Location</code> restriction. Capacity, not quota — a quota request will not clear it.</td>
+</tr>
+<tr>
+<td>Azure Container Apps</td>
+<td><strong>Blocked.</strong> Environment creation fails after ~6 minutes with HTTP 400 <code>AKSCapacityHeavyUsage</code>. ACA is AKS-backed, so it inherits the same capacity wall.</td>
+</tr>
+<tr>
+<td>Azure App Service</td>
+<td><strong>Blocked.</strong> P0v3, B1 and S1 all fail with <code>Current Limit (&lt;sku&gt; VMs): 0</code>. This one <em>is</em> quota, so in principle a quota request could clear it.</td>
+</tr>
+<tr>
+<td>Azure Container Instances, VNet-injected</td>
+<td><strong>Works</strong> — but a VNet-injected container group gets a <strong>private IP only</strong> and cannot expose ingress. Fine for the prober, useless for a dashboard.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">So the prober runs in ACI where the latency is worth measuring, and the collector and
+dashboard run on the East US 2 VM where something can actually listen on a public port.
+Full write-up in <a href="docs/lessons-learned.md#4-the-east-us-compute-hunt-aca-inherits-the-vm-capacity-wall-app-service-does-not">lesson 4</a>.</p>
+<div class="markdown-alert markdown-alert-note" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p dir="auto"><strong>Discard the warmup samples.</strong> The first probe from a freshly created container group
+fails outright with <code>No route to host</code>, and one early sample came back at <strong>1636 ms</strong>
+before settling into the numbers above. VNet route programming for a new container group
+takes a few seconds. Any run that includes the first few samples is measuring Azure's
+provisioning, not the interconnect.</p>
+</div>
+<div class="markdown-alert markdown-alert-tip" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-light-bulb mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path></svg>Tip</p><p dir="auto">Two ACI constraints are load-bearing here and both are easy to trip over:</p>
+<ul dir="auto">
+<li>The probe subnet must be <strong>delegated</strong> to <code>Microsoft.ContainerInstance/containerGroups</code>
+before the group will deploy, and once delegated it can hold nothing else.</li>
+<li><strong>Only <code>mcr.microsoft.com</code> images work.</strong> Pulling from Docker Hub fails with
+<code>RegistryErrorResponse</code> from <code>index.docker.io</code>. The prober uses
+<code>mcr.microsoft.com/azurelinux/base/python:3.12</code>.</li>
+</ul>
+<p dir="auto">Microsoft also recommends a <strong>/24 or larger</strong> subnet for VNet-injected ACI and warns that
+smaller subnets can fail with "subnet full". This lab uses a <code>/27</code> for a single
+0.5-vCPU group and it deploys reliably, but that is below the documented
+recommendation — widen it if you scale the probe out.</p>
+</div>
+<div class="markdown-alert markdown-alert-warning" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-alert mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p><p dir="auto"><strong>ExpressRoute FastPath is not a fix for the 4.12 ms.</strong> It is a dead end here twice over:
+it requires an <code>UltraPerformance</code> / <code>ErGw3AZ</code> / <code>ErGwScale</code> ≥ 10-scale-unit gateway and
+this lab runs <code>Standard</code>; and VNet-peering-over-FastPath — the part that would actually
+address a hub/spoke hop — requires <strong>ExpressRoute Direct</strong>, not a provider circuit. See
+<a href="docs/lessons-learned.md#9-expressroute-fastpath-is-a-dead-end-for-this-lab-twice-over">lesson 9</a>.</p>
+</div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Configuration</h2><a id="user-content-configuration" class="anchor" aria-label="Permalink: Configuration" href="#configuration"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Where the interconnect comes from</h3><a id="user-content-where-the-interconnect-comes-from" class="anchor" aria-label="Permalink: Where the interconnect comes from" href="#where-the-interconnect-comes-from"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">There are <strong>two layers</strong> here, and they are easy to conflate:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What it is</th>
+<th>Controlled by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Transport</strong></td>
+<td>The Azure MCI circuit and its paired AWS Interconnect connection</td>
+<td><code>interconnect_mode</code></td>
+</tr>
+<tr>
+<td><strong>Attachment</strong></td>
+<td>This lab hooking onto that transport</td>
+<td><code>create_interconnect</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<markdown-accessiblity-table><table>
+<tbody><tr><th width="50%"><code>interconnect_mode = "existing"</code> — default</th><th width="50%"><code>interconnect_mode = "create"</code></th></tr>
+<tr valign="top"><td>
+<p dir="auto">Bring your own. You already own a Multicloud Interconnect circuit and its AWS
+counterpart; Terraform only attaches to them and <strong>never creates or destroys them</strong>.</p>
+<p dir="auto">Supply <code>express_route_circuit_id</code> and <code>dx_gateway_id</code> — <code>scripts/00-configure</code> discovers
+both for you.</p>
+<p dir="auto">This is the default deliberately: it provisions nothing chargeable on the AWS side.</p>
+</td><td>
+<p dir="auto">Terraform builds the pair itself, Azure-first:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="azapi_resource.mci             Azure mints an
+        │                      activationKey, scoped
+        │                      to partnerAccountId
+        ▼
+awscc_interconnect_connection  AWS redeems it,
+        │                      pairing the clouds
+        ▼
+aws_dx_gateway.lab             where it lands"><pre class="notranslate"><code>azapi_resource.mci             Azure mints an
+        │                      activationKey, scoped
+        │                      to partnerAccountId
+        ▼
+awscc_interconnect_connection  AWS redeems it,
+        │                      pairing the clouds
+        ▼
+aws_dx_gateway.lab             where it lands
+</code></pre></div>
+<p dir="auto"><code>terraform destroy</code> removes both sides again.</p>
+</td></tr>
+</tbody></table></markdown-accessiblity-table>
+<div class="markdown-alert markdown-alert-important" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-report mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Important</p><p dir="auto"><strong><code>create</code> mode takes two applies.</strong> The circuit and the AWS interconnect are created in
+seconds, but the two providers then take <strong>~15 minutes</strong> to wire the cross-connect up.
+Until that finishes the circuit sits at <code>serviceProviderProvisioningState = Provisioning</code>
+and refuses the ExpressRoute connection.</p>
+<p dir="auto">The first apply therefore builds everything and stops on a precondition with a
+plain-English message. <strong>Nothing is broken and nothing needs cleaning up</strong> — wait a few
+minutes and run <code>terraform plan -out=tfplan</code> / <code>terraform apply tfplan</code> again. Watch it
+with:</p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az network express-route show -n erc-mcilab-aws -g rg-mcilab-azure `
+  --query serviceProviderProvisioningState -o tsv"><pre>az network express<span class="pl-k">-</span>route show <span class="pl-k">-</span>n erc<span class="pl-k">-</span>mcilab<span class="pl-k">-</span>aws <span class="pl-k">-</span>g rg<span class="pl-k">-</span>mcilab<span class="pl-k">-</span>azure <span class="pl-k">`</span>
+  <span class="pl-k">--</span>query serviceProviderProvisioningState <span class="pl-k">-</span>o tsv</pre></div>
+<p dir="auto"><strong>Teardown is symmetric — expect two destroys too.</strong> Deleting the AWS interconnect
+returns before Azure has finished deprovisioning the circuit, so the circuit delete can
+lose that race and fail with <code>ConflictError: operation already in progress</code>. The same
+command above walks <code>Provisioned → NotProvisioned → DeProvisioned</code> over ~10 minutes;
+once it reads <code>DeProvisioned</code>, re-run <code>99-destroy</code> and the circuit goes in ~20 seconds.
+The script detects this and tells you, rather than reporting a clean teardown.</p>
+<p dir="auto">Full detail in <a href="docs/lessons-learned.md">lesson 10</a>.</p>
+</div>
+<div class="markdown-alert markdown-alert-warning" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-alert mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p><p dir="auto"><strong>Treat <code>create</code> as chargeable.</strong> Azure MCI carries no Azure service or egress charge
+during preview, but an <strong>AWS Interconnect connection is a billable port</strong> in the general
+case. <code>scripts/00-configure</code> makes you confirm this explicitly before it will write
+<code>interconnect_mode = "create"</code>.</p>
+<details><summary>What was actually measured on this lab</summary>
+<p dir="auto">At the time of writing the AWS Pricing API has <strong>no Azure entry at all</strong> for
+<code>AWSInterconnect</code> in <code>us-east-1</code> — only <code>GCP</code>, <code>OCI</code> and last-mile metros, where
+<code>1G-Tier1</code> lists at <strong>$1.37/hr (~$1,000/mo)</strong>. Cost Explorer over a 30-day window with a
+1 Gbps Azure interconnect in <code>available</code> state showed <strong>$0.00</strong> billed against the
+service.</p>
+<p dir="auto">So in practice the bill for this lab is the <strong>Azure</strong> side — the ExpressRoute gateway is
+~85% of it. That is an observation about a preview, <strong>not</strong> a pricing commitment: check
+your own Cost Explorer before leaving <code>create</code> mode running.</p>
+</details>
+</div>
+<details>
+<summary>Why this needs <code>azapi</code> and <code>awscc</code> rather than the mainstream providers</summary>
+<p dir="auto">Neither mainstream provider can do this on its own:</p>
+<ul dir="auto">
+<li><strong><code>azurerm</code> cannot create the Azure circuit.</strong> Its <code>sku.tier</code> validator rejects the
+value outright, before any API call is made:
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Error: expected sku.0.tier to be one of [&quot;Basic&quot; &quot;Local&quot; &quot;Premium&quot; &quot;Standard&quot;], got MultiCloud"><pre class="notranslate"><code>Error: expected sku.0.tier to be one of ["Basic" "Local" "Premium" "Standard"], got MultiCloud
+</code></pre></div>
+So the circuit is created through <strong><code>azapi</code></strong>, which talks to the raw ARM surface where
+<code>MultiCloud_MeteredData</code> is perfectly valid.</li>
+<li><strong><code>hashicorp/aws</code> has no resource for AWS Interconnect – multicloud.</strong> It is exposed only
+through Cloud Control, so the AWS side uses <strong><code>awscc</code></strong> (<code>AWS::Interconnect::Connection</code>).</li>
+</ul>
+<blockquote>
+<p dir="auto">[!IMPORTANT]
+<code>azure_mci_api_version</code> must stay at <strong><code>2025-09-01</code> or later</strong>. On <code>2025-05-01</code> and
+earlier the circuit's <code>activationKey</code> property is <em>not returned at all</em> — not empty, not
+an error, simply absent. The AWS side would be handed a null key and the pairing would
+fail with nothing obvious to point at.</p>
+</blockquote>
+</details>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Existing resources this lab attaches to</h3><a id="user-content-existing-resources-this-lab-attaches-to" class="anchor" aria-label="Permalink: Existing resources this lab attaches to" href="#existing-resources-this-lab-attaches-to"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">In <code>interconnect_mode = "existing"</code> these are yours to supply. <code>scripts/00-configure</code>
+discovers every one of them and writes them to <code>terraform.tfvars</code>, which is gitignored —
+<strong>nothing below ever needs to be committed.</strong></p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Side</th>
+<th>Object</th>
+<th>Variable</th>
+<th>Discovered by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure</td>
+<td>Subscription</td>
+<td><code>azure_subscription_id</code></td>
+<td><code>az account list</code> picker</td>
+</tr>
+<tr>
+<td>Azure</td>
+<td>MCI circuit (SKU <code>MultiCloud_MeteredData</code>)</td>
+<td><code>express_route_circuit_id</code></td>
+<td>filters <code>az network express-route list</code> to <code>sku.tier == MultiCloud</code></td>
+</tr>
+<tr>
+<td>Azure</td>
+<td>Peering location → gateway region</td>
+<td><code>azure_hub_location</code></td>
+<td>read off the circuit; see <a href="docs/lessons-learned.md#1-a-multicloud-circuit-is-a-local-circuit--the-gateway-region-is-not-negotiable">lesson 1</a></td>
+</tr>
+<tr>
+<td>AWS</td>
+<td>Account</td>
+<td><code>aws_account_id</code></td>
+<td><code>aws sts get-caller-identity</code></td>
+</tr>
+<tr>
+<td>AWS</td>
+<td>Interconnect</td>
+<td>—</td>
+<td><code>aws interconnect list-connections</code></td>
+</tr>
+<tr>
+<td>AWS</td>
+<td>Direct Connect Gateway (the interconnect's attach point)</td>
+<td><code>dx_gateway_id</code></td>
+<td>read from the interconnect's <code>attachPoint</code>, else a DXGW picker</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Optional features</h3><a id="user-content-optional-features" class="anchor" aria-label="Permalink: Optional features" href="#optional-features"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enable_observability</code></td>
+<td><code>true</code></td>
+<td>Log Analytics workspace + Connection Monitor probing the cross-cloud path continuously. Works everywhere.</td>
+</tr>
+<tr>
+<td><code>enable_flow_logs</code></td>
+<td><code>false</code></td>
+<td>VNet flow logs → storage. <strong>Off by default</strong>: flow logs authenticate with the storage <em>account key</em>, and many subscriptions deny that by policy (<code>KeyBasedAuthenticationNotPermitted</code>). See <a href="docs/lessons-learned.md#8-vnet-flow-logs-need-storage-shared-keys--which-policy-often-forbids">lesson 8</a>.</td>
+</tr>
+<tr>
+<td><code>create_interconnect</code></td>
+<td><code>true</code></td>
+<td>Set <code>false</code> to build both landing zones and the gateway but leave the clouds <strong>unjoined</strong>, then flip to <code>true</code> and re-apply to complete the link live — useful for demos.</td>
+</tr>
+<tr>
+<td><code>azure_auto_shutdown_time</code></td>
+<td><code>"2000"</code></td>
+<td>Nightly auto-shutdown for the Azure VM. <code>null</code> disables.</td>
+</tr>
+<tr>
+<td><code>my_public_ip</code></td>
+<td>auto</td>
+<td>Detected via <code>ifconfig.me</code> and pinned into the NSG and security group. Set explicitly if detection is wrong.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">All variables are documented in
+<a href="terraform/terraform.tfvars.example"><code>terraform/terraform.tfvars.example</code></a>.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Naming</h3><a id="user-content-naming" class="anchor" aria-label="Permalink: Naming" href="#naming"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Every resource name derives from <strong><code>var.prefix</code></strong> (default <code>mcilab</code>):</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th></th>
+<th>Name</th>
+<th></th>
+<th>Name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resource group</td>
+<td><code>rg-mcilab-azure</code></td>
+<td>ER gateway</td>
+<td><code>ergw-mcilab</code></td>
+</tr>
+<tr>
+<td>Azure VM</td>
+<td><code>vm-mcilab-azure</code></td>
+<td>ER connection</td>
+<td><code>conn-mcilab-to-aws</code></td>
+</tr>
+<tr>
+<td>AWS VM</td>
+<td><code>vm-mcilab-aws</code></td>
+<td>AWS route table</td>
+<td><code>rt-mcilab-vm</code></td>
+</tr>
+<tr>
+<td>Hub / spoke VNet</td>
+<td><code>vnet-mcilab-hub</code> / <code>-spoke</code></td>
+<td>AWS VGW</td>
+<td><code>vgw-mcilab</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto"><code>mci</code> is Microsoft's own abbreviation for Multicloud Interconnect, and <code>-lab</code> marks the
+resources as disposable. The Azure VM is <code>-azure</code> rather than <code>-az</code> on purpose: <code>az</code> reads
+as <em>availability zone</em> the moment you are looking at the AWS half of the diagram.</p>
+<p dir="auto"><strong>The scripts hardcode none of these</strong> — they read the
+<a href="terraform/outputs.tf"><code>resource_names</code></a> output instead:</p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="terraform output -json resource_names"><pre>terraform output <span class="pl-k">-</span>json resource_names</pre></div>
+<p dir="auto">That indirection exists because an earlier rename silently broke verification: the scripts
+kept querying names that no longer existed and cheerfully reported failures that were
+really lookups against the wrong resource. Changing <code>var.prefix</code> now propagates everywhere
+by itself.</p>
+<div class="markdown-alert markdown-alert-note" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p dir="auto"><code>var.prefix</code> feeds the resource group name, so changing it on an existing deployment
+forces a destroy/recreate of everything — roughly 45 minutes. Fold a rename into a
+teardown/rebuild rather than paying that cost on its own.</p>
+</div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Security notes</h2><a id="user-content-security-notes" class="anchor" aria-label="Permalink: Security notes" href="#security-notes"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><code>terraform.tfvars</code>, <code>*.tfstate*</code>, and <code>ssh/</code> are gitignored. No account, tenant, or
+resource identifier is committed anywhere in this repo.</li>
+<li>The lab SSH key is generated by Terraform and therefore <strong>stored in state</strong>. Acceptable
+for a throwaway lab with a local backend; do not copy this pattern into anything real.</li>
+<li><strong>The interconnect activation key is a credential.</strong> In <code>interconnect_mode = "create"</code>,
+Azure mints an <code>activationKey</code> on the circuit, and redeeming it is what authorises
+pairing that circuit to an AWS account. It is therefore:
+<ul dir="auto">
+<li>a <code>sensitive = true</code> output (<code>interconnect_activation_key</code>), never printed by
+<code>terraform apply</code> or by the helper scripts;</li>
+<li>present in <code>terraform.tfstate</code> like any other sensitive value — one more reason state
+is gitignored;</li>
+<li><strong>not</strong> to be pasted into chats, issues, or commit messages. Treat a leaked key like a
+leaked token: destroy the circuit and create a new one.</li>
+</ul>
+</li>
+<li>If you created a dedicated IAM user for the lab, delete its access key and the user when
+you are finished:
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="aws iam list-access-keys  --user-name &lt;your-lab-iam-user&gt; --profile mcilab
+aws iam delete-access-key --user-name &lt;your-lab-iam-user&gt; --access-key-id &lt;AKIA...&gt; --profile mcilab"><pre>aws iam list<span class="pl-k">-</span>access<span class="pl-k">-</span>keys  <span class="pl-k">--</span>user<span class="pl-k">-</span>name <span class="pl-k">&lt;</span>your<span class="pl-k">-</span>lab<span class="pl-k">-</span>iam<span class="pl-k">-</span>user<span class="pl-k">&gt;</span> <span class="pl-k">--</span>profile mcilab
+aws iam delete<span class="pl-k">-</span>access<span class="pl-k">-</span>key <span class="pl-k">--</span>user<span class="pl-k">-</span>name <span class="pl-k">&lt;</span>your<span class="pl-k">-</span>lab<span class="pl-k">-</span>iam<span class="pl-k">-</span>user<span class="pl-k">&gt;</span> <span class="pl-k">--</span>access<span class="pl-k">-</span>key<span class="pl-k">-</span>id <span class="pl-k">&lt;</span>AKIA...<span class="pl-k">&gt;</span> <span class="pl-k">--</span>profile mcilab</pre></div>
+</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Further reading</h2><a id="user-content-further-reading" class="anchor" aria-label="Permalink: Further reading" href="#further-reading"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Document</th>
+<th>What's in it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><a href="docs/control-plane.md">docs/control-plane.md</a></strong></td>
+<td>How ExpressRoute and the DXGW exchange prefixes, what a healthy <code>list-learned-routes</code> looks like on each side, and what to check when only one direction works.</td>
+</tr>
+<tr>
+<td><strong><a href="docs/lessons-learned.md">docs/lessons-learned.md</a></strong></td>
+<td>The eleven things that cost real time: the Local-circuit region trap, East US capacity, the East US compute hunt (ACA inherits the VM capacity wall, App Service does not), state desynchronisation after a failed apply, the <code>ip_tags</code> replacement loop, orphaned ExpressRoute connections, the flow-logs shared-key policy, the ExpressRoute FastPath dead end — plus a gotchas quick reference.</td>
+</tr>
+<tr>
+<td><strong><a href="docs/az-aws-interconnect.drawio">docs/az-aws-interconnect.drawio</a></strong></td>
+<td>Editable diagram with the official Azure and AWS icon sets.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">External references</h3><a id="user-content-external-references" class="anchor" aria-label="Permalink: External references" href="#external-references"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="https://docs.aws.amazon.com/interconnect/latest/userguide/what-is-interconnect.html" rel="nofollow">AWS Interconnect – multicloud</a></li>
+<li><a href="https://learn.microsoft.com/azure/multicloud-interconnect/overview" rel="nofollow">Azure Multicloud Interconnect (Preview)</a></li>
+<li><a href="https://learn.microsoft.com/azure/multicloud-interconnect/availability-limits" rel="nofollow">Azure MCI availability and limits</a></li>
+</ul>
+</article></div>

@@ -1,0 +1,1212 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Azure SRE Agent Demo Lab — Dynatrace + ServiceNow edition</h1><a id="user-content-azure-sre-agent-demo-lab--dynatrace--servicenow-edition" class="anchor" aria-label="Permalink: Azure SRE Agent Demo Lab — Dynatrace + ServiceNow edition" href="#azure-sre-agent-demo-lab--dynatrace--servicenow-edition"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">A small, inexpensive, intentionally faultable Azure environment built to demonstrate how
+<strong>Azure SRE Agent</strong> detects, investigates, diagnoses and remediates real operational incidents
+when <strong>Dynatrace</strong> is the observability platform and <strong>ServiceNow</strong> is the incident platform.</p>
+<p dir="auto">Six failure scenarios can be injected on demand from a web console, each producing a <em>genuine</em>
+fault with genuine telemetry — a real full disk, real unschedulable pods, a real expired
+certificate — and each resettable with one click.</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="fault injected ─► Dynatrace OneAgent + sre_demo.* metrics ─► Dynatrace metric event or anomaly detector / problem
+               ─► problem webhook or workflow ─► ServiceNow incident (group &quot;SRE Demo Lab&quot;, priority 2)
+               ─► Azure SRE Agent picks it up from ServiceNow ─► investigates via Dynatrace MCP + Azure"><pre lang="text" class="notranslate"><code>fault injected ─► Dynatrace OneAgent + sre_demo.* metrics ─► Dynatrace metric event or anomaly detector / problem
+               ─► problem webhook or workflow ─► ServiceNow incident (group "SRE Demo Lab", priority 2)
+               ─► Azure SRE Agent picks it up from ServiceNow ─► investigates via Dynatrace MCP + Azure
+</code></pre></div>
+<p dir="auto">Built on the original <a href="https://github.com/F0bsterz/azure-sre-agent-demo-lab">Azure SRE Agent Demo Lab</a>
+by <a href="https://github.com/F0bsterz">F0bsterz</a> — see <a href="#acknowledgements">Acknowledgements</a>.
+Azure Monitor, Application Insights and Log Analytics stay in place <strong>side by side</strong>, so every
+scenario remains observable in both platforms. Dynatrace and ServiceNow are enabled by <code>.env</code>
+and can be switched off with <code>--skip-dynatrace</code> / <code>--skip-servicenow</code>, which gives you back
+the original Azure-Monitor-only lab.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Contents</h2><a id="user-content-contents" class="anchor" aria-label="Permalink: Contents" href="#contents"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="#purpose">Purpose</a></li>
+<li><a href="#architecture">Architecture</a></li>
+<li><a href="#dynatrace-and-servicenow-integration">Dynatrace and ServiceNow integration</a></li>
+<li><a href="#applications">Applications</a></li>
+<li><a href="#prerequisites">Prerequisites</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#azure-resources">Azure resources</a></li>
+<li><a href="#estimated-resource-footprint">Estimated resource footprint</a></li>
+<li><a href="#scenario-controller">Scenario Controller</a></li>
+<li><a href="#magic-8-ball">Magic 8 Ball</a></li>
+<li><a href="#the-six-sre-scenarios">The six SRE scenarios</a></li>
+<li><a href="#azure-sre-agent-setup">Azure SRE Agent setup</a></li>
+<li><a href="#running-a-demo">Running a demo</a></li>
+<li><a href="#resetting">Resetting</a></li>
+<li><a href="#stopping">Stopping</a></li>
+<li><a href="#starting">Starting</a></li>
+<li><a href="#destroying">Destroying</a></li>
+<li><a href="#security">Security</a></li>
+<li><a href="#cost-considerations">Cost considerations</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+<li><a href="#extending-the-demo">Extending the demo</a></li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Purpose</h2><a id="user-content-purpose" class="anchor" aria-label="Permalink: Purpose" href="#purpose"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Demonstrating an AIOps agent is hard without something realistically broken to point it at.
+Screenshots do not persuade an SRE audience, and breaking production is not an option.</p>
+<p dir="auto">This lab gives you a disposable environment where:</p>
+<ul dir="auto">
+<li><strong>faults are real</strong> — the disk genuinely fills, pods genuinely fail to schedule, the
+certificate genuinely expires, the NSG rule genuinely blocks traffic;</li>
+<li><strong>telemetry is real</strong> — Azure Monitor, Log Analytics, Application Insights and Container
+Insights observe the consequences exactly as they would in production;</li>
+<li><strong>recovery is one click</strong> — every scenario resets, and the whole lab resets, repeatedly and
+safely;</li>
+<li><strong>nothing else is at risk</strong> — every fault is bounded to resources this lab created, and the
+control plane is deliberately built to survive whatever is broken.</li>
+</ul>
+<p dir="auto">The result is a demonstration you can run in front of a customer, hand to them to run
+themselves, or use to train an on-call team.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Architecture</h2><a id="user-content-architecture" class="anchor" aria-label="Permalink: Architecture" href="#architecture"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="docs/sre-demo-architecture.svg"><img src="docs/sre-demo-architecture.svg" alt="Azure SRE Agent demo lab architecture" style="max-width: 100%;"></a></p>
+<blockquote>
+<p dir="auto"><strong>Closed loop.</strong> Dynatrace detects the fault and its workflow opens a ServiceNow incident.
+The SRE Agent picks up that incident, investigates through the Dynatrace MCP server and
+Azure, then remediates through its managed identity. When the problem clears, the workflow
+resolves the incident. Azure Monitor (App Insights, Log Analytics, 7 scheduled query rules) still runs
+side by side for comparison. However, it is no longer the agent's incident source. See
+<a href="#how-it-works">How it works</a>.</p>
+</blockquote>
+<details>
+<summary>Logical view (Mermaid)</summary>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="f964249f-1dab-4c42-9aed-88b4958bf3b0" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;flowchart TB\n    subgraph internet [\&quot;Internet — restricted to ADMIN_CIDR\&quot;]\n        operator[\&quot;Operator / demonstrator\&quot;]\n    end\n\n    agent[\&quot;Azure SRE Agent&lt;br/&gt;Autonomous · managed identity\&quot;]\n\n    subgraph rg [\&quot;Resource group: rg-sre-demo-&amp;lt;suffix&amp;gt;\&quot;]\n        subgraph vnet [\&quot;VNet 10.20.0.0/16\&quot;]\n            subgraph appsub [\&quot;AppSubnet 10.20.1.0/24\&quot;]\n                appvm[\&quot;App VM — Standard_B2s&lt;br/&gt;Scenario Controller API + React console&lt;br/&gt;Synthetic probes · disk scenario target&lt;br/&gt;Demo data disk mounted at /var/sre-demo\&quot;]\n            end\n            subgraph akssub [\&quot;AKSSubnet 10.20.3.0/24\&quot;]\n                aks[\&quot;AKS — 1 D-series system node&lt;br/&gt;namespace sre-demo\&quot;]\n                m8[\&quot;magic8ball&lt;br/&gt;React UI + API + TLS\&quot;]\n                runner[\&quot;scenario-runner&lt;br/&gt;internal LoadBalancer only\&quot;]\n                burner[\&quot;resource-burner&lt;br/&gt;replicas 0 at baseline\&quot;]\n            end\n            subgraph dbsub [\&quot;DatabaseSubnet 10.20.2.0/24\&quot;]\n                pg[\&quot;PostgreSQL VM — Standard_B2s&lt;br/&gt;private IP only, no public address\&quot;]\n            end\n        end\n\n        acr[\&quot;Container Registry (Basic)\&quot;]\n        kv[\&quot;Key Vault\&quot;]\n        mi[\&quot;Managed identity&lt;br/&gt;Contributor on THIS resource group only\&quot;]\n    end\n\n    subgraph dt [\&quot;Dynatrace\&quot;]\n        oa[\&quot;OneAgent (VMs) · DynaKube (AKS)&lt;br/&gt;+ sre_demo.* metrics\&quot;]\n        det[\&quot;8 anomaly detectors → Davis problem&lt;br/&gt;title prefix [sre-demo-&amp;lt;suffix&amp;gt;]\&quot;]\n        wf[\&quot;Workflow sre-demo-&amp;lt;suffix&amp;gt;-servicenow&lt;br/&gt;on problem open &amp;amp; close\&quot;]\n        mcp[\&quot;Remote MCP gateway\&quot;]\n    end\n\n    subgraph sn [\&quot;ServiceNow\&quot;]\n        inc[\&quot;Incident · P2&lt;br/&gt;group 'SRE Demo Lab'&lt;br/&gt;correlation_id dynatrace-&amp;lt;id&amp;gt;\&quot;]\n    end\n\n    subgraph azmon [\&quot;Azure Monitor (side by side)\&quot;]\n        law[\&quot;App Insights · Container Insights&lt;br/&gt;→ Log Analytics&lt;br/&gt;7 scheduled query rules\&quot;]\n    end\n\n    operator --&gt;|\&quot;HTTP 8080\&quot;| appvm\n    operator --&gt;|\&quot;HTTP/HTTPS\&quot;| m8\n    appvm --&gt;|\&quot;private, bearer token\&quot;| runner\n    appvm --&gt;|\&quot;TCP 5432\&quot;| pg\n    m8 --&gt;|\&quot;TCP 5432\&quot;| pg\n    runner --&gt;|\&quot;scale · image swap · cert swap\&quot;| aks\n    appvm --&gt;|\&quot;ARM: NSG rule, node scale\&quot;| rg\n    aks --&gt; acr\n    appvm --&gt; acr\n    appvm --&gt; kv\n\n    vnet -.-&gt;|\&quot;OneAgent · DynaKube · metrics\&quot;| oa\n    oa -.-&gt; det --&gt; wf\n    wf --&gt;|\&quot;create · resolve (Table API)\&quot;| inc\n    inc &lt;--&gt;|\&quot;response plan P1–P2 · findings → work notes\&quot;| agent\n    agent --&gt;|\&quot;query via MCP\&quot;| mcp\n    agent --&gt;|\&quot;investigate · remediate (ARM, managed identity)\&quot;| rg\n    vnet -.-&gt; law\n&quot;}" data-plain="flowchart TB
+    subgraph internet [&quot;Internet — restricted to ADMIN_CIDR&quot;]
+        operator[&quot;Operator / demonstrator&quot;]
+    end
+
+    agent[&quot;Azure SRE Agent&lt;br/&gt;Autonomous · managed identity&quot;]
+
+    subgraph rg [&quot;Resource group: rg-sre-demo-&amp;lt;suffix&amp;gt;&quot;]
+        subgraph vnet [&quot;VNet 10.20.0.0/16&quot;]
+            subgraph appsub [&quot;AppSubnet 10.20.1.0/24&quot;]
+                appvm[&quot;App VM — Standard_B2s&lt;br/&gt;Scenario Controller API + React console&lt;br/&gt;Synthetic probes · disk scenario target&lt;br/&gt;Demo data disk mounted at /var/sre-demo&quot;]
+            end
+            subgraph akssub [&quot;AKSSubnet 10.20.3.0/24&quot;]
+                aks[&quot;AKS — 1 D-series system node&lt;br/&gt;namespace sre-demo&quot;]
+                m8[&quot;magic8ball&lt;br/&gt;React UI + API + TLS&quot;]
+                runner[&quot;scenario-runner&lt;br/&gt;internal LoadBalancer only&quot;]
+                burner[&quot;resource-burner&lt;br/&gt;replicas 0 at baseline&quot;]
+            end
+            subgraph dbsub [&quot;DatabaseSubnet 10.20.2.0/24&quot;]
+                pg[&quot;PostgreSQL VM — Standard_B2s&lt;br/&gt;private IP only, no public address&quot;]
+            end
+        end
+
+        acr[&quot;Container Registry (Basic)&quot;]
+        kv[&quot;Key Vault&quot;]
+        mi[&quot;Managed identity&lt;br/&gt;Contributor on THIS resource group only&quot;]
+    end
+
+    subgraph dt [&quot;Dynatrace&quot;]
+        oa[&quot;OneAgent (VMs) · DynaKube (AKS)&lt;br/&gt;+ sre_demo.* metrics&quot;]
+        det[&quot;8 anomaly detectors → Davis problem&lt;br/&gt;title prefix [sre-demo-&amp;lt;suffix&amp;gt;]&quot;]
+        wf[&quot;Workflow sre-demo-&amp;lt;suffix&amp;gt;-servicenow&lt;br/&gt;on problem open &amp;amp; close&quot;]
+        mcp[&quot;Remote MCP gateway&quot;]
+    end
+
+    subgraph sn [&quot;ServiceNow&quot;]
+        inc[&quot;Incident · P2&lt;br/&gt;group 'SRE Demo Lab'&lt;br/&gt;correlation_id dynatrace-&amp;lt;id&amp;gt;&quot;]
+    end
+
+    subgraph azmon [&quot;Azure Monitor (side by side)&quot;]
+        law[&quot;App Insights · Container Insights&lt;br/&gt;→ Log Analytics&lt;br/&gt;7 scheduled query rules&quot;]
+    end
+
+    operator --&gt;|&quot;HTTP 8080&quot;| appvm
+    operator --&gt;|&quot;HTTP/HTTPS&quot;| m8
+    appvm --&gt;|&quot;private, bearer token&quot;| runner
+    appvm --&gt;|&quot;TCP 5432&quot;| pg
+    m8 --&gt;|&quot;TCP 5432&quot;| pg
+    runner --&gt;|&quot;scale · image swap · cert swap&quot;| aks
+    appvm --&gt;|&quot;ARM: NSG rule, node scale&quot;| rg
+    aks --&gt; acr
+    appvm --&gt; acr
+    appvm --&gt; kv
+
+    vnet -.-&gt;|&quot;OneAgent · DynaKube · metrics&quot;| oa
+    oa -.-&gt; det --&gt; wf
+    wf --&gt;|&quot;create · resolve (Table API)&quot;| inc
+    inc &lt;--&gt;|&quot;response plan P1–P2 · findings → work notes&quot;| agent
+    agent --&gt;|&quot;query via MCP&quot;| mcp
+    agent --&gt;|&quot;investigate · remediate (ARM, managed identity)&quot;| rg
+    vnet -.-&gt; law
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code">flowchart TB
+    subgraph internet ["Internet — restricted to ADMIN_CIDR"]
+        operator["Operator / demonstrator"]
+    end
+
+    agent["Azure SRE Agent&lt;br/&gt;Autonomous · managed identity"]
+
+    subgraph rg ["Resource group: rg-sre-demo-&amp;lt;suffix&amp;gt;"]
+        subgraph vnet ["VNet 10.20.0.0/16"]
+            subgraph appsub ["AppSubnet 10.20.1.0/24"]
+                appvm["App VM — Standard_B2s&lt;br/&gt;Scenario Controller API + React console&lt;br/&gt;Synthetic probes · disk scenario target&lt;br/&gt;Demo data disk mounted at /var/sre-demo"]
+            end
+            subgraph akssub ["AKSSubnet 10.20.3.0/24"]
+                aks["AKS — 1 D-series system node&lt;br/&gt;namespace sre-demo"]
+                m8["magic8ball&lt;br/&gt;React UI + API + TLS"]
+                runner["scenario-runner&lt;br/&gt;internal LoadBalancer only"]
+                burner["resource-burner&lt;br/&gt;replicas 0 at baseline"]
+            end
+            subgraph dbsub ["DatabaseSubnet 10.20.2.0/24"]
+                pg["PostgreSQL VM — Standard_B2s&lt;br/&gt;private IP only, no public address"]
+            end
+        end
+
+        acr["Container Registry (Basic)"]
+        kv["Key Vault"]
+        mi["Managed identity&lt;br/&gt;Contributor on THIS resource group only"]
+    end
+
+    subgraph dt ["Dynatrace"]
+        oa["OneAgent (VMs) · DynaKube (AKS)&lt;br/&gt;+ sre_demo.* metrics"]
+        det["8 anomaly detectors → Davis problem&lt;br/&gt;title prefix [sre-demo-&amp;lt;suffix&amp;gt;]"]
+        wf["Workflow sre-demo-&amp;lt;suffix&amp;gt;-servicenow&lt;br/&gt;on problem open &amp;amp; close"]
+        mcp["Remote MCP gateway"]
+    end
+
+    subgraph sn ["ServiceNow"]
+        inc["Incident · P2&lt;br/&gt;group 'SRE Demo Lab'&lt;br/&gt;correlation_id dynatrace-&amp;lt;id&amp;gt;"]
+    end
+
+    subgraph azmon ["Azure Monitor (side by side)"]
+        law["App Insights · Container Insights&lt;br/&gt;→ Log Analytics&lt;br/&gt;7 scheduled query rules"]
+    end
+
+    operator --&gt;|"HTTP 8080"| appvm
+    operator --&gt;|"HTTP/HTTPS"| m8
+    appvm --&gt;|"private, bearer token"| runner
+    appvm --&gt;|"TCP 5432"| pg
+    m8 --&gt;|"TCP 5432"| pg
+    runner --&gt;|"scale · image swap · cert swap"| aks
+    appvm --&gt;|"ARM: NSG rule, node scale"| rg
+    aks --&gt; acr
+    appvm --&gt; acr
+    appvm --&gt; kv
+
+    vnet -.-&gt;|"OneAgent · DynaKube · metrics"| oa
+    oa -.-&gt; det --&gt; wf
+    wf --&gt;|"create · resolve (Table API)"| inc
+    inc &lt;--&gt;|"response plan P1–P2 · findings → work notes"| agent
+    agent --&gt;|"query via MCP"| mcp
+    agent --&gt;|"investigate · remediate (ARM, managed identity)"| rg
+    vnet -.-&gt; law
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+</details>
+<p dir="auto"><strong>Design decisions worth knowing before you read the code:</strong></p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Scenario Controller runs on a VM, not in AKS</td>
+<td>The control plane must stay reachable when AKS, the database or the network path to them is the thing that is broken.</td>
+</tr>
+<tr>
+<td>Cluster autoscaler is <strong>disabled</strong></td>
+<td>Scenario 02's expected remediation <em>is</em> scaling the node pool. An autoscaler would silently fix the incident, leaving nothing to investigate.</td>
+</tr>
+<tr>
+<td>A dedicated 16 GB data disk for scenario 01</td>
+<td>Filling a dedicated disk is realistic; filling the OS disk would risk the very control plane needed to reset the lab.</td>
+</tr>
+<tr>
+<td>Magic 8 Ball terminates TLS itself</td>
+<td>No ingress controller to pay for or operate, and scenario 06 becomes a secret swap plus a rollout restart.</td>
+</tr>
+<tr>
+<td>Two separately built Magic 8 Ball images</td>
+<td>Scenario 03 must be a real deployment with a real version delta to correlate against, not a runtime feature flag that leaves no deployment trail.</td>
+</tr>
+<tr>
+<td>Custom <code>sre_demo_*</code> metrics alongside native telemetry</td>
+<td>Native signals stay authoritative; the custom metrics only shorten the detection window to something a live demo can accommodate.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Dynatrace and ServiceNow integration</h2><a id="user-content-dynatrace-and-servicenow-integration" class="anchor" aria-label="Permalink: Dynatrace and ServiceNow integration" href="#dynatrace-and-servicenow-integration"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="99124388-93ec-4147-a947-53fb2fa810cb" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;flowchart LR\n    subgraph azure [\&quot;Azure lab (rg-sre-demo-&amp;lt;suffix&amp;gt;)\&quot;]\n        vms[\&quot;App VM + PostgreSQL VM&lt;br/&gt;OneAgent VM extension\&quot;]\n        aks[\&quot;AKS&lt;br/&gt;Dynatrace Operator · DynaKube&lt;br/&gt;cloudNativeFullStack on ns sre-demo\&quot;]\n        apps[\&quot;Scenario Controller · Magic 8 Ball&lt;br/&gt;sre_demo.* metrics (Metrics API v2)\&quot;]\n        azmon[\&quot;Azure Monitor · App Insights · Log Analytics&lt;br/&gt;(unchanged, side by side)\&quot;]\n        agent[\&quot;Azure SRE Agent&lt;br/&gt;(--with-agent)\&quot;]\n    end\n\n    subgraph dt [\&quot;Dynatrace\&quot;]\n        me[\&quot;8 metric events / anomaly detectors&lt;br/&gt;title prefix [sre-demo-&amp;lt;suffix&amp;gt;]\&quot;]\n        prob[\&quot;Davis problem\&quot;]\n        ap[\&quot;Alerting profile or workflow trigger&lt;br/&gt;(lab prefix only)\&quot;]\n        wh[\&quot;Problem webhook (classic)&lt;br/&gt;or workflow (latest)\&quot;]\n        mcp[\&quot;Remote MCP server\&quot;]\n    end\n\n    subgraph sn [\&quot;ServiceNow\&quot;]\n        inc[\&quot;Incident&lt;br/&gt;group 'SRE Demo Lab' · P2 High&lt;br/&gt;correlation_id dynatrace-&amp;lt;PID&amp;gt;\&quot;]\n    end\n\n    vms --&gt; me\n    aks --&gt; me\n    apps --&gt; me\n    me --&gt; prob --&gt; ap --&gt; wh --&gt;|\&quot;Table API, itil integration user\&quot;| inc\n    inc --&gt;|\&quot;incident platform: polls every minute\&quot;| agent\n    agent --&gt;|\&quot;MCP connector (platform token)\&quot;| mcp\n    agent --&gt;|\&quot;managed identity\&quot;| azure\n    apps --&gt; azmon\n&quot;}" data-plain="flowchart LR
+    subgraph azure [&quot;Azure lab (rg-sre-demo-&amp;lt;suffix&amp;gt;)&quot;]
+        vms[&quot;App VM + PostgreSQL VM&lt;br/&gt;OneAgent VM extension&quot;]
+        aks[&quot;AKS&lt;br/&gt;Dynatrace Operator · DynaKube&lt;br/&gt;cloudNativeFullStack on ns sre-demo&quot;]
+        apps[&quot;Scenario Controller · Magic 8 Ball&lt;br/&gt;sre_demo.* metrics (Metrics API v2)&quot;]
+        azmon[&quot;Azure Monitor · App Insights · Log Analytics&lt;br/&gt;(unchanged, side by side)&quot;]
+        agent[&quot;Azure SRE Agent&lt;br/&gt;(--with-agent)&quot;]
+    end
+
+    subgraph dt [&quot;Dynatrace&quot;]
+        me[&quot;8 metric events / anomaly detectors&lt;br/&gt;title prefix [sre-demo-&amp;lt;suffix&amp;gt;]&quot;]
+        prob[&quot;Davis problem&quot;]
+        ap[&quot;Alerting profile or workflow trigger&lt;br/&gt;(lab prefix only)&quot;]
+        wh[&quot;Problem webhook (classic)&lt;br/&gt;or workflow (latest)&quot;]
+        mcp[&quot;Remote MCP server&quot;]
+    end
+
+    subgraph sn [&quot;ServiceNow&quot;]
+        inc[&quot;Incident&lt;br/&gt;group 'SRE Demo Lab' · P2 High&lt;br/&gt;correlation_id dynatrace-&amp;lt;PID&amp;gt;&quot;]
+    end
+
+    vms --&gt; me
+    aks --&gt; me
+    apps --&gt; me
+    me --&gt; prob --&gt; ap --&gt; wh --&gt;|&quot;Table API, itil integration user&quot;| inc
+    inc --&gt;|&quot;incident platform: polls every minute&quot;| agent
+    agent --&gt;|&quot;MCP connector (platform token)&quot;| mcp
+    agent --&gt;|&quot;managed identity&quot;| azure
+    apps --&gt; azmon
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code">flowchart LR
+    subgraph azure ["Azure lab (rg-sre-demo-&amp;lt;suffix&amp;gt;)"]
+        vms["App VM + PostgreSQL VM&lt;br/&gt;OneAgent VM extension"]
+        aks["AKS&lt;br/&gt;Dynatrace Operator · DynaKube&lt;br/&gt;cloudNativeFullStack on ns sre-demo"]
+        apps["Scenario Controller · Magic 8 Ball&lt;br/&gt;sre_demo.* metrics (Metrics API v2)"]
+        azmon["Azure Monitor · App Insights · Log Analytics&lt;br/&gt;(unchanged, side by side)"]
+        agent["Azure SRE Agent&lt;br/&gt;(--with-agent)"]
+    end
+
+    subgraph dt ["Dynatrace"]
+        me["8 metric events / anomaly detectors&lt;br/&gt;title prefix [sre-demo-&amp;lt;suffix&amp;gt;]"]
+        prob["Davis problem"]
+        ap["Alerting profile or workflow trigger&lt;br/&gt;(lab prefix only)"]
+        wh["Problem webhook (classic)&lt;br/&gt;or workflow (latest)"]
+        mcp["Remote MCP server"]
+    end
+
+    subgraph sn ["ServiceNow"]
+        inc["Incident&lt;br/&gt;group 'SRE Demo Lab' · P2 High&lt;br/&gt;correlation_id dynatrace-&amp;lt;PID&amp;gt;"]
+    end
+
+    vms --&gt; me
+    aks --&gt; me
+    apps --&gt; me
+    me --&gt; prob --&gt; ap --&gt; wh --&gt;|"Table API, itil integration user"| inc
+    inc --&gt;|"incident platform: polls every minute"| agent
+    agent --&gt;|"MCP connector (platform token)"| mcp
+    agent --&gt;|"managed identity"| azure
+    apps --&gt; azmon
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>Created by</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dynatrace API tokens (ingest, PaaS, operator)</td>
+<td>Terraform</td>
+<td><code>infra/terraform/integration/dynatrace.tf</code></td>
+</tr>
+<tr>
+<td>8 metric events, or Davis anomaly detectors on latest Dynatrace (one or more per scenario)</td>
+<td>Terraform</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Alerting profile + problem webhook (classic) or AutomationEngine workflow (latest) → ServiceNow</td>
+<td>Terraform</td>
+<td>same</td>
+</tr>
+<tr>
+<td>ServiceNow assignment group, integration user (<code>itil</code>)</td>
+<td>Terraform (<code>restapi</code> provider)</td>
+<td><code>infra/terraform/integration/servicenow.tf</code></td>
+</tr>
+<tr>
+<td>OneAgent on both VMs</td>
+<td>Bicep VM extension</td>
+<td><code>infra/bicep/modules/dynatrace-oneagent.bicep</code></td>
+</tr>
+<tr>
+<td>Dynatrace Operator + DynaKube on AKS</td>
+<td><code>deploy.sh</code></td>
+<td><code>k8s/dynatrace/dynakube.yaml</code>, <code>scripts/lib-integrations.sh</code></td>
+</tr>
+<tr>
+<td><code>sre_demo.*</code> custom metrics</td>
+<td>the apps</td>
+<td><code>apps/*/backend/src/dynatrace.ts</code></td>
+</tr>
+<tr>
+<td>SRE Agent → Dynatrace MCP connector</td>
+<td><code>configure-sre-agent-integrations.sh</code> (ARM)</td>
+<td>runs automatically with <code>--with-agent</code></td>
+</tr>
+<tr>
+<td>SRE Agent → ServiceNow incident platform + response plan</td>
+<td><code>configure-sre-agent-integrations.sh</code> (ARM + agent API)</td>
+<td>runs automatically with <code>--with-agent</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">How it works</h3><a id="user-content-how-it-works" class="anchor" aria-label="Permalink: How it works" href="#how-it-works"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Dynatrace detects the fault, ServiceNow carries the incident to the agent, and the agent
+investigates by reading Dynatrace back through MCP. Dynatrace never calls the agent directly;
+the ServiceNow incident is the handoff.</p>
+<ol dir="auto">
+<li><strong>Detect.</strong> The lab's apps send <code>sre_demo.*</code> metrics, and OneAgent covers the VMs and AKS.
+Eight detectors with static thresholds, all titled <code>[sre-demo-&lt;suffix&gt;] ...</code>, raise a Davis problem.</li>
+<li><strong>Open the incident.</strong> A Dynatrace workflow is triggered on problem <strong>open and close</strong>, and
+only for titles with the lab prefix. It reads the ServiceNow password from the Dynatrace
+credential vault and creates an incident in group <code>SRE Demo Lab</code> with impact 2 and
+urgency 1, which ServiceNow maps to <strong>priority 2</strong>. <code>correlation_id = dynatrace-&lt;problem id&gt;</code>
+means a retry never creates a second incident.</li>
+<li><strong>Hand off.</strong> The agent's incident platform is ServiceNow. It logs in as the
+least-privilege <code>sre_demo_integration</code> user (<code>itil</code> role, web-service access only) and
+indexes only <code>SRE Demo Lab</code>. The response plan <code>servicenow-lab-response-plan</code> accepts
+priority 1–2, which is why the workflow sets priority 2. The agent picks up a new incident
+within about a minute.</li>
+<li><strong>Investigate.</strong> Through the <strong>Dynatrace MCP connector</strong> (platform token) the agent queries
+problems, runs DQL and reads logs and Kubernetes events to find the root cause.</li>
+<li><strong>Remediate.</strong> In Autonomous mode with access level High, the agent fixes the fault with its
+managed identity's Azure RBAC on the lab resource group, for example by rolling back a
+deployment or removing an NSG rule. It writes its findings to the incident.</li>
+<li><strong>Close.</strong> When the metric recovers, the Davis problem closes and the same workflow marks
+the incident <strong>Resolved</strong>, unless someone has already resolved it.</li>
+</ol>
+<p dir="auto">Details: <a href="docs/MANUAL-SETUP.md#the-contract">MANUAL-SETUP.md → The contract</a>,
+<a href="docs/SERVICENOW-SETUP.md#3-connect-azure-sre-agent-automated">SERVICENOW-SETUP.md §3</a>,
+<a href="docs/AZURE-SRE-AGENT-SETUP.md#9-connect-dynatrace-and-servicenow">AZURE-SRE-AGENT-SETUP.md §9</a>.
+Screenshots of each stage: <a href="#what-the-end-to-end-flow-looks-like">What the end-to-end flow looks like</a>.</p>
+<p dir="auto">Terraform state is local and per lab (<code>terraform.tfstate.d/&lt;suffix&gt;/</code>), so several labs can
+share one Dynatrace environment and one ServiceNow instance without touching each other.</p>
+<p dir="auto">Setup guides: <strong><a href="docs/DYNATRACE-SETUP.md">docs/DYNATRACE-SETUP.md</a></strong> (tokens and scopes) and
+<strong><a href="docs/SERVICENOW-SETUP.md">docs/SERVICENOW-SETUP.md</a></strong> (instance, agent incident platform).
+To build the integration by hand instead of with <code>deploy.sh</code>, follow
+<strong><a href="docs/MANUAL-SETUP.md">docs/MANUAL-SETUP.md</a></strong>: every detector, the workflow and the
+ServiceNow objects, with the exact values the deployment uses.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Applications</h2><a id="user-content-applications" class="anchor" aria-label="Permalink: Applications" href="#applications"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Runs on</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Scenario Controller</strong> (React + Node/TypeScript)</td>
+<td>App VM, Docker</td>
+<td>Operations console. Injects, verifies and resets faults; runs synthetic monitoring; publishes custom telemetry.</td>
+</tr>
+<tr>
+<td><strong>Magic 8 Ball</strong> (React + Node/TypeScript)</td>
+<td>AKS</td>
+<td>The user-facing workload that degrades during a demo. Answers questions, stores history in PostgreSQL, degrades gracefully when the database is gone.</td>
+</tr>
+<tr>
+<td><strong>scenario-runner</strong> (Node/TypeScript)</td>
+<td>AKS, internal only</td>
+<td>Performs Kubernetes-local faults with a namespace-scoped RBAC Role.</td>
+</tr>
+<tr>
+<td><strong>resource-burner</strong> (Node)</td>
+<td>AKS, 0 replicas at baseline</td>
+<td>Bounded CPU and memory pressure for scenario 02.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Prerequisites</h2><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure subscription</td>
+<td>With <strong>Contributor</strong> and <strong>User Access Administrator</strong>, or <strong>Owner</strong>, on the target subscription or a resource group you can create.</td>
+</tr>
+<tr>
+<td>Azure CLI 2.60+</td>
+<td><code>az login</code> completed.</td>
+</tr>
+<tr>
+<td><code>jq</code></td>
+<td>JSON processing in the scripts.</td>
+</tr>
+<tr>
+<td><code>openssl</code> 3.0+</td>
+<td>Generates the demo CA and certificates.</td>
+</tr>
+<tr>
+<td><code>kubectl</code></td>
+<td>Or let the script use <code>az aks install-cli</code>.</td>
+</tr>
+<tr>
+<td><code>git</code></td>
+<td>To clone the repository.</td>
+</tr>
+<tr>
+<td>Bash</td>
+<td>Linux/macOS natively; on Windows, Git Bash (bundled with Git for Windows) or WSL.</td>
+</tr>
+<tr>
+<td>Regional quota</td>
+<td>8 vCPU headroom in the target region (4 for the VMs, 2 per AKS node, 2 for the scenario 02 remediation).</td>
+</tr>
+<tr>
+<td>Terraform 1.6+</td>
+<td>Configures Dynatrace and ServiceNow. Not needed with <code>--skip-dynatrace</code>.</td>
+</tr>
+<tr>
+<td>Dynatrace environment</td>
+<td><strong>Required.</strong> SaaS tenant — a <a href="https://www.dynatrace.com/signup/" rel="nofollow">free trial</a> works. An API token and a platform token — see <a href="docs/DYNATRACE-SETUP.md">docs/DYNATRACE-SETUP.md</a>.</td>
+</tr>
+<tr>
+<td>ServiceNow instance</td>
+<td><strong>Required.</strong> A free <a href="https://developer.servicenow.com/" rel="nofollow">Personal Developer Instance (PDI)</a> works. Admin credentials — see <a href="docs/SERVICENOW-SETUP.md">docs/SERVICENOW-SETUP.md</a>.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<blockquote>
+<p dir="auto"><strong>No Dynatrace or ServiceNow account?</strong> Both can be created for free in a few minutes:
+a <a href="https://www.dynatrace.com/signup/" rel="nofollow">Dynatrace free trial</a> (time-limited SaaS tenant) and
+a <a href="https://developer.servicenow.com/" rel="nofollow">ServiceNow Personal Developer Instance</a> (free, but it
+hibernates when idle and is reclaimed if you stop logging in). Step-by-step sign-up is in
+<a href="docs/DYNATRACE-SETUP.md#0-get-a-dynatrace-environment-free-trial">DYNATRACE-SETUP.md</a> and
+<a href="docs/SERVICENOW-SETUP.md#0-get-a-servicenow-instance-free-pdi">SERVICENOW-SETUP.md</a>.</p>
+</blockquote>
+<p dir="auto">Docker is <strong>not</strong> required locally — images are built in Azure with <code>az acr build</code>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Quick start</h2><a id="user-content-quick-start" class="anchor" aria-label="Permalink: Quick start" href="#quick-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="git clone https://github.com/dmauser/az-sre-dtrace-snow.git
+cd az-sre-dtrace-snow
+
+cp .env.example .env    # fill in DT_ENV_URL, DT_API_TOKEN, DT_PLATFORM_TOKEN,
+                        # SNOW_INSTANCE_URL, SNOW_ADMIN_USER, SNOW_ADMIN_PASSWORD
+
+./scripts/deploy.sh --subscription &lt;subscription-id&gt; --location &lt;azure-region&gt; --with-agent"><pre>git clone https://github.com/dmauser/az-sre-dtrace-snow.git
+<span class="pl-c1">cd</span> az-sre-dtrace-snow
+
+cp .env.example .env    <span class="pl-c"><span class="pl-c">#</span> fill in DT_ENV_URL, DT_API_TOKEN, DT_PLATFORM_TOKEN,</span>
+                        <span class="pl-c"><span class="pl-c">#</span> SNOW_INSTANCE_URL, SNOW_ADMIN_USER, SNOW_ADMIN_PASSWORD</span>
+
+./scripts/deploy.sh --subscription <span class="pl-k">&lt;</span>subscription-id<span class="pl-k">&gt;</span> --location <span class="pl-k">&lt;</span>azure-region<span class="pl-k">&gt;</span> --with-agent</pre></div>
+<p dir="auto"><code>deploy.sh</code> checks the Dynatrace token scopes and the ServiceNow credentials in the first
+minute, before anything is created in Azure.</p>
+<p dir="auto">PowerShell (Windows) — <code>deploy.ps1</code> first runs <code>scripts\setup-integrations.ps1</code>, which checks
+the tools (offering <code>winget</code> installs for anything missing) and the Azure sign-in, then
+prompts with hidden input for any Dynatrace or ServiceNow credential that is missing or
+rejected, validates it live, and saves it to <code>.env</code>:</p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\setup-integrations.ps1        # optional: run the checks and prompts on their own
+.\scripts\deploy.ps1 -SubscriptionId &lt;subscription-id&gt; -Location &lt;azure-region&gt; -WithAgent"><pre>.\scripts\setup<span class="pl-k">-</span>integrations.ps1        <span class="pl-c"><span class="pl-c">#</span> optional: run the checks and prompts on their own</span>
+.\scripts\deploy.ps1 <span class="pl-k">-</span>SubscriptionId <span class="pl-k">&lt;</span>subscription<span class="pl-k">-</span>id<span class="pl-k">&gt;</span> <span class="pl-k">-</span>Location <span class="pl-k">&lt;</span>azure<span class="pl-k">-</span>region<span class="pl-k">&gt;</span> <span class="pl-k">-</span>WithAgent</pre></div>
+<p dir="auto">With <code>-Yes</code>, <code>deploy.ps1</code> never prompts: the credentials must already be in <code>.env</code>. <code>-SkipSetup</code>
+skips the checks entirely.</p>
+<p dir="auto">The deployment is idempotent — if it is interrupted, run it again.</p>
+<p dir="auto">To have the deployment also create an Azure SRE Agent, add <code>--with-agent</code> (see
+<a href="#azure-sre-agent-setup">Azure SRE Agent setup</a>). It is off by default.</p>
+<p dir="auto">By default, SSH, the Scenario Controller and Magic 8 Ball are restricted to <strong>your current
+public IP</strong>. Override with <code>--admin-cidr 203.0.113.0/24</code> if you are demonstrating from
+elsewhere.</p>
+<p dir="auto">When it finishes you get URLs for both applications and a <code>.lab-state.json</code> file (git-ignored)
+that the other scripts read, so you never re-type connection details.</p>
+<p dir="auto">Verify everything:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/validate.sh"><pre>./scripts/validate.sh</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Deploying it with GitHub Copilot</h3><a id="user-content-deploying-it-with-github-copilot" class="anchor" aria-label="Permalink: Deploying it with GitHub Copilot" href="#deploying-it-with-github-copilot"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">If you would rather have an agent drive it, paste the prompt below into Copilot Chat
+(agent mode), the GitHub Copilot coding agent, or Copilot CLI. It is written to make the
+agent ask you for the things it genuinely cannot know, and to stop rather than guess.</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Deploy the Azure SRE Agent demo lab into my own GitHub repository and Azure subscription.
+
+1. Fork https://github.com/dmauser/az-sre-dtrace-snow into my account as a PRIVATE
+   repository, clone it locally, and work on `main`.
+
+2. Check my prerequisites first and tell me what is missing instead of installing things
+   silently: Azure CLI 2.60+ already logged in via `az login`, plus `jq`, `openssl` 3.0+,
+   `kubectl`, `git` and Bash. Docker is NOT required — images are built in Azure with
+   `az acr build`.
+
+3. Ask me for these and do not guess any of them:
+   - the Azure subscription ID to deploy into;
+   - the Azure region;
+   - the public IP address I will BROWSE the demo from. This is frequently NOT the machine
+     running the deployment. If they differ, pass `--admin-cidr` twice so both are allowed;
+   - whether I want an Azure SRE Agent created as part of the deployment. If yes, add
+     `--with-agent`, and ask which mode: ReadOnly, Review (default, pauses for approval) or
+     Autonomous. The agent is chargeable, so never add this flag unless I ask for it.
+
+4. Before deploying, confirm the region can actually take it:
+   - I need roughly 8 vCPU of headroom there;
+   - check the AKS node SKU is available:
+     az vm list-skus --location &lt;region&gt; --resource-type virtualMachines \
+       --query &quot;[?name=='Standard_D2as_v7'].restrictions&quot;
+     Only restrictions of type &quot;Location&quot; block a deployment — zone-only restrictions do not.
+   - if I asked for an agent, check the region offers one. SRE Agent is NOT available in
+     eastus. deploy.sh validates this too, but tell me early:
+     az provider show -n Microsoft.App \
+       --query &quot;resourceTypes[?resourceType=='agents'].locations[]&quot;
+   If the region is out of capacity, recommend a different region rather than retrying the
+   same one.
+
+5. Deploy, and stream the log so I can watch it:
+     ./scripts/deploy.sh --subscription &lt;id&gt; --location &lt;region&gt; --admin-cidr &lt;my-ip&gt;/32
+   It is long-running and idempotent — if it is interrupted, just run it again. While it is
+   running, do NOT edit anything under scripts/: bash reads a script lazily as it executes,
+   so editing a running script makes it run garbage.
+
+6. When it completes, run ./scripts/validate.sh and show me the output. Report any failure
+   honestly and diagnose it — do not re-run until it happens to look green.
+
+7. Finally, print the Scenario Controller and Magic 8 Ball URLs from .lab-state.json, and
+   remind me that this lab creates real, billed Azure resources and that
+   ./scripts/destroy-lab.sh removes them when I am finished.
+
+Creating the agent is scripted (step 3), but connecting it to GitHub needs interactive OAuth
+consent, and granting it write access is a deliberate separate command. Point me at
+docs/AZURE-SRE-AGENT-SETUP.md for both once the lab is up."><pre lang="text" class="notranslate"><code>Deploy the Azure SRE Agent demo lab into my own GitHub repository and Azure subscription.
+
+1. Fork https://github.com/dmauser/az-sre-dtrace-snow into my account as a PRIVATE
+   repository, clone it locally, and work on `main`.
+
+2. Check my prerequisites first and tell me what is missing instead of installing things
+   silently: Azure CLI 2.60+ already logged in via `az login`, plus `jq`, `openssl` 3.0+,
+   `kubectl`, `git` and Bash. Docker is NOT required — images are built in Azure with
+   `az acr build`.
+
+3. Ask me for these and do not guess any of them:
+   - the Azure subscription ID to deploy into;
+   - the Azure region;
+   - the public IP address I will BROWSE the demo from. This is frequently NOT the machine
+     running the deployment. If they differ, pass `--admin-cidr` twice so both are allowed;
+   - whether I want an Azure SRE Agent created as part of the deployment. If yes, add
+     `--with-agent`, and ask which mode: ReadOnly, Review (default, pauses for approval) or
+     Autonomous. The agent is chargeable, so never add this flag unless I ask for it.
+
+4. Before deploying, confirm the region can actually take it:
+   - I need roughly 8 vCPU of headroom there;
+   - check the AKS node SKU is available:
+     az vm list-skus --location &lt;region&gt; --resource-type virtualMachines \
+       --query "[?name=='Standard_D2as_v7'].restrictions"
+     Only restrictions of type "Location" block a deployment — zone-only restrictions do not.
+   - if I asked for an agent, check the region offers one. SRE Agent is NOT available in
+     eastus. deploy.sh validates this too, but tell me early:
+     az provider show -n Microsoft.App \
+       --query "resourceTypes[?resourceType=='agents'].locations[]"
+   If the region is out of capacity, recommend a different region rather than retrying the
+   same one.
+
+5. Deploy, and stream the log so I can watch it:
+     ./scripts/deploy.sh --subscription &lt;id&gt; --location &lt;region&gt; --admin-cidr &lt;my-ip&gt;/32
+   It is long-running and idempotent — if it is interrupted, just run it again. While it is
+   running, do NOT edit anything under scripts/: bash reads a script lazily as it executes,
+   so editing a running script makes it run garbage.
+
+6. When it completes, run ./scripts/validate.sh and show me the output. Report any failure
+   honestly and diagnose it — do not re-run until it happens to look green.
+
+7. Finally, print the Scenario Controller and Magic 8 Ball URLs from .lab-state.json, and
+   remind me that this lab creates real, billed Azure resources and that
+   ./scripts/destroy-lab.sh removes them when I am finished.
+
+Creating the agent is scripted (step 3), but connecting it to GitHub needs interactive OAuth
+consent, and granting it write access is a deliberate separate command. Point me at
+docs/AZURE-SRE-AGENT-SETUP.md for both once the lab is up.
+</code></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Azure resources</h2><a id="user-content-azure-resources" class="anchor" aria-label="Permalink: Azure resources" href="#azure-resources"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>SKU / size</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Virtual network + 3 subnets + 3 NSGs</td>
+<td>—</td>
+<td>App, database and AKS isolation. Scenario 05 targets the database NSG.</td>
+</tr>
+<tr>
+<td>App VM</td>
+<td><code>Standard_B2s</code>, Ubuntu 24.04 LTS</td>
+<td>Scenario Controller, synthetic probes, disk scenario.</td>
+</tr>
+<tr>
+<td>Demo data disk</td>
+<td>16 GB StandardSSD</td>
+<td>Scenario 01 target, mounted at <code>/var/sre-demo</code>.</td>
+</tr>
+<tr>
+<td>PostgreSQL VM</td>
+<td><code>Standard_B2s</code>, Ubuntu 24.04 LTS</td>
+<td>Private-only database, <code>max_connections</code> 50.</td>
+</tr>
+<tr>
+<td>PostgreSQL data disk</td>
+<td>32 GB StandardSSD</td>
+<td>Cluster data directory.</td>
+</tr>
+<tr>
+<td>AKS</td>
+<td>1 node, <code>Standard_D2as_v7</code> — <code>Standard_D4as_v7</code> when Dynatrace is enabled (validated per region)</td>
+<td>Magic 8 Ball, scenario-runner, resource-burner.</td>
+</tr>
+<tr>
+<td>Container Registry</td>
+<td>Basic</td>
+<td>Five lab images. Admin account disabled; pulls use Entra ID.</td>
+</tr>
+<tr>
+<td>Log Analytics workspace</td>
+<td>PerGB2018, 30-day retention, 2 GB/day cap</td>
+<td>Single pane for all telemetry.</td>
+</tr>
+<tr>
+<td>Application Insights</td>
+<td>Workspace-based</td>
+<td>Application requests, dependencies, exceptions, custom metrics.</td>
+</tr>
+<tr>
+<td>Key Vault</td>
+<td>Standard, RBAC</td>
+<td>Generated database and runner credentials.</td>
+</tr>
+<tr>
+<td>Managed identity</td>
+<td>User-assigned</td>
+<td>Contributor on <strong>this resource group only</strong>.</td>
+</tr>
+<tr>
+<td>Alert rules</td>
+<td>7 scheduled query rules</td>
+<td>One per scenario; scenario 02 has two (node pressure + pending pods). 5-minute evaluation.</td>
+</tr>
+<tr>
+<td>Azure SRE Agent</td>
+<td><code>Microsoft.App/agents</code></td>
+<td><strong>Optional</strong>, only with <code>--with-agent</code>. Created with its own user-assigned identity holding no roles.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Every resource is tagged <code>project=azure-sre-agent-demo</code>, <code>environment=demo</code>,
+<code>managedBy=bicep</code>, <code>purpose=sre-training</code>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Estimated resource footprint</h2><a id="user-content-estimated-resource-footprint" class="anchor" aria-label="Permalink: Estimated resource footprint" href="#estimated-resource-footprint"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Approximate US East list prices, for planning only — check the
+<a href="https://azure.microsoft.com/pricing/calculator/" rel="nofollow">Azure pricing calculator</a> for your region and
+agreement.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Running</th>
+<th>Stopped</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 × B2s VMs</td>
+<td>~$0.10/hr</td>
+<td>$0</td>
+</tr>
+<tr>
+<td>1 × D2as_v7 AKS node (D4as_v7 with Dynatrace)</td>
+<td><del>$0.10/hr (</del>$0.20/hr)</td>
+<td>$0</td>
+</tr>
+<tr>
+<td>AKS control plane (Free tier)</td>
+<td>$0</td>
+<td>$0</td>
+</tr>
+<tr>
+<td>Managed disks (~145 GB total)</td>
+<td>~$0.02/hr</td>
+<td>~$0.02/hr</td>
+</tr>
+<tr>
+<td>2 × Standard public IP, 2 × load balancer</td>
+<td>~$0.02/hr</td>
+<td>~$0.02/hr</td>
+</tr>
+<tr>
+<td>Container Registry Basic</td>
+<td>~$0.007/hr</td>
+<td>~$0.007/hr</td>
+</tr>
+<tr>
+<td>Log Analytics + App Insights</td>
+<td>Usage-based, capped at 2 GB/day</td>
+<td>Retention only</td>
+</tr>
+<tr>
+<td>Key Vault</td>
+<td>Negligible</td>
+<td>Negligible</td>
+</tr>
+<tr>
+<td><strong>Azure SRE Agent</strong> (optional, <code>--with-agent</code>)</td>
+<td><strong>~$0.40/hr</strong> always-on, plus token-based usage</td>
+<td><strong>~$0.40/hr — not stopped by <code>stop-lab.sh</code></strong></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto"><strong>Without an agent: roughly $0.25–0.35/hour running, and $0.04–0.05/hour stopped.</strong> A two-hour
+demo costs well under a dollar; leaving it deployed but stopped for a month costs a few dollars
+in disks and IPs.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">The agent costs more than the rest of the lab</h3><a id="user-content-the-agent-costs-more-than-the-rest-of-the-lab" class="anchor" aria-label="Permalink: The agent costs more than the rest of the lab" href="#the-agent-costs-more-than-the-rest-of-the-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Azure SRE Agent bills in <strong>Azure Agent Units (AAU)</strong>, in two parts:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Rate</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Always-on flow</td>
+<td>4 AAU/hour per agent, at $0.10/AAU = <strong>$0.40/hour</strong></td>
+<td>Fixed. The agent monitors and learns in the background whether or not you are demonstrating.</td>
+</tr>
+<tr>
+<td>Active flow</td>
+<td>Token-based, $0.10/AAU</td>
+<td>Charged only while an investigation or remediation runs.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">So <code>--with-agent</code> roughly <strong>triples</strong> the running cost, to about <strong>$0.65–0.75/hour</strong>.</p>
+<blockquote>
+<p dir="auto"><strong><code>stop-lab.sh</code> does not stop the agent.</strong> It deallocates the VMs and stops AKS, but the agent
+has no stopped state — it keeps accruing the always-on charge, about <strong>$10/day</strong> or <strong>$290/month</strong>,
+even with the rest of the lab shut down. Between demos, either delete the agent
+(<code>az resource delete --ids "$(jq -r .sreAgentId .lab-state.json)"</code>) and recreate it later with
+<code>--with-agent</code>, or use <code>destroy-lab.sh</code>, which removes it along with everything else.</p>
+</blockquote>
+<p dir="auto">Check the <a href="https://azure.microsoft.com/pricing/details/sre-agent/" rel="nofollow">SRE Agent pricing page</a> before
+running a long-lived lab.</p>
+<p dir="auto">Use <code>./scripts/stop-lab.sh</code> between demos and <code>./scripts/destroy-lab.sh</code> when finished.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Scenario Controller</h2><a id="user-content-scenario-controller" class="anchor" aria-label="Permalink: Scenario Controller" href="#scenario-controller"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The operations console, served from the App VM.</p>
+<ul dir="auto">
+<li><strong>System health</strong> — App VM, PostgreSQL, AKS, Magic 8 Ball and TLS, each with live status,
+detail and a sparkline.</li>
+<li><strong>Active incident</strong> — what is broken, for how long, and when it will auto-reset.</li>
+<li><strong>Scenario cards</strong> — ID, name, description, affected component, severity, state, activation
+time, elapsed timer, telemetry status, live metrics and verification results, with
+<strong>Inject</strong>, <strong>Verify</strong> and <strong>Reset</strong> on every card.</li>
+<li><strong>Incident history</strong> — a timeline stored in PostgreSQL, buffered locally when PostgreSQL is
+the component that is down.</li>
+<li><strong>SRE prompts</strong> — the suggested Azure SRE Agent prompt for each scenario, ready to copy.</li>
+<li><strong>Reset entire lab</strong> — one button, safe to press at any time.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">API</h3><a id="user-content-api" class="anchor" aria-label="Permalink: API" href="#api"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="GET  /api/health                      Controller liveness (no external dependencies)
+GET  /api/version                     Build metadata
+GET  /api/lab/status                  Aggregate health of every component
+POST /api/lab/reset                   Reset every scenario
+GET  /api/lab/timeline                Incident history
+
+GET  /api/scenarios                   All scenarios with state
+GET  /api/scenarios/{id}/status       One scenario
+GET  /api/scenarios/{id}/telemetry    Live evidence for that scenario
+POST /api/scenarios/{id}/activate     Inject the fault
+POST /api/scenarios/{id}/verify       Confirm the environment matches the claimed state
+POST /api/scenarios/{id}/reset        Clear the fault
+POST /api/scenarios/02/scale          Scale the AKS node pool (scenario 02 remediation)"><pre class="notranslate"><code>GET  /api/health                      Controller liveness (no external dependencies)
+GET  /api/version                     Build metadata
+GET  /api/lab/status                  Aggregate health of every component
+POST /api/lab/reset                   Reset every scenario
+GET  /api/lab/timeline                Incident history
+
+GET  /api/scenarios                   All scenarios with state
+GET  /api/scenarios/{id}/status       One scenario
+GET  /api/scenarios/{id}/telemetry    Live evidence for that scenario
+POST /api/scenarios/{id}/activate     Inject the fault
+POST /api/scenarios/{id}/verify       Confirm the environment matches the claimed state
+POST /api/scenarios/{id}/reset        Clear the fault
+POST /api/scenarios/02/scale          Scale the AKS node pool (scenario 02 remediation)
+</code></pre></div>
+<p dir="auto">All scenario operations are idempotent.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Magic 8 Ball</h2><a id="user-content-magic-8-ball" class="anchor" aria-label="Permalink: Magic 8 Ball" href="#magic-8-ball"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The workload the audience watches. React front end, Node API, PostgreSQL-backed history,
+animated answer reveal, live service-health and latency indicators, and build metadata on
+screen so a bad deployment is visible in the UI as well as in telemetry.</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="GET  /healthz        Liveness
+GET  /readyz         Readiness (does not fail when the database is down — that is a degradation)
+POST /api/answer     Ask a question
+GET  /api/version    Version, image tag, git commit, build timestamp, variant
+GET  /api/history    Recent questions and answers"><pre class="notranslate"><code>GET  /healthz        Liveness
+GET  /readyz         Readiness (does not fail when the database is down — that is a degradation)
+POST /api/answer     Ask a question
+GET  /api/version    Version, image tag, git commit, build timestamp, variant
+GET  /api/history    Recent questions and answers
+</code></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">The six SRE scenarios</h2><a id="user-content-the-six-sre-scenarios" class="anchor" aria-label="Permalink: The six SRE scenarios" href="#the-six-sre-scenarios"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Scenario</th>
+<th>Component</th>
+<th>What actually breaks</th>
+<th>Expected remediation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><a href="docs/scenarios/01-disk-exhaustion.md">Disk capacity exhaustion</a></td>
+<td>App VM</td>
+<td>A retry storm floods <code>/var/sre-demo/logs</code> to ~88%</td>
+<td>Stop the logger, remove the log files</td>
+</tr>
+<tr>
+<td>02</td>
+<td><a href="docs/scenarios/02-aks-capacity.md">AKS resource exhaustion</a></td>
+<td>AKS</td>
+<td>Node CPU saturates at ~98% and 4 of 6 pods cannot be scheduled</td>
+<td>Scale the node pool 1 → 2</td>
+</tr>
+<tr>
+<td>03</td>
+<td><a href="docs/scenarios/03-bad-deployment.md">Bad deployment</a></td>
+<td>AKS</td>
+<td>A regressed image returns ~42% HTTP 500 and 3–5s latency</td>
+<td>Roll back to the stable image</td>
+</tr>
+<tr>
+<td>04</td>
+<td><a href="docs/scenarios/04-postgres-connections.md">Database connection exhaustion</a></td>
+<td>PostgreSQL</td>
+<td>Leaked sessions approach <code>max_connections</code></td>
+<td>Terminate the leaked sessions, fix pooling</td>
+</tr>
+<tr>
+<td>05</td>
+<td><a href="docs/scenarios/05-network-nsg.md">Network / NSG failure</a></td>
+<td>Networking</td>
+<td>An NSG rule blocks TCP 5432 only</td>
+<td>Remove <code>sre-demo-deny-postgres</code></td>
+</tr>
+<tr>
+<td>06</td>
+<td><a href="docs/scenarios/06-certificate-expiration.md">Certificate expiration</a></td>
+<td>AKS</td>
+<td>An expired certificate replaces the valid one</td>
+<td>Reinstall the valid certificate</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Each scenario document covers the story, activation, expected symptoms, the Azure alert,
+investigation clues, root cause, remediation, recovery verification, manual reset and safety
+limits.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Safety rules</h3><a id="user-content-safety-rules" class="anchor" aria-label="Permalink: Safety rules" href="#safety-rules"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><strong>One scenario at a time</strong> by default. Overlapping faults make an investigation ambiguous.</li>
+<li><strong>Automatic timeout</strong> after 60 minutes, with an automatic safe reset.</li>
+<li><strong>Bounded blast radius</strong> — every injected object is labelled <code>sre-demo-scenario=true</code> and
+<code>scenario-id=&lt;id&gt;</code>; nothing outside this lab is ever created, modified or deleted.</li>
+<li><strong>The control plane survives every scenario</strong> — the disk scenario cannot touch the OS disk,
+the NSG scenario cannot block management traffic, and the database scenario always leaves
+administrative connection headroom.</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Azure SRE Agent setup</h2><a id="user-content-azure-sre-agent-setup" class="anchor" aria-label="Permalink: Azure SRE Agent setup" href="#azure-sre-agent-setup"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The lab can create the agent for you. It is <strong>opt-in</strong>, because an agent is a chargeable
+managed service and is not offered in every region the rest of the lab runs in:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/deploy.sh --location eastus2 --with-agent --agent-mode Review"><pre>./scripts/deploy.sh --location eastus2 --with-agent --agent-mode Review</pre></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--with-agent</code></td>
+<td>Also create a <code>Microsoft.App/agents</code> resource. Omitted, nothing is created and nothing changes.</td>
+</tr>
+<tr>
+<td><code>--agent-mode</code></td>
+<td><code>ReadOnly</code> investigates only, <code>Review</code> (default) pauses for human approval before each remediation, <code>Autonomous</code> acts unattended.</td>
+</tr>
+<tr>
+<td><code>--agent-location</code></td>
+<td>Region for the agent when the lab region does not offer it.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">SRE Agent is not available in every region — notably <strong>not in <code>eastus</code></strong>, which is the
+default lab region. <code>deploy.sh</code> checks this up front and lists the regions that do offer it
+rather than failing part-way through the deployment.</p>
+<p dir="auto">The agent is created with a system-assigned identity and <strong>no role assignments</strong>. Deploying
+it does not grant it anything; access is a separate, deliberate step:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/enable-sre-remediation.sh --agent-principal-id &lt;printed by deploy.sh&gt;"><pre>./scripts/enable-sre-remediation.sh --agent-principal-id <span class="pl-k">&lt;</span>printed by deploy.sh<span class="pl-k">&gt;</span></pre></div>
+<p dir="auto"><strong>Your</strong> access to the agent is handled automatically. Azure SRE Agent has a data plane with
+its own roles, and subscription Owner grants none of them — without one the agent endpoint
+returns 401 and the UI misreports it as a cold start. The deployment therefore assigns the
+deploying principal <strong>SRE Agent Administrator</strong> on the agent. Others need it granted explicitly;
+see <a href="docs/AZURE-SRE-AGENT-SETUP.md">docs/AZURE-SRE-AGENT-SETUP.md</a>.</p>
+<p dir="auto">The agent is created with <strong>both</strong> a system-assigned and a user-assigned identity. That detail
+matters: with only a user-assigned identity the agent still deploys and runs, but lands on the
+Public Preview generation and the portal asks you to migrate it. Nothing in the resource shows
+this — <code>upgradeChannel</code> reads <code>Stable</code> either way.</p>
+<p dir="auto">See <strong><a href="docs/AZURE-SRE-AGENT-SETUP.md">docs/AZURE-SRE-AGENT-SETUP.md</a></strong> for connecting this
+repository, granting scoped access, verifying the agent can see Application Insights, Log
+Analytics, Azure Monitor and AKS diagnostics, and running the first investigation.</p>
+<p dir="auto"><strong>Dynatrace and ServiceNow.</strong> With <code>--with-agent</code>, <code>deploy.sh</code> runs
+<code>./scripts/configure-sre-agent-integrations.sh</code>, which adds a <code>dynatrace-mcp</code> connector to
+the agent (the Dynatrace remote MCP server, authenticated with <code>DT_PLATFORM_TOKEN</code>) and sets
+the agent's incident platform to ServiceNow (basic auth with the Terraform-created
+<code>sre_demo_integration</code> user, assignment group <code>SRE Demo Lab</code>) with a response plan for
+priority 1–2 incidents. No portal step is needed. See <a href="docs/SERVICENOW-SETUP.md">docs/SERVICENOW-SETUP.md</a>.</p>
+<p dir="auto">The repository is registered on the agent automatically (Builder → Code access). Because it is
+private, the agent also needs a one-time GitHub authorization: in the portal open the agent →
+<strong>Builder → Code access</strong> → select <code>az-sre-dtrace-snow</code> → <strong>Authorize</strong>, and sign in to GitHub
+as the repository owner. Alternatively set <code>GITHUB_PAT</code> (fine-grained, this repo only, Contents +
+Metadata read-only) and re-run <code>./scripts/configure-sre-agent-integrations.sh</code>. Step by step:
+<a href="docs/AZURE-SRE-AGENT-SETUP.md#2-connect-the-private-github-repository">docs/AZURE-SRE-AGENT-SETUP.md § 2</a>.
+The lab deploys completely without it and tells you precisely which step remains.</p>
+<p dir="auto">Permissions stay scoped to the demo resource group. The optional <code>enable-sre-remediation</code>
+workflow grants Contributor <strong>at that resource group only</strong> — never subscription-wide.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Running a demo</h2><a id="user-content-running-a-demo" class="anchor" aria-label="Permalink: Running a demo" href="#running-a-demo"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li><code>./scripts/validate.sh</code> — confirm a green baseline.</li>
+<li>Open the Scenario Controller and the Magic 8 Ball side by side.</li>
+<li>Inject a scenario and confirm the dialog.</li>
+<li>Watch the health grid degrade, typically within 30–60 seconds.</li>
+<li>Wait 3–5 minutes for the Dynatrace problem (and the Azure Monitor alert) — use the
+<strong>Dynatrace problems ↗</strong> and <strong>ServiceNow incidents ↗</strong> links in the console header.</li>
+<li>Within about a minute of the ServiceNow incident appearing, the agent acknowledges it and
+starts investigating; or give it the suggested prompt from the <strong>SRE prompts</strong> tab.</li>
+<li>Let the agent investigate; compare its findings with the scenario document.</li>
+<li>Apply the remediation — through the agent, or with the button on the card.</li>
+<li>Press <strong>Verify</strong> to confirm recovery.</li>
+<li>Press <strong>Reset</strong> and move to the next scenario.</li>
+</ol>
+<p dir="auto">Full narrative for each scenario: <strong><a href="docs/SRE-DEMO-RUNBOOK.md">docs/SRE-DEMO-RUNBOOK.md</a></strong>.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">What the end-to-end flow looks like</h3><a id="user-content-what-the-end-to-end-flow-looks-like" class="anchor" aria-label="Permalink: What the end-to-end flow looks like" href="#what-the-end-to-end-flow-looks-like"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">These screenshots are from a real lab (suffix <code>2082a5</code>) after running all six scenarios.
+Each fault produced a Dynatrace problem, which opened a ServiceNow incident, which Azure SRE
+Agent picked up, investigated and completed. Every incident ended <strong>Resolved</strong>.</p>
+<p dir="auto"><strong>1. Dynatrace detects the fault and opens a problem.</strong> Each lab detector is prefixed with
+<code>[sre-demo-&lt;suffix&gt;]</code>; the problem closes by itself once the condition recovers.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="docs/images/flow-1-dynatrace-problems.png"><img src="docs/images/flow-1-dynatrace-problems.png" alt="Dynatrace problems for the lab, all closed" style="max-width: 100%;"></a></p>
+<p dir="auto"><strong>2. The Dynatrace workflow opens a ServiceNow incident</strong> with the same title, assigned to
+the <code>SRE Demo Lab</code> group at priority 2. When the problem closes, the workflow resolves it.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="docs/images/flow-2-servicenow-incidents.png"><img src="docs/images/flow-2-servicenow-incidents.png" alt="ServiceNow incidents created by the Dynatrace workflow" style="max-width: 100%;"></a></p>
+<p dir="auto"><strong>3. Azure SRE Agent picks up each incident</strong> through <code>servicenow-lab-response-plan</code>,
+investigates through Dynatrace and Azure, and posts its findings back to the incident.
+Agent status <strong>Completed</strong> with incident status <strong>Resolved</strong> means the loop closed with no
+human input.</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="docs/images/flow-3-sre-agent-incidents.png"><img src="docs/images/flow-3-sre-agent-incidents.png" alt="Azure SRE Agent incidents view: all completed and resolved" style="max-width: 100%;"></a></p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Resetting</h2><a id="user-content-resetting" class="anchor" aria-label="Permalink: Resetting" href="#resetting"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/reset-lab.sh          # or .\scripts\reset-lab.ps1"><pre>./scripts/reset-lab.sh          <span class="pl-c"><span class="pl-c">#</span> or .\scripts\reset-lab.ps1</span></pre></div>
+<p dir="auto">Stops the disk logger and removes only its files, removes the pressure workload, restores the
+node pool baseline and the stable image, closes scenario database sessions, removes the NSG
+deny rule and reinstalls the valid certificate. Safe to run repeatedly, and it works even when
+the controller itself is unreachable. It also resolves the lab's open ServiceNow incidents so
+the next demo starts with an empty queue.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Stopping</h2><a id="user-content-stopping" class="anchor" aria-label="Permalink: Stopping" href="#stopping"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/stop-lab.sh"><pre>./scripts/stop-lab.sh</pre></div>
+<p dir="auto">Deallocates both VMs and stops AKS. Prints what still costs money while stopped.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Starting</h2><a id="user-content-starting" class="anchor" aria-label="Permalink: Starting" href="#starting"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/start-lab.sh"><pre>./scripts/start-lab.sh</pre></div>
+<p dir="auto">Starts PostgreSQL, then AKS, then the App VM, then waits for both applications.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Destroying</h2><a id="user-content-destroying" class="anchor" aria-label="Permalink: Destroying" href="#destroying"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/destroy-lab.sh --dry-run   # review first
+./scripts/destroy-lab.sh             # then delete"><pre>./scripts/destroy-lab.sh --dry-run   <span class="pl-c"><span class="pl-c">#</span> review first</span>
+./scripts/destroy-lab.sh             <span class="pl-c"><span class="pl-c">#</span> then delete</span></pre></div>
+<p dir="auto">Deletes only the lab's resource group, and only if it carries the
+<code>project=azure-sre-agent-demo</code> tag. Requires you to type the group name unless <code>--yes</code> is given.
+It then runs <code>terraform destroy</code> for the lab's Dynatrace tokens, metric events / anomaly detectors, alerting
+profile and webhook (or workflow and vault credential), and its ServiceNow group and integration user (past incidents are kept).</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Security</h2><a id="user-content-security" class="anchor" aria-label="Permalink: Security" href="#security"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Full detail in <strong><a href="docs/SECURITY.md">docs/SECURITY.md</a></strong>. In summary:</p>
+<ul dir="auto">
+<li>PostgreSQL has <strong>no public IP</strong> and is reachable only from the App and AKS subnets.</li>
+<li>SSH uses <strong>keys only</strong>; password authentication is disabled.</li>
+<li>Inbound access defaults to <strong>your public IP</strong>, never <code>0.0.0.0/0</code>.</li>
+<li>No secrets in source. Passwords are generated at deploy time and stored in Key Vault;
+database credentials reach the VM through encrypted extension settings and reach AKS as
+Kubernetes secrets.</li>
+<li>ACR admin account <strong>disabled</strong>; AKS and the App VM pull with Entra ID identities.</li>
+<li>The lab identity holds Contributor <strong>on the demo resource group only</strong>.</li>
+<li><code>scenario-runner</code> uses a namespace-scoped Role, not cluster-admin, and is never exposed
+publicly.</li>
+<li><code>.gitignore</code> covers <code>.env</code>, <code>certs/</code>, <code>.secrets/</code>, kubeconfig, keys and <code>.lab-state.json</code>.</li>
+</ul>
+<blockquote>
+<p dir="auto">The demo CA and certificates in <code>certs/</code> are for this lab only. They are git-ignored,
+regenerated on every deployment, and must never be used for anything else.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Cost considerations</h2><a id="user-content-cost-considerations" class="anchor" aria-label="Permalink: Cost considerations" href="#cost-considerations"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Everything is deliberately demo-sized: B-series VMs, one AKS node, Basic ACR, Free AKS tier,
+StandardSSD disks.</li>
+<li>Log Analytics is capped at <strong>2 GB/day</strong> to bound ingestion cost.</li>
+<li>No Application Gateway, Azure Firewall, NAT Gateway, premium disks, extra node pools or zone
+redundancy — all of which a production architecture would likely include. This is a
+demonstration environment, not a reference architecture; see
+<a href="docs/ARCHITECTURE.md">docs/ARCHITECTURE.md</a> for what would change in production.</li>
+<li><code>stop-lab</code> between demos; <code>destroy-lab</code> when finished.</li>
+<li><strong>The optional SRE Agent is the single largest line item</strong> at ~$0.40/hour, and <code>stop-lab</code> does
+not stop it. Delete the agent or destroy the lab if it will sit idle. See
+<a href="#estimated-resource-footprint">Estimated resource footprint</a>.</li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Troubleshooting</h2><a id="user-content-troubleshooting" class="anchor" aria-label="Permalink: Troubleshooting" href="#troubleshooting"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">See <strong><a href="docs/TROUBLESHOOTING.md">docs/TROUBLESHOOTING.md</a></strong>.</p>
+<p dir="auto"><strong>Cannot reach the apps?</strong> Access is restricted to whichever IP ran <code>deploy.sh</code>.
+To allow another address (or after your IP changes):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/grant-access.sh                       # allow the machine you are on
+./scripts/grant-access.sh --cidr 203.0.113.10/32
+./scripts/grant-access.sh --cidr 203.0.113.10/32 --revoke"><pre>./scripts/grant-access.sh                       <span class="pl-c"><span class="pl-c">#</span> allow the machine you are on</span>
+./scripts/grant-access.sh --cidr 203.0.113.10/32
+./scripts/grant-access.sh --cidr 203.0.113.10/32 --revoke</pre></div>
+<p dir="auto">It adds to the existing allow-lists rather than replacing them, and covers SSH,
+the Scenario Controller and the Magic 8 Ball load balancer in one step.</p>
+<p dir="auto">Quick checks:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/validate.sh                                    # full PASS/FAIL report
+curl http://&lt;app-vm-ip&gt;:8080/api/lab/status | jq         # component health
+export KUBECONFIG=.secrets/kubeconfig-&lt;suffix&gt;
+kubectl -n sre-demo get pods,deploy,svc                  # cluster state
+az vm run-command invoke -g &lt;rg&gt; -n &lt;app-vm&gt; \
+  --command-id RunShellScript \
+  --scripts &quot;docker logs --tail 100 sre-scenario-controller&quot;"><pre>./scripts/validate.sh                                    <span class="pl-c"><span class="pl-c">#</span> full PASS/FAIL report</span>
+curl http://<span class="pl-k">&lt;</span>app-vm-ip<span class="pl-k">&gt;</span>:8080/api/lab/status <span class="pl-k">|</span> jq         <span class="pl-c"><span class="pl-c">#</span> component health</span>
+<span class="pl-k">export</span> KUBECONFIG=.secrets/kubeconfig-<span class="pl-k">&lt;</span>suffix<span class="pl-k">&gt;</span>
+kubectl -n sre-demo get pods,deploy,svc                  <span class="pl-c"><span class="pl-c">#</span> cluster state</span>
+az vm run-command invoke -g <span class="pl-k">&lt;</span>rg<span class="pl-k">&gt;</span> -n <span class="pl-k">&lt;</span>app-vm<span class="pl-k">&gt;</span> \
+  --command-id RunShellScript \
+  --scripts <span class="pl-s"><span class="pl-pds">"</span>docker logs --tail 100 sre-scenario-controller<span class="pl-pds">"</span></span></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Extending the demo</h2><a id="user-content-extending-the-demo" class="anchor" aria-label="Permalink: Extending the demo" href="#extending-the-demo"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Scenarios implement a single interface:</p>
+<div class="highlight highlight-source-ts notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="interface SreScenario {
+  id: string;
+  name: string;
+  activate(): Promise&lt;ScenarioResult&gt;;
+  status():   Promise&lt;ScenarioStatus&gt;;
+  telemetry():Promise&lt;ScenarioTelemetry&gt;;
+  verify():   Promise&lt;VerificationResult&gt;;
+  reset():    Promise&lt;ScenarioResult&gt;;
+}"><pre><span class="pl-k">interface</span> <span class="pl-smi">SreScenario</span> <span class="pl-kos">{</span>
+  <span class="pl-c1">id</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+  <span class="pl-c1">name</span>: <span class="pl-smi">string</span><span class="pl-kos">;</span>
+  <span class="pl-c1">activate</span><span class="pl-kos">(</span><span class="pl-kos">)</span>: <span class="pl-smi">Promise</span><span class="pl-c1">&lt;</span><span class="pl-smi">ScenarioResult</span><span class="pl-c1">&gt;</span><span class="pl-kos">;</span>
+  <span class="pl-c1">status</span><span class="pl-kos">(</span><span class="pl-kos">)</span>:   <span class="pl-smi">Promise</span><span class="pl-c1">&lt;</span><span class="pl-smi">ScenarioStatus</span><span class="pl-c1">&gt;</span><span class="pl-kos">;</span>
+  <span class="pl-c1">telemetry</span><span class="pl-kos">(</span><span class="pl-kos">)</span>:<span class="pl-smi">Promise</span><span class="pl-c1">&lt;</span><span class="pl-smi">ScenarioTelemetry</span><span class="pl-c1">&gt;</span><span class="pl-kos">;</span>
+  <span class="pl-c1">verify</span><span class="pl-kos">(</span><span class="pl-kos">)</span>:   <span class="pl-smi">Promise</span><span class="pl-c1">&lt;</span><span class="pl-smi">VerificationResult</span><span class="pl-c1">&gt;</span><span class="pl-kos">;</span>
+  <span class="pl-c1">reset</span><span class="pl-kos">(</span><span class="pl-kos">)</span>:    <span class="pl-smi">Promise</span><span class="pl-c1">&lt;</span><span class="pl-smi">ScenarioResult</span><span class="pl-c1">&gt;</span><span class="pl-kos">;</span>
+<span class="pl-kos">}</span></pre></div>
+<p dir="auto">Add a class extending <code>BaseScenario</code>, register it in
+<code>apps/scenario-controller/backend/src/scenarios/index.ts</code>, and the API, the dashboard, the
+timeline and the lab-wide reset pick it up automatically.</p>
+<p dir="auto">Candidates for future scenarios: DNS failure, <code>CrashLoopBackOff</code>, memory leak, CPU runaway, VM
+service crash, secret rotation failure, Key Vault access denial, storage latency, dependency
+outage, HPA misconfiguration, expired credentials.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Repository layout</h2><a id="user-content-repository-layout" class="anchor" aria-label="Permalink: Repository layout" href="#repository-layout"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="apps/          scenario-controller and magic8ball (frontend + backend each)
+services/      scenario-runner, resource-burner
+infra/bicep/   main.bicep and modules (incl. dynatrace-oneagent.bicep)
+infra/terraform/integration/
+               Dynatrace tokens, alert definitions, problem routing;
+               ServiceNow group and integration user
+k8s/           namespace, workloads, RBAC; k8s/dynatrace/ DynaKube
+scripts/       deploy, validate, reset, stop, start, destroy (.sh and .ps1);
+               lib-integrations.sh, configure-sre-agent-integrations.sh
+docs/          architecture, deployment, SRE agent setup, Dynatrace and ServiceNow
+               setup, runbook, security, troubleshooting, one document per scenario
+tests/         template and manifest tests"><pre class="notranslate"><code>apps/          scenario-controller and magic8ball (frontend + backend each)
+services/      scenario-runner, resource-burner
+infra/bicep/   main.bicep and modules (incl. dynatrace-oneagent.bicep)
+infra/terraform/integration/
+               Dynatrace tokens, alert definitions, problem routing;
+               ServiceNow group and integration user
+k8s/           namespace, workloads, RBAC; k8s/dynatrace/ DynaKube
+scripts/       deploy, validate, reset, stop, start, destroy (.sh and .ps1);
+               lib-integrations.sh, configure-sre-agent-integrations.sh
+docs/          architecture, deployment, SRE agent setup, Dynatrace and ServiceNow
+               setup, runbook, security, troubleshooting, one document per scenario
+tests/         template and manifest tests
+</code></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Acknowledgements</h2><a id="user-content-acknowledgements" class="anchor" aria-label="Permalink: Acknowledgements" href="#acknowledgements"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This lab is built on the original
+<strong><a href="https://github.com/F0bsterz/azure-sre-agent-demo-lab">Azure SRE Agent Demo Lab</a></strong> by
+<a href="https://github.com/F0bsterz">F0bsterz</a>. The infrastructure, the Magic 8 Ball app, the Scenario
+Controller and the six fault scenarios come from that project. This edition adds Dynatrace
+as the observability platform and ServiceNow as the incident platform, and wires both into
+Azure SRE Agent. Thank you to the original author for a great foundation. If you want the
+Azure Monitor and Log Analytics-only version, use the original repository.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Licence</h2><a id="user-content-licence" class="anchor" aria-label="Permalink: Licence" href="#licence"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">MIT, inherited from the original project (copyright F0bsterz). Provided as a demonstration environment; not intended for production use. See
+<a href="LICENSE">LICENSE</a>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Disclaimer</h2><a id="user-content-disclaimer" class="anchor" aria-label="Permalink: Disclaimer" href="#disclaimer"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>This is not an official Microsoft product and is not supported by Microsoft.</strong> It is an
+independent demonstration environment, provided as-is and without warranty of any kind. Any
+opinions expressed are the author's own and do not represent the views of Microsoft.</p>
+<p dir="auto">This lab deliberately creates faults — it fills disks, saturates CPU, exhausts database
+connections, blocks network paths, deploys a knowingly broken build and installs an expired
+certificate. <strong>Deploy it only into a subscription you are willing to break.</strong> It creates real,
+billed Azure resources; you are responsible for the cost and for tearing them down
+(<code>scripts/destroy-lab.sh</code>).</p>
+<p dir="auto">Granting an automated agent write access to Azure resources is a decision with real
+consequences. <code>scripts/enable-sre-remediation.sh</code> is deliberately a separate, explicit step, and
+is scoped to the demo resource group only. Review it before running it.</p>
+<p dir="auto">Microsoft, Azure, and related names and logos are trademarks of the Microsoft group of
+companies. Their use here is descriptive and does not imply endorsement or affiliation.</p>
+</article></div>

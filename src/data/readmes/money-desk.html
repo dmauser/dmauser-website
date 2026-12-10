@@ -1,0 +1,1148 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Money Desk</h1><a id="user-content-money-desk" class="anchor" aria-label="Permalink: Money Desk" href="#money-desk"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="LICENSE"><img src="https://camo.githubusercontent.com/f0cb8ba13592d31161791daf5df230b9e7c063b00e304ac5a2f0661e7e2c8a57/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c6963656e73652d4d49542d626c75652e737667" alt="License: MIT" data-canonical-src="https://img.shields.io/badge/License-MIT-blue.svg" style="max-width: 100%;"></a>
+<a href="https://nodejs.org/" rel="nofollow"><img src="https://camo.githubusercontent.com/b86241dd227f094d3fa9925edcb8de6276996ef867a68dbb6350d8a06df4f7c3/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6e6f64652d25334525334431382d627269676874677265656e2e737667" alt="Node.js &gt;= 18" data-canonical-src="https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg" style="max-width: 100%;"></a></p>
+<p dir="auto"><strong>Your personal-finance AI team for GitHub Copilot CLI and Claude (Desktop, Code, Cowork).</strong> 20 specialist agents with 147 tools. <strong>Every skill tool is intake-gated</strong>: the first call returns the required-input checklist and forces the agent to ask the user the listed questions in plain language (or render a structured <code>ask_user</code> form when a schema is shipped) before re-invoking the skill with the answers — so reports get built on <code>[USER-PROVIDED]</code> values, not invented <code>[ASSUMPTION:]</code> ones. A bundled 2026 facts table (IRS limits, brackets, IRMAA, FAFSA, conforming-loan, FEIE) means figures get cited from <code>md_facts</code> instead of marked <code>[UNSOURCED]</code>. Covers budgeting, taxes, investing, retirement, debt, credit, health &amp; Medicare, property &amp; casualty insurance, life &amp; disability insurance, estate hygiene, major purchase decisions, education / 529 planning, net worth &amp; goals tracking, self-employed / 1099 planning, cross-specialist life-event playbooks (annual review, new baby, job change, home purchase, inheritance, layoff), real-estate investing, behavioral coaching, international / expat planning, financial literacy (plain-language explanations + glossary + paycheck/statement walkthroughs + beginner roadmap + teach-a-kid), and FIRE planning (financial-independence strategy, safe-withdrawal stress testing, pre-59½ bridge / pre-65 healthcare, withdrawal-order, geographic arbitrage) — routed automatically. Zero runtime dependencies.</p>
+<div class="markdown-alert markdown-alert-warning" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-alert mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p><p dir="auto"><strong>Analysis only — not professional advice.</strong> Money Desk produces drafts and analysis for your review. It does <strong>not</strong> execute trades, move funds, file taxes, submit disputes, or sign legal documents, and it is <strong>not</strong> a substitute for a licensed tax professional, fiduciary advisor, attorney, or insurance broker. It is informational only — <strong>not professional tax, legal, investment, or insurance advice</strong>.</p>
+<p dir="auto"><strong>🇺🇸 Scope: United States only.</strong> Money Desk is built around US tax law, US account types (IRA / Roth / 401k / 529 / HSA), US insurance (ACA, Medicare, P&amp;C), and US regulators (IRS, SSA, CMS, FAFSA). The 🌍 International / Expat desk covers cross-border topics from a <strong>US-person perspective</strong> only (FBAR, FATCA, FEIE vs FTC, PFIC) — it does <strong>not</strong> cover non-US home-country tax regimes.</p>
+</div>
+<hr>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">📌 Table of Contents</h3><a id="user-content--table-of-contents" class="anchor" aria-label="Permalink: 📌 Table of Contents" href="#-table-of-contents"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th></th>
+<th>Section</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🆕</td>
+<td><a href="#-whats-new">What's New</a></td>
+<td>v0.26.0 twelve calculators; v0.25.0 rental + rent-vs-buy calculators; v0.24.0 fixed input names; v0.23.0 calculators; v0.22.0 compact mode; v0.21.0 deterministic skills + verified 2026 facts; v0.20.0 Claude support</td>
+</tr>
+<tr>
+<td>🚀</td>
+<td><a href="#quick-start">Quick Start</a></td>
+<td>One-command install</td>
+</tr>
+<tr>
+<td>💡</td>
+<td><a href="#what-is-money-desk">What is Money Desk?</a></td>
+<td>Overview and key concepts</td>
+</tr>
+<tr>
+<td>👥</td>
+<td><a href="#the-team">The Team</a></td>
+<td>All 20 specialists at a glance</td>
+</tr>
+<tr>
+<td>📦</td>
+<td><a href="#installation">Installation</a></td>
+<td>5 ways to install for Copilot CLI + <a href="#option-f--claude-desktop--claude-code--cowork-plugin">Claude Desktop / Claude Code</a></td>
+</tr>
+<tr>
+<td>🖥️</td>
+<td><a href="#cli-reference">CLI Reference</a></td>
+<td><code>init</code>, <code>status</code>, <code>uninstall</code>, <code>--version</code></td>
+</tr>
+<tr>
+<td>📝</td>
+<td><a href="#usage-examples">Usage Examples</a></td>
+<td>Example prompts for every specialist</td>
+</tr>
+<tr>
+<td>🔒</td>
+<td><a href="#privacy--guardrails">Privacy &amp; Guardrails</a></td>
+<td>What Money Desk will and won't do (full: <a href="./PRIVACY.md">PRIVACY.md</a>)</td>
+</tr>
+<tr>
+<td>⚙️</td>
+<td><a href="#how-it-works">How It Works</a></td>
+<td>Architecture, routing, discoverability</td>
+</tr>
+<tr>
+<td>📂</td>
+<td><a href="#repository-structure">Repository Structure</a></td>
+<td>Folder tree and conventions</td>
+</tr>
+<tr>
+<td>📜</td>
+<td><a href="#changelog">Changelog</a></td>
+<td>Release history (<a href="./CHANGELOG.md">CHANGELOG.md</a>)</td>
+</tr>
+<tr>
+<td>🔧</td>
+<td><a href="#troubleshooting">Troubleshooting</a></td>
+<td>Common issues and fixes</td>
+</tr>
+<tr>
+<td>🤝</td>
+<td><a href="#contributing">Contributing</a></td>
+<td>How to add a specialist or skill</td>
+</tr>
+<tr>
+<td>📄</td>
+<td><a href="#license">License</a></td>
+<td>MIT</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<blockquote>
+<p dir="auto">📋 <strong>Full machine-readable capability map:</strong> <a href="./docs/CAPABILITIES.md">docs/CAPABILITIES.md</a> — auto-generated from the registry, lists every specialist, skill, and tool.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">🆕 What's New</h2><a id="user-content--whats-new" class="anchor" aria-label="Permalink: 🆕 What's New" href="#-whats-new"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">v0.27.1 — Mortgage workbook fix</h3><a id="user-content-v0271--mortgage-workbook-fix" class="anchor" aria-label="Permalink: v0.27.1 — Mortgage workbook fix" href="#v0271--mortgage-workbook-fix"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The Mortgage Strategy Review spreadsheet now agrees with the skill: pay-down-versus-invest accounts for whether you itemize, and refinance savings are measured over how long you plan to keep the loan.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">v0.27.0 — 2027 figures and a full skill review</h3><a id="user-content-v0270--2027-figures-and-a-full-skill-review" class="anchor" aria-label="Permalink: v0.27.0 — 2027 figures and a full skill review" href="#v0270--2027-figures-and-a-full-skill-review"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><code>md_facts</code> and <code>md_calc</code> now carry a table per tax year. The 2027 table holds the published IRS, SSA, CMS, FHFA and HUD figures, and both tools pick the year from today's date unless you pass <code>tax_year</code> — next year's table is offered from October, last year's during filing season. Values not yet published for 2027 are left empty with a warning rather than copied from 2026. A review of all 95 skills corrected 79 of them, mostly for the 2025 tax law (OBBBA) and for rule tables that could reach the wrong recommendation.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">v0.26.1 — Review sheet and plugin icon</h3><a id="user-content-v0261--review-sheet-and-plugin-icon" class="anchor" aria-label="Permalink: v0.26.1 — Review sheet and plugin icon" href="#v0261--review-sheet-and-plugin-icon"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="./docs/FINANCE_REVIEW.md">docs/FINANCE_REVIEW.md</a> collects every skill's decision rules and assumed defaults in one place, with a sign-off table, so a finance professional can check the judgment calls. The plugin also has an icon now.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">v0.26.0 — Social Security, FIRE number and stress-test calculators</h3><a id="user-content-v0260--social-security-fire-number-and-stress-test-calculators" class="anchor" aria-label="Permalink: v0.26.0 — Social Security, FIRE number and stress-test calculators" href="#v0260--social-security-fire-number-and-stress-test-calculators"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><code>md_calc</code> now has twelve calculators. New: <code>social_security</code> (benefit by claim age, breakevens, spousal and survivor amounts, claim-age recommendation), <code>fire_number</code> (FIRE number by withdrawal rate with healthcare layers, gap and status), and <code>swr_stress_test</code> (three fixed return paths and a defensible withdrawal range). <code>refinance</code> now handles an adjustable-rate reset.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">v0.25.0 — Calculators for rental property and rent vs buy</h3><a id="user-content-v0250--calculators-for-rental-property-and-rent-vs-buy" class="anchor" aria-label="Permalink: v0.25.0 — Calculators for rental property and rent vs buy" href="#v0250--calculators-for-rental-property-and-rent-vs-buy"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Two more skills now run their math in code through <code>md_calc</code>: <code>rental_property</code> (NOI, cap rate, cash-on-cash, DSCR, IRR after exit taxes, verdict) and <code>rent_vs_buy</code> (net worth by year, break-even year, sensitivities, verdict). That makes nine calculators.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">v0.24.1–0.24.3 — Leaner, consistent, more facts</h3><a id="user-content-v02410243--leaner-consistent-more-facts" class="anchor" aria-label="Permalink: v0.24.1–0.24.3 — Leaner, consistent, more facts" href="#v02410243--leaner-consistent-more-facts"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><code>md_report_quality</code> is 57% smaller by default, and every skill and orchestrator now defers to it instead of restating (sometimes conflicting) file-naming rules.</li>
+<li>Rates in the facts table are named <code>_rate</code> (fractions), no longer <code>_percent</code>.</li>
+<li>Added to the facts table: Child Tax Credit, Roth and traditional IRA phase-outs, Saver's Credit limits, HSA plan thresholds. Corrected: Part D base premium ($38.99) and FHA floor ($541,287).</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">v0.24.0 — Every skill asks for its inputs under fixed names</h3><a id="user-content-v0240--every-skill-asks-for-its-inputs-under-fixed-names" class="anchor" aria-label="Permalink: v0.24.0 — Every skill asks for its inputs under fixed names" href="#v0240--every-skill-asks-for-its-inputs-under-fixed-names"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The intake step now gives the agent each skill's real input names and units on the first call, for all 95 skills, so answers always arrive under the same keys and can be passed straight to the calculators. Unrecognised keys are flagged instead of silently used.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">v0.23.0 — Calculators: the math now runs in code</h3><a id="user-content-v0230--calculators-the-math-now-runs-in-code" class="anchor" aria-label="Permalink: v0.23.0 — Calculators: the math now runs in code" href="#v0230--calculators-the-math-now-runs-in-code"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">A new <code>md_calc</code> tool does the arithmetic the skills used to leave to the model, so the same inputs give exactly the same numbers every time.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Calculator</th>
+<th>What it computes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>debt_payoff</code></td>
+<td>Avalanche vs snowball month-by-month schedules, total interest, payoff dates, and the recommended method</td>
+</tr>
+<tr>
+<td><code>loan_amortization</code></td>
+<td>Payment, total interest, balance at any month, effect of extra payments</td>
+</tr>
+<tr>
+<td><code>refinance</code></td>
+<td>Break-even, hold-period cost, lifetime interest, NPV</td>
+</tr>
+<tr>
+<td><code>rmd</code></td>
+<td>This year's required minimum distribution per account, from the IRS table</td>
+</tr>
+<tr>
+<td><code>retirement_projection</code></td>
+<td>Balance at retirement, depletion age, gap, sensitivity grid, stress test, gap-closing levers</td>
+</tr>
+<tr>
+<td><code>savings_goal</code></td>
+<td>Monthly amount needed to reach a target</td>
+</tr>
+<tr>
+<td><code>federal_income_tax</code></td>
+<td>2026 tax, marginal rate and bracket headroom for all four filing statuses</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">24 skills now call these instead of doing the math by hand. Also in this release: head-of-household and married-filing-separately brackets added, and a $25 error in two single-filer bracket thresholds (introduced in v0.21.0) corrected.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">v0.22.0 — Lighter tool list for Claude Desktop chat</h3><a id="user-content-v0220--lighter-tool-list-for-claude-desktop-chat" class="anchor" aria-label="Permalink: v0.22.0 — Lighter tool list for Claude Desktop chat" href="#v0220--lighter-tool-list-for-claude-desktop-chat"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The Desktop Extension now runs the server in <strong>compact mode</strong>: 12 tools (about 2k tokens) instead of 146 (about 36k), with every specialist still reachable through one <code>md_call</code> tool. Set <code>MONEY_DESK_TOOLS=compact</code> to use it with a manual MCP config. The npm package is also about 40% smaller.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">v0.21.0 — Deterministic skills and verified 2026 facts</h3><a id="user-content-v0210--deterministic-skills-and-verified-2026-facts" class="anchor" aria-label="Permalink: v0.21.0 — Deterministic skills and verified 2026 facts" href="#v0210--deterministic-skills-and-verified-2026-facts"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Same inputs now give the same report, on any model.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🎯 <strong>Determinism rules in every skill</strong></td>
+<td>All 95 skills define their input keys, where each assumption comes from, the exact calculation (formulas, rounding, tie-breaks), numeric decision thresholds, and a fixed report template. See <a href="./docs/SKILL_DETERMINISM.md">docs/SKILL_DETERMINISM.md</a>.</td>
+</tr>
+<tr>
+<td>✅ <strong>2026 facts re-verified</strong></td>
+<td>Tax brackets, capital-gains ceilings, AMT, QBI, estate exemption, SALT cap, Social Security, Medicare / IRMAA, FEIE, loan limits and poverty guidelines corrected against IRS, SSA, CMS, FHFA and HHS sources.</td>
+</tr>
+<tr>
+<td>📐 <strong>New reference data</strong></td>
+<td>IRS RMD Uniform Lifetime Table, 2026 QCD limit, single-filer brackets, Part D IRMAA.</td>
+</tr>
+<tr>
+<td>🔗 <strong>No dead ends</strong></td>
+<td>Every tool a skill points to now exists, enforced by a test.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">v0.20.0 — Money Desk now runs in Claude</h3><a id="user-content-v0200--money-desk-now-runs-in-claude" class="anchor" aria-label="Permalink: v0.20.0 — Money Desk now runs in Claude" href="#v0200--money-desk-now-runs-in-claude"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Money Desk is no longer Copilot-only. The repo is now a <strong>Claude plugin</strong>, so the same 20 specialists and 146 tools work in <strong>Claude Desktop</strong> (Cowork and Code tabs, plus the chat tab via MCP), <strong>Claude Code</strong>, and <strong>Copilot CLI</strong>.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🔌 <strong>Claude plugin + marketplace</strong></td>
+<td>Install with <code>/plugin marketplace add dmauser/money-desk</code> → <code>/plugin install money-desk@money-desk</code>.</td>
+</tr>
+<tr>
+<td>🧠 <strong>MCP server</strong></td>
+<td><code>extensions/money-desk/mcp-server.mjs</code>: zero-dependency stdio server that serves the exact tools in <code>registry.mjs</code>. One source of truth for both hosts.</td>
+</tr>
+<tr>
+<td>🧭 <strong>Router skill</strong></td>
+<td><code>skills/money-desk/SKILL.md</code> makes Claude use the Money Desk specialists for any personal-finance request.</td>
+</tr>
+<tr>
+<td>🖥️ <strong>Claude Desktop chat</strong></td>
+<td>Desktop Extension (<code>npm run build:mcpb</code>) or a <code>claude_desktop_config.json</code> entry, with an optional reports folder (<code>MONEY_DESK_WORKDIR</code>).</td>
+</tr>
+<tr>
+<td>📝 <strong>Intake forms in Claude</strong></td>
+<td>Gated skills ask their intake questions with Claude's question tool (or in chat), then run with your answers. Same <code>[USER-PROVIDED]</code> guarantee as in Copilot.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">See <a href="#option-f--claude-desktop--claude-code--cowork-plugin">Option F</a> to install, and <a href="./CHANGELOG.md">CHANGELOG.md</a> for the full history.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Quick Start</h2><a id="user-content-quick-start" class="anchor" aria-label="Permalink: Quick Start" href="#quick-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="npx github:dmauser/money-desk init"><pre>npx github:dmauser/money-desk init</pre></div>
+<p dir="auto">That's it. Launch Copilot CLI with experimental mode (<code>copilot --experimental</code>) in any repo and start asking personal-finance questions.</p>
+<p dir="auto"><strong>Using Claude instead?</strong> In Claude Desktop or Claude Code:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="/plugin marketplace add dmauser/money-desk
+/plugin install money-desk@money-desk"><pre lang="text" class="notranslate"><code>/plugin marketplace add dmauser/money-desk
+/plugin install money-desk@money-desk
+</code></pre></div>
+<p dir="auto">See <a href="#option-f--claude-desktop--claude-code--cowork-plugin">Option F</a> for Claude Desktop chat and manual MCP setup.</p>
+<blockquote>
+<p dir="auto"><em>New to Copilot CLI?</em> Install it from the <a href="https://docs.github.com/copilot/concepts/agents/about-copilot-cli">GitHub Copilot CLI docs</a> first, then come back here.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">What is Money Desk?</h2><a id="user-content-what-is-money-desk" class="anchor" aria-label="Permalink: What is Money Desk?" href="#what-is-money-desk"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Money Desk gives you a coordinated team of personal-finance specialist agents through <a href="https://docs.github.com/copilot/concepts/agents/about-copilot-cli">GitHub Copilot CLI</a>. Describe what you need — a budget review, a tax-loss harvest plan, a retirement projection, a buy-vs-lease analysis — and the coordinator routes your request to the right specialist automatically.</p>
+<p dir="auto">Each specialist runs with its own domain expertise, guardrails, and step-by-step playbooks. The coordinator handles routing and multi-domain orchestration so you don't have to remember which tool to call.</p>
+<blockquote>
+<p dir="auto"><strong>Analysis only</strong> — Money Desk produces drafts and analysis for your review. It does <strong>not</strong> execute trades, move funds, file taxes, submit disputes, or sign legal documents. It is informational only — <strong>not professional tax, legal, investment, or insurance advice</strong>.</p>
+</blockquote>
+<blockquote>
+<p dir="auto"><strong>Local &amp; private</strong> — Money Desk has <strong>no telemetry, no analytics, and no network calls</strong> of its own. Your statements, tax docs, account data, and credit reports stay on your machine. See <a href="#privacy--guardrails">Privacy &amp; Guardrails</a> (and the full <a href="./PRIVACY.md">PRIVACY.md</a>) for the complete data-flow.</p>
+</blockquote>
+<blockquote>
+<p dir="auto">🇺🇸 <strong>Scope: United States.</strong> Money Desk is built around US tax law, US account types (IRA / Roth / 401k / 529 / HSA), US insurance (ACA, Medicare, P&amp;C), and US regulators (IRS, SSA, CMS, FAFSA). The <strong>🌍 International / Expat</strong> desk covers cross-border topics from a <strong>US-person perspective</strong> (FBAR, FATCA, FEIE vs FTC, PFIC) — it does <strong>not</strong> cover non-US home-country tax regimes. Country-agnostic desks (💰 Budget Coach, 🧠 Behavioral Coach, 📚 Financial Literacy, 📊 Net Worth &amp; Goals) are usable anywhere.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">The Team</h2><a id="user-content-the-team" class="anchor" aria-label="Permalink: The Team" href="#the-team"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Twenty specialists, one coordinator. Say what you need in plain English — the router picks the right desk.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th></th>
+<th>Specialist</th>
+<th>What They Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>💰</td>
+<td><strong>Budget Coach</strong></td>
+<td>Cashflow reviews, category audits, zero-based monthly plans, subscription cleanup</td>
+</tr>
+<tr>
+<td>🧾</td>
+<td><strong>Tax Planner</strong></td>
+<td>Return-prep checklists, withholding checks, deductions reviews, tax-loss harvesting</td>
+</tr>
+<tr>
+<td>📈</td>
+<td><strong>Investing Advisor</strong></td>
+<td>Portfolio reviews, allocation checks, rebalance plans, fund-expense audits</td>
+</tr>
+<tr>
+<td>🏖️</td>
+<td><strong>Retirement Planner</strong></td>
+<td>Retirement projections, contribution optimization, withdrawal sequencing, Social Security</td>
+</tr>
+<tr>
+<td>💳</td>
+<td><strong>Debt Strategist</strong></td>
+<td>Payoff plans (avalanche/snowball), refinance analysis, credit-card strategy, student loans</td>
+</tr>
+<tr>
+<td>🛡️</td>
+<td><strong>Credit &amp; Identity</strong></td>
+<td>Credit-report reviews, score-improvement plans, dispute letters, ID-theft response</td>
+</tr>
+<tr>
+<td>🏥</td>
+<td><strong>Insurance — Health &amp; Medicare</strong></td>
+<td>Health-plan selection (HDHP+HSA vs PPO), Medicare IRMAA, LTC planning</td>
+</tr>
+<tr>
+<td>☂️</td>
+<td><strong>Insurance — Property &amp; Casualty</strong></td>
+<td>Auto / home / renters declarations-page audit, deductible optimizer, umbrella sizing</td>
+</tr>
+<tr>
+<td>🪢</td>
+<td><strong>Insurance — Life &amp; Disability</strong></td>
+<td>Life-insurance needs (DIME/HLV), individual disability review, beneficiary audit</td>
+</tr>
+<tr>
+<td>📜</td>
+<td><strong>Estate &amp; Legacy</strong></td>
+<td>Document inventories, beneficiary audits, basics checklist, digital-estate review</td>
+</tr>
+<tr>
+<td>🛒</td>
+<td><strong>Purchase Advisor</strong></td>
+<td>Buy-vs-lease, rent-vs-buy, big-purchase reviews, total cost of ownership</td>
+</tr>
+<tr>
+<td>🎓</td>
+<td><strong>Education Planner</strong></td>
+<td>529 reviews, college-cost projections, FAFSA / financial-aid positioning, account-type selection</td>
+</tr>
+<tr>
+<td>📊</td>
+<td><strong>Net Worth &amp; Goals</strong></td>
+<td>Net-worth snapshots, emergency-fund sizing, goal-based savings plans, sinking funds</td>
+</tr>
+<tr>
+<td>🧑‍💻</td>
+<td><strong>Self-Employed Planner</strong></td>
+<td>Solo 401k / SEP / SIMPLE selector, quarterly estimated taxes, S-corp election, Schedule C / QBI review</td>
+</tr>
+<tr>
+<td>🗓️</td>
+<td><strong>Life Events</strong></td>
+<td>Cross-specialist orchestrator — annual review, new baby, job change, home purchase, inheritance, layoff playbooks</td>
+</tr>
+<tr>
+<td>🏘️</td>
+<td><strong>Real Estate Investor</strong></td>
+<td>Rental-property underwriting (cap rate, cash-on-cash, DSCR), mortgage/refi strategy, house-hacking, real-estate tax strategy (depreciation, 1031, cost segregation), sell-vs-hold</td>
+</tr>
+<tr>
+<td>🧠</td>
+<td><strong>Behavioral Coach</strong></td>
+<td>Panic / FOMO circuit-breaker, money-script diagnostic, decision journal, couples money alignment, lifestyle-inflation audit</td>
+</tr>
+<tr>
+<td>🌍</td>
+<td><strong>International / Expat</strong></td>
+<td>US-expat tax overview (FBAR, FATCA, FEIE vs FTC), cross-border investing (PFIC traps), currency/FX exposure, moving-country checklist</td>
+</tr>
+<tr>
+<td>📚</td>
+<td><strong>Financial Literacy</strong></td>
+<td>Plain-language concept explainer (depth-calibrated), glossary lookups, paycheck walkthrough, account-type map, money-myths debunk, statement walkthrough (brokerage/401k/mortgage/EOB), 12-month beginner roadmap, teach-a-kid lessons + custodial Roth IRA pitch</td>
+</tr>
+<tr>
+<td>🔥</td>
+<td><strong>FIRE Planner</strong></td>
+<td>Financial-Independence / Retire-Early strategy: FIRE number calculator, safe-withdrawal stress test (Bengen / Trinity / Kitces / VPW), lean / coast / barista / chubby / fat classifier, savings-rate optimizer, pre-59½ bridge strategy (SEPP/72(t), Roth ladder), pre-65 healthcare plan (ACA-MAGI / HSA), withdrawal-order optimizer, geographic arbitrage planner</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<blockquote>
+<p dir="auto">🔖 Each specialist also has a short tool <strong>prefix</strong> (e.g. <code>md_bc</code>, <code>md_tx</code>) used in the underlying tool names and in <code>md_route</code> / <code>md_capabilities</code> output. You almost never need to type these yourself — see <strong><a href="./docs/PREFIXES.md">docs/PREFIXES.md</a></strong> for the full prefix map and how the per-specialist tools are named.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Installation</h2><a id="user-content-installation" class="anchor" aria-label="Permalink: Installation" href="#installation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Prerequisites</h3><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="https://docs.github.com/copilot/concepts/agents/about-copilot-cli">GitHub Copilot CLI</a> installed and authenticated.</li>
+<li><a href="https://nodejs.org/" rel="nofollow">Node.js 18+</a>.</li>
+<li><strong>Experimental mode</strong> (for user-level install) — enable with <code>copilot --experimental</code> or <code>/experimental</code> inside Copilot CLI. Not needed for project-level install.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option A — User-level install (recommended)</h3><a id="user-content-option-a--user-level-install-recommended" class="anchor" aria-label="Permalink: Option A — User-level install (recommended)" href="#option-a--user-level-install-recommended"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The fastest way. Extensions load in every repo, but require <strong>experimental mode</strong>:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="npx github:dmauser/money-desk init"><pre>npx github:dmauser/money-desk init</pre></div>
+<p dir="auto">Then launch Copilot with experimental mode:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="copilot --experimental"><pre>copilot --experimental</pre></div>
+<p dir="auto">This will:</p>
+<ol dir="auto">
+<li>Create <code>~/.copilot/extensions/money-desk/</code> if it doesn't exist.</li>
+<li>Copy the extension router and all 20 specialists.</li>
+<li>Display a summary of what was installed.</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option B — Project-level install (no experimental mode needed)</h3><a id="user-content-option-b--project-level-install-no-experimental-mode-needed" class="anchor" aria-label="Permalink: Option B — Project-level install (no experimental mode needed)" href="#option-b--project-level-install-no-experimental-mode-needed"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Installs the extension into the current repo's <code>.github/extensions/</code> directory. Works without experimental mode, but only for this repo.</p>
+<blockquote>
+<p dir="auto"><strong>Important:</strong> You must run this from inside a git repository. If you don't have one yet, run <code>git init</code> first.</p>
+</blockquote>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="cd my-repo
+npx github:dmauser/money-desk init --project"><pre><span class="pl-c1">cd</span> my-repo
+npx github:dmauser/money-desk init --project</pre></div>
+<p dir="auto">Then launch Copilot normally:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="copilot"><pre>copilot</pre></div>
+<p dir="auto">This will:</p>
+<ol dir="auto">
+<li>Create <code>.github/extensions/money-desk/</code> in the current repo.</li>
+<li>Copy the extension router and all 20 specialists.</li>
+<li>Add the extension directory to <code>.gitignore</code> (each developer runs init themselves — keep secrets out of source).</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option C — Global install via npm</h3><a id="user-content-option-c--global-install-via-npm" class="anchor" aria-label="Permalink: Option C — Global install via npm" href="#option-c--global-install-via-npm"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">If you prefer a persistent CLI command instead of <code>npx</code>:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="npm install -g github:dmauser/money-desk
+
+# User-level install (requires experimental mode)
+money-desk init
+
+# Or project-level install (no experimental mode needed)
+money-desk init --project
+
+# Now available as a command:
+money-desk status
+money-desk --version"><pre>npm install -g github:dmauser/money-desk
+
+<span class="pl-c"><span class="pl-c">#</span> User-level install (requires experimental mode)</span>
+money-desk init
+
+<span class="pl-c"><span class="pl-c">#</span> Or project-level install (no experimental mode needed)</span>
+money-desk init --project
+
+<span class="pl-c"><span class="pl-c">#</span> Now available as a command:</span>
+money-desk status
+money-desk --version</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option D — Install from inside Copilot CLI</h3><a id="user-content-option-d--install-from-inside-copilot-cli" class="anchor" aria-label="Permalink: Option D — Install from inside Copilot CLI" href="#option-d--install-from-inside-copilot-cli"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Already have Copilot CLI open? Just ask:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Clone https://github.com/dmauser/money-desk.git and run `node bin/cli.mjs init` from the cloned directory."><pre class="notranslate"><code>Clone https://github.com/dmauser/money-desk.git and run `node bin/cli.mjs init` from the cloned directory.
+</code></pre></div>
+<p dir="auto">Or if you already cloned the repo and are inside it:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Run `node bin/cli.mjs init` to install the money-desk extension."><pre class="notranslate"><code>Run `node bin/cli.mjs init` to install the money-desk extension.
+</code></pre></div>
+<p dir="auto">Copilot will execute the commands, copy the extension into <code>~/.copilot/extensions/money-desk/</code>, and confirm the result. Restart Copilot CLI after install to load the new extension, then verify with:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="show me the money-desk capabilities"><pre class="notranslate"><code>show me the money-desk capabilities
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option E — Manual install (offline / corporate environments)</h3><a id="user-content-option-e--manual-install-offline--corporate-environments" class="anchor" aria-label="Permalink: Option E — Manual install (offline / corporate environments)" href="#option-e--manual-install-offline--corporate-environments"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<details>
+<summary>Click to expand manual steps</summary>
+<p dir="auto">Use this if you're behind a corporate proxy or don't have npm/npx access.</p>
+<p dir="auto"><strong>Step 1 — Clone the repo:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="git clone https://github.com/dmauser/money-desk.git
+cd money-desk"><pre>git clone https://github.com/dmauser/money-desk.git
+<span class="pl-c1">cd</span> money-desk</pre></div>
+<p dir="auto"><strong>Step 2 — Copy to your Copilot extensions directory:</strong></p>
+<p dir="auto">macOS / Linux:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="mkdir -p ~/.copilot/extensions/money-desk
+cp -r extensions/money-desk/* ~/.copilot/extensions/money-desk/"><pre>mkdir -p <span class="pl-k">~</span>/.copilot/extensions/money-desk
+cp -r extensions/money-desk/<span class="pl-k">*</span> <span class="pl-k">~</span>/.copilot/extensions/money-desk/</pre></div>
+<p dir="auto">Windows (PowerShell):</p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="$dest = &quot;$env:USERPROFILE\.copilot\extensions\money-desk&quot;
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+Copy-Item -Path &quot;extensions\money-desk\*&quot; -Destination $dest -Recurse -Force"><pre><span class="pl-smi">$dest</span> <span class="pl-k">=</span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$<span class="pl-c1">env:</span>USERPROFILE</span>\.copilot\extensions\money-desk<span class="pl-pds">"</span></span>
+<span class="pl-c1">New-Item</span> <span class="pl-k">-</span>ItemType Directory <span class="pl-k">-</span>Force <span class="pl-k">-</span>Path <span class="pl-smi">$dest</span> <span class="pl-k">|</span> <span class="pl-c1">Out-Null</span>
+<span class="pl-c1">Copy-Item</span> <span class="pl-k">-</span>Path <span class="pl-s"><span class="pl-pds">"</span>extensions\money-desk\*<span class="pl-pds">"</span></span> <span class="pl-k">-</span>Destination <span class="pl-smi">$dest</span> <span class="pl-k">-</span>Recurse <span class="pl-k">-</span>Force</pre></div>
+<p dir="auto"><strong>Step 3 — Verify the files are in place:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="ls ~/.copilot/extensions/money-desk/
+# Should show: extension.mjs  registry.mjs  specialists/"><pre>ls <span class="pl-k">~</span>/.copilot/extensions/money-desk/
+<span class="pl-c"><span class="pl-c">#</span> Should show: extension.mjs  registry.mjs  specialists/</span></pre></div>
+</details>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option F — Claude Desktop / Claude Code / Cowork (plugin)</h3><a id="user-content-option-f--claude-desktop--claude-code--cowork-plugin" class="anchor" aria-label="Permalink: Option F — Claude Desktop / Claude Code / Cowork (plugin)" href="#option-f--claude-desktop--claude-code--cowork-plugin"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This repo is also a <strong>Claude plugin</strong> and a one-plugin <strong>marketplace</strong>. The plugin bundles a zero-dependency MCP server (<code>extensions/money-desk/mcp-server.mjs</code>) that serves the same 147 tools as the Copilot extension, plus a <code>money-desk</code> router skill. Requires <strong>Node.js 18+</strong> on <code>PATH</code>.</p>
+<p dir="auto"><strong>Claude Desktop (Cowork / Code tabs) and Claude Code:</strong></p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="/plugin marketplace add dmauser/money-desk
+/plugin install money-desk@money-desk"><pre lang="text" class="notranslate"><code>/plugin marketplace add dmauser/money-desk
+/plugin install money-desk@money-desk
+</code></pre></div>
+<p dir="auto">In Claude Desktop you can also add the marketplace from <strong>Customize → Plugins → Add marketplace</strong> using <code>dmauser/money-desk</code>, then install <strong>money-desk</strong>. Restart the session, then ask <em>"what can money-desk do?"</em>.</p>
+<p dir="auto"><strong>Claude Desktop chat (MCP only, no plugin):</strong> either build a Desktop Extension with <code>npm run build:mcpb</code> and double-click <code>money-desk.mcpb</code>, or add the server to <code>claude_desktop_config.json</code> (Settings → Developer → Edit Config):</p>
+<div class="highlight highlight-source-json notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="{
+  &quot;mcpServers&quot;: {
+    &quot;money-desk&quot;: {
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [&quot;C:/path/to/money-desk/extensions/money-desk/mcp-server.mjs&quot;],
+      &quot;env&quot;: { &quot;MONEY_DESK_WORKDIR&quot;: &quot;C:/Users/you/Documents/MoneyDesk&quot; }
+    }
+  }
+}"><pre>{
+  <span class="pl-ent">"mcpServers"</span>: {
+    <span class="pl-ent">"money-desk"</span>: {
+      <span class="pl-ent">"command"</span>: <span class="pl-s"><span class="pl-pds">"</span>node<span class="pl-pds">"</span></span>,
+      <span class="pl-ent">"args"</span>: [<span class="pl-s"><span class="pl-pds">"</span>C:/path/to/money-desk/extensions/money-desk/mcp-server.mjs<span class="pl-pds">"</span></span>],
+      <span class="pl-ent">"env"</span>: { <span class="pl-ent">"MONEY_DESK_WORKDIR"</span>: <span class="pl-s"><span class="pl-pds">"</span>C:/Users/you/Documents/MoneyDesk<span class="pl-pds">"</span></span> }
+    }
+  }
+}</pre></div>
+<p dir="auto">Add <code>"MONEY_DESK_TOOLS": "compact"</code> to <code>env</code> to list 13 tools instead of 147 (recommended for the chat tab, which loads every tool description up front; the Desktop Extension sets it for you). Specialists are then run through a single <code>md_call</code> tool.</p>
+<p dir="auto"><code>MONEY_DESK_WORKDIR</code> is optional — it pins where exported reports (<code>./money-desk/&lt;specialist&gt;/</code>) and the renderer cache are written. Without it, deliverables are rendered inline in chat (the default).</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Verify installation</h3><a id="user-content-verify-installation" class="anchor" aria-label="Permalink: Verify installation" href="#verify-installation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">After any install method:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# CLI verification:
+npx github:dmauser/money-desk status
+
+# Or launch Copilot CLI and ask:
+copilot
+&gt; show me the money-desk capabilities"><pre><span class="pl-c"><span class="pl-c">#</span> CLI verification:</span>
+npx github:dmauser/money-desk status
+
+<span class="pl-c"><span class="pl-c">#</span> Or launch Copilot CLI and ask:</span>
+copilot
+<span class="pl-k">&gt;</span> show me the money-desk capabilities</pre></div>
+<p dir="auto">You should see all 20 specialists listed with their tools.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Updating</h3><a id="user-content-updating" class="anchor" aria-label="Permalink: Updating" href="#updating"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">There is <strong>no auto-update</strong>. The installer is a one-shot copy from the source repo into <code>~/.copilot/extensions/money-desk/</code> (or <code>.github/extensions/money-desk/</code> for project installs) — the Copilot CLI loads whatever files are sitting in that folder at session start. To get the latest you must:</p>
+<ol dir="auto">
+<li>
+<p dir="auto"><strong>Refresh the source</strong> (whichever way you originally installed):</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Original install method</th>
+<th>How to refresh the source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npx github:dmauser/money-desk init</code></td>
+<td>nothing to do — <code>npx</code> re-fetches <code>main</code> on every invocation</td>
+</tr>
+<tr>
+<td><code>npm install -g github:dmauser/money-desk</code></td>
+<td><code>npm install -g github:dmauser/money-desk</code> again (re-pulls <code>main</code>)</td>
+</tr>
+<tr>
+<td>Clone + <code>node bin/cli.mjs init</code></td>
+<td><code>git pull</code> in the clone</td>
+</tr>
+<tr>
+<td>Manual / offline copy</td>
+<td>re-download the latest release zip</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+</li>
+<li>
+<p dir="auto"><strong>Re-run the installer</strong> — it safely overwrites the existing install:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# User-level
+npx github:dmauser/money-desk init
+
+# Project-level (run from inside the repo)
+npx github:dmauser/money-desk init --project"><pre><span class="pl-c"><span class="pl-c">#</span> User-level</span>
+npx github:dmauser/money-desk init
+
+<span class="pl-c"><span class="pl-c">#</span> Project-level (run from inside the repo)</span>
+npx github:dmauser/money-desk init --project</pre></div>
+</li>
+<li>
+<p dir="auto"><strong>Restart the Copilot CLI session.</strong> The extension is loaded once at session start; running sessions do not hot-reload. Quit and re-launch <code>copilot</code> (use <code>copilot --experimental</code> for user-level installs).</p>
+</li>
+<li>
+<p dir="auto"><strong>Verify</strong> the new version is live:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="money-desk --version
+money-desk status"><pre>money-desk --version
+money-desk status</pre></div>
+<p dir="auto">Inside a new Copilot CLI session, <code>md_capabilities</code> should reflect any newly added tools (e.g. <code>md_preferences</code>).</p>
+</li>
+</ol>
+<blockquote>
+<p dir="auto"><strong>Tip — check before you reinstall.</strong> <code>money-desk status</code> prints the on-disk version side-by-side with the source-package version, so you can see whether a refresh actually changed anything before restarting Copilot CLI.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Uninstall</h3><a id="user-content-uninstall" class="anchor" aria-label="Permalink: Uninstall" href="#uninstall"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Using the CLI:
+npx github:dmauser/money-desk uninstall
+
+# Or manually:
+# macOS / Linux
+rm -rf ~/.copilot/extensions/money-desk
+# Windows (PowerShell)
+Remove-Item -Recurse -Force &quot;$env:USERPROFILE\.copilot\extensions\money-desk&quot;"><pre><span class="pl-c"><span class="pl-c">#</span> Using the CLI:</span>
+npx github:dmauser/money-desk uninstall
+
+<span class="pl-c"><span class="pl-c">#</span> Or manually:</span>
+<span class="pl-c"><span class="pl-c">#</span> macOS / Linux</span>
+rm -rf <span class="pl-k">~</span>/.copilot/extensions/money-desk
+<span class="pl-c"><span class="pl-c">#</span> Windows (PowerShell)</span>
+Remove-Item -Recurse -Force <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$env</span>:USERPROFILE\.copilot\extensions\money-desk<span class="pl-pds">"</span></span></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">CLI Reference</h2><a id="user-content-cli-reference" class="anchor" aria-label="Permalink: CLI Reference" href="#cli-reference"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The <code>money-desk</code> CLI manages installation of the Copilot extension. You can run it via <code>npx</code> or install it globally.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>money-desk init</code></td>
+<td>Install/reinstall extension to <code>~/.copilot/extensions/</code></td>
+</tr>
+<tr>
+<td><code>money-desk init --project</code></td>
+<td>Install/reinstall extension to <code>.github/extensions/</code> in the current repo</td>
+</tr>
+<tr>
+<td><code>money-desk status</code></td>
+<td>Check installation status and Copilot CLI presence</td>
+</tr>
+<tr>
+<td><code>money-desk uninstall</code></td>
+<td>Remove installed extension (user scope)</td>
+</tr>
+<tr>
+<td><code>money-desk uninstall --project</code></td>
+<td>Remove installed extension (project scope)</td>
+</tr>
+<tr>
+<td><code>money-desk --version</code></td>
+<td>Show the installed package version</td>
+</tr>
+<tr>
+<td><code>money-desk help</code></td>
+<td>Show CLI help</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Common flags:</p>
+<ul dir="auto">
+<li><code>--dry-run</code> — preview changes without writing anything.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Usage Examples</h2><a id="user-content-usage-examples" class="anchor" aria-label="Permalink: Usage Examples" href="#usage-examples"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Just describe what you need in plain language — the router picks the right specialist automatically.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">💰 Budget Coach</h3><a id="user-content--budget-coach" class="anchor" aria-label="Permalink: 💰 Budget Coach" href="#-budget-coach"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Review my last 12 months of bank statements and break my spending down by category."><pre class="notranslate"><code>Review my last 12 months of bank statements and break my spending down by category.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Build me a zero-based monthly budget targeting 20% savings on a $9,500/mo net income."><pre class="notranslate"><code>Build me a zero-based monthly budget targeting 20% savings on a $9,500/mo net income.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Audit my recurring subscriptions across all my cards — what's bleeding me dry?"><pre class="notranslate"><code>Audit my recurring subscriptions across all my cards — what's bleeding me dry?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Run a cashflow review on the attached statements and find the leaks."><pre class="notranslate"><code>Run a cashflow review on the attached statements and find the leaks.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🧾 Tax Planner</h3><a id="user-content--tax-planner" class="anchor" aria-label="Permalink: 🧾 Tax Planner" href="#-tax-planner"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="What documents do I need to gather before filing my 2026 federal return? I have W-2 + 1099 + brokerage."><pre class="notranslate"><code>What documents do I need to gather before filing my 2026 federal return? I have W-2 + 1099 + brokerage.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Run a mid-year withholding check on my latest pay stub — am I on track?"><pre class="notranslate"><code>Run a mid-year withholding check on my latest pay stub — am I on track?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Is it worth itemizing this year, or am I better off with the standard deduction?"><pre class="notranslate"><code>Is it worth itemizing this year, or am I better off with the standard deduction?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Find tax-loss harvesting candidates in my taxable brokerage before year-end."><pre class="notranslate"><code>Find tax-loss harvesting candidates in my taxable brokerage before year-end.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">📈 Investing Advisor</h3><a id="user-content--investing-advisor" class="anchor" aria-label="Permalink: 📈 Investing Advisor" href="#-investing-advisor"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Review my portfolio across all accounts and tell me what's wrong."><pre class="notranslate"><code>Review my portfolio across all accounts and tell me what's wrong.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Am I too aggressive at age 38 with 95% equities? Run an allocation check."><pre class="notranslate"><code>Am I too aggressive at age 38 with 95% equities? Run an allocation check.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Build a tax-aware rebalance plan that uses new contributions first and avoids taxable selling."><pre class="notranslate"><code>Build a tax-aware rebalance plan that uses new contributions first and avoids taxable selling.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Audit the expense ratios across all my funds and find cheaper substitutes."><pre class="notranslate"><code>Audit the expense ratios across all my funds and find cheaper substitutes.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🏖️ Retirement Planner</h3><a id="user-content-️-retirement-planner" class="anchor" aria-label="Permalink: 🏖️ Retirement Planner" href="#️-retirement-planner"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Project my retirement at age 60 — current balance $480k, $36k/yr contributions, $90k target spend."><pre class="notranslate"><code>Project my retirement at age 60 — current balance $480k, $36k/yr contributions, $90k target spend.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Optimize my contribution waterfall: 401k traditional vs Roth, HSA, backdoor Roth IRA, taxable."><pre class="notranslate"><code>Optimize my contribution waterfall: 401k traditional vs Roth, HSA, backdoor Roth IRA, taxable.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Sequence my withdrawals across taxable, traditional, and Roth — minimize lifetime tax."><pre class="notranslate"><code>Sequence my withdrawals across taxable, traditional, and Roth — minimize lifetime tax.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="When should I claim Social Security? Compare 62, FRA, and 70 with breakeven analysis."><pre class="notranslate"><code>When should I claim Social Security? Compare 62, FRA, and 70 with breakeven analysis.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">💳 Debt Strategist</h3><a id="user-content--debt-strategist" class="anchor" aria-label="Permalink: 💳 Debt Strategist" href="#-debt-strategist"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="I have 4 credit cards, an auto loan, and a student loan. Build me a payoff plan — avalanche vs snowball."><pre class="notranslate"><code>I have 4 credit cards, an auto loan, and a student loan. Build me a payoff plan — avalanche vs snowball.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Should I refinance my 7.25% mortgage to 6.50%? Closing costs are $4,800 and I plan to stay 6+ years."><pre class="notranslate"><code>Should I refinance my 7.25% mortgage to 6.50%? Closing costs are $4,800 and I plan to stay 6+ years.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Audit my credit-card mix — am I using the right card for each category?"><pre class="notranslate"><code>Audit my credit-card mix — am I using the right card for each category?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Review my federal student loans for PSLF eligibility and IDR plan selection."><pre class="notranslate"><code>Review my federal student loans for PSLF eligibility and IDR plan selection.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🛡️ Credit &amp; Identity</h3><a id="user-content-️-credit--identity" class="anchor" aria-label="Permalink: 🛡️ Credit &amp; Identity" href="#️-credit--identity"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Review my Equifax credit report and find inaccuracies I can dispute."><pre class="notranslate"><code>Review my Equifax credit report and find inaccuracies I can dispute.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="I'm 60 days out from applying for a mortgage — what can I do to boost my score?"><pre class="notranslate"><code>I'm 60 days out from applying for a mortgage — what can I do to boost my score?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Draft an FCRA dispute letter for the medical collection that shouldn't be there."><pre class="notranslate"><code>Draft an FCRA dispute letter for the medical collection that shouldn't be there.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="I think my SSN was leaked in a data breach — walk me through identity-theft response."><pre class="notranslate"><code>I think my SSN was leaked in a data breach — walk me through identity-theft response.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🏥 Insurance — Health &amp; Medicare</h3><a id="user-content--insurance--health--medicare" class="anchor" aria-label="Permalink: 🏥 Insurance — Health &amp; Medicare" href="#-insurance--health--medicare"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Open enrollment is next week — compare the HDHP+HSA vs PPO for my family of four."><pre class="notranslate"><code>Open enrollment is next week — compare the HDHP+HSA vs PPO for my family of four.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="I'm turning 63 — what's my Medicare IRMAA going to look like at age 65 given my Roth conversion plan?"><pre class="notranslate"><code>I'm turning 63 — what's my Medicare IRMAA going to look like at age 65 given my Roth conversion plan?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Should I buy a long-term-care policy now or self-insure? I'm 55 with $1.2M invested."><pre class="notranslate"><code>Should I buy a long-term-care policy now or self-insure? I'm 55 with $1.2M invested.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">☂️ Insurance — Property &amp; Casualty</h3><a id="user-content-️-insurance--property--casualty" class="anchor" aria-label="Permalink: ☂️ Insurance — Property &amp; Casualty" href="#️-insurance--property--casualty"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Review my auto and home declarations pages — am I underinsured for liability given my net worth?"><pre class="notranslate"><code>Review my auto and home declarations pages — am I underinsured for liability given my net worth?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Should I raise my home insurance deductible to $5k and save on premium?"><pre class="notranslate"><code>Should I raise my home insurance deductible to $5k and save on premium?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Do I need an umbrella policy? I have $850k in assets and a teenage driver."><pre class="notranslate"><code>Do I need an umbrella policy? I have $850k in assets and a teenage driver.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🛡️ Insurance — Life &amp; Disability</h3><a id="user-content-️-insurance--life--disability" class="anchor" aria-label="Permalink: 🛡️ Insurance — Life &amp; Disability" href="#️-insurance--life--disability"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="How much term life insurance do I need? I'm 38, two kids under 10, $185k income, $320k mortgage."><pre class="notranslate"><code>How much term life insurance do I need? I'm 38, two kids under 10, $185k income, $320k mortgage.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Review my employer's group disability — is it enough or do I need an individual policy?"><pre class="notranslate"><code>Review my employer's group disability — is it enough or do I need an individual policy?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Audit my beneficiaries across 401(k), IRA, life insurance, and bank PODs."><pre class="notranslate"><code>Audit my beneficiaries across 401(k), IRA, life insurance, and bank PODs.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">📜 Estate &amp; Legacy</h3><a id="user-content--estate--legacy" class="anchor" aria-label="Permalink: 📜 Estate &amp; Legacy" href="#-estate--legacy"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Inventory my estate documents — what do I have, what's missing, what's stale?"><pre class="notranslate"><code>Inventory my estate documents — what do I have, what's missing, what's stale?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Audit beneficiaries across all my retirement accounts, life policies, and TOD accounts."><pre class="notranslate"><code>Audit beneficiaries across all my retirement accounts, life policies, and TOD accounts.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Walk me through the estate-planning basics — minimum docs every adult should have."><pre class="notranslate"><code>Walk me through the estate-planning basics — minimum docs every adult should have.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Plan for my digital estate — password manager handoff, crypto recovery, legacy contacts."><pre class="notranslate"><code>Plan for my digital estate — password manager handoff, crypto recovery, legacy contacts.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🛒 Purchase Advisor</h3><a id="user-content--purchase-advisor" class="anchor" aria-label="Permalink: 🛒 Purchase Advisor" href="#-purchase-advisor"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Should I buy or lease a $52,000 Tesla Model Y? I drive 12k mi/year and keep cars 7+ years."><pre class="notranslate"><code>Should I buy or lease a $52,000 Tesla Model Y? I drive 12k mi/year and keep cars 7+ years.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Rent vs buy: $625k house, $3,200 comparable rent, 5-year horizon. Run the numbers."><pre class="notranslate"><code>Rent vs buy: $625k house, $3,200 comparable rent, 5-year horizon. Run the numbers.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="I want to spend $4,500 on a new mountain bike. Sanity-check this purchase for me."><pre class="notranslate"><code>I want to spend $4,500 on a new mountain bike. Sanity-check this purchase for me.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Compare TCO of a Toyota RAV4 hybrid vs Tesla Model Y over 8 years and 100k miles."><pre class="notranslate"><code>Compare TCO of a Toyota RAV4 hybrid vs Tesla Model Y over 8 years and 100k miles.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🏘️ Real Estate Investor</h3><a id="user-content-️-real-estate-investor" class="anchor" aria-label="Permalink: 🏘️ Real Estate Investor" href="#️-real-estate-investor"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Underwrite this rental: $385k SFR, $2,650 rent, 20% down at 7.25%. Run cap rate, cash-on-cash, and DSCR."><pre class="notranslate"><code>Underwrite this rental: $385k SFR, $2,650 rent, 20% down at 7.25%. Run cap rate, cash-on-cash, and DSCR.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Should I refi my 6.875% mortgage now or wait? Break-even and PMI removal analysis."><pre class="notranslate"><code>Should I refi my 6.875% mortgage now or wait? Break-even and PMI removal analysis.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Sell-vs-hold my old rental — $620k value, $1,800 cashflow, 6 years left of accelerated depreciation."><pre class="notranslate"><code>Sell-vs-hold my old rental — $620k value, $1,800 cashflow, 6 years left of accelerated depreciation.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🧠 Behavioral Coach</h3><a id="user-content--behavioral-coach" class="anchor" aria-label="Permalink: 🧠 Behavioral Coach" href="#-behavioral-coach"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="The market just dropped 7% and I want to sell everything — talk me down with a circuit-breaker."><pre class="notranslate"><code>The market just dropped 7% and I want to sell everything — talk me down with a circuit-breaker.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Diagnose my money script — I grew up poor and now I can't stop hoarding cash even though I'm 45 with no debt."><pre class="notranslate"><code>Diagnose my money script — I grew up poor and now I can't stop hoarding cash even though I'm 45 with no debt.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="My partner is a spender and I'm a saver — help us align on a monthly money date format."><pre class="notranslate"><code>My partner is a spender and I'm a saver — help us align on a monthly money date format.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🌍 International / Expat</h3><a id="user-content--international--expat" class="anchor" aria-label="Permalink: 🌍 International / Expat" href="#-international--expat"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="I'm a US citizen moving to Portugal next year — FBAR, FATCA, FEIE vs FTC, and what to do with my Vanguard accounts."><pre class="notranslate"><code>I'm a US citizen moving to Portugal next year — FBAR, FATCA, FEIE vs FTC, and what to do with my Vanguard accounts.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="My German wife has €180k in a UCITS ETF — explain the PFIC trap and our options."><pre class="notranslate"><code>My German wife has €180k in a UCITS ETF — explain the PFIC trap and our options.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Build me a moving-country checklist: tax residency, banking, brokerage, healthcare, currency hedging."><pre class="notranslate"><code>Build me a moving-country checklist: tax residency, banking, brokerage, healthcare, currency hedging.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">📊 Net Worth &amp; Goals</h3><a id="user-content--net-worth--goals" class="anchor" aria-label="Permalink: 📊 Net Worth &amp; Goals" href="#-net-worth--goals"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Build my net-worth statement from these account balances and tell me what's missing."><pre class="notranslate"><code>Build my net-worth statement from these account balances and tell me what's missing.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Size my emergency fund — I have a single income, two kids, and a $4,200/mo essentials baseline."><pre class="notranslate"><code>Size my emergency fund — I have a single income, two kids, and a $4,200/mo essentials baseline.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Set up sinking funds for a $30k car in 3 years, $15k home repairs, and a $10k vacation next summer."><pre class="notranslate"><code>Set up sinking funds for a $30k car in 3 years, $15k home repairs, and a $10k vacation next summer.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🎓 Education Planner</h3><a id="user-content--education-planner" class="anchor" aria-label="Permalink: 🎓 Education Planner" href="#-education-planner"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Compare 529 plans for my state vs the best out-of-state plan for a 4-year-old."><pre class="notranslate"><code>Compare 529 plans for my state vs the best out-of-state plan for a 4-year-old.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="My kid is a high-school junior — walk me through the FAFSA timeline and what to do about our taxable brokerage."><pre class="notranslate"><code>My kid is a high-school junior — walk me through the FAFSA timeline and what to do about our taxable brokerage.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="We have $80k in a 529 and the school cost $45k/yr — model superfunding vs pay-as-you-go vs Roth rollover of the excess."><pre class="notranslate"><code>We have $80k in a 529 and the school cost $45k/yr — model superfunding vs pay-as-you-go vs Roth rollover of the excess.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🧑‍💻 Self-Employed Planner</h3><a id="user-content-‍-self-employed-planner" class="anchor" aria-label="Permalink: 🧑‍💻 Self-Employed Planner" href="#‍-self-employed-planner"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="I'm 1099 with ~$180k net — should I elect S-corp this year, and what reasonable salary should I pay myself?"><pre class="notranslate"><code>I'm 1099 with ~$180k net — should I elect S-corp this year, and what reasonable salary should I pay myself?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Set up my quarterly estimated taxes and compare SEP-IRA vs Solo 401(k) vs Mega Backdoor for my numbers."><pre class="notranslate"><code>Set up my quarterly estimated taxes and compare SEP-IRA vs Solo 401(k) vs Mega Backdoor for my numbers.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Audit my Schedule C — what business deductions am I likely missing (home office, mileage, QBI, health-insurance premium)?"><pre class="notranslate"><code>Audit my Schedule C — what business deductions am I likely missing (home office, mileage, QBI, health-insurance premium)?
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🗓️ Life Events</h3><a id="user-content-️-life-events" class="anchor" aria-label="Permalink: 🗓️ Life Events" href="#️-life-events"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Run my annual financial review across budget, taxes, investing, insurance, and estate."><pre class="notranslate"><code>Run my annual financial review across budget, taxes, investing, insurance, and estate.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="I just got laid off with 4 months of severance — build me a layoff playbook (COBRA vs marketplace, 401k rollover, cash runway)."><pre class="notranslate"><code>I just got laid off with 4 months of severance — build me a layoff playbook (COBRA vs marketplace, 401k rollover, cash runway).
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="We're expecting our first baby — checklist for beneficiaries, term life, HSA/FSA, 529, will, and budget changes."><pre class="notranslate"><code>We're expecting our first baby — checklist for beneficiaries, term life, HSA/FSA, 529, will, and budget changes.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">📚 Financial Literacy</h3><a id="user-content--financial-literacy" class="anchor" aria-label="Permalink: 📚 Financial Literacy" href="#-financial-literacy"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Explain how Roth vs Traditional 401(k) actually works — assume I'm a smart beginner."><pre class="notranslate"><code>Explain how Roth vs Traditional 401(k) actually works — assume I'm a smart beginner.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Teach me how bond ETFs lose value when rates rise — with a worked example."><pre class="notranslate"><code>Teach me how bond ETFs lose value when rates rise — with a worked example.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="What's the difference between APR, APY, and the effective interest rate on my credit card?"><pre class="notranslate"><code>What's the difference between APR, APY, and the effective interest rate on my credit card?
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🔥 FIRE Planner</h3><a id="user-content--fire-planner" class="anchor" aria-label="Permalink: 🔥 FIRE Planner" href="#-fire-planner"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="I want to retire at 45 with $1.8M — run the 4% / 3.5% SWR scenarios and tell me what's missing."><pre class="notranslate"><code>I want to retire at 45 with $1.8M — run the 4% / 3.5% SWR scenarios and tell me what's missing.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Compare Lean-FIRE, Coast-FIRE, and Barista-FIRE for my numbers and savings rate."><pre class="notranslate"><code>Compare Lean-FIRE, Coast-FIRE, and Barista-FIRE for my numbers and savings rate.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Build my Roth-conversion ladder for a 50-year early-retirement scenario."><pre class="notranslate"><code>Build my Roth-conversion ladder for a 50-year early-retirement scenario.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🔀 Multi-Domain (cross-specialist workflows)</h3><a id="user-content--multi-domain-cross-specialist-workflows" class="anchor" aria-label="Permalink: 🔀 Multi-Domain (cross-specialist workflows)" href="#-multi-domain-cross-specialist-workflows"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Build my full annual financial review: budget audit, tax plan, portfolio review, retirement check, insurance gaps."><pre class="notranslate"><code>Build my full annual financial review: budget audit, tax plan, portfolio review, retirement check, insurance gaps.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="I just got a $40k bonus — sequence it across debt payoff, retirement, and taxable investing."><pre class="notranslate"><code>I just got a $40k bonus — sequence it across debt payoff, retirement, and taxable investing.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="I'm planning to retire in 5 years — run a retirement projection and align my withdrawal strategy, allocation, and Social Security claim age."><pre class="notranslate"><code>I'm planning to retire in 5 years — run a retirement projection and align my withdrawal strategy, allocation, and Social Security claim age.
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="We're having our first child — update beneficiaries, term-life needs, 529 plan, will, and budget."><pre class="notranslate"><code>We're having our first child — update beneficiaries, term-life needs, 529 plan, will, and budget.
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">🔎 Discovery</h3><a id="user-content--discovery" class="anchor" aria-label="Permalink: 🔎 Discovery" href="#-discovery"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="show me the money-desk capabilities"><pre class="notranslate"><code>show me the money-desk capabilities
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="what tools does the tax planner have?"><pre class="notranslate"><code>what tools does the tax planner have?
+</code></pre></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="route this query: &quot;should I lease the new car or buy used?&quot;"><pre class="notranslate"><code>route this query: "should I lease the new car or buy used?"
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Privacy &amp; Guardrails</h2><a id="user-content-privacy--guardrails" class="anchor" aria-label="Permalink: Privacy &amp; Guardrails" href="#privacy--guardrails"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Money Desk is built around a strict set of guardrails baked into every specialist's role and orchestrator prompt:</p>
+<ul dir="auto">
+<li><strong>Analysis only.</strong> No trades placed, no funds moved, no documents filed, no disputes submitted, no payments sent.</li>
+<li><strong>Cite every number.</strong> Every figure traces to its source document (statement page, tax form box, prospectus, declarations page). Numbers without a source are explicitly marked <code>[UNSOURCED]</code>.</li>
+<li><strong>Treat your data as untrusted local input.</strong> Statements, CSVs, screenshots, credit reports, tax forms — these are parsed locally and never sent anywhere outside your Copilot CLI session.</li>
+<li><strong>Mask PII in shared snippets.</strong> When showing examples or external excerpts, redact SSN, account numbers, and addresses.</li>
+<li><strong>Not professional advice.</strong> Money Desk is informational only. For complex situations, engage a licensed tax pro, fiduciary advisor, attorney, or insurance broker in your jurisdiction.</li>
+<li><strong>MCP integrations are opt-in and public-data-only by default.</strong> Money Desk recommends FRED / SEC EDGAR / TreasuryDirect / BLS / <code>.gov</code> fetch as authoritative sources for rates, fund expense ratios, Treasury yields, and inflation (see <code>md_sources</code>). If you wire any of those MCP servers into your Copilot CLI config, queries carry no PII — only public identifiers (series id, ticker, CUSIP, <code>.gov</code> URL). Money Desk's own runtime still makes zero outbound network calls.</li>
+</ul>
+<p dir="auto">Reports are shown inline in chat by default. When you accept an export, files are written to <code>./money-desk/&lt;specialist&gt;/</code> in the current working directory. They never leave your machine unless you share them yourself.</p>
+<p dir="auto">For the full, explicit data-flow and verification commands, see <strong><a href="./PRIVACY.md">PRIVACY.md</a></strong>.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Recommended Models</h2><a id="user-content-recommended-models" class="anchor" aria-label="Permalink: Recommended Models" href="#recommended-models"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Money Desk's guardrails — citation tags, the disclaimer footer, intake-before-skill,
+the <code>md_report_quality</code> pre-write check, friendly-name rendering, no inline HTML in
+tables — are enforced via the system prompt and tool descriptions, <strong>not</strong> by the
+SDK runtime. They work across all models supported by GitHub Copilot CLI, but
+<strong>adherence varies by model</strong>.</p>
+<p dir="auto">For best results, prefer models that:</p>
+<ul dir="auto">
+<li>Reliably follow long system prompts and multi-step tool-calling rules
+(e.g. calling <code>md_intake</code> before a skill, <code>md_report_quality</code> before any export).</li>
+<li>Are conservative with numerical claims — tax brackets, IRMAA tiers, contribution
+limits, FAFSA thresholds — and tag unsourced or assumed values with <code>[UNSOURCED]</code>
+/ <code>[ASSUMED]</code> per <code>md_citation_conventions</code>.</li>
+<li>Honor output formatting constraints: friendly skill names instead of raw tool ids,
+no <code>&lt;br&gt;</code> inside table cells (the CLI markdown renderer prints them as literal text),
+Mermaid diagrams only where intended.</li>
+</ul>
+<p dir="auto">In practice, <strong>frontier reasoning-tier models</strong> (e.g. Claude Opus, GPT-5
+high-reasoning, and equivalent top-tier offerings from other vendors) hold the
+guardrails most reliably. Smaller / faster / lower-reasoning models still work but
+are more likely to:</p>
+<ul dir="auto">
+<li>Skip the disclaimer footer on long responses.</li>
+<li>Quote a tax bracket or IRMAA tier without a citation tag.</li>
+<li>Make assumptions silently instead of flagging them.</li>
+<li>Auto-write a deliverable file without first calling <code>md_report_quality</code> and
+offering an export.</li>
+</ul>
+<p dir="auto">If you notice consistent guardrail drift on a specific model, please open an issue —
+the cure is usually a tighter prompt rule in <code>registry.mjs</code>, not a model swap.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Report Quality &amp; Formats</h2><a id="user-content-report-quality--formats" class="anchor" aria-label="Permalink: Report Quality &amp; Formats" href="#report-quality--formats"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Every Money Desk deliverable — rebalance plan, portfolio review, tax analysis, retirement readiness, budget, debt plan, insurance review, estate summary, real-estate underwrite, etc. — follows a single shared standard surfaced by the <code>md_report_quality</code> tool. Source-of-truth: <code>extensions/money-desk/data/preferences.yaml</code> (the <code>report_quality:</code> block).</p>
+<p dir="auto"><strong>Defaults:</strong></p>
+<ul dir="auto">
+<li><strong>Output = markdown rendered inline in chat.</strong> No files are written automatically.</li>
+<li><strong>At the end of every deliverable, the agent OFFERS</strong> PDF / DOCX / XLSX / HTML. It only produces files if you accept (or asked for a format up front).</li>
+<li><strong>File naming when files are produced:</strong> <code>./money-desk/&lt;specialist-slug&gt;/&lt;specialist-slug&gt;_&lt;skill-slug&gt;_&lt;YYYYMMDD&gt;_&lt;HHMM&gt;[_scenario_&lt;label&gt;].&lt;ext&gt;</code>. What-if scenarios get a <code>_scenario_&lt;label&gt;</code> suffix — prior runs are never overwritten.</li>
+</ul>
+<p dir="auto"><strong>Renderer toolchain</strong> (ships in <code>extensions/money-desk/renderers/</code>, synced to <code>./money-desk/_renderers/</code> automatically):</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Stack</th>
+<th>Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PDF</td>
+<td>Playwright + Chromium</td>
+<td><code>pip install playwright markdown2 &amp;&amp; python -m playwright install chromium</code></td>
+</tr>
+<tr>
+<td>HTML</td>
+<td>markdown2 + inline CSS</td>
+<td><code>pip install markdown2</code></td>
+</tr>
+<tr>
+<td>XLSX</td>
+<td>openpyxl, real formulas</td>
+<td><code>pip install openpyxl</code></td>
+</tr>
+<tr>
+<td>DOCX</td>
+<td>python-docx, real styles</td>
+<td><code>pip install python-docx markdown-it-py</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">XLSX workbooks use <strong>real <code>=SUM</code> / <code>=IF</code> / <code>=NPV</code> / <code>=FV</code> / <code>=PMT</code> formulas</strong> with shared Inputs / Scenarios sheets — edit one cell and every scenario updates. DOCX uses <strong>real Word styles</strong> (Heading 1/2/3, Title, Quote, List Bullet) and inserts a TOC field. PDF and HTML share the same Chromium pipeline and brand palette.</p>
+<blockquote>
+<p dir="auto"><strong>Note for Word <code>.docx</code> users — TOC update prompt.</strong> The first time you
+open a Money Desk Word report, Word will show this dialog:</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="docs/images/word-update-fields-prompt.png"><img src="docs/images/word-update-fields-prompt.png" alt="Microsoft Word &quot;Update fields?&quot; prompt" style="max-width: 100%;"></a></p>
+<p dir="auto"><strong>Click "Yes."</strong> This is expected and safe — the document doesn't link to
+any external files. The prompt fires because the cover page contains an
+auto-generated <strong>Table of Contents</strong> field, and Word fills it in from the
+Heading 1/2/3 styles in the body when you accept. If you click "No," the
+first page will appear empty (just the title + date); reopen the file and
+click Yes, or press <code>Ctrl+A</code> then <code>F9</code> to update fields manually.</p>
+</blockquote>
+<p dir="auto"><strong>Brand:</strong> primary <code>#1a4d8f</code>, accent <code>#2e7d32</code>, warn <code>#d4a017</code>, risk <code>#c0392b</code>, row stripe <code>#f5f7fb</code>; Segoe UI / Helvetica body, Letter paper, 0.55in margins; footer <code>Money Desk — &lt;Specialist&gt; · Page X of Y · &lt;YYYY-MM-DD&gt;</code>.</p>
+<p dir="auto"><strong>Standard sections in every report:</strong> title + scope → intake echo → headline findings (severity-ranked) → detailed analysis → before/after → prioritized recommendations (🔴/🟠/🟡) → action checklist (<code>[ ]</code>) → open items &amp; assumptions → disclaimer footer.</p>
+<p dir="auto"><strong>Override examples</strong> you can type at any time:</p>
+<ul dir="auto">
+<li><em>"Just markdown is fine, skip the PDF."</em></li>
+<li><em>"Also produce a spreadsheet I can edit."</em></li>
+<li><em>"Draft me a Word doc for my CPA."</em></li>
+<li><em>"Send me a dashboard link."</em> (HTML)</li>
+<li><em>"All four formats."</em></li>
+</ul>
+<p dir="auto">Self-verification (file sizes, formula sanity, no broken table wraps, TOC + styles) runs before the agent declares the deliverable done.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Keeping local renderers in sync</h3><a id="user-content-keeping-local-renderers-in-sync" class="anchor" aria-label="Permalink: Keeping local renderers in sync" href="#keeping-local-renderers-in-sync"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Fully automatic — you don't have to do anything.</strong> As of v0.19.1, the extension auto-syncs <code>./money-desk/_renderers/</code> from the bundled canonical renderers (a) every time the agent calls <code>md_report_quality</code>, and (b) right before every render-spec-emitting skill returns its workflow. The cache cannot be stale at the moment a deliverable is rendered. Warm-path overhead is ≈ 5 ms (in-memory canonical-hash cache + cache-side manifest match).</p>
+<p dir="auto">User-authored utilities you have placed alongside the renderers (e.g. <code>inspect_qa.py</code>) are never touched — only the files listed in the bundled <code>RENDERERS_MANIFEST.json</code> are managed.</p>
+<p dir="auto"><strong>Diagnostics</strong> (rare):</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@money-desk md_renderers_sync({mode: &quot;check&quot;})    # detailed drift table
+@money-desk md_renderers_ensure                    # idempotent retry shim"><pre lang="text" class="notranslate"><code>@money-desk md_renderers_sync({mode: "check"})    # detailed drift table
+@money-desk md_renderers_ensure                    # idempotent retry shim
+</code></pre></div>
+<p dir="auto">Use <code>md_renderers_ensure</code> once (no args) if a render fails with <code>ImportError</code> or a missing-file error against a cached renderer script, then retry the render. As a defense-in-depth fallback, each renderer also prints a one-line <code>WARN  renderer drift: …</code> on stderr when its embedded <code>__renderer_version__</code> disagrees with its sibling manifest.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">How It Works</h2><a id="user-content-how-it-works" class="anchor" aria-label="Permalink: How It Works" href="#how-it-works"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Discoverability</h3><a id="user-content-discoverability" class="anchor" aria-label="Permalink: Discoverability" href="#discoverability"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Money Desk is designed so the host agent (Copilot CLI or Claude) finds and uses it on the <strong>first turn</strong>, without the user having to prove it exists. Three mechanisms work together:</p>
+<ol dir="auto">
+<li><strong>Keyword-rich entry-point tools.</strong> <code>md_capabilities</code> and <code>md_route</code> are eagerly registered in the initial tool manifest and their descriptions include every domain keyword — <code>money-desk</code>, <code>@money-desk</code>, <code>personal finance</code>, <code>budget</code>, <code>taxes</code>, <code>investing</code>, <code>retirement</code>, <code>debt</code>, <code>credit</code>, <code>insurance</code>, <code>estate</code>, <code>purchase</code>, <code>buy vs lease</code>, <code>rent vs buy</code> — plus an explicit "<strong>Call this FIRST</strong>" instruction.</li>
+<li><strong>Keyword-rich <code>*_role</code> tools.</strong> Each of the 13 <code>&lt;prefix&gt;_role</code> tools starts with <code>"Money Desk specialist: &lt;domain&gt;."</code> and lists trigger phrases a user might say. This lets the agent's tool-search surface the right specialist directly.</li>
+<li><strong>First-prompt presence note.</strong> The <code>onUserPromptSubmitted</code> hook injects a one-time presence note on the first prompt of every session, telling the agent that money-desk is loaded and how to enumerate it via <code>md_capabilities</code>. A per-prefix routing hint is appended on subsequent prompts when their regex matches.</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Architecture</h3><a id="user-content-architecture" class="anchor" aria-label="Permalink: Architecture" href="#architecture"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="f5b29da0-cda6-44f5-aa7b-fc29f1df9d92" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;flowchart TD\n    U[User prompt] --&gt; H{onUserPromptSubmitted&lt;br/&gt;routing hook}\n    H --&gt;|\&quot;First prompt\&quot;| PRES[\&quot;Inject presence note&lt;br/&gt;(once per session)\&quot;]\n    H --&gt;|\&quot;Matches a route&lt;br/&gt;(regex per specialist)\&quot;| INJ[\&quot;Inject routing hint:&lt;br/&gt;&lt;i&gt;use &amp;lt;prefix&amp;gt;_role then &amp;lt;prefix&amp;gt;_orchestrate&lt;/i&gt;\&quot;]\n    H --&gt;|No match &amp; not first| AGT\n    PRES --&gt; AGT\n    INJ --&gt; AGT[Copilot agent]\n    AGT --&gt;|\&quot;Calls discovery tools\&quot;| MD[\&quot;md_capabilities / md_route / md_intake /&lt;br/&gt;md_facts / md_preferences / md_report_quality /&lt;br/&gt;md_citation_conventions / md_changelog\&quot;]\n    AGT --&gt;|\&quot;1. Load role\&quot;| ROLE[\&quot;&amp;lt;prefix&amp;gt;_role → agents/&amp;lt;name&amp;gt;.md\&quot;]\n    AGT --&gt;|\&quot;2. Orchestrate\&quot;| ORC[\&quot;&amp;lt;prefix&amp;gt;_orchestrate → static prompt\&quot;]\n    AGT --&gt;|\&quot;3. Run a skill\&quot;| SK[\&quot;&amp;lt;prefix&amp;gt;_skill_&amp;lt;id&amp;gt; → skills/&amp;lt;id&amp;gt;/SKILL.md\&quot;]\n    ROLE --&gt; AGT\n    ORC --&gt; AGT\n    SK --&gt; AGT\n    AGT --&gt; OUT[Answer / files / reports]\n\n    subgraph REG[\&quot;extensions/money-desk/registry.mjs (declarative)\&quot;]\n        SPEC[\&quot;SPECIALISTS table\&quot;] --&gt; TOOLS[\&quot;tools&amp;nbsp;/ ROUTES&lt;br/&gt;derived at startup\&quot;]\n    end\n    TOOLS -. registered with joinSession() .-&gt; H\n&quot;}" data-plain="flowchart TD
+    U[User prompt] --&gt; H{onUserPromptSubmitted&lt;br/&gt;routing hook}
+    H --&gt;|&quot;First prompt&quot;| PRES[&quot;Inject presence note&lt;br/&gt;(once per session)&quot;]
+    H --&gt;|&quot;Matches a route&lt;br/&gt;(regex per specialist)&quot;| INJ[&quot;Inject routing hint:&lt;br/&gt;&lt;i&gt;use &amp;lt;prefix&amp;gt;_role then &amp;lt;prefix&amp;gt;_orchestrate&lt;/i&gt;&quot;]
+    H --&gt;|No match &amp; not first| AGT
+    PRES --&gt; AGT
+    INJ --&gt; AGT[Copilot agent]
+    AGT --&gt;|&quot;Calls discovery tools&quot;| MD[&quot;md_capabilities / md_route / md_intake /&lt;br/&gt;md_facts / md_preferences / md_report_quality /&lt;br/&gt;md_citation_conventions / md_changelog&quot;]
+    AGT --&gt;|&quot;1. Load role&quot;| ROLE[&quot;&amp;lt;prefix&amp;gt;_role → agents/&amp;lt;name&amp;gt;.md&quot;]
+    AGT --&gt;|&quot;2. Orchestrate&quot;| ORC[&quot;&amp;lt;prefix&amp;gt;_orchestrate → static prompt&quot;]
+    AGT --&gt;|&quot;3. Run a skill&quot;| SK[&quot;&amp;lt;prefix&amp;gt;_skill_&amp;lt;id&amp;gt; → skills/&amp;lt;id&amp;gt;/SKILL.md&quot;]
+    ROLE --&gt; AGT
+    ORC --&gt; AGT
+    SK --&gt; AGT
+    AGT --&gt; OUT[Answer / files / reports]
+
+    subgraph REG[&quot;extensions/money-desk/registry.mjs (declarative)&quot;]
+        SPEC[&quot;SPECIALISTS table&quot;] --&gt; TOOLS[&quot;tools&amp;nbsp;/ ROUTES&lt;br/&gt;derived at startup&quot;]
+    end
+    TOOLS -. registered with joinSession() .-&gt; H
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code">flowchart TD
+    U[User prompt] --&gt; H{onUserPromptSubmitted&lt;br/&gt;routing hook}
+    H --&gt;|"First prompt"| PRES["Inject presence note&lt;br/&gt;(once per session)"]
+    H --&gt;|"Matches a route&lt;br/&gt;(regex per specialist)"| INJ["Inject routing hint:&lt;br/&gt;&lt;i&gt;use &amp;lt;prefix&amp;gt;_role then &amp;lt;prefix&amp;gt;_orchestrate&lt;/i&gt;"]
+    H --&gt;|No match &amp; not first| AGT
+    PRES --&gt; AGT
+    INJ --&gt; AGT[Copilot agent]
+    AGT --&gt;|"Calls discovery tools"| MD["md_capabilities / md_route / md_intake /&lt;br/&gt;md_facts / md_preferences / md_report_quality /&lt;br/&gt;md_citation_conventions / md_changelog"]
+    AGT --&gt;|"1. Load role"| ROLE["&amp;lt;prefix&amp;gt;_role → agents/&amp;lt;name&amp;gt;.md"]
+    AGT --&gt;|"2. Orchestrate"| ORC["&amp;lt;prefix&amp;gt;_orchestrate → static prompt"]
+    AGT --&gt;|"3. Run a skill"| SK["&amp;lt;prefix&amp;gt;_skill_&amp;lt;id&amp;gt; → skills/&amp;lt;id&amp;gt;/SKILL.md"]
+    ROLE --&gt; AGT
+    ORC --&gt; AGT
+    SK --&gt; AGT
+    AGT --&gt; OUT[Answer / files / reports]
+
+    subgraph REG["extensions/money-desk/registry.mjs (declarative)"]
+        SPEC["SPECIALISTS table"] --&gt; TOOLS["tools&amp;nbsp;/ ROUTES&lt;br/&gt;derived at startup"]
+    end
+    TOOLS -. registered with joinSession() .-&gt; H
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Running in Claude (MCP)</h3><a id="user-content-running-in-claude-mcp" class="anchor" aria-label="Permalink: Running in Claude (MCP)" href="#running-in-claude-mcp"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">In Claude, <code>extensions/money-desk/mcp-server.mjs</code> takes the place of <code>extension.mjs</code>. It is a thin, zero-dependency stdio MCP adapter that imports the same <code>tools</code> from <code>registry.mjs</code>, so every tool, intake gate, and facts lookup behaves identically. Claude has no Copilot-style prompt hooks, so discovery comes from two other places instead:</p>
+<ul dir="auto">
+<li><strong>Server <code>instructions</code></strong> sent at MCP start-up: the presence note plus host-adaptation rules (<code>ask_user</code> becomes Claude's question tool or chat; <code>web_search</code> / <code>web_fetch</code> mean Claude's web tools; files are written only with filesystem access and an accepted export offer).</li>
+<li><strong>The <code>money-desk</code> router skill</strong> (<code>skills/money-desk/SKILL.md</code>), which Claude loads whenever a request is about personal finance.</li>
+</ul>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="52b1d3f2-2ab9-47c7-afbb-e29d06d95b36" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;flowchart LR\n    C[Claude Desktop / Claude Code] --&gt;|plugin .mcp.json| S[\&quot;mcp-server.mjs&lt;br/&gt;(stdio MCP)\&quot;]\n    P[GitHub Copilot CLI] --&gt;|joinSession| E[extension.mjs]\n    S --&gt; R[registry.mjs&lt;br/&gt;147 tools]\n    E --&gt; R\n&quot;}" data-plain="flowchart LR
+    C[Claude Desktop / Claude Code] --&gt;|plugin .mcp.json| S[&quot;mcp-server.mjs&lt;br/&gt;(stdio MCP)&quot;]
+    P[GitHub Copilot CLI] --&gt;|joinSession| E[extension.mjs]
+    S --&gt; R[registry.mjs&lt;br/&gt;147 tools]
+    E --&gt; R
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code">flowchart LR
+    C[Claude Desktop / Claude Code] --&gt;|plugin .mcp.json| S["mcp-server.mjs&lt;br/&gt;(stdio MCP)"]
+    P[GitHub Copilot CLI] --&gt;|joinSession| E[extension.mjs]
+    S --&gt; R[registry.mjs&lt;br/&gt;147 tools]
+    E --&gt; R
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+<p dir="auto">The routing hook fires <strong>once per specialist per session</strong> — subsequent matching prompts don't re-inject the same hint, so context doesn't fill up with duplicate routing blocks. The presence note also fires only once.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Typical workflow</h3><a id="user-content-typical-workflow" class="anchor" aria-label="Permalink: Typical workflow" href="#typical-workflow"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Each specialist follows a consistent pattern:</p>
+<ol dir="auto">
+<li><strong>Load the role</strong> — <code>&lt;prefix&gt;_role</code> (e.g. <code>md_bc_role</code>) loads the specialist's persona, guardrails, and workflow.</li>
+<li><strong>Orchestrate</strong> — <code>&lt;prefix&gt;_orchestrate</code> provides step-by-step guidance.</li>
+<li><strong>Run skills</strong> — individual <code>&lt;prefix&gt;_skill_*</code> tools execute the actual playbook (e.g. <code>md_bc_skill_cashflow_review</code>).</li>
+</ol>
+<p dir="auto">You don't need to call these manually — just describe what you need and the routing hook handles it.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Registry as the source of truth</h3><a id="user-content-registry-as-the-source-of-truth" class="anchor" aria-label="Permalink: Registry as the source of truth" href="#registry-as-the-source-of-truth"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">All 147 tools are derived from a single declarative <code>SPECIALISTS</code> table in <a href="extensions/money-desk/registry.mjs"><code>extensions/money-desk/registry.mjs</code></a>. That table — not <code>extension.mjs</code> or <code>mcp-server.mjs</code> — is what you edit to add or modify a specialist or skill. See <a href="CONTRIBUTING.md"><code>CONTRIBUTING.md</code></a> for the full how-to.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Repository Structure</h2><a id="user-content-repository-structure" class="anchor" aria-label="Permalink: Repository Structure" href="#repository-structure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="money-desk/
+├── .claude-plugin/
+│   └── marketplace.json                       # one-plugin marketplace → ./plugins/money-desk
+├── claude-plugin/                             # Claude plugin sources: plugin.json, icon.png, skills/ (router skill)
+├── plugins/money-desk/                        # GENERATED Claude plugin (npm run build:plugin) — don't edit
+├── manifest.json                              # MCPB Desktop Extension manifest (Claude Desktop chat)
+├── bin/
+│   └── cli.mjs                                # zero-dep Copilot installer
+├── extensions/money-desk/
+│   ├── extension.mjs                          # thin Copilot SDK entry — joinSession() + hooks
+│   ├── mcp-server.mjs                         # thin Claude/MCP entry — stdio JSON-RPC
+│   ├── registry.mjs                           # SPECIALISTS table — source of truth
+│   ├── calculators.mjs                        # md_calc: deterministic math (pure, integer cents)
+│   └── specialists/
+│       ├── budget-coach/
+│       │   ├── agents/budget-coach.md         # role markdown
+│       │   └── skills/
+│       │       ├── cashflow-review/SKILL.md
+│       │       ├── category-audit/SKILL.md
+│       │       ├── monthly-plan/SKILL.md
+│       │       └── subscription-audit/SKILL.md
+│       └── …                                  # 20 specialists, same shape (see The Team)
+│   └── data/facts-&lt;year&gt;.json                 # md_facts: verified limits, brackets, tables — one file per tax year (2026, 2027)
+├── tests/
+│   ├── manifest-consistency.test.mjs          # every tool resolves to non-empty content
+│   ├── routes.test.mjs                        # every route regex matches a canonical phrase
+│   ├── installer.test.mjs                     # CLI smoke tests against a tmp repo
+│   ├── claude-plugin.test.mjs                 # plugin version sync + MCP handshake
+│   ├── skill-determinism.test.mjs             # every SKILL.md has the Determinism rules section
+│   └── tool-references.test.mjs               # every md_* tool id in markdown is a real tool
+├── docs/
+│   ├── SKILL_DETERMINISM.md                   # the skill determinism standard
+│   ├── FINANCE_REVIEW.md                      # auto-generated: every decision rule and default, for professional review
+│   └── CAPABILITIES.md                        # auto-generated specialist / skill / tool map
+├── .github/
+│   ├── copilot-instructions.md                # conventions for AI agents working on this repo
+│   └── workflows/ci.yml                       # Node 18/20/22 × ubuntu/windows + npm pack
+├── README.md
+├── CONTRIBUTING.md
+├── LICENSE                                    # MIT
+└── package.json                               # no runtime deps"><pre class="notranslate"><code>money-desk/
+├── .claude-plugin/
+│   └── marketplace.json                       # one-plugin marketplace → ./plugins/money-desk
+├── claude-plugin/                             # Claude plugin sources: plugin.json, icon.png, skills/ (router skill)
+├── plugins/money-desk/                        # GENERATED Claude plugin (npm run build:plugin) — don't edit
+├── manifest.json                              # MCPB Desktop Extension manifest (Claude Desktop chat)
+├── bin/
+│   └── cli.mjs                                # zero-dep Copilot installer
+├── extensions/money-desk/
+│   ├── extension.mjs                          # thin Copilot SDK entry — joinSession() + hooks
+│   ├── mcp-server.mjs                         # thin Claude/MCP entry — stdio JSON-RPC
+│   ├── registry.mjs                           # SPECIALISTS table — source of truth
+│   ├── calculators.mjs                        # md_calc: deterministic math (pure, integer cents)
+│   └── specialists/
+│       ├── budget-coach/
+│       │   ├── agents/budget-coach.md         # role markdown
+│       │   └── skills/
+│       │       ├── cashflow-review/SKILL.md
+│       │       ├── category-audit/SKILL.md
+│       │       ├── monthly-plan/SKILL.md
+│       │       └── subscription-audit/SKILL.md
+│       └── …                                  # 20 specialists, same shape (see The Team)
+│   └── data/facts-&lt;year&gt;.json                 # md_facts: verified limits, brackets, tables — one file per tax year (2026, 2027)
+├── tests/
+│   ├── manifest-consistency.test.mjs          # every tool resolves to non-empty content
+│   ├── routes.test.mjs                        # every route regex matches a canonical phrase
+│   ├── installer.test.mjs                     # CLI smoke tests against a tmp repo
+│   ├── claude-plugin.test.mjs                 # plugin version sync + MCP handshake
+│   ├── skill-determinism.test.mjs             # every SKILL.md has the Determinism rules section
+│   └── tool-references.test.mjs               # every md_* tool id in markdown is a real tool
+├── docs/
+│   ├── SKILL_DETERMINISM.md                   # the skill determinism standard
+│   ├── FINANCE_REVIEW.md                      # auto-generated: every decision rule and default, for professional review
+│   └── CAPABILITIES.md                        # auto-generated specialist / skill / tool map
+├── .github/
+│   ├── copilot-instructions.md                # conventions for AI agents working on this repo
+│   └── workflows/ci.yml                       # Node 18/20/22 × ubuntu/windows + npm pack
+├── README.md
+├── CONTRIBUTING.md
+├── LICENSE                                    # MIT
+└── package.json                               # no runtime deps
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Changelog</h2><a id="user-content-changelog" class="anchor" aria-label="Permalink: Changelog" href="#changelog"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">See <strong><a href="./CHANGELOG.md">CHANGELOG.md</a></strong> for the full release history (notable changes, new specialists/skills, breaking changes, fixes).</p>
+<p dir="auto">Quick check of the installed version:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="npx github:dmauser/money-desk --version"><pre>npx github:dmauser/money-desk --version</pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Troubleshooting</h2><a id="user-content-troubleshooting" class="anchor" aria-label="Permalink: Troubleshooting" href="#troubleshooting"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong><code>copilot</code> doesn't see the money-desk tools after install.</strong></p>
+<ul dir="auto">
+<li>Restart Copilot CLI.</li>
+<li>For user-level install, launch with <code>copilot --experimental</code>.</li>
+<li>Verify with <code>npx github:dmauser/money-desk status</code>.</li>
+</ul>
+<p dir="auto"><strong>Claude doesn't see the money-desk tools after installing the plugin.</strong></p>
+<ul dir="auto">
+<li>Make sure Node.js 18+ is on <code>PATH</code> (<code>node --version</code>). The MCP server is launched with <code>node</code>.</li>
+<li>Start a new session (or restart Claude Desktop) after installing.</li>
+<li>In Claude Code, run <code>/mcp</code> and check that <code>money-desk</code> is connected; <code>claude plugin validate &lt;path-to-repo&gt;</code> checks the manifests.</li>
+<li>To test the server alone: <code>npm run mcp</code>. It should print <code>MCP server … ready</code> on stderr and wait for input.</li>
+</ul>
+<p dir="auto"><strong>Claude Desktop says "Marketplace sync failed. Check the repository URL and try again."</strong></p>
+<ul dir="auto">
+<li>Update to v0.21.1 or later. Earlier versions kept the plugin at the repository root, which Claude Desktop's marketplace sync rejects (the CLI accepted it). Remove the marketplace in <strong>Customize → Plugins → Manage marketplaces</strong> and add <code>dmauser/money-desk</code> again.</li>
+<li>If it still fails, the real reason is in the Desktop app's <code>claude.ai-web.log</code> (look for <code>MARKETPLACE_ERROR</code>).</li>
+</ul>
+<p dir="auto"><strong>Exported reports land in an unexpected folder (Claude Desktop).</strong></p>
+<ul dir="auto">
+<li>Set <code>MONEY_DESK_WORKDIR</code> (or the "Reports folder" option in the Desktop Extension) to the folder you want. Without it, deliverables stay inline in chat.</li>
+</ul>
+<p dir="auto"><strong><code>init</code> fails with "not in a git repository" for <code>--project</code>.</strong></p>
+<ul dir="auto">
+<li>Run <code>git init</code> in the target repo first, then re-run.</li>
+</ul>
+<p dir="auto"><strong>Tool resolution fails with <code>resultType: "failure"</code>.</strong></p>
+<ul dir="auto">
+<li>Indicates a SKILL.md or role markdown is missing on disk. Re-run <code>init</code> to repair, or run <code>npm test</code> from a clone of the repo to see exactly which file is missing.</li>
+</ul>
+<p dir="auto"><strong>Routing hook doesn't trigger on a clearly relevant prompt.</strong></p>
+<ul dir="auto">
+<li>The route regexes are intentionally specific to avoid false-positive routing. Use the explicit <code>@money-desk</code> mention or call <code>md_capabilities</code> to enumerate the team. Open an issue if you have a recurring miss.</li>
+</ul>
+<p dir="auto"><strong>Windows path issues during install.</strong></p>
+<ul dir="auto">
+<li>Make sure you're running PowerShell (not legacy <code>cmd.exe</code>).</li>
+<li>Long-path support — enable in Windows if you hit <code>MAX_PATH</code> errors.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Contributing</h2><a id="user-content-contributing" class="anchor" aria-label="Permalink: Contributing" href="#contributing"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">See <a href="./CONTRIBUTING.md">CONTRIBUTING.md</a>. PRs welcome.</p>
+<p dir="auto">Quick contributor checklist:</p>
+<ol dir="auto">
+<li>Add the entry to <code>SPECIALISTS</code> in <code>extensions/money-desk/registry.mjs</code>.</li>
+<li>Create the role markdown + one SKILL.md per skill.</li>
+<li>Add a canonical phrase to <code>tests/routes.test.mjs</code>.</li>
+<li>Run <code>npm run docs:capabilities</code> to regenerate <code>docs/CAPABILITIES.md</code>.</li>
+<li>Run <code>npm test</code> (all tests should pass — including the docs-sync and guardrails checks).</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">License</h2><a id="user-content-license" class="anchor" aria-label="Permalink: License" href="#license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="./LICENSE">MIT</a> © dmauser</p>
+<hr>
+<blockquote>
+<p dir="auto"><em>Money Desk produces analysis, not actions. It is not a substitute for a licensed tax professional, fiduciary advisor, attorney, or insurance broker.</em></p>
+</blockquote>
+</article></div>

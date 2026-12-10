@@ -1,0 +1,154 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Running Windows DHCP Server on Azure VM</h1><a id="user-content-running-windows-dhcp-server-on-azure-vm" class="anchor" aria-label="Permalink: Running Windows DHCP Server on Azure VM" href="#running-windows-dhcp-server-on-azure-vm"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">For the latest guidance for Running DHCP Server on Azure VM, please refer to the <a href="https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-faq#can-i-deploy-a-dhcp-server-in-a-virtual-network" rel="nofollow">official documentation online</a>.</p>
+<p dir="auto">Additionally, check for additional considerations on the blog post <a href="https://techcommunity.microsoft.com/t5/azure-networking-blog/custom-dhcp-support-in-azure/ba-p/4089674" rel="nofollow">Custom DHCP support in Azure</a>.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Introduction</h2><a id="user-content-introduction" class="anchor" aria-label="Permalink: Introduction" href="#introduction"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This is a brief guide on how to make DHCP Server run on Windows Server to provide dynamic IP for <strong>DHCP Relay Agent</strong> requests from On-premises Networks.</p>
+<p dir="auto">It is important to mention the fact Windows DHCP Server role at this time is not supported on a Azure VM when the NIC is directly connected to the VNET based on the KB <a href="https://support.microsoft.com/en-us/help/2721672/microsoft-server-software-support-for-microsoft-azure-virtual-machines" rel="nofollow">2721672</a>.</p>
+<p dir="auto">However, there is a workaround to make it work by using a <strong>Loopback Adapter</strong> and setting a static IP on it and exposing that IP to the Azure VNET using an Azure Load Balancer and direct server return (also known as floating IP). This guide will show how to make it work and also how to configure a <strong>DHCP Relay Agent</strong> on Windows Server to forward DHCP requests from On-premises Networks.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">DHCP Relay Overview</h2><a id="user-content-dhcp-relay-overview" class="anchor" aria-label="Permalink: DHCP Relay Overview" href="#dhcp-relay-overview"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">DHCP Relay Agent traffic has UDP using source and destination port on 67. That DHCP relay traffic has been confirmed per capture sample below and also reviewed <a href="https://tools.ietf.org/html/rfc8357#section-3" rel="nofollow">RFC 8357</a> under section 3.</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="# Below is what RFC describes regular DHCP Client to Server Ports. 
+# That is Azure Virtual Network traffic limitation for DHCP documentation refers to:
+
+DHCP uses UDP as its transport protocol.  DHCP messages from a client
+to a  server are sent to the 'DHCP server' port (67), and DHCP messages
+from a server to a client are sent to the 'DHCP client' port (68).
+
+# Here is the portion of the RFC that describes how DHCP relay agent works:
+
+Relay agents implementing this specification may be configured instead to 
+1) use a source port number other than 67 when relaying messages toward servers and 
+2) receive responses toward clients on that same port. "><pre class="notranslate"><code># Below is what RFC describes regular DHCP Client to Server Ports. 
+# That is Azure Virtual Network traffic limitation for DHCP documentation refers to:
+
+DHCP uses UDP as its transport protocol.  DHCP messages from a client
+to a  server are sent to the 'DHCP server' port (67), and DHCP messages
+from a server to a client are sent to the 'DHCP client' port (68).
+
+# Here is the portion of the RFC that describes how DHCP relay agent works:
+
+Relay agents implementing this specification may be configured instead to 
+1) use a source port number other than 67 when relaying messages toward servers and 
+2) receive responses toward clients on that same port. 
+</code></pre></div>
+<p dir="auto">That behavior is confirmed via a network capture, traffic is unicast UDP on port 67 (Source and Destination) between Relay Agent (192.168.1.1) and DHCP Server (192.168.0.2) illustrated below:</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/image1.png"><img src="./media/image1.png" alt="" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Solution design</h2><a id="user-content-solution-design" class="anchor" aria-label="Permalink: Solution design" href="#solution-design"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Here is an illustration of the LAB setup and traffic flow:</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/image2.png"><img src="./media/image2.png" alt="" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">On-premises side (192.168.2.0/24)</h3><a id="user-content-on-premises-side-1921682024" class="anchor" aria-label="Permalink: On-premises side (192.168.2.0/24)" href="#on-premises-side-1921682024"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>
+<p dir="auto">On-Prem side has to be done either on physical network or Hyper-V (It can be on Azure Hosted VM in Azure as well). Inside Hyper-V a VM with PFSense and two NICs (One NIC to External able to reach Internet and another to Hyper-V Internal).</p>
+</li>
+<li>
+<p dir="auto">Internal Hyper-V Network behind Pfsense incudes two Windows 10 VMs.</p>
+</li>
+<li>
+<p dir="auto">Configured DHCP Relay Agent (using RRAS) on Hyper-V Host to use 10.100.0.100 and 10.100.0.200.</p>
+<ul dir="auto">
+<li>Hyper-V Host has a NIC with IP 192.169.2.10 to receive broadcast DHCP requests and forward them to defined DHCP Server (10.100.0.100 and 10.100.0.200).
+Note: that has to be done because Relay Agent on PFSense does not support send traffic when destination are over an IPSec Interface (more info to be added here).</li>
+</ul>
+</li>
+<li>
+<p dir="auto">Configure IPSec Tunnel between PFSense with S2S VPN (BGP Enabled) to Azure VPN Gateway (it can be done with static routing as well).</p>
+</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Azure Side (10.100.0.0/16)</h3><a id="user-content-azure-side-101000016" class="anchor" aria-label="Permalink: Azure Side (10.100.0.0/16)" href="#azure-side-101000016"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>
+<p dir="auto">Configure Azure VPN GW to terminate S2S VPN to On-premises Pfsense.</p>
+</li>
+<li>
+<p dir="auto">Single VNET with two Azure Windows Server VMs named DHCP1 and DHCP2.</p>
+</li>
+<li>
+<p dir="auto">Installed DHCP Role but DHCP service only runs when Windows has Static IP address (see details on <a href="#considerations-running-dhcp-server-on-azure-vm">Considerations running DHCP Server on Azure VM</a> )</p>
+<ul dir="auto">
+<li>
+<p dir="auto">To workaround that install MS Loopback Interface and set IPs 10.100.0.100 on DHCP1 and 10.100.0.200 on DHCP2.
+More info on how to install MS Loopback see KB <a href="https://support.microsoft.com/en-us/help/842561/" rel="nofollow">842561</a> (use Method 2)</p>
+</li>
+<li>
+<p dir="auto">Enable weakhostreceive and weakhostsend both local and loopback interfaces to allow traffic be routed between local interface connected to Azure VNET and MS Loopback interface. Example:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="  #Dump interface ID
+  C:\&gt;netsh int ipv4 show int
+
+      Idx     Met         MTU          State                Name
+      ---  ----------  ----------  ------------  ---------------------------
+      1          75    4294967295  connected     Loopback Pseudo-Interface 1
+      2          10        1500    connected     Ethernet
+      24         25        1500    connected     Ethernet 14
+  
+  # Enable weakhostreceive and weakhostsend on Ethernet Idx 2 - Primary interface (Azure DHCP Client)
+  C:\&gt;netsh int ipv4 set int 2  weakhostreceive=enabled weakhostsend=enabled
+  
+  # Enable weakhostreceive and weakhostsend on Ethernet Idx 24 - Microsoft Loopback Adapter
+  C:\&gt;netsh int ipv4 set int 24  weakhostreceive=enabled weakhostsend=enabled
+  # Note: Don't get confused with Loopback Pseudo-Interface and MS Loopback Interface."><pre class="notranslate"><code>  #Dump interface ID
+  C:\&gt;netsh int ipv4 show int
+
+      Idx     Met         MTU          State                Name
+      ---  ----------  ----------  ------------  ---------------------------
+      1          75    4294967295  connected     Loopback Pseudo-Interface 1
+      2          10        1500    connected     Ethernet
+      24         25        1500    connected     Ethernet 14
+  
+  # Enable weakhostreceive and weakhostsend on Ethernet Idx 2 - Primary interface (Azure DHCP Client)
+  C:\&gt;netsh int ipv4 set int 2  weakhostreceive=enabled weakhostsend=enabled
+  
+  # Enable weakhostreceive and weakhostsend on Ethernet Idx 24 - Microsoft Loopback Adapter
+  C:\&gt;netsh int ipv4 set int 24  weakhostreceive=enabled weakhostsend=enabled
+  # Note: Don't get confused with Loopback Pseudo-Interface and MS Loopback Interface.
+</code></pre></div>
+</li>
+</ul>
+</li>
+<li>
+<p dir="auto">Configured Standard Internal Load Balancer (<strong>ILB</strong>) and added DHCP1 and DHCP2 as backends:</p>
+<ul dir="auto">
+<li>Configured two Front End IPs same used on Loopbacks of DHCP1 and DHCP2: 10.100.0.100 and 10.100.0.200.</li>
+<li>Configured ILB Probe to TCP 3389 (3389)</li>
+<li>First LB Rule using Frontend IP 10.100.0.100, Protocol UDP, Port 67, Backend Port: 67, Backend Pool: DHCP1, Health Probe TCP 3389 and Floating IP (direct server return) Enabled</li>
+<li>Second LB Rule using Frontend IP 10.100.0.200, Protocol UDP, Port 67, Backend Port: 67, Backend Pool: DHCP2, Health Probe TCP 3389 and Floating IP (direct server return) enabled
+<a target="_blank" rel="noopener noreferrer" href="./media/image3.png"><img src="./media/image3.png" alt="" style="max-width: 100%;"></a></li>
+</ul>
+</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">End result</h3><a id="user-content-end-result" class="anchor" aria-label="Permalink: End result" href="#end-result"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Below are the outcome of the setup:</p>
+<ol dir="auto">
+<li>
+<p dir="auto">Full  DHCP DORA between Relay Agent and DHCP Server running on Azure VM:
+<a target="_blank" rel="noopener noreferrer" href="./media/image4.png"><img src="./media/image4.png" alt="" style="max-width: 100%;"></a></p>
+</li>
+<li>
+<p dir="auto">DHCP Server shows lease:</p>
+</li>
+</ol>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/image5.png"><img src="./media/image5.png" alt="" style="max-width: 100%;"></a></p>
+<ol start="3" dir="auto">
+<li>End result on Windows 10 client side:</li>
+</ol>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/image6.png"><img src="./media/image6.png" alt="" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Considerations running DHCP Server on Azure VM</h2><a id="user-content-considerations-running-dhcp-server-on-azure-vm" class="anchor" aria-label="Permalink: Considerations running DHCP Server on Azure VM" href="#considerations-running-dhcp-server-on-azure-vm"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">There is a special consideration to make DHCP Server to run properly on a Azure Windows VM. First, I validated UDP traffic from my home DHCP Relay Agent hosted in Hyper-V would correctly arrive at Azure VM before spending time configuring DHCP Server side. Here is frame capture on Azure side (10.100.0.5) from the Relay Agent DISCOVERY request (192.168.2.10).</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="192.168.2.10    10.100.0.5    DHCP    DHCP:Request, MsgType = DISCOVER, TransactionID = 0xDE0A1442
+ Ipv4: Src = 192.168.2.10, Dest = 10.100.0.5, Next Protocol = UDP, Packet ID = 2100, Total IP Length = 328
+ Udp: SrcPort = BOOTP server(67), DstPort = BOOTP server(67), Length = 308
+ Dhcp: Request, MsgType = DISCOVER, TransactionID = 0xDE0A1442"><pre class="notranslate"><code>192.168.2.10    10.100.0.5    DHCP    DHCP:Request, MsgType = DISCOVER, TransactionID = 0xDE0A1442
+ Ipv4: Src = 192.168.2.10, Dest = 10.100.0.5, Next Protocol = UDP, Packet ID = 2100, Total IP Length = 328
+ Udp: SrcPort = BOOTP server(67), DstPort = BOOTP server(67), Length = 308
+ Dhcp: Request, MsgType = DISCOVER, TransactionID = 0xDE0A1442
+</code></pre></div>
+<p dir="auto">10.100.0.5 is Azure VM running Windows Server 2016 but no DHCP Server at this time.</p>
+<p dir="auto">Main issue found: DHCP Server can be installed fine but it will not run on a Azure VM because it will not listed on interfaces that are using dynamic IP aka DHCP clients. Event Viewer shows:</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Error    3/7/2020 1:00:29 PM    DHCP-Server    1041 
+The DHCP service is not servicing any DHCPv4 clients because none of the active network 
+interfaces have statically configured IPv4 addresses, or there are no active interfaces."><pre class="notranslate"><code>Error    3/7/2020 1:00:29 PM    DHCP-Server    1041 
+The DHCP service is not servicing any DHCPv4 clients because none of the active network 
+interfaces have statically configured IPv4 addresses, or there are no active interfaces.
+</code></pre></div>
+<p dir="auto">Ok, we need a static IP on the VM and the only way to get that is adding a Loopback Adapter. I added IP 10.100.0.100 on that NIC. No more error on DHCP after restart the service and just to make sure checked netstat and UDP 67 was correctly listening on 10.100.0.100. I repeated the same process for DHCP2 (10.100.0.200).</p>
+</article></div>

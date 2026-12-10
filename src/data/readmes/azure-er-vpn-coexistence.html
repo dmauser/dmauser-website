@@ -1,0 +1,834 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Azure VPN / ExpressRoute Coexistence using GCP as On-Premises</h1><a id="user-content-azure-vpn--expressroute-coexistence-using-gcp-as-on-premises" class="anchor" aria-label="Permalink: Azure VPN / ExpressRoute Coexistence using GCP as On-Premises" href="#azure-vpn--expressroute-coexistence-using-gcp-as-on-premises"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">A hands-on lab that demonstrates <strong>Site-to-Site VPN and ExpressRoute coexistence</strong> on a single
+Azure Hub-and-Spoke network, using <strong>Google Cloud (GCP)</strong> to simulate the on-premises site.</p>
+<p dir="auto">You first establish encrypted connectivity over an <strong>IPsec S2S VPN</strong> (the internet path), then bring
+up an <strong>ExpressRoute</strong> private circuit (via a Megaport/partner cross-connect to a GCP Partner
+Interconnect) and observe Azure automatically <strong>prefer ExpressRoute over VPN</strong> — with the VPN acting
+as a backup path for failover testing.</p>
+<p dir="auto">This lab is <strong>fully automated via Terraform</strong> — no manual ARM/Bicep deployments needed.</p>
+<blockquote>
+<p dir="auto"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> <strong>Cost warning:</strong> This lab provisions VPN/ExpressRoute gateways, an ExpressRoute circuit, and a
+partner cross-connect (Megaport). These are <strong>billed hourly</strong> and the ExpressRoute portion requires
+a real provider order. Always run the <strong>Cleanup</strong> section when finished.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Contents</h2><a id="user-content-contents" class="anchor" aria-label="Permalink: Contents" href="#contents"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="#architecture-diagram">Architecture diagram</a></li>
+<li><a href="#address-plan">Address plan</a></li>
+<li><a href="#pre-flight-checklist">Pre-flight Checklist</a></li>
+<li><a href="#how-this-lab-works-3-apply-flow">How this lab works (3-apply flow)</a></li>
+<li><a href="#quick-start-experienced-users">Quick Start (experienced users)</a></li>
+<li><a href="#first-time-guided-deployment">First-time guided deployment</a></li>
+<li><a href="#success-checkpoints">Success checkpoints</a></li>
+<li><a href="#optional-expressroute--megaport">Optional ExpressRoute + Megaport</a></li>
+<li><a href="#cleanup-destroy-resources">Cleanup (destroy resources)</a></li>
+<li><a href="#troubleshooting-jumpstart">Troubleshooting jumpstart</a></li>
+<li><a href="#route-inspection-helpers">Route inspection helpers</a></li>
+<li><a href="#notes-on-gcp-classic-vpn-deprecation">Notes on GCP Classic VPN deprecation</a></li>
+<li><a href="#repository-layout">Repository layout</a></li>
+<li><a href="#license">License</a></li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Architecture diagram</h2><a id="user-content-architecture-diagram" class="anchor" aria-label="Permalink: Architecture diagram" href="#architecture-diagram"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/er-vpn-coexistence-diagram.svg"><img src="./media/er-vpn-coexistence-diagram.svg" alt="ExpressRoute VPN Coexistence" style="max-width: 100%;"></a></p>
+<p dir="auto">Editable source for this diagram lives in <a href="./media/er-vpn-coexistence.mmd"><code>media/er-vpn-coexistence.mmd</code></a>.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Side</th>
+<th>Components</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Azure</strong></td>
+<td>Hub VNet (<code>Az-Hub</code>) with an <strong>active-active VPN Gateway</strong> (<code>Az-Hub-vpngw</code>, BGP) and an <strong>ExpressRoute Gateway</strong> (<code>Az-Hub-ergw</code>) sharing the <code>GatewaySubnet</code>, plus a private test VM (no public IP). Two spoke VNets (<code>Az-Spk1</code>, <code>Az-Spk2</code>), each peered to the hub with one VM.</td>
+</tr>
+<tr>
+<td><strong>On-prem (GCP)</strong></td>
+<td>Custom-mode VPC + subnet, a <strong>Classic VPN gateway</strong> (IPsec/IKEv2), and an Ubuntu test VM. For ExpressRoute, a <strong>Cloud Router</strong> + <strong>Partner Interconnect</strong> VLAN attachment.</td>
+</tr>
+<tr>
+<td><strong>Transport</strong></td>
+<td>S2S VPN over the internet (static routing) <strong>and</strong> ExpressRoute private peering through a partner (Megaport).</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Address plan</h2><a id="user-content-address-plan" class="anchor" aria-label="Permalink: Address plan" href="#address-plan"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>CIDR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure Hub VNet</td>
+<td><code>10.0.10.0/24</code></td>
+</tr>
+<tr>
+<td>  Hub subnet1 (VM)</td>
+<td><code>10.0.10.0/27</code></td>
+</tr>
+<tr>
+<td>  GatewaySubnet (VPN + ER gateways)</td>
+<td><code>10.0.10.32/27</code></td>
+</tr>
+<tr>
+<td>Azure Spoke1 VNet</td>
+<td><code>10.0.11.0/24</code> (subnet <code>10.0.11.0/27</code>)</td>
+</tr>
+<tr>
+<td>Azure Spoke2 VNet</td>
+<td><code>10.0.12.0/24</code> (subnet <code>10.0.12.0/27</code>)</td>
+</tr>
+<tr>
+<td>GCP on-prem (<code>vpnlab</code>) VPC</td>
+<td><code>192.168.0.0/24</code></td>
+</tr>
+<tr>
+<td>GCP second site (<code>vpnsite2</code>) VPC</td>
+<td><code>192.168.100.0/24</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Pre-flight Checklist</h2><a id="user-content-pre-flight-checklist" class="anchor" aria-label="Permalink: Pre-flight Checklist" href="#pre-flight-checklist"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Verify these before starting. A missed item is the #1 cause of failed first runs.</p>
+<p dir="auto"><strong>Tools &amp; CLIs:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <strong>Terraform ≥ 1.5</strong> — run <code>terraform -version</code></li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <strong>Azure CLI installed</strong> — run <code>az version</code></li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <strong>gcloud CLI installed</strong> — run <code>gcloud --version</code></li>
+</ul>
+<p dir="auto"><strong>Authentication &amp; credentials:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <strong>Azure login done</strong> — run <code>az login</code> (or <code>az login --use-device-code</code> for headless shells)</li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <strong>Correct Azure subscription set</strong> — run <code>az account show --output table</code> and verify</li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <strong>GCP user login done</strong> — run <code>gcloud auth login</code></li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <strong>GCP Application Default Credentials set</strong> — run <code>gcloud auth application-default login</code></li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <strong>GCP project configured</strong> — run <code>gcloud config set project &lt;PROJECT_ID&gt;</code> with your project</li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <strong>Compute Engine API enabled in GCP</strong> — run <code>gcloud services enable compute.googleapis.com</code></li>
+</ul>
+<p dir="auto"><strong>Configuration:</strong></p>
+<ul class="contains-task-list">
+<li class="task-list-item">
+<p dir="auto"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <strong>Your public IP captured</strong> (needed for GCP firewall allow-list):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Linux/macOS
+curl -4 ifconfig.io
+# Windows PowerShell
+(Invoke-RestMethod -Uri 'https://ifconfig.io')"><pre><span class="pl-c"><span class="pl-c">#</span> Linux/macOS</span>
+curl -4 ifconfig.io
+<span class="pl-c"><span class="pl-c">#</span> Windows PowerShell</span>
+(Invoke-RestMethod -Uri <span class="pl-s"><span class="pl-pds">'</span>https://ifconfig.io<span class="pl-pds">'</span></span>)</pre></div>
+<p dir="auto">Note: If your ISP/VPN reassigns IPs between sessions, you will need to update GCP <code>caller_source_ip</code> and re-apply.</p>
+</li>
+<li class="task-list-item">
+<p dir="auto"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> <strong>Strong VM password chosen</strong> — Azure requires ≥ 12 characters with at least 3 of: uppercase, lowercase, digit, special character.</p>
+</li>
+</ul>
+<p dir="auto">For detailed install steps (Windows/Linux/macOS) and permission checks, see <strong><a href="./terraform/README.md#requirements--setup">Requirements &amp; Setup in <code>terraform/README.md</code></a></strong>.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">How this lab works (3-apply flow)</h2><a id="user-content-how-this-lab-works-3-apply-flow" class="anchor" aria-label="Permalink: How this lab works (3-apply flow)" href="#how-this-lab-works-3-apply-flow"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The deployment uses a <strong>3-step Terraform apply</strong> to break circular dependencies between Azure and GCP:</p>
+<ol dir="auto">
+<li>
+<p dir="auto"><strong>Azure base</strong> (Step 1)</p>
+<ul dir="auto">
+<li>Creates Azure VNets, VPN Gateway, ExpressRoute Gateway, and test VMs.</li>
+<li>After apply, the VPN Gateway has a public IP and a pre-shared key. ✅</li>
+</ul>
+</li>
+<li>
+<p dir="auto"><strong>GCP full</strong> (Step 2)</p>
+<ul dir="auto">
+<li>Reads the Azure VPN Gateway public IP and pre-shared key from Azure state.</li>
+<li>Creates GCP VPC, Classic VPN gateway, VPN tunnel (now has its own public IP), and test VMs.</li>
+<li>After apply, GCP gateway public IP is ready. ✅</li>
+</ul>
+</li>
+<li>
+<p dir="auto"><strong>Azure connection</strong> (Step 3)</p>
+<ul dir="auto">
+<li>Reads the GCP gateway public IP from GCP state.</li>
+<li>Creates the Azure Local Network Gateway and VPN connection.</li>
+<li>Tunnel comes up. VPN verified. ✅</li>
+</ul>
+</li>
+</ol>
+<p dir="auto"><strong>Why this order?</strong> Azure needs its IP to seed GCP's tunnel config. GCP needs to output its IP so Azure can build the connection. A single apply would deadlock; three sequential applies resolve it.</p>
+<p dir="auto">The deployment scripts handle this automatically. For manual Terraform, see <strong><a href="./terraform/README.md#manual--advanced-3-apply-walkthrough">Manual 3-Apply Walkthrough in <code>terraform/README.md</code></a></strong>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Quick Start (experienced users)</h2><a id="user-content-quick-start-experienced-users" class="anchor" aria-label="Permalink: Quick Start (experienced users)" href="#quick-start-experienced-users"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">If you have already completed the pre-flight checklist and are comfortable with Terraform:</p>
+<p dir="auto"><strong>Linux / macOS:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/deploy.sh check           # Validate prerequisites
+./scripts/deploy.sh deploy --project my-gcp-project --location eastus2"><pre>./scripts/deploy.sh check           <span class="pl-c"><span class="pl-c">#</span> Validate prerequisites</span>
+./scripts/deploy.sh deploy --project my-gcp-project --location eastus2</pre></div>
+<p dir="auto"><strong>Windows PowerShell:</strong></p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\deploy.ps1 -Check
+.\scripts\deploy.ps1 -Project my-gcp-project -Location eastus2"><pre>.\scripts\deploy.ps1 <span class="pl-k">-</span>Check
+.\scripts\deploy.ps1 <span class="pl-k">-</span>Project my<span class="pl-k">-</span>gcp<span class="pl-k">-</span>project <span class="pl-k">-</span>Location eastus2</pre></div>
+<p dir="auto">For destroy (reverse order: Azure first, then GCP):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/deploy.sh destroy --auto-approve --project my-gcp-project"><pre>./scripts/deploy.sh destroy --auto-approve --project my-gcp-project</pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\deploy.ps1 -Destroy -AutoApprove -Project my-gcp-project"><pre>.\scripts\deploy.ps1 <span class="pl-k">-</span>Destroy <span class="pl-k">-</span>AutoApprove <span class="pl-k">-</span>Project my<span class="pl-k">-</span>gcp<span class="pl-k">-</span>project</pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">First-time guided deployment</h2><a id="user-content-first-time-guided-deployment" class="anchor" aria-label="Permalink: First-time guided deployment" href="#first-time-guided-deployment"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Follow these steps in order if this is your first time, or if you want to understand the process.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 1: Clone the repository and navigate to it</h3><a id="user-content-step-1-clone-the-repository-and-navigate-to-it" class="anchor" aria-label="Permalink: Step 1: Clone the repository and navigate to it" href="#step-1-clone-the-repository-and-navigate-to-it"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="git clone https://github.com/dmauser/azure-er-vpn-coexistence2.git
+cd azure-er-vpn-coexistence2"><pre>git clone https://github.com/dmauser/azure-er-vpn-coexistence2.git
+<span class="pl-c1">cd</span> azure-er-vpn-coexistence2</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 2: Verify the pre-flight checklist</h3><a id="user-content-step-2-verify-the-pre-flight-checklist" class="anchor" aria-label="Permalink: Step 2: Verify the pre-flight checklist" href="#step-2-verify-the-pre-flight-checklist"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Go back to the <strong><a href="#pre-flight-checklist">Pre-flight Checklist</a></strong> above and tick every box. Open a terminal and run the commands listed. If any command fails, stop and fix it before proceeding.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 3: Decide on location and credentials</h3><a id="user-content-step-3-decide-on-location-and-credentials" class="anchor" aria-label="Permalink: Step 3: Decide on location and credentials" href="#step-3-decide-on-location-and-credentials"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Decide on:</p>
+<ul dir="auto">
+<li><strong>Azure location</strong> (e.g., <code>eastus2</code>, <code>westeurope</code>, <code>centralus</code>) — defaults to <code>centralus</code></li>
+<li><strong>GCP region</strong> (e.g., <code>us-central1</code>, <code>europe-west1</code>) — defaults to <code>us-central1</code></li>
+<li><strong>VM admin username</strong> (e.g., <code>azureuser</code>) — used for RDP/Serial Console access</li>
+<li><strong>VM admin password</strong> — must be ≥ 12 characters with uppercase, lowercase, digit, and special character</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 4: Run the deployment script with your values</h3><a id="user-content-step-4-run-the-deployment-script-with-your-values" class="anchor" aria-label="Permalink: Step 4: Run the deployment script with your values" href="#step-4-run-the-deployment-script-with-your-values"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Linux / macOS:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/deploy.sh deploy \
+  --project my-gcp-project \
+  --location eastus2 \
+  --region us-central1 \
+  --vm-username azureuser \
+  --vm-password 'YourP@ss123!'"><pre>./scripts/deploy.sh deploy \
+  --project my-gcp-project \
+  --location eastus2 \
+  --region us-central1 \
+  --vm-username azureuser \
+  --vm-password <span class="pl-s"><span class="pl-pds">'</span>YourP@ss123!<span class="pl-pds">'</span></span></pre></div>
+<p dir="auto"><strong>Windows PowerShell:</strong></p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\deploy.ps1 `
+  -Project my-gcp-project `
+  -Location eastus2 `
+  -Region us-central1 `
+  -VmUsername azureuser `
+  -VmPassword 'YourP@ss123!'"><pre>.\scripts\deploy.ps1 <span class="pl-k">`</span>
+  <span class="pl-k">-</span>Project my<span class="pl-k">-</span>gcp<span class="pl-k">-</span>project <span class="pl-k">`</span>
+  <span class="pl-k">-</span>Location eastus2 <span class="pl-k">`</span>
+  <span class="pl-k">-</span>Region us<span class="pl-k">-</span>central1 <span class="pl-k">`</span>
+  <span class="pl-k">-</span>VmUsername azureuser <span class="pl-k">`</span>
+  <span class="pl-k">-</span>VmPassword <span class="pl-s"><span class="pl-pds">'</span>YourP@ss123!<span class="pl-pds">'</span></span></pre></div>
+<blockquote>
+<p dir="auto"><strong>Note:</strong> If you don't provide <code>--vm-password</code> / <code>-VmPassword</code>, the script will prompt you to enter it securely. The same applies for other unspecified arguments.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 5: Watch the deployment</h3><a id="user-content-step-5-watch-the-deployment" class="anchor" aria-label="Permalink: Step 5: Watch the deployment" href="#step-5-watch-the-deployment"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The script will:</p>
+<ol dir="auto">
+<li>Validate all prerequisites and print a summary.</li>
+<li>Run the <strong>Azure base</strong> apply (creates VPN Gateway).</li>
+<li>Run the <strong>GCP full</strong> apply (creates tunnel with Azure's IP).</li>
+<li>Run the <strong>Azure connection</strong> apply (completes the VPN).</li>
+<li>Print success messages and next steps.</li>
+</ol>
+<p dir="auto">The first run typically takes <strong>10–15 minutes</strong> depending on region and Terraform state initialization.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Step 6: Verify the VPN is up</h3><a id="user-content-step-6-verify-the-vpn-is-up" class="anchor" aria-label="Permalink: Step 6: Verify the VPN is up" href="#step-6-verify-the-vpn-is-up"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Once deployment finishes, the script prints verification commands. To manually verify:</p>
+<p dir="auto"><strong>From the GCP side:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="gcloud compute vpn-tunnels describe vpn-to-azure --project my-gcp-project --region us-central1"><pre>gcloud compute vpn-tunnels describe vpn-to-azure --project my-gcp-project --region us-central1</pre></div>
+<p dir="auto">Look for <code>status: ESTABLISHED</code>.</p>
+<p dir="auto"><strong>From the Azure side</strong> (requires Azure CLI and Serial Console access to the Hub VM):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az network vpn-connection list \
+  --resource-group lab-ervpn-coexist \
+  --output table"><pre>az network vpn-connection list \
+  --resource-group lab-ervpn-coexist \
+  --output table</pre></div>
+<p dir="auto">Look for <code>ConnectionStatus: Connected</code>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Success checkpoints</h2><a id="user-content-success-checkpoints" class="anchor" aria-label="Permalink: Success checkpoints" href="#success-checkpoints"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Your deployment is <strong>complete and working</strong> when:</p>
+<p dir="auto">✅ <strong>Terraform apply(s) complete</strong> with no errors.</p>
+<p dir="auto">✅ <strong>GCP VPN tunnel status is <code>ESTABLISHED</code>:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="gcloud compute vpn-tunnels describe vpn-to-azure --project my-gcp-project --region us-central1 | grep status"><pre>gcloud compute vpn-tunnels describe vpn-to-azure --project my-gcp-project --region us-central1 <span class="pl-k">|</span> grep status</pre></div>
+<p dir="auto">✅ <strong>Azure VPN connection status is <code>Connected</code>:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az network vpn-connection show \
+  --name Azure-to-OnpremGCP \
+  --resource-group lab-ervpn-coexist \
+  --output table"><pre>az network vpn-connection show \
+  --name Azure-to-OnpremGCP \
+  --resource-group lab-ervpn-coexist \
+  --output table</pre></div>
+<p dir="auto">✅ <strong>End-to-end ping works</strong> (from GCP to Azure VM across the tunnel):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# SSH into GCP test VM, then ping the Azure Hub VM
+# GCP VM IP: 192.168.0.10 → Azure Hub VM IP: 10.0.10.10
+gcloud compute ssh vm-onprem --project my-gcp-project --zone us-central1-c
+# Inside GCP VM:
+ping 10.0.10.10 -c 4"><pre><span class="pl-c"><span class="pl-c">#</span> SSH into GCP test VM, then ping the Azure Hub VM</span>
+<span class="pl-c"><span class="pl-c">#</span> GCP VM IP: 192.168.0.10 → Azure Hub VM IP: 10.0.10.10</span>
+gcloud compute ssh vm-onprem --project my-gcp-project --zone us-central1-c
+<span class="pl-c"><span class="pl-c">#</span> Inside GCP VM:</span>
+ping 10.0.10.10 -c 4</pre></div>
+<p dir="auto">✅ <strong>Route entries exist</strong> in both clouds:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Azure: check route table for 192.168.0.0/24 via VPN Gateway
+az network route-table route list \
+  --resource-group lab-ervpn-coexist \
+  --route-table-name hub-rt \
+  --output table
+
+# GCP: check route for 10.0.10.0/24 via VPN tunnel
+gcloud compute routes list --project my-gcp-project --filter=&quot;name:vpn*&quot;"><pre><span class="pl-c"><span class="pl-c">#</span> Azure: check route table for 192.168.0.0/24 via VPN Gateway</span>
+az network route-table route list \
+  --resource-group lab-ervpn-coexist \
+  --route-table-name hub-rt \
+  --output table
+
+<span class="pl-c"><span class="pl-c">#</span> GCP: check route for 10.0.10.0/24 via VPN tunnel</span>
+gcloud compute routes list --project my-gcp-project --filter=<span class="pl-s"><span class="pl-pds">"</span>name:vpn*<span class="pl-pds">"</span></span></pre></div>
+<p dir="auto">If any checkpoint fails, see <strong><a href="#troubleshooting-jumpstart">Troubleshooting jumpstart</a></strong> below.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Optional ExpressRoute + Megaport</h2><a id="user-content-optional-expressroute--megaport" class="anchor" aria-label="Permalink: Optional ExpressRoute + Megaport" href="#optional-expressroute--megaport"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Once the VPN is working, you can add <strong>ExpressRoute + Partner Interconnect</strong> to test coexistence and failover.</p>
+<blockquote>
+<p dir="auto">🔔 <strong>Important:</strong> ExpressRoute and Megaport provisioning involves <strong>third-party ordering and billing</strong>. Read the section below before proceeding.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">What it requires</h3><a id="user-content-what-it-requires" class="anchor" aria-label="Permalink: What it requires" href="#what-it-requires"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><strong>Megaport account</strong> — free to sign up at <a href="https://www.megaport.com" rel="nofollow">https://www.megaport.com</a>. You control and pay for the service.</li>
+<li><strong>Megaport service setup</strong> — Megaport hosts the cross-connect between you and GCP. This is a <strong>real service</strong> — it is billable and requires manual provisioning steps.</li>
+<li><strong>ExpressRoute service key</strong> — Azure generates this; Megaport uses it to create the service.</li>
+<li><strong>GCP Partner Interconnect pairing key</strong> — GCP generates this; Megaport uses it to create the connection.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Cost note</h3><a id="user-content-cost-note" class="anchor" aria-label="Permalink: Cost note" href="#cost-note"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><strong>ExpressRoute circuit</strong> (Azure): billable from the moment it is created, even if not yet connected.</li>
+<li><strong>Megaport service</strong> (third-party): typically $25–50 USD/month for a lab-scale 1 Gbps port.</li>
+<li><strong>GCP Partner Interconnect</strong>: free (you pay Megaport for the cross-connect).</li>
+</ul>
+<p dir="auto">Once provisioned, the VPN stays active as a <strong>backup path</strong>. Azure will prefer ExpressRoute (lower BGP metric) over VPN for normal operations.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Provisioning steps</h3><a id="user-content-provisioning-steps" class="anchor" aria-label="Permalink: Provisioning steps" href="#provisioning-steps"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>
+<p dir="auto"><strong>Deploy ExpressRoute circuit and Megaport service:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/deploy.sh deploy --expressroute --project my-gcp-project"><pre>./scripts/deploy.sh deploy --expressroute --project my-gcp-project</pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\deploy.ps1 -EnableExpressRoute -Project my-gcp-project"><pre>.\scripts\deploy.ps1 <span class="pl-k">-</span>EnableExpressRoute <span class="pl-k">-</span>Project my<span class="pl-k">-</span>gcp<span class="pl-k">-</span>project</pre></div>
+</li>
+<li>
+<p dir="auto"><strong>Script output will print:</strong></p>
+<ul dir="auto">
+<li><strong>ExpressRoute service key</strong> — copy this</li>
+<li><strong>GCP Partner Interconnect pairing key</strong> — copy this</li>
+<li><strong>Megaport deployment name</strong> (e.g., <code>Megaport-ER-GCP-2024-06-19...</code>)</li>
+</ul>
+</li>
+<li>
+<p dir="auto"><strong>In Megaport portal:</strong></p>
+<ul dir="auto">
+<li>Log in to <a href="https://portal.megaport.com" rel="nofollow">https://portal.megaport.com</a></li>
+<li>Create a new <strong>Port</strong> (1 Gbps, select Azure region matching your ExpressRoute circuit location)</li>
+<li>Create a <strong>Virtual Cross Connect</strong> from the Port to Azure (paste the service key you copied)</li>
+<li>Create another <strong>Virtual Cross Connect</strong> to GCP Partner Interconnect (paste the GCP pairing key)</li>
+<li>Wait for status to change to <code>UP</code> (typically 5–15 minutes)</li>
+</ul>
+</li>
+<li>
+<p dir="auto"><strong>Verify circuit is provisioned:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az network express-route show \
+  --name az-hub-er-circuit \
+  --resource-group lab-ervpn-coexist \
+  --output table"><pre>az network express-route show \
+  --name az-hub-er-circuit \
+  --resource-group lab-ervpn-coexist \
+  --output table</pre></div>
+<p dir="auto">Look for <code>provisioningState: Succeeded</code> and <code>circuitProvisioningState: Provisioned</code>.</p>
+</li>
+<li>
+<p dir="auto"><strong>Verify GCP Interconnect is up:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="gcloud compute interconnects attachments describe er-to-onprem-vlan \
+  --project my-gcp-project \
+  --region us-central1"><pre>gcloud compute interconnects attachments describe er-to-onprem-vlan \
+  --project my-gcp-project \
+  --region us-central1</pre></div>
+<p dir="auto">Look for <code>state: ACTIVE</code>.</p>
+</li>
+</ol>
+<p dir="auto">For a deeper walkthrough, see <strong><a href="./terraform/README.md#expressroute--interconnect">ExpressRoute + Interconnect in <code>terraform/README.md</code></a></strong>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Cleanup (destroy resources)</h2><a id="user-content-cleanup-destroy-resources" class="anchor" aria-label="Permalink: Cleanup (destroy resources)" href="#cleanup-destroy-resources"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Always clean up when you are finished to avoid ongoing charges.</p>
+<blockquote>
+<p dir="auto"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> <strong>Order matters:</strong> Destroy <strong>Azure first</strong>, then <strong>GCP</strong>.<br>
+Why? The Azure VPN connection references the GCP Gateway IP in the Local Network Gateway. If GCP is destroyed first, Azure's state refers to a non-existent resource. The cleanup scripts use state fallbacks to handle either order, but Azure-first is recommended and cleaner.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option A: Full destroy (recommended)</h3><a id="user-content-option-a-full-destroy-recommended" class="anchor" aria-label="Permalink: Option A: Full destroy (recommended)" href="#option-a-full-destroy-recommended"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Destroys both Azure and GCP in the correct order:</p>
+<p dir="auto"><strong>Linux / macOS:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/deploy.sh destroy --auto-approve --project my-gcp-project"><pre>./scripts/deploy.sh destroy --auto-approve --project my-gcp-project</pre></div>
+<p dir="auto"><strong>Windows PowerShell:</strong></p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\deploy.ps1 -Destroy -AutoApprove -Project my-gcp-project"><pre>.\scripts\deploy.ps1 <span class="pl-k">-</span>Destroy <span class="pl-k">-</span>AutoApprove <span class="pl-k">-</span>Project my<span class="pl-k">-</span>gcp<span class="pl-k">-</span>project</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option B: Cloud-by-cloud cleanup</h3><a id="user-content-option-b-cloud-by-cloud-cleanup" class="anchor" aria-label="Permalink: Option B: Cloud-by-cloud cleanup" href="#option-b-cloud-by-cloud-cleanup"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">For granular control, clean each cloud separately. Always do <strong>Azure first</strong>:</p>
+<p dir="auto"><strong>Azure cleanup (always first):</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/cleanup-azure.sh --auto-approve"><pre>./scripts/cleanup-azure.sh --auto-approve</pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\cleanup-azure.ps1 -AutoApprove"><pre>.\scripts\cleanup<span class="pl-k">-</span>azure.ps1 <span class="pl-k">-</span>AutoApprove</pre></div>
+<p dir="auto">Then <strong>GCP cleanup:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/cleanup-gcp.sh --project my-gcp-project --auto-approve"><pre>./scripts/cleanup-gcp.sh --project my-gcp-project --auto-approve</pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\cleanup-gcp.ps1 -Project my-gcp-project -AutoApprove"><pre>.\scripts\cleanup<span class="pl-k">-</span>gcp.ps1 <span class="pl-k">-</span>Project my<span class="pl-k">-</span>gcp<span class="pl-k">-</span>project <span class="pl-k">-</span>AutoApprove</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Cleanup details</h3><a id="user-content-cleanup-details" class="anchor" aria-label="Permalink: Cleanup details" href="#cleanup-details"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><strong><code>cleanup-azure.sh/ps1</code></strong> removes the Azure Hub and Spoke VNets, VPN Gateway, ExpressRoute Gateway, and test VMs. It also attempts to clean up any orphaned <code>ER-Connection-to-Onprem</code> (failover artifact). Requires <code>az login</code>.</li>
+<li><strong><code>cleanup-gcp.sh/ps1</code></strong> removes the GCP VPC, Classic VPN gateway, test VM, and optionally the Partner Interconnect if it was created.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Verify deletion</h3><a id="user-content-verify-deletion" class="anchor" aria-label="Permalink: Verify deletion" href="#verify-deletion"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Check that resources are gone:</p>
+<p dir="auto"><strong>Azure:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az network vnet list --resource-group lab-ervpn-coexist --output table"><pre>az network vnet list --resource-group lab-ervpn-coexist --output table</pre></div>
+<p dir="auto">Should be empty.</p>
+<p dir="auto"><strong>GCP:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="gcloud compute networks list --project my-gcp-project --filter=&quot;name:vpnlab&quot;"><pre>gcloud compute networks list --project my-gcp-project --filter=<span class="pl-s"><span class="pl-pds">"</span>name:vpnlab<span class="pl-pds">"</span></span></pre></div>
+<p dir="auto">Should be empty.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Troubleshooting jumpstart</h2><a id="user-content-troubleshooting-jumpstart" class="anchor" aria-label="Permalink: Troubleshooting jumpstart" href="#troubleshooting-jumpstart"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Issue: Terraform plan/apply fails with "subscription not found"</h3><a id="user-content-issue-terraform-planapply-fails-with-subscription-not-found" class="anchor" aria-label="Permalink: Issue: Terraform plan/apply fails with &quot;subscription not found&quot;" href="#issue-terraform-planapply-fails-with-subscription-not-found"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Cause:</strong> Azure CLI is not authenticated or the subscription is not set.</p>
+<p dir="auto"><strong>Fix:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az login
+az account show --output table
+az account set --subscription &lt;SUBSCRIPTION_ID&gt;"><pre>az login
+az account show --output table
+az account <span class="pl-c1">set</span> --subscription <span class="pl-k">&lt;</span>SUBSCRIPTION_ID<span class="pl-k">&gt;</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Issue: "gcloud" not in PATH or command not found</h3><a id="user-content-issue-gcloud-not-in-path-or-command-not-found" class="anchor" aria-label="Permalink: Issue: &quot;gcloud&quot; not in PATH or command not found" href="#issue-gcloud-not-in-path-or-command-not-found"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Cause:</strong> gcloud SDK is not installed or not in your shell's PATH.</p>
+<p dir="auto"><strong>Fix:</strong></p>
+<ul dir="auto">
+<li><strong>Windows:</strong> Install via <code>winget install Google.CloudSDK</code> and restart your terminal.</li>
+<li><strong>Linux/macOS:</strong> Run <code>curl https://sdk.cloud.google.com | bash</code>, then restart your terminal.</li>
+<li>Verify: <code>gcloud --version</code></li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Issue: GCP VPN tunnel status is <code>DOWN</code> or <code>UNKNOWN</code></h3><a id="user-content-issue-gcp-vpn-tunnel-status-is-down-or-unknown" class="anchor" aria-label="Permalink: Issue: GCP VPN tunnel status is DOWN or UNKNOWN" href="#issue-gcp-vpn-tunnel-status-is-down-or-unknown"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Cause:</strong> IKE/IPsec negotiation is failing (usually bad pre-shared key, wrong public IPs, firewall blocking).</p>
+<p dir="auto"><strong>Check:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# View tunnel detail
+gcloud compute vpn-tunnels describe vpn-to-azure --project my-gcp-project --region us-central1
+
+# View tunnel error logs
+gcloud compute vpn-tunnels describe vpn-to-azure --project my-gcp-project --region us-central1 | grep -i error"><pre><span class="pl-c"><span class="pl-c">#</span> View tunnel detail</span>
+gcloud compute vpn-tunnels describe vpn-to-azure --project my-gcp-project --region us-central1
+
+<span class="pl-c"><span class="pl-c">#</span> View tunnel error logs</span>
+gcloud compute vpn-tunnels describe vpn-to-azure --project my-gcp-project --region us-central1 <span class="pl-k">|</span> grep -i error</pre></div>
+<p dir="auto"><strong>Common fixes:</strong></p>
+<ul dir="auto">
+<li>Verify the Azure VPN Gateway public IP matches what GCP tunnel is configured to reach. Check Terraform outputs:
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="cd terraform/azure &amp;&amp; terraform output vpn_gateway_public_ip
+cd ../gcp &amp;&amp; terraform output gcp_vpn_public_ip"><pre><span class="pl-c1">cd</span> terraform/azure <span class="pl-k">&amp;&amp;</span> terraform output vpn_gateway_public_ip
+<span class="pl-c1">cd</span> ../gcp <span class="pl-k">&amp;&amp;</span> terraform output gcp_vpn_public_ip</pre></div>
+</li>
+<li>Verify the pre-shared key matches in both clouds. Regenerate if needed and run the 3-apply cycle again.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Issue: Azure VPN connection shows <code>Unknown</code> or <code>Disconnected</code></h3><a id="user-content-issue-azure-vpn-connection-shows-unknown-or-disconnected" class="anchor" aria-label="Permalink: Issue: Azure VPN connection shows Unknown or Disconnected" href="#issue-azure-vpn-connection-shows-unknown-or-disconnected"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Cause:</strong> Azure hasn't picked up the GCP gateway IP, or the connection resource is misconfigured.</p>
+<p dir="auto"><strong>Check:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az network vpn-connection show \
+  --name Azure-to-OnpremGCP \
+  --resource-group lab-ervpn-coexist \
+  --output json | jq '.connectionStatus, .connectionProtocol'"><pre>az network vpn-connection show \
+  --name Azure-to-OnpremGCP \
+  --resource-group lab-ervpn-coexist \
+  --output json <span class="pl-k">|</span> jq <span class="pl-s"><span class="pl-pds">'</span>.connectionStatus, .connectionProtocol<span class="pl-pds">'</span></span></pre></div>
+<p dir="auto"><strong>Fix:</strong> Re-run the Azure connection apply (Step 3 of the 3-apply):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="cd terraform/azure
+terraform apply -auto-approve"><pre><span class="pl-c1">cd</span> terraform/azure
+terraform apply -auto-approve</pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Issue: Ping test fails between VMs</h3><a id="user-content-issue-ping-test-fails-between-vms" class="anchor" aria-label="Permalink: Issue: Ping test fails between VMs" href="#issue-ping-test-fails-between-vms"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Cause:</strong> NSG firewall rules are blocking traffic, or routes are missing.</p>
+<p dir="auto"><strong>Check routes:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Azure: does hub route table have a route to 192.168.0.0/24?
+az network route-table route list \
+  --resource-group lab-ervpn-coexist \
+  --route-table-name hub-rt \
+  --output table
+
+# GCP: does VPC have a route to 10.0.10.0/24?
+gcloud compute routes list --project my-gcp-project --filter=&quot;network:vpnlab&quot;"><pre><span class="pl-c"><span class="pl-c">#</span> Azure: does hub route table have a route to 192.168.0.0/24?</span>
+az network route-table route list \
+  --resource-group lab-ervpn-coexist \
+  --route-table-name hub-rt \
+  --output table
+
+<span class="pl-c"><span class="pl-c">#</span> GCP: does VPC have a route to 10.0.10.0/24?</span>
+gcloud compute routes list --project my-gcp-project --filter=<span class="pl-s"><span class="pl-pds">"</span>network:vpnlab<span class="pl-pds">"</span></span></pre></div>
+<p dir="auto"><strong>Check NSGs:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Azure: is there an inbound NSG rule allowing ICMP from 192.168.0.0/24?
+az network nsg rule list \
+  --resource-group lab-ervpn-coexist \
+  --nsg-name hub-nsg \
+  --output table"><pre><span class="pl-c"><span class="pl-c">#</span> Azure: is there an inbound NSG rule allowing ICMP from 192.168.0.0/24?</span>
+az network nsg rule list \
+  --resource-group lab-ervpn-coexist \
+  --nsg-name hub-nsg \
+  --output table</pre></div>
+<p dir="auto"><strong>Check firewall rules:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# GCP: is there an ingress firewall rule allowing ICMP from 10.0.10.0/24?
+gcloud compute firewall-rules list --project my-gcp-project --filter=&quot;network:vpnlab&quot;"><pre><span class="pl-c"><span class="pl-c">#</span> GCP: is there an ingress firewall rule allowing ICMP from 10.0.10.0/24?</span>
+gcloud compute firewall-rules list --project my-gcp-project --filter=<span class="pl-s"><span class="pl-pds">"</span>network:vpnlab<span class="pl-pds">"</span></span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Issue: ExpressRoute circuit stays in <code>ProvisioningState: NotProvisioned</code></h3><a id="user-content-issue-expressroute-circuit-stays-in-provisioningstate-notprovisioned" class="anchor" aria-label="Permalink: Issue: ExpressRoute circuit stays in ProvisioningState: NotProvisioned" href="#issue-expressroute-circuit-stays-in-provisioningstate-notprovisioned"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Cause:</strong> Megaport hasn't created and activated the service yet, or the service key wasn't used correctly.</p>
+<p dir="auto"><strong>Check:</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az network express-route show \
+  --name az-hub-er-circuit \
+  --resource-group lab-ervpn-coexist"><pre>az network express-route show \
+  --name az-hub-er-circuit \
+  --resource-group lab-ervpn-coexist</pre></div>
+<p dir="auto"><strong>Fix:</strong></p>
+<ol dir="auto">
+<li>Log in to Megaport portal.</li>
+<li>Verify the Virtual Cross Connect exists and status is <code>UP</code>.</li>
+<li>Check that the service key was correctly entered in Megaport.</li>
+<li>Wait 10–15 minutes and re-check. Megaport provisioning can be slow.</li>
+<li>If still stuck, contact Megaport support.</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Issue: I want to destroy ExpressRoute but keep VPN</h3><a id="user-content-issue-i-want-to-destroy-expressroute-but-keep-vpn" class="anchor" aria-label="Permalink: Issue: I want to destroy ExpressRoute but keep VPN" href="#issue-i-want-to-destroy-expressroute-but-keep-vpn"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Cause:</strong> You want to test failover or reduce costs temporarily.</p>
+<p dir="auto"><strong>Fix:</strong> Run <code>terraform destroy</code> on just the ExpressRoute resources in the Terraform state, or delete the ExpressRoute circuit in the Azure portal. The VPN will remain active.</p>
+<hr>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Route inspection helpers</h2><a id="user-content-route-inspection-helpers" class="anchor" aria-label="Permalink: Route inspection helpers" href="#route-inspection-helpers"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">After deployment, use the route-dump scripts in <a href="./scripts/"><code>scripts/</code></a> to inspect the data-path control plane. Each script verifies its CLI (<code>az</code> / <code>gcloud</code>) is installed and authenticated, shows the active subscription/project, prompts for defaults (override with flags or environment variables), and continues gracefully when a resource is disabled or not yet provisioned.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Azure — <code>dump-routes-azure.sh</code> / <code>dump-routes-azure.ps1</code></h3><a id="user-content-azure--dump-routes-azuresh--dump-routes-azureps1" class="anchor" aria-label="Permalink: Azure — dump-routes-azure.sh / dump-routes-azure.ps1" href="#azure--dump-routes-azuresh--dump-routes-azureps1"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Prompts you to <strong>select which components to dump</strong> — each is independently selectable:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Component</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>nics</code></td>
+<td>VM <strong>effective routes</strong> for each NIC (auto-discovered, or pass <code>--nics</code>)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>circuit</code></td>
+<td><strong>ExpressRoute circuit</strong> routes (<code>AzurePrivatePeering</code> primary + secondary)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>ergw</code></td>
+<td><strong>ExpressRoute gateway</strong> learned routes (and advertised, with <code>--advertised</code>)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>vpngw</code></td>
+<td><strong>VPN gateway</strong> learned routes (and advertised, with <code>--advertised</code>)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Interactive: choose components at the prompt
+./scripts/dump-routes-azure.sh
+
+# Non-interactive: dump only the VPN gateway, including advertised routes
+./scripts/dump-routes-azure.sh --components vpngw --advertised --yes
+
+# Dump the ER gateway + circuit together
+./scripts/dump-routes-azure.sh --components ergw,circuit"><pre><span class="pl-c"><span class="pl-c">#</span> Interactive: choose components at the prompt</span>
+./scripts/dump-routes-azure.sh
+
+<span class="pl-c"><span class="pl-c">#</span> Non-interactive: dump only the VPN gateway, including advertised routes</span>
+./scripts/dump-routes-azure.sh --components vpngw --advertised --yes
+
+<span class="pl-c"><span class="pl-c">#</span> Dump the ER gateway + circuit together</span>
+./scripts/dump-routes-azure.sh --components ergw,circuit</pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\dump-routes-azure.ps1
+.\scripts\dump-routes-azure.ps1 -Components vpngw -Advertised -Yes
+.\scripts\dump-routes-azure.ps1 -Components ergw,circuit"><pre>.\scripts\dump<span class="pl-k">-</span>routes<span class="pl-k">-</span>azure.ps1
+.\scripts\dump<span class="pl-k">-</span>routes<span class="pl-k">-</span>azure.ps1 <span class="pl-k">-</span>Components vpngw <span class="pl-k">-</span>Advertised <span class="pl-k">-</span>Yes
+.\scripts\dump<span class="pl-k">-</span>routes<span class="pl-k">-</span>azure.ps1 <span class="pl-k">-</span>Components ergw<span class="pl-k">,</span>circuit</pre></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Flag (bash)</th>
+<th>Param (PowerShell)</th>
+<th>Environment</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--components</code></td>
+<td><code>-Components</code></td>
+<td><code>AZURE_ROUTE_COMPONENTS</code></td>
+<td>prompt (all)</td>
+</tr>
+<tr>
+<td><code>--resource-group</code></td>
+<td><code>-ResourceGroup</code></td>
+<td><code>AZURE_ROUTE_RG</code></td>
+<td><code>lab-ervpn-coexist</code></td>
+</tr>
+<tr>
+<td><code>--circuit-name</code></td>
+<td><code>-CircuitName</code></td>
+<td><code>AZURE_ROUTE_CIRCUIT</code></td>
+<td>terraform output or <code>az-hub-er-circuit</code></td>
+</tr>
+<tr>
+<td><code>--er-gateway-name</code></td>
+<td><code>-ErGatewayName</code></td>
+<td><code>AZURE_ROUTE_ER_GATEWAY</code></td>
+<td><code>Az-Hub-ergw</code></td>
+</tr>
+<tr>
+<td><code>--vpn-gateway-name</code></td>
+<td><code>-VpnGatewayName</code></td>
+<td><code>AZURE_ROUTE_VPN_GATEWAY</code></td>
+<td><code>Az-Hub-vpngw</code></td>
+</tr>
+<tr>
+<td><code>--nics</code></td>
+<td><code>-Nics</code></td>
+<td><code>AZURE_ROUTE_NICS</code></td>
+<td>auto-discovered</td>
+</tr>
+<tr>
+<td><code>--advertised</code></td>
+<td><code>-Advertised</code></td>
+<td><code>AZURE_ROUTE_ADVERTISED</code></td>
+<td>off</td>
+</tr>
+<tr>
+<td><code>--yes</code></td>
+<td><code>-Yes</code></td>
+<td><code>AZURE_ROUTE_YES</code></td>
+<td>off (interactive)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<blockquote>
+<p dir="auto"><code>--advertised</code> discovers each BGP peer automatically and lists the routes advertised to every peer.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">GCP — <code>dump-routes-gcp.sh</code> / <code>dump-routes-gcp.ps1</code></h3><a id="user-content-gcp--dump-routes-gcpsh--dump-routes-gcpps1" class="anchor" aria-label="Permalink: GCP — dump-routes-gcp.sh / dump-routes-gcp.ps1" href="#gcp--dump-routes-gcpsh--dump-routes-gcpps1"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Prints a <strong>friendly view</strong>: a health summary (VPN tunnel up/down, gateway <code>READY</code>, static route present, Cloud Router/BGP state), key/value detail for the VPN tunnel, classic gateway, and tunnel-backed route, and labeled tables for VPC routes, forwarding rules, and firewall rules. Add <code>--raw</code> / <code>-Raw</code> for the full <code>gcloud</code> YAML when troubleshooting.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/dump-routes-gcp.sh --project my-gcp-project --region us-central1
+./scripts/dump-routes-gcp.sh --project my-gcp-project --raw   # full gcloud detail"><pre>./scripts/dump-routes-gcp.sh --project my-gcp-project --region us-central1
+./scripts/dump-routes-gcp.sh --project my-gcp-project --raw   <span class="pl-c"><span class="pl-c">#</span> full gcloud detail</span></pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\dump-routes-gcp.ps1 -Project my-gcp-project -Region us-central1
+.\scripts\dump-routes-gcp.ps1 -Project my-gcp-project -Raw"><pre>.\scripts\dump<span class="pl-k">-</span>routes<span class="pl-k">-</span>gcp.ps1 <span class="pl-k">-</span>Project my<span class="pl-k">-</span>gcp<span class="pl-k">-</span>project <span class="pl-k">-</span>Region us<span class="pl-k">-</span>central1
+.\scripts\dump<span class="pl-k">-</span>routes<span class="pl-k">-</span>gcp.ps1 <span class="pl-k">-</span>Project my<span class="pl-k">-</span>gcp<span class="pl-k">-</span>project <span class="pl-k">-</span>Raw</pre></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Flag (bash)</th>
+<th>Param (PowerShell)</th>
+<th>Environment</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--project</code></td>
+<td><code>-Project</code></td>
+<td><code>GCP_PROJECT</code> / <code>GOOGLE_CLOUD_PROJECT</code></td>
+<td>gcloud config</td>
+</tr>
+<tr>
+<td><code>--region</code></td>
+<td><code>-Region</code></td>
+<td><code>GCP_REGION</code></td>
+<td><code>us-central1</code></td>
+</tr>
+<tr>
+<td><code>--network</code></td>
+<td><code>-Network</code></td>
+<td><code>GCP_NETWORK</code></td>
+<td><code>vpnlab-vpc</code></td>
+</tr>
+<tr>
+<td><code>--router</code></td>
+<td><code>-Router</code></td>
+<td><code>GCP_ROUTER</code></td>
+<td><code>vpnlab-router</code></td>
+</tr>
+<tr>
+<td><code>--tunnel</code></td>
+<td><code>-Tunnel</code></td>
+<td><code>GCP_VPN_TUNNEL</code></td>
+<td><code>vpn-to-azure</code></td>
+</tr>
+<tr>
+<td><code>--gateway</code></td>
+<td><code>-Gateway</code></td>
+<td><code>GCP_VPN_GATEWAY</code></td>
+<td><code>onpremvpn</code></td>
+</tr>
+<tr>
+<td><code>--route</code></td>
+<td><code>-Route</code></td>
+<td><code>GCP_VPN_ROUTE</code></td>
+<td><code>vpn-to-azure-route-1</code></td>
+</tr>
+<tr>
+<td><code>--raw</code></td>
+<td><code>-Raw</code></td>
+<td>—</td>
+<td>off (friendly view)</td>
+</tr>
+<tr>
+<td><code>--no-prompt</code></td>
+<td><code>-NoPrompt</code></td>
+<td>—</td>
+<td>off (interactive)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">The original <code>routes.azcli</code> and <code>routes.ps1</code> scripts are archived under <a href="./archive/README.md"><code>archive/</code></a> for reference only.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Key / secret dump helpers</h2><a id="user-content-key--secret-dump-helpers" class="anchor" aria-label="Permalink: Key / secret dump helpers" href="#key--secret-dump-helpers"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Use these to print the connection secrets to the console (for pasting into a provider portal or the peer cloud). Each verifies its CLI is authenticated and continues gracefully when a resource is disabled or unprovisioned. <strong>The values are sensitive — do not capture this output into logs.</strong></p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Azure — <code>dump-keys-azure.sh</code> / <code>dump-keys-azure.ps1</code></h3><a id="user-content-azure--dump-keys-azuresh--dump-keys-azureps1" class="anchor" aria-label="Permalink: Azure — dump-keys-azure.sh / dump-keys-azure.ps1" href="#azure--dump-keys-azuresh--dump-keys-azureps1"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Prints the <strong>ExpressRoute circuit service key</strong> (the key you give the connectivity provider). Reads it from <code>terraform output -raw expressroute_service_key</code> when available, otherwise falls back to <code>az network express-route show --query serviceKey</code>.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/dump-keys-azure.sh
+./scripts/dump-keys-azure.sh --resource-group lab-ervpn-coexist --circuit-name az-hub-er-circuit --yes"><pre>./scripts/dump-keys-azure.sh
+./scripts/dump-keys-azure.sh --resource-group lab-ervpn-coexist --circuit-name az-hub-er-circuit --yes</pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\dump-keys-azure.ps1
+.\scripts\dump-keys-azure.ps1 -ResourceGroup lab-ervpn-coexist -CircuitName az-hub-er-circuit -Yes"><pre>.\scripts\dump<span class="pl-k">-</span>keys<span class="pl-k">-</span>azure.ps1
+.\scripts\dump<span class="pl-k">-</span>keys<span class="pl-k">-</span>azure.ps1 <span class="pl-k">-</span>ResourceGroup lab<span class="pl-k">-</span>ervpn<span class="pl-k">-</span>coexist <span class="pl-k">-</span>CircuitName az<span class="pl-k">-</span>hub<span class="pl-k">-</span>er<span class="pl-k">-</span>circuit <span class="pl-k">-</span>Yes</pre></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Flag (bash)</th>
+<th>Param (PowerShell)</th>
+<th>Environment</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--resource-group</code></td>
+<td><code>-ResourceGroup</code></td>
+<td><code>AZURE_KEYS_RG</code></td>
+<td><code>lab-ervpn-coexist</code></td>
+</tr>
+<tr>
+<td><code>--circuit-name</code></td>
+<td><code>-CircuitName</code></td>
+<td><code>AZURE_KEYS_CIRCUIT</code></td>
+<td>terraform output or <code>az-hub-er-circuit</code></td>
+</tr>
+<tr>
+<td><code>--yes</code></td>
+<td><code>-Yes</code></td>
+<td><code>AZURE_KEYS_YES</code></td>
+<td>off (interactive)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">GCP — <code>dump-keys-gcp.sh</code> / <code>dump-keys-gcp.ps1</code></h3><a id="user-content-gcp--dump-keys-gcpsh--dump-keys-gcpps1" class="anchor" aria-label="Permalink: GCP — dump-keys-gcp.sh / dump-keys-gcp.ps1" href="#gcp--dump-keys-gcpsh--dump-keys-gcpps1"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Prints the <strong>Partner Interconnect VLAN attachment pairing key</strong> (the key you hand to the connectivity provider to provision the VXC). Reads it from the GCP module's <code>terraform output -raw interconnect_pairing_key</code> when available, otherwise falls back to <code>gcloud compute interconnects attachments describe --format="value(pairingKey)"</code>. Requires <code>enable_interconnect = true</code>.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/dump-keys-gcp.sh --project my-gcp-project --region us-central1"><pre>./scripts/dump-keys-gcp.sh --project my-gcp-project --region us-central1</pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content=".\scripts\dump-keys-gcp.ps1 -Project my-gcp-project -Region us-central1"><pre>.\scripts\dump<span class="pl-k">-</span>keys<span class="pl-k">-</span>gcp.ps1 <span class="pl-k">-</span>Project my<span class="pl-k">-</span>gcp<span class="pl-k">-</span>project <span class="pl-k">-</span>Region us<span class="pl-k">-</span>central1</pre></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Flag (bash)</th>
+<th>Param (PowerShell)</th>
+<th>Environment</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--project</code></td>
+<td><code>-Project</code></td>
+<td><code>GCP_PROJECT</code> / <code>GOOGLE_CLOUD_PROJECT</code></td>
+<td>gcloud config</td>
+</tr>
+<tr>
+<td><code>--region</code></td>
+<td><code>-Region</code></td>
+<td><code>GCP_REGION</code></td>
+<td><code>us-central1</code></td>
+</tr>
+<tr>
+<td><code>--attachment</code></td>
+<td><code>-Attachment</code></td>
+<td><code>GCP_INTERCONNECT_ATTACHMENT</code></td>
+<td>terraform output or <code>vpnlab-vlan</code></td>
+</tr>
+<tr>
+<td><code>--no-prompt</code></td>
+<td><code>-NoPrompt</code></td>
+<td>—</td>
+<td>off (interactive)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Notes on GCP Classic VPN deprecation</h2><a id="user-content-notes-on-gcp-classic-vpn-deprecation" class="anchor" aria-label="Permalink: Notes on GCP Classic VPN deprecation" href="#notes-on-gcp-classic-vpn-deprecation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<blockquote>
+<p dir="auto">🛈 <strong>Routing note:</strong> This lab uses <strong>Classic VPN with static routing</strong>, which remains supported.
+GCP has deprecated <strong>BGP (dynamic routing) on Classic VPN</strong> (2025‑08‑01) and recommends <strong>HA VPN</strong>
+for any new dynamic-routing/SLA-backed deployments. See
+<a href="https://cloud.google.com/network-connectivity/docs/vpn/deprecations/classic-vpn-deprecation" rel="nofollow">Classic VPN deprecation</a>.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Repository layout</h2><a id="user-content-repository-layout" class="anchor" aria-label="Permalink: Repository layout" href="#repository-layout"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="./terraform/azure/"><code>terraform/azure/</code></a></td>
+<td><strong>Azure Terraform module</strong> — deploys hub/spoke VNets, VPN gateway, ExpressRoute gateway, NSGs, and test VMs. Outputs: <code>vpn_gateway_public_ip</code>, <code>vpn_shared_key</code>, <code>expressroute_service_key</code>.</td>
+</tr>
+<tr>
+<td><a href="./terraform/gcp/"><code>terraform/gcp/</code></a></td>
+<td><strong>GCP Terraform module</strong> — deploys on-premises VPC, Classic VPN gateway, Cloud Router (optional), Partner Interconnect (optional), and test VMs. Outputs: <code>gcp_vpn_public_ip</code>, <code>gcp_vpc_cidr</code>, <code>interconnect_pairing_key</code>.</td>
+</tr>
+<tr>
+<td><a href="./scripts/"><code>scripts/</code></a></td>
+<td><strong>All automation scripts</strong> — deployment wrappers, per-cloud cleanup, and route-inspection helpers (see rows below).</td>
+</tr>
+<tr>
+<td><a href="./scripts/deploy.sh"><code>scripts/deploy.sh</code></a>, <a href="./scripts/deploy.ps1"><code>scripts/deploy.ps1</code></a></td>
+<td><strong>Recommended deployment wrappers</strong> — validate prerequisites, run the 3-apply Terraform flow, support optional ExpressRoute, and destroy in reverse order.</td>
+</tr>
+<tr>
+<td><a href="./scripts/cleanup-azure.sh"><code>scripts/cleanup-azure.sh</code></a>, <a href="./scripts/cleanup-azure.ps1"><code>scripts/cleanup-azure.ps1</code></a></td>
+<td><strong>Azure-only teardown</strong> — <code>terraform destroy</code> of the Azure module. Run <strong>before</strong> the GCP cleanup.</td>
+</tr>
+<tr>
+<td><a href="./scripts/cleanup-gcp.sh"><code>scripts/cleanup-gcp.sh</code></a>, <a href="./scripts/cleanup-gcp.ps1"><code>scripts/cleanup-gcp.ps1</code></a></td>
+<td><strong>GCP-only teardown</strong> — <code>terraform destroy</code> of the GCP module. Run <strong>after</strong> the Azure cleanup.</td>
+</tr>
+<tr>
+<td><a href="./scripts/dump-routes-azure.sh"><code>scripts/dump-routes-azure.sh</code></a>, <a href="./scripts/dump-routes-azure.ps1"><code>scripts/dump-routes-azure.ps1</code></a></td>
+<td>Azure route inspection helpers. Prompt to select which components to dump — VMs/NICs effective routes, ExpressRoute circuit routes, ExpressRoute gateway routes, and VPN gateway routes (each independently selectable).</td>
+</tr>
+<tr>
+<td><a href="./scripts/dump-routes-gcp.sh"><code>scripts/dump-routes-gcp.sh</code></a>, <a href="./scripts/dump-routes-gcp.ps1"><code>scripts/dump-routes-gcp.ps1</code></a></td>
+<td>GCP route inspection helpers. Print a friendly health summary (VPN tunnel, gateway, static route, BGP) plus readable VPN tunnel/route detail and labeled tables for VPC routes, forwarding rules, and firewall rules. Add <code>--raw</code>/<code>-Raw</code> for full gcloud YAML.</td>
+</tr>
+<tr>
+<td><a href="./scripts/dump-keys-azure.sh"><code>scripts/dump-keys-azure.sh</code></a>, <a href="./scripts/dump-keys-azure.ps1"><code>scripts/dump-keys-azure.ps1</code></a></td>
+<td>Print the ExpressRoute circuit <strong>service key</strong> (from terraform output or <code>az network express-route show</code>). Sensitive output.</td>
+</tr>
+<tr>
+<td><a href="./scripts/dump-keys-gcp.sh"><code>scripts/dump-keys-gcp.sh</code></a>, <a href="./scripts/dump-keys-gcp.ps1"><code>scripts/dump-keys-gcp.ps1</code></a></td>
+<td>Print the Partner Interconnect VLAN attachment <strong>pairing key</strong> — from the GCP <code>interconnect_pairing_key</code> output or <code>gcloud compute interconnects attachments describe</code>. Sensitive output. Requires <code>enable_interconnect = true</code>.</td>
+</tr>
+<tr>
+<td><a href="./terraform/README.md"><code>terraform/README.md</code></a></td>
+<td><strong>Terraform runbook</strong> — scripted deployment, manual 3-apply order, VPN verification, ExpressRoute provisioning, route inspection, coexistence testing, and cleanup. <strong>Start here.</strong></td>
+</tr>
+<tr>
+<td><a href="./archive/"><code>archive/</code></a></td>
+<td><strong>Legacy lab automation</strong> — original bash/PowerShell scripts and ARM/Bicep templates now superseded by Terraform. See <a href="./archive/README.md"><code>archive/README.md</code></a>. Kept for reference only.</td>
+</tr>
+<tr>
+<td><a href="./media/"><code>media/</code></a></td>
+<td>Architecture diagrams (Mermaid/SVG).</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">License</h2><a id="user-content-license" class="anchor" aria-label="Permalink: License" href="#license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">See <a href="./LICENSE">LICENSE</a>.</p>
+</article></div>

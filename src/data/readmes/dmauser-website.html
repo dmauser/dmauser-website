@@ -1,0 +1,108 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">dmauser-website</h1><a id="user-content-dmauser-website" class="anchor" aria-label="Permalink: dmauser-website" href="#dmauser-website"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Personal site for Azure networking labs and writing. Built with <a href="https://astro.build" rel="nofollow">Astro</a>, hosted on Cloudflare Pages (free plan).</p>
+<ul dir="auto">
+<li><strong>Home:</strong> a dotted globe where each route is a lab, then recent labs and writing side by side, then every lab by topic.</li>
+<li><strong>Labs:</strong> pulled from the GitHub API at build time. Each repository gets its own page with its README.</li>
+<li><strong>Writing:</strong> Markdown files in <code>src/content/blog/</code>, with RSS at <code>/rss.xml</code>.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Run it locally</h2><a id="user-content-run-it-locally" class="anchor" aria-label="Permalink: Run it locally" href="#run-it-locally"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="npm install
+npm run dev        # http://localhost:4321, shows draft posts
+npm run build      # production build into dist/
+npm run preview    # serve dist/"><pre>npm install
+npm run dev        <span class="pl-c"><span class="pl-c">#</span> http://localhost:4321, shows draft posts</span>
+npm run build      <span class="pl-c"><span class="pl-c">#</span> production build into dist/</span>
+npm run preview    <span class="pl-c"><span class="pl-c">#</span> serve dist/</span></pre></div>
+<p dir="auto">Optional: copy <code>.env.example</code> to <code>.env</code> and add a GitHub token (see below) to see READMEs on lab pages locally.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Edit the content</h2><a id="user-content-edit-the-content" class="anchor" aria-label="Permalink: Edit the content" href="#edit-the-content"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name, role, LinkedIn link</td>
+<td><code>src/data/site.ts</code> (<code>SITE</code>)</td>
+</tr>
+<tr>
+<td>Topic of a lab</td>
+<td><code>src/data/site.ts</code> (<code>DOMAIN_OF</code>). Unlisted repos are sorted by keywords.</td>
+</tr>
+<tr>
+<td>Hide a repository</td>
+<td><code>src/data/site.ts</code> (<code>HIDE</code>)</td>
+</tr>
+<tr>
+<td>Description for a repo with none</td>
+<td><code>src/data/site.ts</code> (<code>DESCRIPTIONS</code>), or add one on GitHub</td>
+</tr>
+<tr>
+<td>Globe routes</td>
+<td><code>src/data/site.ts</code> (<code>ROUTES</code>, <code>PLACES</code>)</td>
+</tr>
+<tr>
+<td>Deploy button, steps, diagram, changelog for a lab</td>
+<td><code>src/data/lab-details.ts</code></td>
+</tr>
+<tr>
+<td>Blog posts</td>
+<td><code>src/content/blog/*.md</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Write a post</h3><a id="user-content-write-a-post" class="anchor" aria-label="Permalink: Write a post" href="#write-a-post"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Create <code>src/content/blog/my-post.md</code>:</p>
+<div class="highlight highlight-text-md notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="---
+title: My post title
+description: One sentence that shows in lists and RSS.
+date: 2027-01-15
+lab: azure-virtualwan   # optional: links the post and the lab page to each other
+draft: false
+---
+
+Your text in Markdown."><pre><span class="pl-s">---</span>
+<span class="pl-ent">title</span>: <span class="pl-s">My post title</span>
+<span class="pl-ent">description</span>: <span class="pl-s">One sentence that shows in lists and RSS.</span>
+<span class="pl-ent">date</span>: <span class="pl-c1">2027-01-15</span>
+<span class="pl-ent">lab</span>: <span class="pl-s">azure-virtualwan   </span><span class="pl-c"><span class="pl-c">#</span> optional: links the post and the lab page to each other</span>
+<span class="pl-ent">draft</span>: <span class="pl-c1">false</span>
+<span class="pl-s">---</span>
+
+Your text in Markdown.</pre></div>
+<p dir="auto">The four posts in <code>src/content/blog/</code> are samples marked <code>draft: true</code>. They show in <code>npm run dev</code> but not on the live site. Rewrite or delete them.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Labs snapshot</h3><a id="user-content-labs-snapshot" class="anchor" aria-label="Permalink: Labs snapshot" href="#labs-snapshot"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><code>src/data/labs-snapshot.json</code> is used when GitHub can't be reached during a build. Refresh it now and then with <code>npm run snapshot</code>.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Deploy to Cloudflare</h2><a id="user-content-deploy-to-cloudflare" class="anchor" aria-label="Permalink: Deploy to Cloudflare" href="#deploy-to-cloudflare"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The live site runs as a Cloudflare Worker with static assets, configured in <code>wrangler.jsonc</code>. <code>worker/index.js</code> redirects HTTP to HTTPS and serves <code>dist/</code>. Cloudflare builds with <code>npm run build</code> and deploys with <code>npx wrangler deploy</code> on every push to <code>main</code>. The steps below were written for Pages; the build settings and variables are the same.</p>
+<ol dir="auto">
+<li>Push this folder to a GitHub repository (for example <code>dmauser/dmauser-website</code>).</li>
+<li>In the Cloudflare dashboard, go to <strong>Workers &amp; Pages</strong>, select <strong>Create</strong>, then the <strong>Pages</strong> tab, then <strong>Connect to Git</strong>, and pick the repository.</li>
+<li>Build settings:
+<ul dir="auto">
+<li>Framework preset: <strong>Astro</strong></li>
+<li>Build command: <code>npm run build</code></li>
+<li>Build output directory: <code>dist</code></li>
+</ul>
+</li>
+<li>Environment variables (Production and Preview):
+<ul dir="auto">
+<li><code>NODE_VERSION</code> = <code>22</code></li>
+<li><code>GITHUB_TOKEN</code> = a fine-grained GitHub token with <strong>public repositories (read-only)</strong> access and no other permissions. Mark it as a secret. Without it the site still builds, but lab pages skip the README and builds may hit GitHub's limit of 60 requests an hour.</li>
+<li><code>SITE_URL</code> = <code>https://www.danmauser.com</code></li>
+</ul>
+</li>
+<li>Select <strong>Save and Deploy</strong>. Every push to the main branch publishes the site.</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Keep labs current</h3><a id="user-content-keep-labs-current" class="anchor" aria-label="Permalink: Keep labs current" href="#keep-labs-current"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Stars and new repositories only change when the site rebuilds. To rebuild daily:</p>
+<ol dir="auto">
+<li>In Cloudflare Pages, open the project, then <strong>Settings</strong>, then <strong>Builds</strong>, then <strong>Deploy hooks</strong>, and create a hook for the main branch.</li>
+<li>In the GitHub repository, go to <strong>Settings</strong>, then <strong>Secrets and variables</strong>, then <strong>Actions</strong>, and add a secret <code>CF_DEPLOY_HOOK</code> with that URL.</li>
+</ol>
+<p dir="auto"><code>.github/workflows/refresh.yml</code> then triggers a build every morning. That's about 30 builds a month, well inside the free plan's 500.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Custom domain</h3><a id="user-content-custom-domain" class="anchor" aria-label="Permalink: Custom domain" href="#custom-domain"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">In the Pages project, open <strong>Custom domains</strong> and add your domain. Then set <code>SITE_URL</code> to it and redeploy, so the sitemap, RSS and canonical links use it.</p>
+</article></div>

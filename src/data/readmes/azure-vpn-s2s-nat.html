@@ -1,0 +1,329 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Static NAT on Azure VPN Gateways (Lab)</h1><a id="user-content-static-nat-on-azure-vpn-gateways-lab" class="anchor" aria-label="Permalink: Static NAT on Azure VPN Gateways (Lab)" href="#static-nat-on-azure-vpn-gateways-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Intro</h2><a id="user-content-intro" class="anchor" aria-label="Permalink: Intro" href="#intro"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This Lab helps you deploy and configure NAT by using the same scenario covered in the official article<a href="https://docs.microsoft.com/en-us/azure/vpn-gateway/nat-howto" rel="nofollow">How to configure NAT on Azure VPN Gateways</a>. Please, review that article to get a good understanding of the scenario and use this Lab to practice using the steps below.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Network topology</h3><a id="user-content-network-topology" class="anchor" aria-label="Permalink: Network topology" href="#network-topology"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/network-diagram.png"><img src="./media/network-diagram.png" alt="Network Diagram" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Components</h2><a id="user-content-components" class="anchor" aria-label="Permalink: Components" href="#components"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This lab deploys Azure side and two branches using the same configuration stated on the official article but include also few VMs to test the connectivity.</p>
+<ul dir="auto">
+<li><strong>Azure</strong>
+<ul dir="auto">
+<li>azure-vnet - Address space 10.0.1.0/24</li>
+<li>azure-lxvm - Linux virtual machine</li>
+<li>azure-vpngw - Azure VPN Gateway using VpnGw2 SKU (required to use NAT feature)</li>
+<li>NAT address - 100.0.1.0/24</li>
+</ul>
+</li>
+<li><strong>Branch1</strong>
+<ul dir="auto">
+<li>branch1-vnet - Address space 10.0.1.0/24</li>
+<li>branch1-lxvm - Linux virtual machine</li>
+<li>branch1-vpngw - Azure VPN Gateway using VpnGw1 SKU</li>
+<li>NAT address - 100.0.2.0/24</li>
+</ul>
+</li>
+<li><strong>Branch2</strong>
+<ul dir="auto">
+<li>branch2-vnet - Address space 10.0.1.0/24</li>
+<li>branch2-lxvm - Linux virtual machine</li>
+<li>branch1-vpngw - Azure VPN Gateway using VpnGw1 SKU</li>
+<li>NAT address - 100.0.2.0/24</li>
+</ul>
+</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Considerations</h2><a id="user-content-considerations" class="anchor" aria-label="Permalink: Considerations" href="#considerations"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>All three environments use the same IP address space 10.0.1.0/24 to simulate overlapping IP address use cases.</li>
+<li>Both branches have VPN Gateways (you can replace them with NVAs). Although the documentation states that the VNet-to-Vnet connection type is not a supported configuration, in this scenario we are using Site-to-Site together with Local Network Gateways, and that is a supported scenario for NAT between VPN Gateways.</li>
+<li>All the VMs do not have Public IPs, but you can access them using <a href="https://docs.microsoft.com/en-us/troubleshoot/azure/virtual-machines/serial-console-overview" rel="nofollow">Serial Console</a>.</li>
+<li>This lab uses Site-to-Site IPsec VPN connections with static routing.</li>
+<li>This lab uses Static NAT and IPSec with static routing.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Deploy Lab</h2><a id="user-content-deploy-lab" class="anchor" aria-label="Permalink: Deploy Lab" href="#deploy-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2Fazure-vpn-s2s-nat%2Fmain%2Fazuredeploy.json" rel="nofollow"><img src="https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/1-CONTRIBUTION-GUIDE/images/deploytoazure.svg?sanitize=true" alt="Deploy To Azure" style="max-width: 100%;"></a>
+<a href="http://armviz.io/#/?load=https%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2Fazure-vpn-s2s-nat%2Fmain%2Fazuredeploy.json" rel="nofollow"><img src="https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/1-CONTRIBUTION-GUIDE/images/visualizebutton.svg?sanitize=true" alt="Visualize" style="max-width: 100%;"></a></p>
+<p dir="auto">The lab takes between 15-25 minutes to get provisioned.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Prerequisites</h3><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">All commands below have to be executed over Bash on Linux with Azure CLI or <a href="http://shell.azure.com/" rel="nofollow">Cloud Shell Bash</a>.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az login
+#List all your subscriptions
+az account list -o table --query &quot;[].{Name:name, IsDefault:isDefault}&quot;
+#List default Subscription being used
+az account list --query &quot;[?isDefault == \`true\`].{Name:name, IsDefault:isDefault}&quot; -o table
+
+# In case you want to do it separated Subscription change your active subscription as shown
+az account set --subscription &lt;Add here SubID or Name&gt; #Add your Subscription ID or Name"><pre>az login
+<span class="pl-c"><span class="pl-c">#</span>List all your subscriptions</span>
+az account list -o table --query <span class="pl-s"><span class="pl-pds">"</span>[].{Name:name, IsDefault:isDefault}<span class="pl-pds">"</span></span>
+<span class="pl-c"><span class="pl-c">#</span>List default Subscription being used</span>
+az account list --query <span class="pl-s"><span class="pl-pds">"</span>[?isDefault == <span class="pl-cce">\`</span>true<span class="pl-cce">\`</span>].{Name:name, IsDefault:isDefault}<span class="pl-pds">"</span></span> -o table
+
+<span class="pl-c"><span class="pl-c">#</span> In case you want to do it separated Subscription change your active subscription as shown</span>
+az account <span class="pl-c1">set</span> --subscription <span class="pl-k">&lt;</span>Add here SubID or Name<span class="pl-k">&gt;</span> <span class="pl-c"><span class="pl-c">#</span>Add your Subscription ID or Name</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Lab steps</h3><a id="user-content-lab-steps" class="anchor" aria-label="Permalink: Lab steps" href="#lab-steps"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Set parameters on the first section below in case you are using a different resource group and you want to change the NAT addresses.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#Parameters (change based based on your needs)
+rg=vnet-nat #Set the resource group where your lab got deployed
+azurenatrange='100.0.1.0/24' #NAT range used by Azure
+branch1natrange='100.0.2.0/24' #NAT range used by Branch1
+branch2natrange='100.0.3.0/24' #NAT range used by Branch2
+
+#Variables
+azurevnetrange=$(az network vnet show -n azure-vnet -g $rg --query addressSpace.addressPrefixes[0] -o tsv)
+branch1vnetrange=$(az network vnet show -n branch1-vnet -g $rg --query addressSpace.addressPrefixes[0] -o tsv)
+branch2vnetrange=$(az network vnet show -n branch2-vnet -g $rg --query addressSpace.addressPrefixes[0] -o tsv)
+location=$(az group show -g $rg --query location  -o tsv)
+sharedkey=$(openssl rand -base64 24)"><pre><span class="pl-c"><span class="pl-c">#</span>Parameters (change based based on your needs)</span>
+rg=vnet-nat <span class="pl-c"><span class="pl-c">#</span>Set the resource group where your lab got deployed</span>
+azurenatrange=<span class="pl-s"><span class="pl-pds">'</span>100.0.1.0/24<span class="pl-pds">'</span></span> <span class="pl-c"><span class="pl-c">#</span>NAT range used by Azure</span>
+branch1natrange=<span class="pl-s"><span class="pl-pds">'</span>100.0.2.0/24<span class="pl-pds">'</span></span> <span class="pl-c"><span class="pl-c">#</span>NAT range used by Branch1</span>
+branch2natrange=<span class="pl-s"><span class="pl-pds">'</span>100.0.3.0/24<span class="pl-pds">'</span></span> <span class="pl-c"><span class="pl-c">#</span>NAT range used by Branch2</span>
+
+<span class="pl-c"><span class="pl-c">#</span>Variables</span>
+azurevnetrange=<span class="pl-s"><span class="pl-pds">$(</span>az network vnet show -n azure-vnet -g <span class="pl-smi">$rg</span> --query addressSpace.addressPrefixes[0] -o tsv<span class="pl-pds">)</span></span>
+branch1vnetrange=<span class="pl-s"><span class="pl-pds">$(</span>az network vnet show -n branch1-vnet -g <span class="pl-smi">$rg</span> --query addressSpace.addressPrefixes[0] -o tsv<span class="pl-pds">)</span></span>
+branch2vnetrange=<span class="pl-s"><span class="pl-pds">$(</span>az network vnet show -n branch2-vnet -g <span class="pl-smi">$rg</span> --query addressSpace.addressPrefixes[0] -o tsv<span class="pl-pds">)</span></span>
+location=<span class="pl-s"><span class="pl-pds">$(</span>az group show -g <span class="pl-smi">$rg</span> --query location  -o tsv<span class="pl-pds">)</span></span>
+sharedkey=<span class="pl-s"><span class="pl-pds">$(</span>openssl rand -base64 24<span class="pl-pds">)</span></span></pre></div>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Create Local Network Gateways</h4><a id="user-content-create-local-network-gateways" class="anchor" aria-label="Permalink: Create Local Network Gateways" href="#create-local-network-gateways"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#Azure
+az network local-gateway create \
+--gateway-ip-address $(az network public-ip show --name azure-vpngw-pip1 --resource-group $rg -o tsv --query &quot;ipAddress&quot; -o tsv) \
+--name azure-lng-static \
+--resource-group $rg \
+--local-address-prefixes $azurenatrange \
+--output none
+
+#Branch1
+az network local-gateway create \
+--gateway-ip-address $(az network public-ip show --name branch1-vpngw-pip1 --resource-group $rg -o tsv --query &quot;ipAddress&quot; -o tsv) \
+--name branch1-lng-static \
+--resource-group $rg \
+--local-address-prefixes $branch1vnetrange \
+--output none
+
+#Branch2
+az network local-gateway create \
+--gateway-ip-address $(az network public-ip show --name branch2-vpngw-pip1 --resource-group $rg -o tsv --query &quot;ipAddress&quot; -o tsv) \
+--name branch2-lng-static \
+--resource-group $rg \
+--local-address-prefixes $branch2vnetrange \
+--output none"><pre><span class="pl-c"><span class="pl-c">#</span>Azure</span>
+az network local-gateway create \
+--gateway-ip-address <span class="pl-s"><span class="pl-pds">$(</span>az network public-ip show --name azure-vpngw-pip1 --resource-group <span class="pl-smi">$rg</span> -o tsv --query <span class="pl-s"><span class="pl-pds">"</span>ipAddress<span class="pl-pds">"</span></span> -o tsv<span class="pl-pds">)</span></span> \
+--name azure-lng-static \
+--resource-group <span class="pl-smi">$rg</span> \
+--local-address-prefixes <span class="pl-smi">$azurenatrange</span> \
+--output none
+
+<span class="pl-c"><span class="pl-c">#</span>Branch1</span>
+az network local-gateway create \
+--gateway-ip-address <span class="pl-s"><span class="pl-pds">$(</span>az network public-ip show --name branch1-vpngw-pip1 --resource-group <span class="pl-smi">$rg</span> -o tsv --query <span class="pl-s"><span class="pl-pds">"</span>ipAddress<span class="pl-pds">"</span></span> -o tsv<span class="pl-pds">)</span></span> \
+--name branch1-lng-static \
+--resource-group <span class="pl-smi">$rg</span> \
+--local-address-prefixes <span class="pl-smi">$branch1vnetrange</span> \
+--output none
+
+<span class="pl-c"><span class="pl-c">#</span>Branch2</span>
+az network local-gateway create \
+--gateway-ip-address <span class="pl-s"><span class="pl-pds">$(</span>az network public-ip show --name branch2-vpngw-pip1 --resource-group <span class="pl-smi">$rg</span> -o tsv --query <span class="pl-s"><span class="pl-pds">"</span>ipAddress<span class="pl-pds">"</span></span> -o tsv<span class="pl-pds">)</span></span> \
+--name branch2-lng-static \
+--resource-group <span class="pl-smi">$rg</span> \
+--local-address-prefixes <span class="pl-smi">$branch2vnetrange</span> \
+--output none</pre></div>
+<p dir="auto">Review all three Local Network Gateways. For this solution both Branch1 and Branch2 use 10.0.1.0/24 while Azure uses 100.0.1.0/24 (NAT address). Branches need to see Azure as different address space because they are not using any NAT rule. NAT rules Ingress and Egress are configured on Azure side only:</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/lng-static.png"><img src="./media/lng-static.png" alt="Local Network Gateways" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Create NAT Rules</h4><a id="user-content-create-nat-rules" class="anchor" aria-label="Permalink: Create NAT Rules" href="#create-nat-rules"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">You will see below that NAT rules are only associated to the azure-vpngw side.</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#Egress NAT Rule from Azure to Branches
+az network vnet-gateway nat-rule add \
+--name azure \
+--type Static \
+--mode EgressSnat \
+--internal-mappings $azurevnetrange \
+--external-mappings $azurenatrange \
+--gateway-name azure-vpngw \
+--resource-group $rg \
+--output none
+
+#Ingress NAT Rule from Branch1 to Azure
+az network vnet-gateway nat-rule add \
+--name branch1 \
+--type Static \
+--mode IngressSnat \
+--internal-mappings $branch1vnetrange \
+--external-mappings $branch1natrange \
+--gateway-name azure-vpngw \
+--resource-group $rg \
+--output none
+
+#Ingress NAT Rule from Branch2 to Azure
+az network vnet-gateway nat-rule add \
+--name branch2 \
+--type Static \
+--mode IngressSnat \
+--internal-mappings $branch2vnetrange \
+--external-mappings $branch2natrange \
+--gateway-name azure-vpngw \
+--resource-group $rg \
+--output none"><pre><span class="pl-c"><span class="pl-c">#</span>Egress NAT Rule from Azure to Branches</span>
+az network vnet-gateway nat-rule add \
+--name azure \
+--type Static \
+--mode EgressSnat \
+--internal-mappings <span class="pl-smi">$azurevnetrange</span> \
+--external-mappings <span class="pl-smi">$azurenatrange</span> \
+--gateway-name azure-vpngw \
+--resource-group <span class="pl-smi">$rg</span> \
+--output none
+
+<span class="pl-c"><span class="pl-c">#</span>Ingress NAT Rule from Branch1 to Azure</span>
+az network vnet-gateway nat-rule add \
+--name branch1 \
+--type Static \
+--mode IngressSnat \
+--internal-mappings <span class="pl-smi">$branch1vnetrange</span> \
+--external-mappings <span class="pl-smi">$branch1natrange</span> \
+--gateway-name azure-vpngw \
+--resource-group <span class="pl-smi">$rg</span> \
+--output none
+
+<span class="pl-c"><span class="pl-c">#</span>Ingress NAT Rule from Branch2 to Azure</span>
+az network vnet-gateway nat-rule add \
+--name branch2 \
+--type Static \
+--mode IngressSnat \
+--internal-mappings <span class="pl-smi">$branch2vnetrange</span> \
+--external-mappings <span class="pl-smi">$branch2natrange</span> \
+--gateway-name azure-vpngw \
+--resource-group <span class="pl-smi">$rg</span> \
+--output none</pre></div>
+<p dir="auto">You can review the generated NAT rules over the Portal by accessing azure-vpngw blade and go to NAT Rules. You should have the following rules listed there:</p>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="./media/nat-rules-azure-vpngw.png"><img src="./media/nat-rules-azure-vpngw.png" alt="NAT Rules" style="max-width: 100%;"></a></p>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Create VPN connections</h4><a id="user-content-create-vpn-connections" class="anchor" aria-label="Permalink: Create VPN connections" href="#create-vpn-connections"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="#Parse NAT rules as variables
+natazure=$(az network vnet-gateway nat-rule list -g $rg --gateway-name azure-vpngw --query &quot;[?name=='azure'].{id:id}&quot; -o tsv)
+natbranch1=$(az network vnet-gateway nat-rule list -g $rg --gateway-name azure-vpngw --query &quot;[?name=='branch1'].{id:id}&quot; -o tsv)
+natbranch2=$(az network vnet-gateway nat-rule list -g $rg --gateway-name azure-vpngw --query &quot;[?name=='branch2'].{id:id}&quot; -o tsv)
+
+## Azure to Branch1 and Branch 2 and associate NAT Rules
+# Azure to Branch1
+az network vpn-connection create \
+--name azure-to-branch1 \
+--resource-group $rg \
+--vnet-gateway1 azure-vpngw \
+--location $location \
+--shared-key $sharedkey \
+--local-gateway2 branch1-lng-static \
+--ingress-nat-rule $natbranch1 \
+--egress-nat-rule $natazure \
+--output none
+
+# Azure to Branch2
+az network vpn-connection create \
+--name azure-to-branch2 \
+--resource-group $rg \
+--vnet-gateway1 azure-vpngw \
+--location $location \
+--shared-key $sharedkey \
+--local-gateway2 branch2-lng-static \
+--ingress-nat-rule $natbranch2 \
+--egress-nat-rule $natazure \
+--output none
+
+# Branch1 to Azure
+az network vpn-connection create \
+--name branch1-to-azure \
+--resource-group $rg \
+--vnet-gateway1 branch1-vpngw \
+--location $location \
+--shared-key $sharedkey \
+--local-gateway2 azure-lng-static \
+--output none
+
+# Branch2 to Azure
+az network vpn-connection create \
+--name branch2-to-azure \
+--resource-group $rg \
+--vnet-gateway1 branch2-vpngw \
+--location $location \
+--shared-key $sharedkey \
+--local-gateway2 azure-lng-static \
+--output none"><pre><span class="pl-c"><span class="pl-c">#</span>Parse NAT rules as variables</span>
+natazure=<span class="pl-s"><span class="pl-pds">$(</span>az network vnet-gateway nat-rule list -g <span class="pl-smi">$rg</span> --gateway-name azure-vpngw --query <span class="pl-s"><span class="pl-pds">"</span>[?name=='azure'].{id:id}<span class="pl-pds">"</span></span> -o tsv<span class="pl-pds">)</span></span>
+natbranch1=<span class="pl-s"><span class="pl-pds">$(</span>az network vnet-gateway nat-rule list -g <span class="pl-smi">$rg</span> --gateway-name azure-vpngw --query <span class="pl-s"><span class="pl-pds">"</span>[?name=='branch1'].{id:id}<span class="pl-pds">"</span></span> -o tsv<span class="pl-pds">)</span></span>
+natbranch2=<span class="pl-s"><span class="pl-pds">$(</span>az network vnet-gateway nat-rule list -g <span class="pl-smi">$rg</span> --gateway-name azure-vpngw --query <span class="pl-s"><span class="pl-pds">"</span>[?name=='branch2'].{id:id}<span class="pl-pds">"</span></span> -o tsv<span class="pl-pds">)</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span># Azure to Branch1 and Branch 2 and associate NAT Rules</span>
+<span class="pl-c"><span class="pl-c">#</span> Azure to Branch1</span>
+az network vpn-connection create \
+--name azure-to-branch1 \
+--resource-group <span class="pl-smi">$rg</span> \
+--vnet-gateway1 azure-vpngw \
+--location <span class="pl-smi">$location</span> \
+--shared-key <span class="pl-smi">$sharedkey</span> \
+--local-gateway2 branch1-lng-static \
+--ingress-nat-rule <span class="pl-smi">$natbranch1</span> \
+--egress-nat-rule <span class="pl-smi">$natazure</span> \
+--output none
+
+<span class="pl-c"><span class="pl-c">#</span> Azure to Branch2</span>
+az network vpn-connection create \
+--name azure-to-branch2 \
+--resource-group <span class="pl-smi">$rg</span> \
+--vnet-gateway1 azure-vpngw \
+--location <span class="pl-smi">$location</span> \
+--shared-key <span class="pl-smi">$sharedkey</span> \
+--local-gateway2 branch2-lng-static \
+--ingress-nat-rule <span class="pl-smi">$natbranch2</span> \
+--egress-nat-rule <span class="pl-smi">$natazure</span> \
+--output none
+
+<span class="pl-c"><span class="pl-c">#</span> Branch1 to Azure</span>
+az network vpn-connection create \
+--name branch1-to-azure \
+--resource-group <span class="pl-smi">$rg</span> \
+--vnet-gateway1 branch1-vpngw \
+--location <span class="pl-smi">$location</span> \
+--shared-key <span class="pl-smi">$sharedkey</span> \
+--local-gateway2 azure-lng-static \
+--output none
+
+<span class="pl-c"><span class="pl-c">#</span> Branch2 to Azure</span>
+az network vpn-connection create \
+--name branch2-to-azure \
+--resource-group <span class="pl-smi">$rg</span> \
+--vnet-gateway1 branch2-vpngw \
+--location <span class="pl-smi">$location</span> \
+--shared-key <span class="pl-smi">$sharedkey</span> \
+--local-gateway2 azure-lng-static \
+--output none</pre></div>
+<div class="markdown-heading" dir="auto"><h4 class="heading-element" dir="auto">Connectivity test</h4><a id="user-content-connectivity-test" class="anchor" aria-label="Permalink: Connectivity test" href="#connectivity-test"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>
+<p dir="auto">Step 1: Open serial console on azure-lxvm, branch1-lxvm and branch2-lxvm</p>
+</li>
+<li>
+<p dir="auto">Step 2: On the branch1-lxvm and branch2-lxvm leave the following command running:</p>
+</li>
+</ul>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="sudo tcpdump -ni any icmp"><pre>sudo tcpdump -ni any icmp</pre></div>
+<ul dir="auto">
+<li>Step 3: On the azure-lxvm run the following commands:</li>
+</ul>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="ping 100.0.2.4 -O -c 5
+ping 100.0.3.4 -O -c 5"><pre>ping 100.0.2.4 -O -c 5
+ping 100.0.3.4 -O -c 5</pre></div>
+<ul dir="auto">
+<li>Expected outputs:
+<ul dir="auto">
+<li>azure-lxvm:
+<a target="_blank" rel="noopener noreferrer" href="./media/output-azure-vmlx.png"><img src="./media/output-azure-vmlx.png" alt="" style="max-width: 100%;"></a></li>
+<li>branch1-lxvm:
+<a target="_blank" rel="noopener noreferrer" href="/media/output-branch1-lxvm.png"><img src="/media/output-branch1-lxvm.png" alt="" style="max-width: 100%;"></a></li>
+<li>branch2-lxvm:
+<a target="_blank" rel="noopener noreferrer" href="/media/output-branch2-lxvm.png"><img src="/media/output-branch2-lxvm.png" alt="" style="max-width: 100%;"></a></li>
+</ul>
+</li>
+</ul>
+</article></div>
