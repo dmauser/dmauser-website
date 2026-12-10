@@ -62,7 +62,7 @@ The four posts in `src/content/blog/` are samples marked `draft: true`. They sho
 4. Environment variables (Production and Preview):
    - `NODE_VERSION` = `22`
    - `GITHUB_TOKEN` = a fine-grained GitHub token with **public repositories (read-only)** access and no other permissions. Mark it as a secret. Without it the site still builds, but lab pages skip the README and builds may hit GitHub's limit of 60 requests an hour.
-   - `SITE_URL` = your address, for example `https://dmauser.pages.dev`, or your custom domain later.
+   - `SITE_URL` = `https://www.danmauser.com`
 5. Select **Save and Deploy**. Every push to the main branch publishes the site.
 
 ### Keep labs current
