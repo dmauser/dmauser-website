@@ -9,7 +9,8 @@ const blog = defineCollection({
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
     draft: z.boolean().default(false),
-    lab: z.string().optional(), // repository name of a related lab
+    // repository name of a related lab, or a list of them
+    lab: z.union([z.string(), z.array(z.string())]).optional().transform((v) => (v === undefined ? [] : [v].flat())),
     tags: z.array(z.string()).default([]),
   }),
 });

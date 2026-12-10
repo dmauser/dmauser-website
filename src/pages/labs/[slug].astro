@@ -16,7 +16,7 @@ const labs = await getLabs();
 const det = DETAILS[lab.name] ?? {};
 const d = domain(lab.domain);
 const readme = await getReadme(lab);
-const posts = (await getPosts()).filter((p) => p.data.lab === lab.name);
+const posts = (await getPosts()).filter((p) => p.data.lab.includes(lab.name));
 const related = labs.filter((l) => l.domain === lab.domain && l.name !== lab.name).slice(0, 4);
 const month = (s: string) => new Date(s).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const plural = (n: number, w: string) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
