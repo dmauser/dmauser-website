@@ -23,7 +23,7 @@ To understand how this works in practice, I built two labs, one for each pairing
 - [Azure ⇄ AWS Multicloud Interconnect lab](/labs/azure-aws-interconnect-lab/) ([GitHub](https://github.com/dmauser/azure-aws-interconnect-lab))
 - [Azure ⇄ Google Cloud Multicloud Interconnect lab](/labs/azure-gcp-interconnect-lab/) ([GitHub](https://github.com/dmauser/azure-gcp-interconnect-lab))
 
-Each lab deploys two small Linux VMs, one in each cloud, that talk to each other over **private IPs only**, with no VPN and no BGP to configure. Terraform builds both landing zones and the scripts verify and measure the path end to end.
+Each lab deploys two small Linux VMs, one in each cloud, that talk to each other over **private IPs only**, with no VPN and no BGP to configure. Terraform builds both landing zones, plus a small latency probe on Azure Container Instances (ACI), and the scripts verify and measure the path end to end.
 
 This article is organized as follows: how the building blocks fit together compared with a traditional build, how each side attaches (AWS and Google Cloud), the design constraints the labs ran into, what the path costs in milliseconds and dollars, and finally appendices on validation and troubleshooting. It is important to mention that both labs were built while the service was in preview, and the Google Cloud pairing still is, so some behaviors and limits described here may have changed. Please validate them against the official documentation before you plan a production design.
 
@@ -139,14 +139,18 @@ The Google Cloud lab shows exactly the same picture: four peers in AS 12076, `10
 
 ## 3. Azure side: the same in both labs
 
-The Azure side is the familiar part: an ExpressRoute gateway in a hub VNet, a connection to the MultiCloud circuit, and a spoke VNet peered to the hub with `allow_gateway_transit` and `use_remote_gateways`. ExpressRoute advertises the spoke prefix to the other cloud automatically.
+The Azure side is the familiar part: an ExpressRoute gateway in a hub VNet, a connection to the MultiCloud circuit, and a spoke VNet (in East US 2, section 3.1 explains why) peered to the hub with `allow_gateway_transit` and `use_remote_gateways`. ExpressRoute advertises the spoke prefix to the other cloud automatically.
 
 Two Azure behaviors are worth knowing before you start:
 
 - **The link is four parallel paths.** The gateway learns the remote prefix **four times**, once per BGP peer `10.100.0.4` – `10.100.0.7`, and the VM's NIC load-balances across four next hops. Section 2.3 shows the commands and output.
 - **MTU is 1400.** ExpressRoute caps the payload there and will not fragment, so both labs clamp the VMs to 1400.
 
-### 3.1. A MultiCloud circuit is a Local circuit
+### 3.1. Why the VM is in East US 2 when the gateway is in East US
+
+If you look at the diagrams, you may wonder why the ExpressRoute gateway sits in **East US** while the test VM sits in **East US 2**, in a separate spoke VNet. This is not a design recommendation, and it is not something Multicloud Interconnect requires of you. The short answer: two constraints collided in my subscription, and the hub/spoke split was the only layout that satisfied both.
+
+#### a) The gateway must be in East US: a MultiCloud circuit is a Local circuit
 
 This is the constraint that shaped both labs. A **MultiCloud-tier** circuit is evaluated as a **Local** ExpressRoute circuit, and a Local circuit attaches only to the Azure region designated for its peering location (`useast` → **East US**). A gateway in any other region is rejected:
 
@@ -157,13 +161,46 @@ circuit. [...] Please upgrade the circuit to Standard SKU or Premium SKU.
 
 The error suggests an upgrade, but the MultiCloud tier has **no Standard/Premium upgrade path**, so that advice is a dead end. The gateway must live in the peering location's region.
 
-In my subscription, East US also had **no VM capacity** (every VM SKU restricted at `Location` scope, which is capacity, not quota). Gateways are not VMs, so the gateway stayed in East US and only the VM moved to East US 2. That is why both labs use a hub/spoke layout instead of a single VNet. If your subscription can deploy VMs in East US, you can set `azure_location = "eastus"` and collapse to one VNet. Check with:
+#### b) The VM could not be in East US: no VM capacity
+
+When I built the labs, my subscription could not deploy **any** VM size in East US. Every VM SKU was restricted at `Location` scope. That is a **capacity** restriction, not a quota, so a quota increase request does not clear it. Gateways are not VMs, so the ExpressRoute gateway deployed in East US without any issue. Only the VM had to move.
+
+**Note:** This restriction is specific to my subscription at that time. Yours may not have it. Check before you deploy:
 
 ```powershell
 az vm list-skus -l eastus --size Standard_B1s --all -o table
 ```
 
-Section 6 shows what this extra region hop costs in latency.
+If the size shows no `Location` restriction, set `azure_location = "eastus"` and the labs collapse into a single VNet, with the VM next to the gateway.
+
+#### c) The result: a hub in East US and a spoke in East US 2
+
+| | Region | What it holds |
+|---|---|---|
+| **Hub VNet** | East US (forced by the circuit) | ExpressRoute gateway, plus the latency probe |
+| **Spoke VNet** | East US 2 (forced by VM capacity) | The test VM |
+
+The spoke reaches the other cloud through the hub's gateway, using VNet peering with gateway transit. Functionally it works exactly the same. The side effect is latency: every packet from the VM first crosses from East US 2 to East US before it even reaches the gateway. **Measured from the VM alone, the interconnect would look slower than it really is**, because the numbers would include that extra regional hop.
+
+#### d) How I still got a proper latency measurement
+
+To separate the interconnect's latency from the regional hop, I needed something that could send probes **from East US, right beside the gateway**. Running that probe in East US turned into its own hunt:
+
+| Option in East US | Result |
+|---|---|
+| Another VM | **Not possible.** Same `Location` capacity restriction. |
+| Azure Container Apps | **Failed** with `AKSCapacityHeavyUsage`. Container Apps runs on AKS-managed compute, so it hits the same capacity wall. |
+| Azure App Service | **Failed** with a quota of 0 for P0v3, B1 and S1. This one is a quota, not capacity, so a quota request could clear it. |
+| **Azure Container Instances (ACI)**, VNet-injected | **Worked.** |
+
+So the labs run a small ACI container group (0.5 vCPU, 0.5 GB) in a delegated subnet of the **East US hub**, next to the gateway. It probes the remote VM's private IP continuously. The VM in East US 2 runs the same probe, so there are two measurements of the same path:
+
+- **East US hub (ACI):** the interconnect's real latency, as close to the circuit as anything in the lab can get.
+- **East US 2 spoke (VM):** what a workload in this layout experiences, including the regional hop.
+
+The difference between the two is the cost of the region split, not of the interconnect. An ACI container group injected into a VNet only gets a private IP, so it cannot host a web page. The results dashboard therefore runs on the East US 2 VM, which already has a public IP, and the probe sends its samples there over the peering.
+
+Section 6.1 shows the numbers: the region split accounts for **about half** of what the VM measures to AWS, and **roughly 40%** to Google Cloud.
 
 ## 4. Scenario 1: Azure ⇄ AWS
 
@@ -238,10 +275,10 @@ In preview, the Google Cloud side offers **1 Gbps only** (`BPS_1G` on the `azure
 
 Both labs include a latency probe with two vantage points that measure the **same** target, the remote VM's private IP, with ICMP and a TCP connect to port 22 (the TCP number is the one that matters, since it is a full handshake through the same path an application would use):
 
-- **East US hub:** an Azure Container Instances prober sitting beside the ExpressRoute gateway. This is as close to the circuit as anything in the lab can get.
-- **East US 2 spoke:** the lab VM, one VNet peering hop further out. This is what a workload in this layout actually experiences.
+- **East US hub:** the ACI prober sitting beside the ExpressRoute gateway. This is as close to the circuit as anything in the lab can get, and **it is the number to use for the interconnect itself**.
+- **East US 2 spoke:** the lab VM, one VNet peering hop further out. This is what a workload in this layout actually experiences, including the regional hop.
 
-The difference between the two is the cost of the forced region split from section 3.1, not the interconnect.
+The difference between the two is the cost of the forced region split from section 3.1, not the interconnect. Section 3.1 explains why the probe runs in ACI and the VM in East US 2.
 
 | Pairing | Vantage point | ICMP p50 | TCP/22 p50 |
 |---|---|---|---|
@@ -250,7 +287,7 @@ The difference between the two is the cost of the forced region split from secti
 | Azure ⇄ Google Cloud `us-east4` | East US hub | 3.54 ms | **5.7 ms** |
 | Azure ⇄ Google Cloud `us-east4` | East US 2 spoke | 7.85 ms | 9.6 ms |
 
-The AWS figures come from a one-hour window (720 samples per vantage point, 0% loss); the Google Cloud figures from a 5-minute window on the live run, 0% loss. On AWS, the region split accounts for **4.12 ms, about half** of the spoke's TCP round-trip time. On Google Cloud, it accounts for **about 3.9 ms, roughly 40%**. On a subscription that can deploy VMs in the gateway's region, collapsing to a single VNet should recover most of that.
+The AWS figures come from a one-hour window (720 samples per vantage point, 0% loss); the Google Cloud figures from a 5-minute window on the live run, 0% loss. The Google Cloud dashboard below covers a wider 15-minute window, so its numbers differ slightly (hub 5.56 ms, spoke 9.57 ms, +4.01 ms), but the picture is the same. On AWS, the region split accounts for **4.12 ms, about half** of the spoke's TCP round-trip time. On Google Cloud, it accounts for **about 3.9 ms, roughly 40%**. On a subscription that can deploy VMs in the gateway's region, collapsing to a single VNet should recover most of that.
 
 <figure>
   <img src="/blog/azure-multicloud-interconnect/aws-latency-dashboard.png" alt="Azure to AWS latency dashboard: region-split cost of +4.12 ms at p50 TCP, hub 3.94 ms versus spoke 8.06 ms, with the measured path and a median RTT chart over one hour." loading="lazy" />
@@ -270,11 +307,11 @@ Read the p50, not the tails. Both labs run on burstable instances, so p99 and ma
 
 ### 6.2. Cost
 
-The AWS lab runs at **about $177/month**, and **about 85% of that is the ExpressRoute gateway** (`Standard`, ~$140/month). `Standard` is already the cheapest ExpressRoute-capable SKU, and it bills hourly from the moment it exists, so tear the lab down when you are done. The always-on Container Instances probe adds about $16/month; you can turn it off with `enable_latency_probe = false`.
+The AWS lab runs at **about $177/month**, and **about 85% of that is the ExpressRoute gateway** (`Standard`, ~$140/month). `Standard` is already the cheapest ExpressRoute-capable SKU, and it bills hourly from the moment it exists, so tear the lab down when you are done. The always-on ACI probe adds about $16/month; you can turn it off with `enable_latency_probe = false`.
 
 The Azure side of the Google Cloud lab uses the same SKUs, so it lands in the same range. The difference is on the remote side:
 
-- **Azure Multicloud Interconnect:** no Azure service or egress charge during preview.
+- **Azure Multicloud Interconnect:** no Azure service or egress charge during the preview, when the labs were built. Check the current pricing, since AWS is now generally available.
 - **AWS Interconnect – multicloud:** billable in the general case. In my account, Cost Explorer showed **$0.00** over 30 days for a 1 Gbps Azure interconnect, and the AWS Pricing API had no Azure entry yet. That is an observation about a preview, not a pricing commitment.
 - **Google Cloud transport:** billed by Google at the requested bandwidth. Check the Cross-Cloud Interconnect pricing for your region.
 
@@ -290,7 +327,7 @@ Both labs support two modes through `interconnect_mode`:
 
   **Cons:**
   - Someone has to create and pair the circuit first.
-  - In preview, a circuit takes exactly **one** gateway connection. If yours already has one, the lab cannot attach to it.
+  - During the preview, a circuit took exactly **one** gateway connection. If yours already has one, the lab cannot attach to it. Check [availability and limits](https://learn.microsoft.com/azure/multicloud-interconnect/availability-limits) for the current limit.
 
 - **Solution 2 – `create`:** Terraform builds the pair itself, Azure-first, as described in section 2.2.
 
@@ -321,7 +358,7 @@ Each script has a bash twin under `scripts/`.
 
 ## 8. Conclusion
 
-The intention of this article was to show how Azure Multicloud Interconnect works with AWS and Google Cloud, and what changes compared with a traditional cross-cloud build. The biggest change is what you no longer configure: no BGP, VLANs, MD5 keys or partner routers. What remains is the familiar part on each side, an ExpressRoute gateway on Azure and a DXGW/VGW or a VPC peering on the other cloud, plus a few new rules, such as the Local-circuit region constraint and the one-connection limit in preview.
+The intention of this article was to show how Azure Multicloud Interconnect works with AWS and Google Cloud, and what changes compared with a traditional cross-cloud build. The biggest change is what you no longer configure: no BGP, VLANs, MD5 keys or partner routers. What remains is the familiar part on each side, an ExpressRoute gateway on Azure and a DXGW/VGW or a VPC peering on the other cloud, plus a few new rules, such as the Local-circuit region constraint and the one-connection limit during the preview.
 
 It is important to note that the labs were built during the preview and are minimum-cost designs, not production architectures. For a production design you will likely want a Transit Gateway on AWS, multiple VPCs or VNets, and a gateway SKU sized for your throughput. The labs give you a working baseline to learn from and measure against.
 
@@ -393,7 +430,7 @@ ping -M do -s 1372 10.200.1.2
 
     b) Is the gateway in the circuit's peering-location region (East US for `useast`)? Any other region fails with `InvalidParameter`.
 
-    c) Does the circuit already have a gateway connection? In preview the limit is one.
+    c) Does the circuit already have a gateway connection? During the preview the limit was one.
 
 2. **Azure learns fewer than four routes for the remote prefix.** Check `list-bgp-peer-status`. Traffic still flows on the remaining links, but the redundancy is gone.
 
