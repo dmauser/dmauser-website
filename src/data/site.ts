@@ -18,7 +18,7 @@ export const GISCUS = {
   repo: 'dmauser/dmauser-website',
   repoId: 'R_kgDOWOzBUg',
   category: 'Announcements', // only maintainers (and giscus) can start discussions here
-  categoryId: '',
+  categoryId: 'DIC_kwDOWOzBUs4DNLYi',
 };
 
 export type Domain = { id: string; name: string; color: string; deep: string };
