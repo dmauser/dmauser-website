@@ -5,7 +5,7 @@ import { getPosts, fmt, readingTime, coverOf } from '../../lib/posts';
 const posts = await getPosts();
 const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
 ---
-<Base title="Writing" description="Notes from Azure networking labs and customer work: what was tested, what was measured, and what was surprising." current="blog">
+<Base title="Writing" description="Notes from cloud infrastructure labs and customer work: what was tested, what was measured, and what was surprising." current="blog">
   <div class="wrap narrow">
     <div class="page-title">
       <h1>Writing</h1>

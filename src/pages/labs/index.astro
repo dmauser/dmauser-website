@@ -7,7 +7,7 @@ import { getLabs } from '../../lib/github';
 const labs = await getLabs();
 const topics = DOMAINS.map((d) => ({ ...d, n: labs.filter((l) => l.domain === d.id).length })).filter((d) => d.n);
 ---
-<Base title="Labs" description="Every Azure networking lab and template, by section: hybrid connectivity, hub and spoke, Virtual WAN, routing, Private Link and DNS, security and multicloud." current="labs">
+<Base title="Labs" description="Every cloud infrastructure lab and template, by section: connectivity, routing, private access and DNS, security, multicloud and tools." current="labs">
   <div class="wrap">
     <div class="page-title">
       <h1>Labs</h1>

@@ -5,7 +5,7 @@ import { SITE } from '../data/site';
 interface Props { title?: string; description?: string; overlay?: boolean; current?: string; image?: string; imageAlt?: string; }
 const { title, description = SITE.description, overlay = false, current, image, imageAlt } = Astro.props;
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
-const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: Azure networking labs`;
+const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: cloud infrastructure articles and labs`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const nav = [
   { href: '/labs/', label: 'Labs', id: 'labs' },

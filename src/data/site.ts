@@ -3,10 +3,10 @@
 export const SITE = {
   name: 'Daniel Mauser',
   handle: 'dmauser',
-  role: 'Cloud Solution Engineer at Microsoft',
+  role: 'Cloud Infrastructure Solution Engineer at Microsoft',
   place: 'Dallas, TX',
   description:
-    'Azure networking labs you can deploy: Private Link, Virtual WAN, ExpressRoute, DNS, firewalls and multicloud. By Daniel Mauser, Cloud Solution Engineer at Microsoft.',
+    'Cloud infrastructure articles and labs you can deploy: connectivity, security, multicloud and operations on Azure, AWS and Google Cloud. By Daniel Mauser, Cloud Infrastructure Solution Engineer at Microsoft.',
   github: 'https://github.com/dmauser',
   linkedin: '', // add your LinkedIn URL to show the link
 };
