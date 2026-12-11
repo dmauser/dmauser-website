@@ -20,6 +20,13 @@ export function coverOf(post: CollectionEntry<'blog'>): { src: string; alt: stri
   return null;
 }
 
+// Topics that have at least one post, with their posts, in the order of TOPICS.
+export async function getTopics() {
+  const { TOPICS } = await import('../data/topics');
+  const posts = await getPosts();
+  return TOPICS.map((t) => ({ ...t, posts: posts.filter((p) => p.data.tags.includes(t.id)) })).filter((t) => t.posts.length > 0);
+}
+
 export function readingTime(text = '') {
   return Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 220));
 }

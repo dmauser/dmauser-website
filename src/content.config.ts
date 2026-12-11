@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { TOPIC_IDS } from './data/topics';
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
@@ -11,7 +12,8 @@ const blog = defineCollection({
     draft: z.boolean().default(false),
     // repository name of a related lab, or a list of them
     lab: z.union([z.string(), z.array(z.string())]).optional().transform((v) => (v === undefined ? [] : [v].flat())),
-    tags: z.array(z.string()).default([]),
+    // topics from src/data/topics.ts, most important first
+    tags: z.array(z.enum(TOPIC_IDS)).default([]),
     // preview image for the blog list and social cards (1200x630 works best).
     // Without it, the first image in the post is used.
     image: z.string().optional(),

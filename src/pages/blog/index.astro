@@ -1,48 +1,23 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getPosts, fmt, readingTime, coverOf } from '../../lib/posts';
+import PostList from '../../components/PostList.astro';
+import TopicNav from '../../components/TopicNav.astro';
+import { getPosts } from '../../lib/posts';
 
 const posts = await getPosts();
-const years = [...new Set(posts.map((p) => p.data.date.getUTCFullYear()))];
 ---
 <Base title="Writing" description="Notes from cloud infrastructure labs and customer work: what was tested, what was measured, and what was surprising." current="blog">
   <div class="wrap narrow">
     <div class="page-title">
       <h1>Writing</h1>
       <p>Notes from labs and customer work: what I tested, what I measured, and what surprised me. <a href="/rss.xml">Subscribe with RSS</a>.</p>
+      <TopicNav />
     </div>
     {posts.length === 0 && <p class="empty" style="margin-top:32px">The first posts are on the way. Until then, <a href="/labs/">browse the labs</a>.</p>}
-    {years.map((y) => (
-      <section>
-        <h2 class="yr">{y}</h2>
-        <div class="rows">
-          {posts.filter((p) => p.data.date.getUTCFullYear() === y).map((p) => {
-            const cover = coverOf(p);
-            return (
-            <a class={`row post${cover ? ' has-img' : ''}`} href={`/blog/${p.id}/`}>
-              {cover && <img class="thumb" src={cover.src} alt="" loading="lazy" decoding="async" width="1200" height="630" />}
-              <div class="dt">{fmt(p.data.date, { month: 'short', day: 'numeric' })}</div>
-              <div class="t">{p.data.title}{p.data.draft && <span class="draft">Draft</span>}</div>
-              <div class="d">{p.data.description} {readingTime(p.body)} min read.</div>
-            </a>
-            );
-          })}
-        </div>
-      </section>
-    ))}
+    <PostList posts={posts} />
   </div>
 </Base>
 <style>
 .narrow { max-width: 860px; }
 .page-title a { color: var(--link); }
-.yr { font-size: 15px; color: var(--soft); letter-spacing: 0; margin: 40px 0 6px; }
-.post { grid-template-columns: 84px minmax(0, 1fr); }
-.post .dt { grid-row: 1 / span 2; color: var(--soft); font-size: 14px; padding-top: 3px; font-variant-numeric: tabular-nums; }
-.post .d { grid-column: 2; }
-.post.has-img { grid-template-columns: 84px minmax(0, 1fr) 220px; }
-.post .thumb { grid-column: 3; grid-row: 1 / span 2; width: 220px; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px var(--line); align-self: start; }
-.post:hover .thumb { box-shadow: 0 0 0 1px var(--soft); }
-.post.has-img .d { align-self: start; }
-.draft { margin-left: 4px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--warn-bg); color: var(--warn-ink); align-self: center; }
-@media (max-width: 640px) { .post, .post.has-img { grid-template-columns: minmax(0, 1fr); } .post .dt { grid-row: auto; } .post .d { grid-column: 1; } .post .thumb { grid-column: 1; grid-row: auto; width: 100%; order: 3; margin-top: 10px; } }
 </style>

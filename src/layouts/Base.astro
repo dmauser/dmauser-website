@@ -2,8 +2,9 @@
 import '../styles/global.css';
 import { SITE } from '../data/site';
 
-interface Props { title?: string; description?: string; overlay?: boolean; current?: string; image?: string; imageAlt?: string; }
-const { title, description = SITE.description, overlay = false, current, image, imageAlt } = Astro.props;
+// `article` turns on the article Open Graph tags (published and updated dates, topics).
+interface Props { title?: string; description?: string; overlay?: boolean; current?: string; image?: string; imageAlt?: string; article?: { published: Date; modified?: Date; tags: string[] } }
+const { title, description = SITE.description, overlay = false, current, image, imageAlt, article } = Astro.props;
 // Pages without their own image (home, Labs, Writing, About) share the default illustration.
 const ogImage = new URL(image ?? '/social-default.jpg', Astro.site).href;
 const ogAlt = image ? imageAlt : 'Blueprint-style illustration of cloud infrastructure layers: network, compute and storage.';
@@ -37,7 +38,12 @@ const nav = [
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#f3f6fb' : '#071226');
     })();
   </script>
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content={article ? 'article' : 'website'} />
+  <meta property="og:site_name" content={SITE.name} />
+  {article && <meta property="article:published_time" content={article.published.toISOString()} />}
+  {article?.modified && <meta property="article:modified_time" content={article.modified.toISOString()} />}
+  {article && <meta property="article:author" content={new URL('/about/', Astro.site).href} />}
+  {article?.tags.map((t) => <meta property="article:tag" content={t} />)}
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />

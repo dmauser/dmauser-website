@@ -90,9 +90,13 @@ description: One sentence that shows in lists and RSS.
 date: YYYY-MM-DD
 draft: true
 lab: repo-name        # optional, related lab
-tags: [dns, private-link]
+tags: [dns, private-link]   # topics, most important first
 ---
 ```
+
+`tags` are the topics readers browse on the Writing page (`/blog/topics/<id>/`). Use ids from
+[src/data/topics.ts](../src/data/topics.ts); the build fails on an unknown one. Pick 2 to 4: the main
+subject first, then the clouds or products involved. If no topic fits, add one to `topics.ts` first.
 
 ## Checklist before handing a draft over
 

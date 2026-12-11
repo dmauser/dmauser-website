@@ -1,0 +1,20 @@
+---
+import { getTopics } from '../lib/posts';
+interface Props { current?: string }
+const { current } = Astro.props;
+const topics = await getTopics();
+---
+{topics.length > 0 && (
+  <nav class="tnav" aria-label="Topics">
+    <a href="/blog/" aria-current={current ? undefined : 'page'}>All</a>
+    {topics.map((t) => <a href={`/blog/topics/${t.id}/`} aria-current={current === t.id ? 'page' : undefined}>{t.label} <span>{t.posts.length}</span></a>)}
+  </nav>
+)}
+<style>
+.tnav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.tnav a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 99px; font-size: 14px; font-weight: 600; text-decoration: none; color: var(--ink); background: var(--hover); box-shadow: inset 0 0 0 1px var(--line); }
+.tnav a span { color: var(--soft); font-weight: 500; font-variant-numeric: tabular-nums; }
+.tnav a:hover { box-shadow: inset 0 0 0 1px var(--soft); }
+.tnav a[aria-current='page'] { background: var(--ink); color: var(--bg); box-shadow: none; }
+.tnav a[aria-current='page'] span { color: inherit; opacity: .7; }
+</style>

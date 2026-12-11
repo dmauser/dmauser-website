@@ -1,0 +1,29 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PostList from '../../../components/PostList.astro';
+import TopicNav from '../../../components/TopicNav.astro';
+import { getTopics } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const topics = await getTopics();
+  return topics.map((t) => ({ params: { topic: t.id }, props: { t } }));
+}
+const { t } = Astro.props;
+const n = t.posts.length;
+---
+<Base title={`${t.label}: writing`} description={`${n} ${n === 1 ? 'post' : 'posts'} about ${t.label}. ${t.about}`} current="blog">
+  <div class="wrap narrow">
+    <div class="page-title">
+      <a class="back" href="/blog/">All writing</a>
+      <h1>{t.label}</h1>
+      <p>{t.about} {n} {n === 1 ? 'post' : 'posts'}.</p>
+      <TopicNav current={t.id} />
+    </div>
+    <PostList posts={t.posts} current={t.id} />
+  </div>
+</Base>
+<style>
+.narrow { max-width: 860px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-weight: 600; text-decoration: none; }
+.back:hover { color: var(--ink); }
+</style>
