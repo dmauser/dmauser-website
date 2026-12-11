@@ -6,7 +6,7 @@ export const SITE = {
   role: 'Cloud Infrastructure Solution Engineer at Microsoft',
   place: 'Dallas, TX',
   description:
-    'Cloud infrastructure articles and labs you can deploy: connectivity, security, multicloud and operations on Azure, AWS and Google Cloud. By Daniel Mauser, Cloud Infrastructure Solution Engineer at Microsoft.',
+    'Learn cloud infrastructure by doing: in-depth articles and labs you deploy yourself, covering connectivity, security, multicloud and operations on Azure, AWS and Google Cloud. By Daniel Mauser, Cloud Infrastructure Solution Engineer at Microsoft.',
   github: 'https://github.com/dmauser',
   linkedin: '', // add your LinkedIn URL to show the link
 };

@@ -19,8 +19,8 @@ const num = (n: number) => n.toLocaleString('en-US');
   <div class="wrap">
     <section class="intro" aria-labelledby="intro-title">
       <div class="intro-text">
-        <h1 id="intro-title">Cloud infrastructure you can read about, then deploy.</h1>
-        <p>I'm {SITE.name}, a {SITE.role} in {SITE.place.split(',')[0]}. I write about building and running infrastructure across Azure, AWS and Google Cloud. Every article links to a lab you can run in your own subscription.</p>
+        <h1 id="intro-title">Learn cloud infrastructure by building it.</h1>
+        <p>I'm {SITE.name}, a {SITE.role} in {SITE.place.split(',')[0]}. This site is here to help you learn cloud infrastructure on Azure, AWS and Google Cloud, and go deep on the technical details that matter. I'm an advocate of learning by doing, so every article comes with a lab you deploy in your own subscription. <a href="/about/#approach">How it works</a></p>
         <div class="cta">
           <a class="btn primary" href={lead ? `/blog/${lead.id}/` : '/blog/'}>Read the latest article</a>
           <a class="btn" href="/labs/">Browse {labs.length} labs</a>
@@ -117,6 +117,7 @@ const num = (n: number) => n.toLocaleString('en-US');
 .intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(28px, 4.5vw, 64px); align-items: center; padding: clamp(40px, 6vw, 80px) 0 clamp(48px, 6vw, 80px); box-shadow: 0 1px 0 var(--line); }
 .intro h1 { font-size: clamp(38px, 4.4vw, 58px); font-weight: 800; letter-spacing: -.04em; line-height: 1.02; margin-bottom: 20px; }
 .intro-text > p:first-of-type { margin: 0 0 26px; color: var(--soft); font-size: 18px; line-height: 1.6; max-width: 50ch; }
+.intro-text > p:first-of-type a { color: var(--link); font-weight: 600; white-space: nowrap; }
 .intro-art { margin: 0; border-radius: 26px; overflow: hidden; background: #071226; box-shadow: var(--shadow), 0 0 0 1px var(--line); }
 .intro-art img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; }

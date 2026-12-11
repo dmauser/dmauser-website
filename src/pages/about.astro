@@ -8,8 +8,22 @@ const n = (x: number) => x.toLocaleString('en-US');
 <Base title="About" description={`About ${SITE.name}, ${SITE.role} in ${SITE.place}.`} current="about">
   <div class="wrap about">
     <div class="page-title"><h1>About</h1></div>
-    <p class="lead">I help customers design and run cloud infrastructure, then turn what we learn into labs anyone can deploy.</p>
+    <p class="lead">I help customers design and run cloud infrastructure, then turn what we learn into articles and labs anyone can use to learn it by doing.</p>
     <p>I'm a {SITE.role}, based in {SITE.place}. My work covers how infrastructure connects, stays secure and gets operated across Azure, AWS and Google Cloud: private connectivity, DNS, firewalls, multicloud links, and lately AI agents for operations and cost.</p>
+    <section class="approach" id="approach" aria-labelledby="approach-title">
+      <h2 id="approach-title">Why this site</h2>
+      <p>My goal is to give you the chance to learn cloud infrastructure and to go deep on the technical details that matter, not only the overview.</p>
+      <p>I'm an advocate of learning by doing. Reading about a design only gets you so far; you understand it once you have deployed it, tested it and broken it yourself. So the articles and labs work together:</p>
+      <ol class="loop">
+        <li class="blueprint"><b>Read</b><span>An article explains how it works and digs into the details, with diagrams and the commands I used.</span></li>
+        <li class="blueprint"><b>Deploy</b><span>The linked lab builds the same setup in your own subscription from templates and scripts.</span></li>
+        <li class="blueprint"><b>Test and break it</b><span>Run the checks, change things and watch what happens. A lab is the safe place to make mistakes.</span></li>
+      </ol>
+      <div class="cta-row">
+        <a class="btn primary" href="/blog/">Start with an article</a>
+        <a class="btn" href="/labs/">Pick a lab</a>
+      </div>
+    </section>
     <p>Everything here is open source. If a lab breaks or a post is wrong, open an issue on GitHub and I'll fix it.</p>
     <div class="stats">
       <div><b>{n(profile.repos)}</b>public repositories</div>
@@ -32,6 +46,20 @@ const n = (x: number) => x.toLocaleString('en-US');
 .stats div { padding: 20px; border-radius: 20px; background: var(--bg2); box-shadow: inset 0 0 0 1px var(--line); color: var(--soft); font-size: 15px; }
 .stats b { display: block; color: var(--ink); font-size: 30px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .links { margin-top: 10px; }
+.approach { margin: 40px 0 34px; padding-top: 32px; box-shadow: 0 -1px 0 var(--line); }
+.approach h2 { font-size: 28px; font-weight: 800; margin: 0 0 14px; }
+.approach > p { font-size: 18px; max-width: 62ch; margin: 0 0 16px; }
+.loop { list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 24px 0; padding: 0; }
+.loop li { counter-increment: s; display: grid; align-content: start; gap: 6px; padding: 20px; border-radius: 20px; }
+.loop li::before { content: counter(s); display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 6px; border-radius: 10px; background: rgba(140, 180, 255, .14); box-shadow: inset 0 0 0 1px rgba(140, 180, 255, .3); color: #eef3ff; font-weight: 800; }
+.loop b { font-size: 18px; }
+.loop span { color: #c4d0e8; font-size: 15px; line-height: 1.5; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 12px; font-weight: 700; text-decoration: none; background: var(--hover); box-shadow: inset 0 0 0 1px var(--glass-line); color: var(--ink); transition: background-color .15s ease, scale .12s ease; }
+.btn:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.btn:active { scale: .97; }
+.btn.primary { background: var(--ink); color: var(--bg); box-shadow: none; }
+.btn.primary:hover { background: color-mix(in srgb, var(--ink) 86%, var(--bg)); }
 .about .fine { color: var(--soft); font-size: 14px; margin-top: 34px; }
-@media (max-width: 600px) { .stats { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .stats, .loop { grid-template-columns: 1fr; } }
 </style>
