@@ -11,7 +11,7 @@ tags: [multicloud, expressroute, aws, gcp]
 
 Private connectivity between clouds has been a common ask from customers for a long time. Until now, the usual options were a site-to-site VPN over the Internet, or a cloud exchange partner such as Megaport or Equinix with a virtual router in the middle. Both work, but both leave you owning the hardest part: the BGP sessions, VLAN tags, MD5 keys and `169.254.x.x` peering addresses on each side.
 
-[Azure Multicloud Interconnect (Preview)](https://learn.microsoft.com/azure/multicloud-interconnect/overview) changes that. It is a new ExpressRoute circuit tier, **MultiCloud**, that pairs directly with a link on the other cloud provider's side:
+[Azure Multicloud Interconnect](https://learn.microsoft.com/azure/multicloud-interconnect/overview) changes that. It is generally available with AWS and in public preview with Google Cloud. It is a new ExpressRoute circuit tier, **MultiCloud**, that pairs directly with a link on the other cloud provider's side:
 
 - **AWS Interconnect – multicloud** on the AWS side ([AWS documentation](https://docs.aws.amazon.com/interconnect/latest/userguide/what-is-interconnect.html)).
 - **Partner Cross-Cloud Interconnect** on the Google Cloud side ([Google Cloud documentation](https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/partner-cci-for-csp-overview)).
@@ -25,7 +25,7 @@ To understand how this works in practice, I built two labs, one for each pairing
 
 Each lab deploys two small Linux VMs, one in each cloud, that talk to each other over **private IPs only**, with no VPN and no BGP to configure. Terraform builds both landing zones and the scripts verify and measure the path end to end.
 
-This article is organized as follows: how the building blocks fit together compared with a traditional build, how each side attaches (AWS and Google Cloud), the design constraints the labs ran into, what the path costs in milliseconds and dollars, and finally appendices on validation and troubleshooting. It is important to mention this is a preview service, so some behaviors and limits described here may change. Please validate them against the official documentation before you plan a production design.
+This article is organized as follows: how the building blocks fit together compared with a traditional build, how each side attaches (AWS and Google Cloud), the design constraints the labs ran into, what the path costs in milliseconds and dollars, and finally appendices on validation and troubleshooting. It is important to mention that both labs were built while the service was in preview, and the Google Cloud pairing still is, so some behaviors and limits described here may have changed. Please validate them against the official documentation before you plan a production design.
 
 ## 2. How it works: traditional build versus Multicloud Interconnect
 
@@ -65,13 +65,85 @@ The pairing works Azure-first:
 
 **Note:** Treat the activation key as a credential. Whoever redeems it pairs your circuit with their account. If it leaks, delete the circuit and create a new one.
 
+### 2.3. Under the hood: four links, encrypted with MACsec
+
+Two properties of the underlay are not visible in any field you configure, but they are important to understand: the link between the clouds is **encrypted with MACsec**, and it is made of **four physical paths**.
+
+#### a) MACsec encryption
+
+The [Azure Multicloud Interconnect FAQ](https://learn.microsoft.com/azure/multicloud-interconnect/faq) answers this directly under *Is traffic encrypted?*: MAC Security (MACsec) is enabled by default on the physical links between Azure and the cloud service provider. The [overview](https://learn.microsoft.com/azure/multicloud-interconnect/overview) says the same. AWS documents the same from its side: [all connections between AWS and the partner devices are encrypted by default](https://docs.aws.amazon.com/interconnect/latest/userguide/what-is-interconnect.html) with IEEE 802.1AE MACsec, and the devices only transmit customer traffic while the encryption session is active.
+
+What that means in practice:
+
+- **There is nothing to configure.** Compare that with MACsec on ExpressRoute Direct, where you create the CAK/CKN keys and store them in Azure Key Vault yourself. Here there are no keys for you to create or store: Azure and the other provider manage the physical links.
+- **You cannot see it from your side.** No field on the circuit, the gateway, the DXGW or the transport shows the MACsec session, so the labs cannot validate it directly. The proof is the providers' documentation.
+- **MACsec protects the link between the providers, hop by hop at layer 2.** It is not end-to-end encryption between your VMs, and the FAQ is explicit that you remain responsible for workload-level encryption. If your requirement is encryption from workload to workload, keep using TLS in the application or IPsec over the interconnect.
+
+#### b) Four paths with ECMP
+
+Microsoft describes a single interconnect as backed by redundant infrastructure across physically separate locations, and the architecture diagram in the same article shows **four links** to four Microsoft Enterprise Edge (MSEE) routers. AWS is explicit: multicloud connections use a **four-connection model with Equal-Cost Multi-Path (ECMP)** load balancing, across at least two physically distinct facilities.
+
+You do not configure any of those four paths, but you can prove they are there. The output below is from a live deployment of the [AWS lab](https://github.com/dmauser/azure-aws-interconnect-lab/blob/main/docs/sample-routes.txt), captured with `scripts/04-routes.ps1`. Each piece of evidence is one layer deeper.
+
+**Proof 1 – four BGP sessions.** The ExpressRoute gateway has four BGP peers, all in Microsoft's AS 12076, each one connected and receiving one route:
+
+```powershell
+az network vnet-gateway list-bgp-peer-status -g rg-mcilab-azure -n ergw-mcilab -o table
+```
+
+```text
+neighbor     asn state     connectedDuration routesReceived messagesSent messagesReceived
+--------     --- -----     ----------------- -------------- ------------ ----------------
+10.100.0.4 12076 Connected 02:01:52.3612164               1          283              263
+10.100.0.5 12076 Connected 02:01:52.4237181               1          280              261
+10.100.0.6 12076 Connected 02:01:45.9236075               1          281              261
+10.100.0.7 12076 Connected 02:01:51.6112032               1          282              261
+```
+
+**Proof 2 – the remote prefix is learned four times.** The AWS VPC prefix `10.200.0.0/16` arrives once per session, each with the same AS path (`12076-64512`: Microsoft, then the DXGW) and the same weight, so all four are equal-cost candidates:
+
+```powershell
+az network vnet-gateway list-learned-routes -g rg-mcilab-azure -n ergw-mcilab -o table
+```
+
+```text
+network       origin  asPath      sourcePeer  nextHop    weight
+-------       ------  ------      ----------  -------    ------
+10.100.0.0/24 Network             10.100.0.12             32768
+10.100.1.0/24 Network             10.100.0.12             32768
+10.200.0.0/16 EBgp    12076-64512 10.100.0.4  10.100.0.4  32769
+10.200.0.0/16 EBgp    12076-64512 10.100.0.5  10.100.0.5  32769
+10.200.0.0/16 EBgp    12076-64512 10.100.0.7  10.100.0.7  32769
+10.200.0.0/16 EBgp    12076-64512 10.100.0.6  10.100.0.6  32769
+```
+
+**Proof 3 – the data plane uses all four (ECMP).** This is the most important one, because it shows what the VM actually does with the traffic, not only what the gateway knows. The effective routes on the VM's NIC list **four next-hop IPs** for the AWS prefix in a single route entry:
+
+```powershell
+az network nic show-effective-route-table -g rg-mcilab-azure -n nic-mcilab-vm -o table
+```
+
+```text
+source                state  addressPrefix  nextHopType           nextHopIp
+------                -----  -------------  -----------           ---------
+Default               Active 10.100.1.0/24  VnetLocal
+VirtualNetworkGateway Active 10.200.0.0/16  VirtualNetworkGateway 10.25.55.200,10.25.55.208,10.7.42.120,10.7.42.128
+Default               Active 10.100.0.0/24  VNetGlobalPeering
+```
+
+(Default system routes trimmed.) Traffic from the VM to `10.200.0.0/16` is spread across those four next hops, one per path to AWS. Notice the addresses come in two pairs (`10.25.55.x` and `10.7.42.x`), which is consistent with the two physically separate locations described above.
+
+The Google Cloud lab shows exactly the same picture: four peers in AS 12076, `10.200.0.0/16` learned four times with `asPath 12076-16550`, and four next hops on the NIC. Its full dump is in [docs/sample-routes.txt](https://github.com/dmauser/azure-gcp-interconnect-lab/blob/main/docs/sample-routes.txt).
+
+**Note:** If you see **fewer than four** of anything above, one or more paths are down. Traffic keeps flowing over the remaining paths, but you have lost redundancy and throughput headroom. Check `list-bgp-peer-status` first: a short `connectedDuration` on one peer means that session recently re-established.
+
 ## 3. Azure side: the same in both labs
 
 The Azure side is the familiar part: an ExpressRoute gateway in a hub VNet, a connection to the MultiCloud circuit, and a spoke VNet peered to the hub with `allow_gateway_transit` and `use_remote_gateways`. ExpressRoute advertises the spoke prefix to the other cloud automatically.
 
 Two Azure behaviors are worth knowing before you start:
 
-- **The link is four parallel BGP sessions.** The gateway learns the remote prefix **four times**, once per next hop `10.100.0.4` – `10.100.0.7`. Fewer than four rows means some links are down: traffic still flows, but the redundancy and headroom are gone.
+- **The link is four parallel paths.** The gateway learns the remote prefix **four times**, once per BGP peer `10.100.0.4` – `10.100.0.7`, and the VM's NIC load-balances across four next hops. Section 2.3 shows the commands and output.
 - **MTU is 1400.** ExpressRoute caps the payload there and will not fragment, so both labs clamp the VMs to 1400.
 
 ### 3.1. A MultiCloud circuit is a Local circuit
@@ -109,7 +181,7 @@ Here is the path a packet takes from the Azure VM (`10.100.1.4`) to the AWS VM (
 
 1. The Azure VM in the East US 2 spoke sends the packet. Its effective routes point `10.200.0.0/16` at the hub's ExpressRoute gateway, through VNet peering with gateway transit.
 2. The ExpressRoute gateway in East US forwards it over the connection `conn-mcilab-to-aws` to the MultiCloud circuit.
-3. The providers carry it across the managed underlay (four links, ECMP, MACsec-encrypted) to AWS Interconnect – multicloud.
+3. The providers carry it across the managed underlay (four links, ECMP, MACsec-encrypted, see section 2.3) to AWS Interconnect – multicloud.
 4. The interconnect delivers it to the **Direct Connect gateway**.
 5. The DXGW hands it to the **virtual private gateway** associated with the VPC.
 6. The VPC route table, which learned `10.100.1.0/24` by propagation from the VGW, delivers it to the AWS VM.
@@ -251,7 +323,7 @@ Each script has a bash twin under `scripts/`.
 
 The intention of this article was to show how Azure Multicloud Interconnect works with AWS and Google Cloud, and what changes compared with a traditional cross-cloud build. The biggest change is what you no longer configure: no BGP, VLANs, MD5 keys or partner routers. What remains is the familiar part on each side, an ExpressRoute gateway on Azure and a DXGW/VGW or a VPC peering on the other cloud, plus a few new rules, such as the Local-circuit region constraint and the one-connection limit in preview.
 
-It is important to note that this is a preview service and these labs are minimum-cost designs, not production architectures. For a production design you will likely want a Transit Gateway on AWS, multiple VPCs or VNets, and a gateway SKU sized for your throughput. The labs give you a working baseline to learn from and measure against.
+It is important to note that the labs were built during the preview and are minimum-cost designs, not production architectures. For a production design you will likely want a Transit Gateway on AWS, multiple VPCs or VNets, and a gateway SKU sized for your throughput. The labs give you a working baseline to learn from and measure against.
 
 Both labs are on GitHub, including the lessons learned along the way:
 
@@ -338,3 +410,27 @@ ping -M do -s 1372 10.200.1.2
 5. **The latency probe shows heavy loss right after deployment.** Use a short window (`pwsh scripts/05-latency.ps1 -Window 5m`). The early samples are timeouts on a path that was not built yet.
 
 6. **Terraform fails with "could not find default credentials" (Google Cloud).** The Google provider uses Application Default Credentials, which are separate from `gcloud auth login`. Run `gcloud auth application-default login`, or `scripts/gcp-login.ps1`.
+
+## 11. References and further reading
+
+**Microsoft announcements**
+
+- [Introducing Azure Multicloud Interconnect for AWS](https://azure.microsoft.com/en-us/blog/introducing-azure-multicloud-interconnect-for-aws/) – Azure blog
+- [Simpler, private connectivity between Azure and AWS with Azure Multicloud Interconnect](https://techcommunity.microsoft.com/blog/azurenetworkingblog/simpler-private-connectivity-between-azure-and-aws-with-azure-multicloud-interco/4550556) – Azure Networking blog
+- [Connecting clouds and the last mile with Azure](https://techcommunity.microsoft.com/blog/azurenetworkingblog/connecting-clouds-and-the-last-mile-with-azure/4573283) – Azure Networking blog
+
+**Microsoft Learn**
+
+- [What is Azure Multicloud Interconnect?](https://learn.microsoft.com/azure/multicloud-interconnect/overview) – overview, architecture, MACsec and redundancy
+- [Azure Multicloud Interconnect FAQ](https://learn.microsoft.com/azure/multicloud-interconnect/faq) – encryption (MACsec), resiliency, BGP and activation keys
+- [Azure Multicloud Interconnect availability and limits](https://learn.microsoft.com/azure/multicloud-interconnect/availability-limits) – regions, peering locations, bandwidth and limits
+
+**Other providers**
+
+- [What is AWS Interconnect?](https://docs.aws.amazon.com/interconnect/latest/userguide/what-is-interconnect.html) – AWS documentation, including MACsec and the four-connection ECMP model
+- [Partner Cross-Cloud Interconnect for managed cloud partners](https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/partner-cci-for-csp-overview) – Google Cloud documentation
+
+**The labs**
+
+- [azure-aws-interconnect-lab](https://github.com/dmauser/azure-aws-interconnect-lab) and its [control-plane walkthrough](https://github.com/dmauser/azure-aws-interconnect-lab/blob/main/docs/control-plane.md)
+- [azure-gcp-interconnect-lab](https://github.com/dmauser/azure-gcp-interconnect-lab) and its [control-plane walkthrough](https://github.com/dmauser/azure-gcp-interconnect-lab/blob/main/docs/control-plane.md)
