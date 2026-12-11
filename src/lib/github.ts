@@ -2,7 +2,7 @@
 // so builds still work offline or when the API rate limit is hit.
 // Set GITHUB_TOKEN in Cloudflare Pages to raise the rate limit and to render each lab's README.
 import snapshot from '../data/labs-snapshot.json';
-import { DESCRIPTIONS, DOMAINS, DOMAIN_OF, HIDE, SITE, TITLES } from '../data/site';
+import { DESCRIPTIONS, DOMAINS, SUMMARIES, DOMAIN_OF, HIDE, SITE, TITLES } from '../data/site';
 
 // READMEs saved by `npm run snapshot`, used when there's no token or GitHub can't be reached.
 const SAVED = import.meta.glob('../data/readmes/*.html', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -112,7 +112,7 @@ function titleFrom(name: string, html?: string, curated?: Curated) {
 }
 
 function toLab(r: Raw, curated?: Curated): Lab {
-  const description = r.description?.trim() || DESCRIPTIONS[r.name] || humanize(r.name);
+  const description = SUMMARIES[r.name] || r.description?.trim() || DESCRIPTIONS[r.name] || humanize(r.name);
   return {
     name: r.name,
     title: r.name,

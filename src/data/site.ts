@@ -101,6 +101,18 @@ export const TITLES: Record<string, string> = {
 };
 
 // Descriptions for repositories that have none on GitHub. Others get one made from the name.
+// Edited one-liners that replace the GitHub description wherever a lab appears.
+export const SUMMARIES: Record<string, string> = {
+  'network-desk': '20 AI agents for GitHub Copilot CLI that design, review and document cloud networks on Azure, AWS and Google Cloud.',
+  opnazure: 'Deploy an OPNsense firewall on Azure as a single VM or an active-active pair, in a new or existing virtual network.',
+  'AzureVM-Router': 'A Linux or Windows VM with IP forwarding turned on, ready to act as a router or NVA in your Azure labs.',
+  AzDnsSecurityPolicyLab: 'A lab to try Azure DNS Security Policy: block, allow or log the DNS queries your virtual networks make.',
+  'azure-vnet-encryption': 'Turn on Azure Virtual Network encryption, then confirm the traffic is encrypted with Traffic Analytics.',
+  'ms-foundry-secure-access': 'Three ways to reach Azure AI Foundry with no API keys: private endpoint, network security perimeter and a VNet-injected agent.',
+  'azure-aws-interconnect-lab': 'Private VM-to-VM traffic between Azure and AWS in about 30 minutes, with no VPN, BGP or partner router.',
+  'finops-sre-agent-pack': 'Turns Azure SRE Agent into a read-only FinOps analyst: 16 skills for cost anomalies, rightsizing, budgets and AI spend.',
+};
+
 export const DESCRIPTIONS: Record<string, string> = {
   'azure-expressroute': 'ExpressRoute articles and labs',
   'azure-routeserver': 'Azure Route Server labs',
