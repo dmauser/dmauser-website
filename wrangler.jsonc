@@ -10,5 +10,14 @@
     "run_worker_first": true,
     "not_found_handling": "404-page"
   },
+  // Star ratings for blog posts (worker/ratings.js). Table: migrations/0001_ratings.sql.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dmauser-ratings",
+      "database_id": "1853d682-ed6e-4140-bdf0-52c7527f5fe6",
+      "migrations_dir": "migrations"
+    }
+  ],
   "observability": { "enabled": true }
 }
