@@ -50,14 +50,14 @@ With Multicloud Interconnect, the providers own the underlay. The two sides are 
 | **Underlay** | Partner port + virtual router | Owned by Microsoft and AWS/Google |
 | **BGP between the clouds** | You configure it | Run by the providers (AS 12076 ⇄ the other side) |
 | **VLAN, MD5, 169.254.x.x** | You configure them | Nothing to configure |
-| **Pairing** | Service keys / partner portal | Activation key minted by Azure, redeemed by AWS or Google |
+| **Pairing** | Service keys / partner portal | Activation key generated on one side, redeemed on the other |
 | **Azure attach point** | ExpressRoute gateway + connection | ExpressRoute gateway + connection (unchanged) |
 | **AWS attach point** | Direct Connect VIF | Direct Connect gateway |
-| **Google Cloud attach point** | VLAN attachment + Cloud Router | Transport + VPC Network Peering |
+| **Google Cloud attach point** | VLAN attachment + Cloud Router | Transport + VPC Network Peering (or Network Connectivity Center) |
 
 **Note:** Every instinct carried over from a traditional ExpressRoute, Direct Connect or Cloud Interconnect build is wrong here. If you find yourself looking for a BGP peer IP or a VLAN field, you are on the wrong screen.
 
-The pairing works Azure-first:
+One side generates the activation key and the other redeems it, so you can start from either cloud (see the [overview](https://learn.microsoft.com/azure/multicloud-interconnect/overview)). The labs pair Azure-first:
 
 1. You create the Azure circuit with SKU `MultiCloud_MeteredData` and the other cloud's account (AWS account ID or Google Cloud project ID) as `partnerAccountId`.
 2. Azure mints an **activationKey** on the circuit, scoped to that partner account.
@@ -133,7 +133,7 @@ VirtualNetworkGateway Active 10.200.0.0/16  VirtualNetworkGateway 10.25.55.200,1
 Default               Active 10.100.0.0/24  VNetGlobalPeering
 ```
 
-(Default system routes trimmed.) Traffic from the VM to `10.200.0.0/16` is spread across those four next hops, one per path to AWS. Notice the addresses come in two pairs (`10.25.55.x` and `10.7.42.x`), which is consistent with the two physically separate locations described above.
+(Default system routes trimmed.) Traffic from the VM to `10.200.0.0/16` is spread across those four next hops, one per path to AWS. Those next hops are not the ExpressRoute gateway; as far as I can tell from the output, they point past it to the Microsoft edge (MSEE) side of the circuit. The gateway learns the routes over BGP and programs them into the VNet, but as the [FAQ](https://learn.microsoft.com/azure/multicloud-interconnect/faq) puts it, the gateway isn't in the outbound path for traffic that originates in Azure. The VM sends straight to the edge. Notice the addresses come in two pairs (`10.25.55.x` and `10.7.42.x`), which is consistent with the two physically separate locations described above.
 
 The Google Cloud lab shows exactly the same picture: four peers in AS 12076, `10.200.0.0/16` learned four times with `asPath 12076-16550`, and four next hops on the NIC. Its full dump is in [docs/sample-routes.txt](https://github.com/dmauser/azure-gcp-interconnect-lab/blob/main/docs/sample-routes.txt).
 
@@ -152,16 +152,16 @@ Two Azure behaviors are worth knowing before you start:
 
 If you look at the diagrams, you may wonder why the ExpressRoute gateway sits in **East US** while the test VM sits in **East US 2**, in a separate spoke VNet. This is not a design recommendation, and it is not something Multicloud Interconnect requires of you. The short answer: two constraints collided in my subscription, and the hub/spoke split was the only layout that satisfied both.
 
-#### a) The gateway must be in East US: a MultiCloud circuit is a Local circuit
+#### a) The gateway must be in East US: the labs use a Local circuit
 
-This is the constraint that shaped both labs. A **MultiCloud-tier** circuit is evaluated as a **Local** ExpressRoute circuit, and a Local circuit attaches only to the Azure region designated for its peering location (`useast` → **East US**). A gateway in any other region is rejected:
+This is the constraint that shaped both labs. Both labs use a **Local** MultiCloud circuit, the only SKU the 500 Mbps free tier offers, and a Local circuit attaches only to the Azure region(s) associated with its peering location; for `useast` that is **East US**. A gateway in any other region is rejected:
 
 ```
 InvalidParameter: your circuit in useast cannot be connected to East US 2 on a Local
 circuit. [...] Please upgrade the circuit to Standard SKU or Premium SKU.
 ```
 
-The error suggests an upgrade, but the MultiCloud tier has **no Standard/Premium upgrade path**, so that advice is a dead end. The gateway must live in the peering location's region.
+With a Local circuit, the gateway must live in the peering location's region. At general availability, [availability and limits](https://learn.microsoft.com/azure/multicloud-interconnect/availability-limits) lists both **Local and Premium** for Multicloud Interconnect, and a Premium circuit reaches gateways in any Azure region. Premium is billed, though, is not available on the free tier, and isn't self-service yet: the limits page says you enable it with a support ticket, so for a lab like this one the Local rule still decides where the gateway goes.
 
 #### b) The VM could not be in East US: no VM capacity
 
@@ -182,7 +182,7 @@ If the size shows no `Location` restriction, set `azure_location = "eastus"` and
 | **Hub VNet** | East US (forced by the circuit) | ExpressRoute gateway, plus the latency probe |
 | **Spoke VNet** | East US 2 (forced by VM capacity) | The test VM |
 
-The spoke reaches the other cloud through the hub's gateway, using VNet peering with gateway transit. Functionally it works exactly the same. The side effect is latency: every packet from the VM first crosses from East US 2 to East US before it even reaches the gateway. **Measured from the VM alone, the interconnect would look slower than it really is**, because the numbers would include that extra regional hop.
+The spoke learns the other cloud's routes from the hub's gateway, through VNet peering with gateway transit. Functionally it works exactly the same. The side effect is latency: every packet from the VM first travels from East US 2 to the circuit's edge at the `useast` peering location before it enters the interconnect. **Measured from the VM alone, the interconnect would look slower than it really is**, because the numbers would include that extra regional hop.
 
 #### d) How I still got a proper latency measurement
 
@@ -218,8 +218,8 @@ On the AWS side, the interconnect **always** lands on a **Direct Connect gateway
 
 Here is the path a packet takes from the Azure VM (`10.100.1.4`) to the AWS VM (`10.200.1.x`):
 
-1. The Azure VM in the East US 2 spoke sends the packet. Its effective routes point `10.200.0.0/16` at the hub's ExpressRoute gateway, through VNet peering with gateway transit.
-2. The ExpressRoute gateway in East US forwards it over the connection `conn-mcilab-to-aws` to the MultiCloud circuit.
+1. The Azure VM in the East US 2 spoke sends the packet. Its effective routes point `10.200.0.0/16` at four next hops on the Microsoft edge (MSEE) side of the circuit, not at the gateway. The hub's ExpressRoute gateway learned those routes over the connection `conn-mcilab-to-aws` and shared them with the spoke through VNet peering with gateway transit.
+2. The packet goes straight to one of those next hops on the MultiCloud circuit. The gateway is not in this outbound path; it exchanges the routes and handles traffic coming into Azure.
 3. The providers carry it across the managed underlay (four links, ECMP, MACsec-encrypted, see section 2.3) to AWS Interconnect – multicloud.
 4. The interconnect delivers it to the **Direct Connect gateway**.
 5. The DXGW hands it to the **virtual private gateway** associated with the VPC.
@@ -227,7 +227,7 @@ Here is the path a packet takes from the Azure VM (`10.100.1.4`) to the AWS VM (
 
 The return path is the mirror image. On the Azure gateway, the AWS prefix shows `asPath 12076-64512`: Microsoft's ASN, then the Amazon-side ASN of the DXGW.
 
-**Bandwidth:** the lab requests **500 Mbps** by default, the free tier since general availability (see section 6.2). The validation and latency results in this article were captured earlier, on a 1 Gbps preview interconnect. Bandwidth does not change the path or the BGP behavior shown here.
+**Bandwidth:** the lab requests **500 Mbps** by default, the free tier since general availability, which is supported for up to 90 days (see section 6.2). The validation and latency results in this article were captured earlier, on a 1 Gbps preview interconnect. Bandwidth does not change the path or the BGP behavior shown here.
 
 **Why a VGW and not a Transit Gateway?** A DXGW→VGW association is free; a Transit Gateway attachment is about $36/month plus per-GB charges. The trade-off is that a VGW cannot fan out to multiple VPCs. For one VPC in a lab, the VGW is the cheaper choice. For a production design with many VPCs, a Transit Gateway is the usual answer.
 
@@ -241,14 +241,14 @@ The return path is the mirror image. On the Azure gateway, the AWS prefix shows 
 
 **Note:** This diagram is also available in draw.io format, [docs/az-gcp-interconnect.drawio](https://github.com/dmauser/azure-gcp-interconnect-lab/blob/main/docs/az-gcp-interconnect.drawio), or you can [open it directly in diagrams.net](https://app.diagrams.net/?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2Fazure-gcp-interconnect-lab%2Fmain%2Fdocs%2Faz-gcp-interconnect.drawio).
 
-The Google Cloud side is not a Dedicated or Partner Interconnect with a Cloud Router. The attach point is a **transport** (`gcloud network-connectivity transports`) that lands in a **Google-managed peering network**. The only thing you build is a **VPC Network Peering** from your VPC to that network, and that peering is where the most common mistake happens.
+The Google Cloud side is not a Dedicated or Partner Interconnect with a Cloud Router. The attach point is a **transport** (`gcloud network-connectivity transports`) that lands in a **Google-managed peering network**. In the lab, the only thing you build is a **VPC Network Peering** from your VPC to that network, and that peering is where the most common mistake happens. Google also supports attaching the transport through [Network Connectivity Center (NCC)](https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/partner-cci-for-csp-overview).
 
 **Note:** The VPC peering is **not** created for you, and it must have **custom route import and export** enabled. With `importCustomRoutes = False`, the peering shows `ACTIVE` but Google Cloud never learns the Azure prefixes, so the path is up on paper and useless in practice.
 
 Here is the path from the Azure VM (`10.100.1.4`) to the Google Cloud VM (`10.200.1.2` in `us-east4`):
 
-1. The Azure VM sends the packet to the hub's ExpressRoute gateway, through VNet peering with gateway transit.
-2. The gateway forwards it over `conn-mcilab-to-gcp` to the MultiCloud circuit.
+1. The Azure VM sends the packet. Its effective routes, learned by the hub's ExpressRoute gateway over `conn-mcilab-to-gcp` and shared through VNet peering with gateway transit, point `10.200.0.0/16` at four next hops on the Microsoft edge side of the circuit.
+2. The packet goes straight to one of them on the MultiCloud circuit, not through the gateway.
 3. The providers carry it across the managed underlay to the Partner Cross-Cloud Interconnect transport. The BGP between AS 12076 and AS 16550 is theirs, not yours.
 4. The transport delivers it into the Google-managed peering network.
 5. The VPC peering `peer-mcilab-transport` passes it into the lab VPC, where `10.100.1.0/24` was imported as a `DYNAMIC_PEERING_ROUTE`.
@@ -315,13 +315,14 @@ The AWS lab runs at **about $177/month**, and **about 85% of that is the Express
 
 The Azure side of the Google Cloud lab uses the same SKUs, so it lands in the same range. Those figures leave out the interconnect itself, and that part has changed since I validated the labs:
 
-- **Azure ⇄ AWS (generally available):** when I validated the AWS lab, the interconnect was in preview with a fixed speed of **1 Gbps** and no charge. That preview pricing ended at general availability. Now **500 Mbps is a free tier on both clouds**: on Azure, a USD 0 circuit with no egress meter; on AWS, one free local interconnect per AWS Region per cloud provider. The AWS lab has been updated to request **500 Mbps** by default. Every other speed is billed on both sides; for example, 1 Gbps Local on Azure is about USD 949/month in Zone 1.
+- **Azure ⇄ AWS (generally available):** when I validated the AWS lab, the interconnect was in preview with a fixed speed of **1 Gbps** and no charge. That preview pricing ended at general availability. Now **500 Mbps is a free tier on both clouds**, meant for trying the service: on Azure, a USD 0 Local circuit with no egress meter, **supported for up to 90 days**; on AWS, one free local interconnect per AWS Region per cloud provider. The AWS lab has been updated to request **500 Mbps** by default. Every other speed is billed on both sides; for example, 1 Gbps Local on Azure is about USD 949/month in Zone 1.
 - **Azure ⇄ Google Cloud (public preview):** still **1 Gbps** only, with no charge during the preview. Expect a similar model to AWS once it reaches general availability.
 
 A few free-tier details worth knowing before you deploy:
 
-- **Only the first one is free.** A second 500 Mbps interconnect to Azure in the same AWS Region is billed on the AWS side.
-- **A free interconnect cannot be resized.** Moving to 1 Gbps means rebuilding the pair.
+- **It is supported for up to 90 days.** Per the footnote on the [Azure pricing page](https://azure.microsoft.com/pricing/details/multicloud-interconnect/), the 500 Mbps free tier is for Local connectivity only, is limited to one connection per subscription, has **no SLA**, and is supported for up to 90 days. It is a way to try the service and run labs like these, not a production option.
+- **Only the first one is free.** On Azure, one free-tier connection per subscription. On AWS, one free 500 Mbps interconnect per cloud provider per AWS Region; a second one is billed on the AWS side.
+- **A free interconnect cannot be upgraded in place.** Moving to 1 Gbps means rebuilding the pair.
 - **The lab protects you from surprises.** Any speed other than 500 Mbps fails at `terraform plan` unless you also set `allow_billed_interconnect_bandwidth = true`.
 
 Also check the [AWS Interconnect – multicloud](https://aws.amazon.com/interconnect/multicloud/pricing/) and [Google Cloud Interconnect](https://cloud.google.com/network-connectivity/interconnect/pricing) pricing for the other provider's side.
@@ -340,7 +341,7 @@ Both labs support two modes through `interconnect_mode`:
 
   **Cons:**
   - Someone has to create and pair the circuit first.
-  - During the preview, a circuit took exactly **one** gateway connection. If yours already has one, the lab cannot attach to it. Check [availability and limits](https://learn.microsoft.com/azure/multicloud-interconnect/availability-limits) for the current limit.
+  - During the preview, a circuit took exactly **one** gateway connection, and in my Google Cloud lab, still in preview, the circuit accepted only one. At general availability, [availability and limits](https://learn.microsoft.com/azure/multicloud-interconnect/availability-limits) lists **up to 10** gateway connections per interconnect, and each connection supports at most **250 prefixes**; above that, the connection goes down.
 
 - **Solution 2 – `create`:** Terraform builds the pair itself, Azure-first, as described in section 2.2.
 
@@ -351,7 +352,7 @@ Both labs support two modes through `interconnect_mode`:
   **Cons:**
   - **It takes two applies.** The first apply stops on purpose while the providers pair the circuit (~15 minutes). Wait, then apply again.
   - **Teardown can take two destroys.** Deleting the remote side makes Azure deprovision the circuit asynchronously, and an immediate circuit delete fails with *operation already in progress*.
-  - Only the 500 Mbps free tier is free, and only for the first interconnect per AWS Region. The configure script makes you confirm `create` explicitly.
+  - Only the 500 Mbps free tier is free, for up to 90 days and only for the first interconnect (one per Azure subscription, one per AWS Region). The configure script makes you confirm `create` explicitly.
 
 **Note 1:** `azurerm` cannot create the circuit; its validator rejects the `MultiCloud` tier. The labs create it with `azapi`. On the AWS side, the interconnect is only exposed through Cloud Control, so the lab uses `awscc`.
 
@@ -371,7 +372,7 @@ Each script has a bash twin under `scripts/`.
 
 ## 8. Conclusion
 
-The intention of this article was to show how Azure Multicloud Interconnect works with AWS and Google Cloud, and what changes compared with a traditional cross-cloud build. The biggest change is what you no longer configure: no BGP, VLANs, MD5 keys or partner routers. What remains is the familiar part on each side, an ExpressRoute gateway on Azure and a DXGW/VGW or a VPC peering on the other cloud, plus a few new rules, such as the Local-circuit region constraint and the one-connection limit during the preview.
+The intention of this article was to show how Azure Multicloud Interconnect works with AWS and Google Cloud, and what changes compared with a traditional cross-cloud build. The biggest change is what you no longer configure: no BGP, VLANs, MD5 keys or partner routers. What remains is the familiar part on each side, an ExpressRoute gateway on Azure and a DXGW/VGW or a VPC peering on the other cloud, plus a few new rules, such as the Local-circuit region constraint, the connection limits (one in the preview labs, up to 10 at general availability) and the 250-prefix limit per connection.
 
 It is important to note that the labs were built during the preview and are minimum-cost designs, not production architectures. For a production design you will likely want a Transit Gateway on AWS, multiple VPCs or VNets, and a gateway SKU sized for your throughput. The labs give you a working baseline to learn from and measure against.
 
@@ -444,7 +445,9 @@ ping -M do -s 1372 10.200.1.2
 
     b) Is the gateway in the circuit's peering-location region (East US for `useast`)? Any other region fails with `InvalidParameter`.
 
-    c) Does the circuit already have a gateway connection? During the preview the limit was one.
+    c) Has the circuit reached its gateway connection limit? It was one in the preview, including in my Google Cloud lab, and Learn lists up to 10 at general availability.
+
+    d) Does the connection advertise more than 250 prefixes? Above that limit the connection goes down. Summarize your Azure address space.
 
 2. **Azure learns fewer than four routes for the remote prefix.** Check `list-bgp-peer-status`. Traffic still flows on the remaining links, but the redundancy is gone.
 
@@ -475,7 +478,7 @@ ping -M do -s 1372 10.200.1.2
 - [What is Azure Multicloud Interconnect?](https://learn.microsoft.com/azure/multicloud-interconnect/overview) – overview, architecture, MACsec and redundancy
 - [Azure Multicloud Interconnect FAQ](https://learn.microsoft.com/azure/multicloud-interconnect/faq) – encryption (MACsec), resiliency, BGP and activation keys
 - [Azure Multicloud Interconnect availability and limits](https://learn.microsoft.com/azure/multicloud-interconnect/availability-limits) – regions, peering locations, bandwidth and limits
-- [Azure Multicloud Interconnect pricing](https://azure.microsoft.com/pricing/details/multicloud-interconnect/) – bandwidth tiers, including the 500 Mbps free tier
+- [Azure Multicloud Interconnect pricing](https://azure.microsoft.com/pricing/details/multicloud-interconnect/) – bandwidth tiers, including the 500 Mbps free tier and its limits (Local only, no SLA, up to 90 days)
 
 **Other providers**
 
