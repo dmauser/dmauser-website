@@ -45,7 +45,34 @@ draft: false
 Your text in Markdown.
 ```
 
-The four posts in `src/content/blog/` are samples marked `draft: true`. They show in `npm run dev` but not on the live site. Rewrite or delete them.
+Posts marked `draft: true` show in `npm run dev` but not on the live site.
+
+### Comments and ratings
+
+Published posts end with a 1–5 star rating and a comments section. Each stays hidden until it is set up, so nothing half-working ever shows.
+
+**Comments (giscus, stored as GitHub Discussions)**
+
+1. In the repository settings on GitHub, turn on **Discussions**.
+2. Install the giscus app on this repository: https://github.com/apps/giscus
+3. Open https://giscus.app, enter `dmauser/dmauser-website`, pick the **Announcements** category, and copy the `data-category-id` value it shows.
+4. Paste it into `categoryId` in `GISCUS` in `src/data/site.ts`, then commit and push.
+
+**Ratings (Cloudflare D1, served by the Worker at `/api/rating`)**
+
+1. Sign in once: `npx wrangler login`.
+2. Create the database: `npx wrangler d1 create dmauser-ratings`. Copy the `database_id` it prints.
+3. Add the binding to `wrangler.jsonc`:
+   ```jsonc
+   "d1_databases": [
+     { "binding": "DB", "database_name": "dmauser-ratings", "database_id": "<the id>", "migrations_dir": "migrations" }
+   ]
+   ```
+4. Create the table: `npx wrangler d1 migrations apply dmauser-ratings --remote`.
+5. Set a private salt for hashing visitor IPs: `npx wrangler secret put RATING_SALT` (any long random string).
+6. Commit and push. The widget appears once `/api/rating` answers.
+
+Votes are anonymous: one per browser per post (a random id in a cookie), and voting again changes the vote. IPs are never stored, only a salted hash used to cap a network at 3 voters per post and 30 votes an hour. To see the votes: `npx wrangler d1 execute dmauser-ratings --remote --command "SELECT post, COUNT(*), ROUND(AVG(stars),1) FROM ratings GROUP BY post"`.
 
 ### Labs snapshot
 

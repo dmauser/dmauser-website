@@ -11,6 +11,16 @@ export const SITE = {
   linkedin: '', // add your LinkedIn URL to show the link
 };
 
+// Comments on blog posts, stored as GitHub Discussions through giscus (https://giscus.app).
+// They show only once categoryId is filled in. To get it: turn on Discussions for the repo,
+// install the giscus app on it, then read the category id from https://giscus.app.
+export const GISCUS = {
+  repo: 'dmauser/dmauser-website',
+  repoId: 'R_kgDOWOzBUg',
+  category: 'Announcements', // only maintainers (and giscus) can start discussions here
+  categoryId: '',
+};
+
 export type Domain = { id: string; name: string; color: string; deep: string };
 
 // Sections follow the GitHub profile README (github.com/dmauser). A repository goes in the first

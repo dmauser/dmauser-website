@@ -1,0 +1,102 @@
+---
+// "Was this article helpful?" 1–5 stars, backed by /api/rating in the site's Worker.
+// Stays hidden until the API answers, so it never shows half-working (for example in
+// `astro dev`, or before the D1 database exists).
+interface Props { post: string }
+const { post } = Astro.props;
+---
+<section class="rating" data-post={post} hidden aria-labelledby="rating-title">
+  <h2 id="rating-title">Was this article helpful?</h2>
+  <div class="row">
+    <div class="stars" role="radiogroup" aria-label="Rate this article from 1 to 5 stars">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button type="button" role="radio" aria-checked="false" data-stars={n} aria-label={`${n} star${n > 1 ? 's' : ''}`} title={`${n} star${n > 1 ? 's' : ''}`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" /></svg>
+        </button>
+      ))}
+    </div>
+    <p class="summary" aria-live="polite"></p>
+  </div>
+  <p class="thanks" aria-live="polite"></p>
+</section>
+<script>
+  const box = document.querySelector<HTMLElement>('section.rating');
+  type Summary = { count: number; average: number | null; mine: number | null; error?: string };
+  if (box) {
+    const post = box.dataset.post!;
+    const buttons = [...box.querySelectorAll<HTMLButtonElement>('[data-stars]')];
+    const summary = box.querySelector('.summary')!;
+    const thanks = box.querySelector('.thanks')!;
+    let mine = 0;
+
+    const paint = (lit: number) => buttons.forEach((b, i) => b.classList.toggle('lit', i < lit));
+    const show = (s: Summary) => {
+      mine = s.mine ?? 0;
+      buttons.forEach((b, i) => {
+        b.setAttribute('aria-checked', String(i + 1 === mine));
+        b.tabIndex = (mine ? i + 1 === mine : i === 0) ? 0 : -1;
+      });
+      paint(mine);
+      summary.textContent = s.count
+        ? `★ ${s.average!.toFixed(1)} from ${s.count} rating${s.count === 1 ? '' : 's'}`
+        : 'Be the first to rate it.';
+    };
+
+    const vote = async (stars: number) => {
+      thanks.textContent = '';
+      buttons.forEach((b) => (b.disabled = true));
+      try {
+        const res = await fetch('/api/rating', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ post, stars }),
+        });
+        const s: Summary = await res.json();
+        if (!res.ok) throw new Error(s.error || 'Could not save your rating.');
+        show(s);
+        thanks.textContent = mine ? `Thanks! You rated this ${mine} out of 5. Click another star to change it.` : '';
+      } catch (err) {
+        thanks.textContent = (err as Error).message || 'Could not save your rating.';
+        paint(mine);
+      } finally {
+        buttons.forEach((b) => (b.disabled = false));
+      }
+    };
+
+    buttons.forEach((b, i) => {
+      b.addEventListener('click', () => vote(i + 1));
+      b.addEventListener('mouseenter', () => paint(i + 1));
+      b.addEventListener('focus', () => paint(i + 1));
+      b.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        buttons[(i + step + 5) % 5].focus();
+      });
+    });
+    box.querySelector('.stars')!.addEventListener('mouseleave', () => paint(mine));
+    box.querySelector('.stars')!.addEventListener('focusout', (e) => {
+      if (!box.contains((e as FocusEvent).relatedTarget as Node)) paint(mine);
+    });
+
+    fetch(`/api/rating?post=${encodeURIComponent(post)}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((s: Summary) => { show(s); box.hidden = false; })
+      .catch(() => {}); // API not available: keep the widget hidden
+  }
+</script>
+<style>
+.rating { margin-top: 56px; padding: 22px 24px; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--line); }
+.rating h2 { font-size: 22px; font-weight: 800; margin: 0 0 10px; }
+.row { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; }
+.stars { display: flex; gap: 2px; }
+.stars button { background: none; border: 0; padding: 4px; cursor: pointer; border-radius: 8px; line-height: 0; }
+.stars button:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+.stars button:disabled { cursor: progress; }
+.stars svg { width: 32px; height: 32px; fill: none; stroke: var(--soft); stroke-width: 1.5; stroke-linejoin: round; transition: fill .12s ease, stroke .12s ease, transform .12s ease; }
+.stars button.lit svg { fill: #f5b301; stroke: #f5b301; }
+.stars button:hover svg { transform: scale(1.12); }
+.summary { margin: 0; color: var(--soft); font-size: 16px; font-variant-numeric: tabular-nums; }
+.thanks { margin: 8px 0 0; font-size: 15px; color: var(--soft); min-height: 1em; }
+.thanks:empty { display: none; }
+</style>

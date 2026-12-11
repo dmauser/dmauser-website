@@ -4,13 +4,18 @@ import Base from '../../layouts/Base.astro';
 import { getPosts, fmt, readingTime } from '../../lib/posts';
 import { getLabs } from '../../lib/github';
 import { domain } from '../../data/site';
+import Rating from '../../components/Rating.astro';
+import Comments from '../../components/Comments.astro';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+// Top-level sections for the "In this article" navigation.
+const sections = headings.filter((h) => h.depth === 2);
+const showToc = sections.length >= 3;
 const allLabs = await getLabs();
 const labs = post.data.lab.map((n) => allLabs.find((l) => l.name === n)).filter((l) => l !== undefined);
 const all = await getPosts();
@@ -18,7 +23,8 @@ const i = all.findIndex((p) => p.id === post.id);
 const newer = all[i - 1], older = all[i + 1];
 ---
 <Base title={post.data.title} description={post.data.description} current="blog">
-  <article class="wrap post-wrap">
+  <div class="wrap post-layout">
+  <article class="post-wrap">
     <a class="back" href="/blog/">All writing</a>
     <header>
       <p class="meta"><time datetime={post.data.date.toISOString()}>{fmt(post.data.date)}</time>, {readingTime(post.body)} min read{post.data.draft && <span class="draft">Draft: not published</span>}</p>
@@ -34,12 +40,29 @@ const newer = all[i - 1], older = all[i + 1];
         ))}
       </div>
     )}
+    {showToc && (
+      <details class="otp-inline">
+        <summary>In this article</summary>
+        <nav aria-label="In this article">{sections.map((h) => <a href={`#${h.slug}`} data-toc={h.slug}>{h.text}</a>)}</nav>
+      </details>
+    )}
     <div class="prose"><Content /></div>
+    {!post.data.draft && <Rating post={post.id} />}
+    {!post.data.draft && <Comments />}
     <nav class="pn" aria-label="More posts">
       {older ? <a href={`/blog/${older.id}/`}><small>Older</small>{older.data.title}</a> : <span></span>}
       {newer && <a class="r" href={`/blog/${newer.id}/`}><small>Newer</small>{newer.data.title}</a>}
     </nav>
   </article>
+  {showToc && (
+    <aside class="otp">
+      <nav aria-labelledby="otp-title">
+        <h2 id="otp-title">In this article</h2>
+        {sections.map((h) => <a href={`#${h.slug}`} data-toc={h.slug}>{h.text}</a>)}
+      </nav>
+    </aside>
+  )}
+  </div>
   <dialog class="zoom" aria-label="Image viewer">
     <div class="zbar">
       <span class="zcap"></span>
@@ -54,6 +77,34 @@ const newer = all[i - 1], older = all[i + 1];
   </dialog>
 </Base>
 <script>
+  // "In this article": highlight the section being read, in both the side and inline navigation.
+  const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
+  if (tocLinks.length) {
+    const heads = [...new Set(tocLinks.map((a) => a.dataset.toc!))]
+      .map((id) => document.getElementById(id))
+      .filter((h): h is HTMLElement => !!h);
+    let current = '';
+    const spy = () => {
+      const line = 120;
+      let id = heads[0]?.id ?? '';
+      for (const h of heads) if (h.getBoundingClientRect().top <= line) id = h.id;
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) id = heads[heads.length - 1].id;
+      if (id === current) return;
+      current = id;
+      tocLinks.forEach((a) => {
+        const on = a.dataset.toc === id;
+        a.classList.toggle('on', on);
+        on ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current');
+      });
+    };
+    let queued = false;
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; spy(); }); } }, { passive: true });
+    addEventListener('resize', spy);
+    spy();
+    const inline = document.querySelector<HTMLDetailsElement>('.otp-inline');
+    inline?.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) inline.open = false; });
+  }
+
   const dlg = document.querySelector<HTMLDialogElement>('dialog.zoom')!;
   const stage = dlg.querySelector<HTMLDivElement>('.zstage')!;
   const big = stage.querySelector('img')!;
@@ -147,7 +198,23 @@ const newer = all[i - 1], older = all[i + 1];
   dlg.addEventListener('close', () => { big.removeAttribute('src'); });
 </script>
 <style>
-.post-wrap { max-width: 760px; padding-top: 40px; }
+.post-wrap { max-width: 760px; margin: 0 auto; padding-top: 40px; min-width: 0; }
+.otp { display: none; }
+.otp-inline { margin: 0 0 28px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); }
+.otp-inline summary { cursor: pointer; padding: 12px 16px; font-weight: 700; font-size: 15px; }
+.otp-inline nav { display: grid; padding: 0 16px 12px; }
+.otp-inline a { padding: 7px 0 7px 14px; border-left: 2px solid var(--line); color: var(--soft); text-decoration: none; font-size: 15px; }
+.otp-inline a.on { border-color: var(--link); color: var(--ink); font-weight: 700; }
+@media (min-width: 900px) {
+  .post-layout { display: grid; grid-template-columns: minmax(0, 760px) clamp(190px, 20vw, 260px); gap: clamp(28px, 4vw, 64px); justify-content: center; }
+  .post-wrap { margin: 0; }
+  .otp-inline { display: none; }
+  .otp { display: block; position: sticky; top: 100px; align-self: start; max-height: calc(100vh - 120px); overflow-y: auto; margin-top: 40px; padding-bottom: 24px; scrollbar-width: thin; }
+  .otp h2 { font-size: 17px; font-weight: 800; margin: 0 0 12px; }
+  .otp a { display: block; padding: 7px 0 7px 14px; border-left: 2px solid var(--line); color: var(--soft); text-decoration: none; font-size: 15px; line-height: 1.4; transition: color .15s ease, border-color .15s ease; }
+  .otp a:hover { color: var(--ink); }
+  .otp a.on { border-color: var(--link); color: var(--ink); font-weight: 700; }
+}
 .back { color: var(--soft); text-decoration: none; font-weight: 600; font-size: 15px; }
 .back:hover { color: var(--ink); }
 header { margin: 26px 0 28px; }
