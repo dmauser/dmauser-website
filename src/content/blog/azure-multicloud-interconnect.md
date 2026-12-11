@@ -227,6 +227,8 @@ Here is the path a packet takes from the Azure VM (`10.100.1.4`) to the AWS VM (
 
 The return path is the mirror image. On the Azure gateway, the AWS prefix shows `asPath 12076-64512`: Microsoft's ASN, then the Amazon-side ASN of the DXGW.
 
+**Bandwidth:** the lab requests **500 Mbps** by default, the free tier since general availability (see section 6.2). The validation and latency results in this article were captured earlier, on a 1 Gbps preview interconnect. Bandwidth does not change the path or the BGP behavior shown here.
+
 **Why a VGW and not a Transit Gateway?** A DXGW→VGW association is free; a Transit Gateway attachment is about $36/month plus per-GB charges. The trade-off is that a VGW cannot fan out to multiple VPCs. For one VPC in a lab, the VGW is the cheaper choice. For a production design with many VPCs, a Transit Gateway is the usual answer.
 
 ## 5. Scenario 2: Azure ⇄ Google Cloud
@@ -257,7 +259,7 @@ There are two differences from the AWS scenario worth calling out:
 - **Azure learns the transport's summary, not the subnet.** The transport's `advertisedRoutes` is `10.200.0.0/16`, so that is what the Azure gateway learns (four times, `asPath 12076-16550`), not the `/24` VM subnet.
 - **MTU is set on the VPC.** On Google Cloud, the lab sets the **VPC** MTU to 1400 so DHCP hands it to the VM, instead of clamping inside the guest.
 
-In preview, the Google Cloud side offers **1 Gbps only** (`BPS_1G` on the `azure-eastus` profile).
+In preview, the Google Cloud side offers **1 Gbps only** (`BPS_1G` on the `azure-eastus` profile), with no charge during the preview.
 
 ### 5.1. AWS and Google Cloud side by side
 
@@ -311,11 +313,20 @@ Read the p50, not the tails. Both labs run on burstable instances, so p99 and ma
 
 The AWS lab runs at **about $177/month**, and **about 85% of that is the ExpressRoute gateway** (`Standard`, ~$140/month). `Standard` is already the cheapest ExpressRoute-capable SKU, and it bills hourly from the moment it exists, so tear the lab down when you are done. The always-on ACI probe adds about $16/month; you can turn it off with `enable_latency_probe = false`.
 
-The Azure side of the Google Cloud lab uses the same SKUs, so it lands in the same range. The difference is on the remote side:
+The Azure side of the Google Cloud lab uses the same SKUs, so it lands in the same range. Those figures leave out the interconnect itself, and that part has changed since I validated the labs:
 
-- **Azure Multicloud Interconnect:** no Azure service or egress charge during the preview, when the labs were built. Check the current pricing, since AWS is now generally available.
-- **AWS Interconnect – multicloud:** billable in the general case. In my account, Cost Explorer showed **$0.00** over 30 days for a 1 Gbps Azure interconnect, and the AWS Pricing API had no Azure entry yet. That is an observation about a preview, not a pricing commitment.
-- **Google Cloud transport:** billed by Google at the requested bandwidth. Check the Cross-Cloud Interconnect pricing for your region.
+- **Azure ⇄ AWS (generally available):** when I validated the AWS lab, the interconnect was in preview with a fixed speed of **1 Gbps** and no charge. That preview pricing ended at general availability. Now **500 Mbps is a free tier on both clouds**: on Azure, a USD 0 circuit with no egress meter; on AWS, one free local interconnect per AWS Region per cloud provider. The AWS lab has been updated to request **500 Mbps** by default. Every other speed is billed on both sides; for example, 1 Gbps Local on Azure is about USD 949/month in Zone 1.
+- **Azure ⇄ Google Cloud (public preview):** still **1 Gbps** only, with no charge during the preview. Expect a similar model to AWS once it reaches general availability.
+
+A few free-tier details worth knowing before you deploy:
+
+- **Only the first one is free.** A second 500 Mbps interconnect to Azure in the same AWS Region is billed on the AWS side.
+- **A free interconnect cannot be resized.** Moving to 1 Gbps means rebuilding the pair.
+- **The lab protects you from surprises.** Any speed other than 500 Mbps fails at `terraform plan` unless you also set `allow_billed_interconnect_bandwidth = true`.
+
+Also check the [AWS Interconnect – multicloud](https://aws.amazon.com/interconnect/multicloud/pricing/) and [Google Cloud Interconnect](https://cloud.google.com/network-connectivity/interconnect/pricing) pricing for the other provider's side.
+
+**Tip:** Pricing for a new service changes quickly. I always recommend checking the [Azure Multicloud Interconnect pricing page](https://azure.microsoft.com/pricing/details/multicloud-interconnect/) for the most up-to-date tiers and rates before you deploy.
 
 ## 7. Bring your own pair, or let Terraform build it
 
@@ -340,7 +351,7 @@ Both labs support two modes through `interconnect_mode`:
   **Cons:**
   - **It takes two applies.** The first apply stops on purpose while the providers pair the circuit (~15 minutes). Wait, then apply again.
   - **Teardown can take two destroys.** Deleting the remote side makes Azure deprovision the circuit asynchronously, and an immediate circuit delete fails with *operation already in progress*.
-  - The remote side may be billable. The configure script makes you confirm that explicitly.
+  - Only the 500 Mbps free tier is free, and only for the first interconnect per AWS Region. The configure script makes you confirm `create` explicitly.
 
 **Note 1:** `azurerm` cannot create the circuit; its validator rejects the `MultiCloud` tier. The labs create it with `azapi`. On the AWS side, the interconnect is only exposed through Cloud Control, so the lab uses `awscc`.
 
@@ -369,6 +380,7 @@ Both labs are on GitHub, including the lessons learned along the way:
 - [azure-aws-interconnect-lab](https://github.com/dmauser/azure-aws-interconnect-lab) ([lessons learned](https://github.com/dmauser/azure-aws-interconnect-lab/blob/main/docs/lessons-learned.md))
 - [azure-gcp-interconnect-lab](https://github.com/dmauser/azure-gcp-interconnect-lab) ([lessons learned](https://github.com/dmauser/azure-gcp-interconnect-lab/blob/main/docs/lessons-learned.md))
 - [Azure Multicloud Interconnect availability and limits](https://learn.microsoft.com/azure/multicloud-interconnect/availability-limits)
+- [Azure Multicloud Interconnect pricing](https://azure.microsoft.com/pricing/details/multicloud-interconnect/)
 
 ## 9. Appendix A – Validating the path
 
@@ -463,6 +475,7 @@ ping -M do -s 1372 10.200.1.2
 - [What is Azure Multicloud Interconnect?](https://learn.microsoft.com/azure/multicloud-interconnect/overview) – overview, architecture, MACsec and redundancy
 - [Azure Multicloud Interconnect FAQ](https://learn.microsoft.com/azure/multicloud-interconnect/faq) – encryption (MACsec), resiliency, BGP and activation keys
 - [Azure Multicloud Interconnect availability and limits](https://learn.microsoft.com/azure/multicloud-interconnect/availability-limits) – regions, peering locations, bandwidth and limits
+- [Azure Multicloud Interconnect pricing](https://azure.microsoft.com/pricing/details/multicloud-interconnect/) – bandwidth tiers, including the 500 Mbps free tier
 
 **Other providers**
 
