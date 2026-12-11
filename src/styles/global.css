@@ -49,7 +49,7 @@
 }
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: 84px; }
-body { margin: 0; background: var(--bg); transition: background-color .25s ease, color .25s ease; color: var(--ink); font: 16px/1.6 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+body { min-height: 100dvh; display: flex; flex-direction: column; margin: 0; background: var(--bg); transition: background-color .25s ease, color .25s ease; color: var(--ink); font: 16px/1.6 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
 img { max-width: 100%; height: auto; }
 h1, h2, h3 { line-height: 1.06; letter-spacing: -.03em; margin: 0; text-wrap: balance; }
@@ -85,7 +85,7 @@ p { text-wrap: pretty; }
 .band { padding: clamp(56px, 8vw, 100px) 0; }
 .head { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: baseline; margin-bottom: 22px; }
 .head h2 { font-size: clamp(28px, 3.4vw, 42px); font-weight: 800; }
-.head a { color: var(--soft); font-weight: 600; text-decoration: none; }
+.head a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-weight: 600; text-decoration: none; }
 .head a:hover { color: var(--ink); }
 .page-title { padding: clamp(40px, 6vw, 72px) 0 8px; }
 .page-title h1 { font-size: clamp(38px, 5vw, 60px); font-weight: 800; }
@@ -107,6 +107,10 @@ p { text-wrap: pretty; }
 .row .m b { display: block; color: var(--ink); font-weight: 600; }
 
 /* footer */
+#main { flex: 1 0 auto; }
+h1, h2, h3 { text-wrap: balance; }
+/* Blueprint surface: the hero illustration's navy and grid, reused for featured cards. */
+.blueprint { --bp: #0b1f40; background-color: var(--bp); background-image: linear-gradient(rgba(140, 180, 255, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(140, 180, 255, .07) 1px, transparent 1px), radial-gradient(120% 90% at 100% 0%, #16346a, transparent 60%); background-size: 24px 24px, 24px 24px, auto; color: #eef3ff; box-shadow: inset 0 0 0 1px rgba(140, 180, 255, .18); }
 .site-foot { box-shadow: 0 -1px 0 var(--line); padding: 32px 0 48px; margin-top: 40px; color: var(--soft); font-size: 14px; display: flex; flex-wrap: wrap; gap: 10px 26px; }
 .site-foot span { margin-right: auto; }
 .site-foot a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
