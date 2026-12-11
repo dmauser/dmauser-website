@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import { getPosts, fmt, readingTime } from '../../lib/posts';
 import { getLabs } from '../../lib/github';
 import { domain } from '../../data/site';
+import { coverOf } from '../../lib/posts';
 import Rating from '../../components/Rating.astro';
 import Comments from '../../components/Comments.astro';
 
@@ -13,6 +14,7 @@ export async function getStaticPaths() {
 }
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
+const cover = coverOf(post);
 // Top-level sections for the "In this article" navigation.
 const sections = headings.filter((h) => h.depth === 2);
 const showToc = sections.length >= 3;
@@ -22,7 +24,7 @@ const all = await getPosts();
 const i = all.findIndex((p) => p.id === post.id);
 const newer = all[i - 1], older = all[i + 1];
 ---
-<Base title={post.data.title} description={post.data.description} current="blog">
+<Base title={post.data.title} description={post.data.description} current="blog" image={cover?.src} imageAlt={cover?.alt}>
   <div class="wrap post-layout">
   <article class="post-wrap">
     <a class="back" href="/blog/">All writing</a>

@@ -5,6 +5,8 @@ date: 2026-12-10
 draft: false
 lab: [azure-aws-interconnect-lab, azure-gcp-interconnect-lab]
 tags: [multicloud, expressroute, aws, gcp]
+image: /blog/azure-multicloud-interconnect/cover.jpg
+imageAlt: Topology diagrams of the two labs, Azure to AWS and Azure to Google Cloud over Multicloud Interconnect.
 ---
 
 ## 1. Introduction

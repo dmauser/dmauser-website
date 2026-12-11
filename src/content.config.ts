@@ -12,6 +12,10 @@ const blog = defineCollection({
     // repository name of a related lab, or a list of them
     lab: z.union([z.string(), z.array(z.string())]).optional().transform((v) => (v === undefined ? [] : [v].flat())),
     tags: z.array(z.string()).default([]),
+    // preview image for the blog list and social cards (1200x630 works best).
+    // Without it, the first image in the post is used.
+    image: z.string().optional(),
+    imageAlt: z.string().optional(),
   }),
 });
 
