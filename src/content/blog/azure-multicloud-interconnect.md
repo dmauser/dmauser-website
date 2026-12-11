@@ -101,6 +101,8 @@ Section 6 shows what this extra region hop costs in latency.
   <figcaption>Azure ⇄ AWS lab topology. The dashed teal lines are the latency probe; they observe the path, they never carry it.</figcaption>
 </figure>
 
+**Note:** This diagram is available in draw.io format in the lab repo, [docs/az-aws-interconnect.drawio](https://github.com/dmauser/azure-aws-interconnect-lab/blob/main/docs/az-aws-interconnect.drawio), with the official Azure and AWS icon sets. You can also [open it directly in diagrams.net](https://app.diagrams.net/?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2Fazure-aws-interconnect-lab%2Fmain%2Fdocs%2Faz-aws-interconnect.drawio) and reuse it for your own designs.
+
 On the AWS side, the interconnect **always** lands on a **Direct Connect gateway (DXGW)**. `aws interconnect list-connections` reports it as `attachPoint.directConnectGateway`. From there, the lab associates the DXGW with a **virtual private gateway (VGW)** on the VPC and enables route propagation on the VPC route table.
 
 Here is the path a packet takes from the Azure VM (`10.100.1.4`) to the AWS VM (`10.200.1.x`):
@@ -123,6 +125,8 @@ The return path is the mirror image. On the Azure gateway, the AWS prefix shows 
   <img class="only-dark" src="/blog/azure-multicloud-interconnect/az-gcp-interconnect-dark.svg" alt="Azure to Google Cloud over Multicloud Interconnect: Azure spoke VNet peered to a hub with an ExpressRoute gateway, connected to the MultiCloud circuit, paired by activation key with a Partner Cross-Cloud Interconnect transport, landing in a Google-managed peering network that is VPC-peered to the lab VPC." loading="lazy" />
   <figcaption>Azure ⇄ Google Cloud lab topology.</figcaption>
 </figure>
+
+**Note:** This diagram is also available in draw.io format, [docs/az-gcp-interconnect.drawio](https://github.com/dmauser/azure-gcp-interconnect-lab/blob/main/docs/az-gcp-interconnect.drawio), or you can [open it directly in diagrams.net](https://app.diagrams.net/?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2Fazure-gcp-interconnect-lab%2Fmain%2Fdocs%2Faz-gcp-interconnect.drawio).
 
 The Google Cloud side is not a Dedicated or Partner Interconnect with a Cloud Router. The attach point is a **transport** (`gcloud network-connectivity transports`) that lands in a **Google-managed peering network**. The only thing you build is a **VPC Network Peering** from your VPC to that network, and that peering is where the most common mistake happens.
 
