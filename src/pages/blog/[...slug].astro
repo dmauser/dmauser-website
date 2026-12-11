@@ -29,7 +29,7 @@ const newer = all[i - 1], older = all[i + 1];
   <article class="post-wrap">
     <a class="back" href="/blog/">All writing</a>
     <header>
-      <p class="meta"><time datetime={post.data.date.toISOString()}>{fmt(post.data.date)}</time>, {readingTime(post.body)} min read{post.data.draft && <span class="draft">Draft: not published</span>}</p>
+      <p class="meta"><time datetime={post.data.date.toISOString()}>{fmt(post.data.date)}</time>{post.data.updated && <>, updated <time datetime={post.data.updated.toISOString()}>{fmt(post.data.updated)}</time></>}, {readingTime(post.body)} min read{post.data.draft && <span class="draft">Draft: not published</span>}</p>
       <h1>{post.data.title}</h1>
       <p class="lede">{post.data.description}</p>
     </header>
