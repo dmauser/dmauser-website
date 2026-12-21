@@ -1,5 +1,5 @@
 # Rebuilds the site every morning so stars, new labs and READMEs stay current.
-# Needs a repository secret CF_DEPLOY_HOOK: the deploy hook URL from Cloudflare Pages.
+# Needs a repository secret CF_DEPLOY_HOOK: the deploy hook URL from Cloudflare Workers Builds.
 name: Refresh labs
 on:
   schedule:
@@ -10,7 +10,7 @@ jobs:
   rebuild:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger a Cloudflare Pages build
+      - name: Trigger a Cloudflare Workers build
         env:
           HOOK: ${{ secrets.CF_DEPLOY_HOOK }}
         run: |
