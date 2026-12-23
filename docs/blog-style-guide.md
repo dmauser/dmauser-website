@@ -22,6 +22,7 @@ which is the reference for voice, structure and level of detail. When in doubt, 
   must match).
 - Confident and direct, no hype, no marketing adjectives, no jokes for their own sake.
 - Keep the voice, but write clean, grammatical English and fix typos. Do not imitate slips in the source.
+- **Mandatory: American English**, in the text, diagrams, captions and alt text (color, center, behavior, license, toward, backward).
 
 ## Structure
 

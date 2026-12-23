@@ -25,7 +25,7 @@ export type Domain = { id: string; name: string; color: string; deep: string };
 
 // Sections follow the GitHub profile README (github.com/dmauser). A repository goes in the first
 // section that lists it there; `match` ties each section to its heading in that README.
-// color: bright, for dots and globe arcs. deep: for coloured panels with white text (6:1 or more).
+// color: bright, for dots and globe arcs. deep: for colored panels with white text (6:1 or more).
 export const DOMAINS: (Domain & { match?: RegExp })[] = [
   { id: 'hybrid', name: 'Hybrid connectivity', color: '#f29b1d', deep: '#8a4500', match: /hybrid/i },
   { id: 'hubspoke', name: 'Hub and spoke', color: '#2b8fd6', deep: '#1a5a99', match: /hub\s*(&|and)\s*spoke/i },
