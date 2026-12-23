@@ -72,7 +72,32 @@ Your text in Markdown."><pre><span class="pl-s">---</span>
 <span class="pl-s">---</span>
 
 Your text in Markdown.</pre></div>
-<p dir="auto">The four posts in <code>src/content/blog/</code> are samples marked <code>draft: true</code>. They show in <code>npm run dev</code> but not on the live site. Rewrite or delete them.</p>
+<p dir="auto">Posts marked <code>draft: true</code> show in <code>npm run dev</code> but not on the live site.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Comments and ratings</h3><a id="user-content-comments-and-ratings" class="anchor" aria-label="Permalink: Comments and ratings" href="#comments-and-ratings"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Published posts end with a 1–5 star rating and a comments section. Each stays hidden until it is set up, so nothing half-working ever shows.</p>
+<p dir="auto"><strong>Comments (giscus, stored as GitHub Discussions)</strong></p>
+<ol dir="auto">
+<li>In the repository settings on GitHub, turn on <strong>Discussions</strong>.</li>
+<li>Install the giscus app on this repository: <a href="https://github.com/apps/giscus">https://github.com/apps/giscus</a></li>
+<li>Open <a href="https://giscus.app" rel="nofollow">https://giscus.app</a>, enter <code>dmauser/dmauser-website</code>, pick the <strong>Announcements</strong> category, and copy the <code>data-category-id</code> value it shows.</li>
+<li>Paste it into <code>categoryId</code> in <code>GISCUS</code> in <code>src/data/site.ts</code>, then commit and push.</li>
+</ol>
+<p dir="auto"><strong>Ratings (Cloudflare D1, served by the Worker at <code>/api/rating</code>)</strong></p>
+<ol dir="auto">
+<li>Sign in once: <code>npx wrangler login</code>.</li>
+<li>Create the database: <code>npx wrangler d1 create dmauser-ratings</code>. Copy the <code>database_id</code> it prints.</li>
+<li>Add the binding to <code>wrangler.jsonc</code>:
+<div class="highlight highlight-source-json-comments notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="&quot;d1_databases&quot;: [
+  { &quot;binding&quot;: &quot;DB&quot;, &quot;database_name&quot;: &quot;dmauser-ratings&quot;, &quot;database_id&quot;: &quot;&lt;the id&gt;&quot;, &quot;migrations_dir&quot;: &quot;migrations&quot; }
+]"><pre><span class="pl-s"><span class="pl-pds">"</span>d1_databases<span class="pl-pds">"</span></span>: [
+  { <span class="pl-ent">"binding"</span>: <span class="pl-s"><span class="pl-pds">"</span>DB<span class="pl-pds">"</span></span>, <span class="pl-ent">"database_name"</span>: <span class="pl-s"><span class="pl-pds">"</span>dmauser-ratings<span class="pl-pds">"</span></span>, <span class="pl-ent">"database_id"</span>: <span class="pl-s"><span class="pl-pds">"</span>&lt;the id&gt;<span class="pl-pds">"</span></span>, <span class="pl-ent">"migrations_dir"</span>: <span class="pl-s"><span class="pl-pds">"</span>migrations<span class="pl-pds">"</span></span> }
+]</pre></div>
+</li>
+<li>Create the table: <code>npx wrangler d1 migrations apply dmauser-ratings --remote</code>.</li>
+<li>Set a private salt for hashing visitor IPs: <code>npx wrangler secret put RATING_SALT</code> (any long random string).</li>
+<li>Commit and push. The widget appears once <code>/api/rating</code> answers.</li>
+</ol>
+<p dir="auto">Votes are anonymous: one per browser per post (a random id in a cookie), and voting again changes the vote. IPs are never stored, only a salted hash used to cap a network at 3 voters per post and 30 votes an hour. To see the votes: <code>npx wrangler d1 execute dmauser-ratings --remote --command "SELECT post, COUNT(*), ROUND(AVG(stars),1) FROM ratings GROUP BY post"</code>.</p>
 <div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Labs snapshot</h3><a id="user-content-labs-snapshot" class="anchor" aria-label="Permalink: Labs snapshot" href="#labs-snapshot"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
 <p dir="auto"><code>src/data/labs-snapshot.json</code> is used when GitHub can't be reached during a build. Refresh it now and then with <code>npm run snapshot</code>.</p>
 <div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Deploy to Cloudflare</h2><a id="user-content-deploy-to-cloudflare" class="anchor" aria-label="Permalink: Deploy to Cloudflare" href="#deploy-to-cloudflare"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>

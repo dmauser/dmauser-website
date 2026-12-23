@@ -1,5 +1,444 @@
-<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">List of Labs using OPNSense and Azure</h1><a id="user-content-list-of-labs-using-opnsense-and-azure" class="anchor" aria-label="Permalink: List of Labs using OPNSense and Azure" href="#list-of-labs-using-opnsense-and-azure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Azure + OPNsense Networking Labs</h1><a id="user-content-azure--opnsense-networking-labs" class="anchor" aria-label="Permalink: Azure + OPNsense Networking Labs" href="#azure--opnsense-networking-labs"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="LICENSE"><img src="https://camo.githubusercontent.com/e2ec9f9b84cbfa4a84d3c943ea5dcaf295c8cee0c665120898bd30ca552b1e39/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c6963656e73652d4d49542d79656c6c6f772e737667" alt="License: MIT" data-canonical-src="https://img.shields.io/badge/License-MIT-yellow.svg" style="max-width: 100%;"></a>
+<a href="https://docs.opnsense.org/releases.html" rel="nofollow"><img src="https://camo.githubusercontent.com/f849d36397005328b56f2f6f78220b122860df320a092681b191953b62239b70/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4f504e73656e73652d32362e372d4534344132303f6c6f676f3d6f706e73656e7365266c6f676f436f6c6f723d7768697465" alt="OPNsense" data-canonical-src="https://img.shields.io/badge/OPNsense-26.7-E44A20?logo=opnsense&amp;logoColor=white" style="max-width: 100%;"></a>
+<a href="https://www.freebsd.org/releases/" rel="nofollow"><img src="https://camo.githubusercontent.com/93e15addd414950a45fe878686110d24115d156ff60a70470bddd1b671081d8c/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f467265654253442d31352e312d4142324232383f6c6f676f3d66726565627364266c6f676f436f6c6f723d7768697465" alt="FreeBSD" data-canonical-src="https://img.shields.io/badge/FreeBSD-15.1-AB2B28?logo=freebsd&amp;logoColor=white" style="max-width: 100%;"></a>
+<a href="https://learn.microsoft.com/cli/azure/install-azure-cli" rel="nofollow"><img src="https://camo.githubusercontent.com/c74d95c82b4b5e6abf94aa7ce33c5c77999d926fc810b8acfe255b23367511b4/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f417a757265253230434c492d626173682d3030373844343f6c6f676f3d6d6963726f736f6674617a757265266c6f676f436f6c6f723d7768697465" alt="Azure CLI" data-canonical-src="https://img.shields.io/badge/Azure%20CLI-bash-0078D4?logo=microsoftazure&amp;logoColor=white" style="max-width: 100%;"></a></p>
+<p dir="auto">Hands-on labs that teach Azure networking by building it: VPN gateways, BGP, user-defined routes, network virtual appliances and remote-access VPNs, with <a href="https://opnsense.org/" rel="nofollow">OPNsense</a> as the firewall. Each lab deploys a working environment in your own subscription in minutes, walks you through the configuration, and checks your progress at every step.</p>
+<blockquote>
+<p dir="auto"><strong>Learn by doing.</strong> Every lab follows the same path: deploy → configure → verify with a checkpoint → break it on purpose → clean up. You finish with a working environment and an understanding of why it works.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Why these labs</h2><a id="user-content-why-these-labs" class="anchor" aria-label="Permalink: Why these labs" href="#why-these-labs"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Most enterprise networks in Azure are hybrid: a hub VNet connected to branches and data centers over IPsec, with routes exchanged by BGP and traffic steered through firewalls. Those pieces are easy to read about and hard to picture until you watch routes appear, tunnels come up and packets flow. These labs give you a real, disposable environment to do exactly that, using an open-source firewall you can inspect from the inside.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Lab catalog</h2><a id="user-content-lab-catalog" class="anchor" aria-label="Permalink: Lab catalog" href="#lab-catalog"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>What you build</th>
+<th>You'll learn</th>
+<th align="center">Level</th>
+<th align="center">Time</th>
+<th align="center">Cost*</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="opnsense-101/"><strong>OPNsense 101: your first firewall in Azure</strong></a></td>
+<td>One OPNsense firewall and a private Ubuntu VM that reaches the internet and serves a web page only through it</td>
+<td>UDRs and effective routes, firewall rules and aliases, block vs. reject, source and destination NAT, NSGs around an NVA</td>
+<td align="center">100</td>
+<td align="center">~60 min</td>
+<td align="center">~$0.09/h</td>
+</tr>
+<tr>
+<td><a href="hs-vpn-aa/"><strong>Active/Active VPN Gateway with BGP</strong></a></td>
+<td>Hub and spoke in Azure, connected to an OPNsense branch over two IPsec tunnels</td>
+<td>Active/active gateways, route-based (VTI) IPsec, BGP over APIPA, route propagation</td>
+<td align="center">300</td>
+<td align="center">~90 min</td>
+<td align="center">~$0.64/h</td>
+</tr>
+<tr>
+<td><a href="wireguard/"><strong>WireGuard remote access</strong></a></td>
+<td>OPNsense in Azure as a WireGuard server, with Linux clients</td>
+<td>WireGuard keys and peers, tunnel addressing, NVA routing with UDRs, firewall rules</td>
+<td align="center">200</td>
+<td align="center">~60 min</td>
+<td align="center">~$0.21/h</td>
+</tr>
+<tr>
+<td><a href="branch/"><strong>OPNsense pair behind an internal load balancer</strong></a></td>
+<td>Two OPNsense firewalls behind an Azure Standard Load Balancer with HA ports</td>
+<td>NVA high availability, HA ports, health probes, symmetric routing</td>
+<td align="center">300</td>
+<td align="center">~45 min</td>
+<td align="center">~$0.25/h</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-gateway-lb"><strong>Gateway Load Balancer with an OPNsense HA pair</strong></a>†</td>
+<td>A public app whose traffic is chained through two active-active OPNsense firewalls by a Gateway Load Balancer</td>
+<td>GLB chaining, VXLAN tunnels, transparent NVA insertion, HA config sync, IDS/IPS</td>
+<td align="center">300</td>
+<td align="center">~90 min</td>
+<td align="center">~$0.19/h‡</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">* Approximate pay-as-you-go cost in West US 3, checked December 2026. Prices change: check the <a href="https://azure.microsoft.com/pricing/calculator/" rel="nofollow">Azure pricing calculator</a>.
+† Lives in its own repository. It was updated to these conventions in <a href="https://github.com/dmauser/azure-gateway-lb/pull/9" data-hovercard-type="pull_request" data-hovercard-url="/dmauser/azure-gateway-lb/pull/9/hovercard">dmauser/azure-gateway-lb#9</a>.
+‡ West US 2, the lab's default region.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Roadmap</h3><a id="user-content-roadmap" class="anchor" aria-label="Permalink: Roadmap" href="#roadmap"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The labs listed in <a href="#opnsense-in-other-labs">OPNsense in other labs</a> are being brought to OPNsense 26.7 and the conventions in <a href="CONTRIBUTING.md">CONTRIBUTING.md</a>, one at a time. Each lab is deployed end to end and reviewed, then it joins the catalog above and the learning path, and its row in the other-labs list records the major changes.</p>
+<p dir="auto">Done so far: <strong>Gateway Load Balancer with an OPNsense HA pair</strong> (December 2026), now in the catalog.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Next up</th>
+<th>Repo</th>
+<th>What it adds to the path</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/dmauser/azure-virtualwan">Virtual WAN labs</a> (13)</td>
+<td>azure-virtualwan</td>
+<td>NVAs in Virtual WAN: spokes, routing intent, BGP peering, VPN over ExpressRoute</td>
+<td>⏳ Waiting on an opnazure update</td>
+</tr>
+<tr>
+<td>Hub and spoke, ExpressRoute, Route Server and DNS labs</td>
+<td>several</td>
+<td>Hybrid routing with Route Server and ExpressRoute</td>
+<td>⏳ Planned</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Suggested learning path</h3><a id="user-content-suggested-learning-path" class="anchor" aria-label="Permalink: Suggested learning path" href="#suggested-learning-path"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="0ddf63a9-4867-42ae-b101-d3e7d61c8a1a" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;flowchart LR\n    Z[\&quot;OPNsense 101&lt;br/&gt;&lt;i&gt;routes, rules, NAT, NSGs&lt;/i&gt;\&quot;] --&gt; A\n    A[\&quot;WireGuard remote access&lt;br/&gt;&lt;i&gt;NVA basics, UDRs, firewall rules&lt;/i&gt;\&quot;] --&gt; B[\&quot;OPNsense pair behind an ILB&lt;br/&gt;&lt;i&gt;NVA high availability&lt;/i&gt;\&quot;]\n    A --&gt; C[\&quot;Active/Active VPN Gateway + BGP&lt;br/&gt;&lt;i&gt;hybrid connectivity, dynamic routing&lt;/i&gt;\&quot;]\n    B --&gt; D[\&quot;Gateway Load Balancer + OPNsense HA pair&lt;br/&gt;&lt;i&gt;transparent NVA insertion, VXLAN&lt;/i&gt;\&quot;]\n&quot;}" data-plain="flowchart LR
+    Z[&quot;OPNsense 101&lt;br/&gt;&lt;i&gt;routes, rules, NAT, NSGs&lt;/i&gt;&quot;] --&gt; A
+    A[&quot;WireGuard remote access&lt;br/&gt;&lt;i&gt;NVA basics, UDRs, firewall rules&lt;/i&gt;&quot;] --&gt; B[&quot;OPNsense pair behind an ILB&lt;br/&gt;&lt;i&gt;NVA high availability&lt;/i&gt;&quot;]
+    A --&gt; C[&quot;Active/Active VPN Gateway + BGP&lt;br/&gt;&lt;i&gt;hybrid connectivity, dynamic routing&lt;/i&gt;&quot;]
+    B --&gt; D[&quot;Gateway Load Balancer + OPNsense HA pair&lt;br/&gt;&lt;i&gt;transparent NVA insertion, VXLAN&lt;/i&gt;&quot;]
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code">flowchart LR
+    Z["OPNsense 101&lt;br/&gt;&lt;i&gt;routes, rules, NAT, NSGs&lt;/i&gt;"] --&gt; A
+    A["WireGuard remote access&lt;br/&gt;&lt;i&gt;NVA basics, UDRs, firewall rules&lt;/i&gt;"] --&gt; B["OPNsense pair behind an ILB&lt;br/&gt;&lt;i&gt;NVA high availability&lt;/i&gt;"]
+    A --&gt; C["Active/Active VPN Gateway + BGP&lt;br/&gt;&lt;i&gt;hybrid connectivity, dynamic routing&lt;/i&gt;"]
+    B --&gt; D["Gateway Load Balancer + OPNsense HA pair&lt;br/&gt;&lt;i&gt;transparent NVA insertion, VXLAN&lt;/i&gt;"]
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+<p dir="auto">New to firewalls in Azure? Start with <strong>OPNsense 101</strong>: one firewall, one VM, and the routes, rules and NAT that every other lab builds on. Then <strong>WireGuard</strong> adds a VPN on top. Then pick the topic you need next. The <strong>Gateway Load Balancer</strong> lab builds on the internal load balancer one: the same idea of an HA firewall pair, inserted into an app's traffic without route tables.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">OPNsense in other labs</h2><a id="user-content-opnsense-in-other-labs" class="anchor" aria-label="Permalink: OPNsense in other labs" href="#opnsense-in-other-labs"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">OPNsense also appears in labs that live in topic repositories: Virtual WAN, hub and spoke, ExpressRoute, Route Server, DNS and Gateway Load Balancer. They stay in those repositories, because blog posts and READMEs download their scripts by URL, and they're listed here so you can find them all from one place.</p>
+<p dir="auto">These labs were written before OPNsense 26.7 on FreeBSD 15.1 and the conventions in <a href="CONTRIBUTING.md">CONTRIBUTING.md</a>. Each one is marked <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> until it has been deployed end to end against the current versions, then ✅ with its major changes. The <strong>Known issues</strong> column lists what a code scan found; an empty cell only means the scan found nothing specific.</p>
+<p dir="auto">Issues that affect almost all of them:</p>
 <ul dir="auto">
-<li><a href="https://github.com/dmauser/azure-opnsense-labs/tree/main/hs-vpn-aa">Lab: Active/Active Azure VPN Gateway S2S VPN with BGP and OPNSense</a></li>
+<li>They use hard-coded shared keys and passwords instead of prompting for them.</li>
+<li>Except for the Gateway Load Balancer lab, they don't pass <code>OpnSensePassword</code>, so OPNsense keeps the template's default password. Change it on first sign-in.</li>
 </ul>
+<blockquote>
+<p dir="auto">These labs are being updated one at a time. See the <a href="#roadmap">roadmap</a> for the order.</p>
+</blockquote>
+<p dir="auto"><strong>Status:</strong> ✅ verified with OPNsense 26.7 · <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> not verified yet · 🗄️ archived</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Virtual WAN (<a href="https://github.com/dmauser/azure-virtualwan">dmauser/azure-virtualwan</a>)</h3><a id="user-content-virtual-wan-dmauserazure-virtualwan" class="anchor" aria-label="Permalink: Virtual WAN (dmauser/azure-virtualwan)" href="#virtual-wan-dmauserazure-virtualwan"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Lab</th>
+<th align="center">Status</th>
+<th>Known issues</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/dmauser/azure-virtualwan/tree/main/any-to-any">Any-to-any</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>Ships its own OPNsense bootstrap script</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-virtualwan/tree/main/ft-wan">Forced tunneling over ExpressRoute</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-virtualwan/tree/main/inter-region-nva">Route traffic through an NVA spoke</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>Ships its own OPNsense bootstrap script</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-virtualwan/tree/main/inter-region-nva-srp">Route through an NVA spoke (static routes)</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-virtualwan/tree/main/inter-region-nvabgp">Route through an NVA spoke with BGP peering</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-virtualwan/tree/main/inter-region-transitbgp">Inter-region transit with BGP</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td><em>Base hub</em>; no README</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-virtualwan/tree/main/natvpn-over-er">IPsec VPN with NAT over ExpressRoute</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>Its own bootstrap script pins OPNsense 22.7</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-virtualwan/tree/main/svh-multi-hub">Secured hubs: multi-hub</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>No README</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-virtualwan/tree/main/svh-ri-bgp">Secured hubs: routing intent with BGP</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>No README</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-virtualwan/tree/main/svh-ri-inter-region">Secured hubs: routing intent, inter-region</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-virtualwan/tree/main/unified-lab">Unified lab builder</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-virtualwan/tree/main/vpn-over-er">IPsec VPN over ExpressRoute</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>Ships its own OPNsense bootstrap script</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-virtualwan/tree/main/vrf-vwan">VRF scenarios</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Hub and spoke (<a href="https://github.com/dmauser/azure-hub-spoke">dmauser/azure-hub-spoke</a>)</h3><a id="user-content-hub-and-spoke-dmauserazure-hub-spoke" class="anchor" aria-label="Permalink: Hub and spoke (dmauser/azure-hub-spoke)" href="#hub-and-spoke-dmauserazure-hub-spoke"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Lab</th>
+<th align="center">Status</th>
+<th>Known issues</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/dmauser/azure-hub-spoke/tree/main/hub-dmz-fw">Hub with a DMZ firewall</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td><em>Base hub</em>; no README</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-hub-spoke/tree/main/hub-ervpn-transit-opn">Second tunnel through OPNsense WAN2</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td><em>Base hub</em></td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-hub-spoke/tree/main/hubspk-onprem-er-azure">Hub and spoke with on-premises over ExpressRoute</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td><em>Base hub</em></td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-hub-spoke/tree/main/multi-region-er-ars">Multi-region ExpressRoute with Route Server</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td><em>Base hub</em>; also sets <code>VpnGw1</code> directly</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-hub-spoke/tree/main/sd-wan-inspection">SD-WAN inspection with Route Server and UDRs</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td><em>Base hub</em></td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-hub-spoke/tree/main/vendor-vnet-ars">Vendor VNet with Route Server</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td><em>Base hub</em></td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-hub-spoke/tree/main/vnet-ars-er-opn">VNet with Route Server, ExpressRoute and OPNsense</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td><em>Base hub</em>; no README</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-hub-spoke/tree/main/vpner-hub-spoke">IPsec over ExpressRoute and Route Server route preference</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td><em>Base hub</em>; ships its own bootstrap scripts</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">ExpressRoute (<a href="https://github.com/dmauser/azure-expressroute">dmauser/azure-expressroute</a>)</h3><a id="user-content-expressroute-dmauserazure-expressroute" class="anchor" aria-label="Permalink: ExpressRoute (dmauser/azure-expressroute)" href="#expressroute-dmauserazure-expressroute"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Lab</th>
+<th align="center">Status</th>
+<th>Known issues</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/dmauser/azure-expressroute/tree/main/er-bgp-over-bgp">BGP over BGP across ExpressRoute</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td><em>Base hub</em>; no README</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-expressroute/tree/main/er-to-er-transit">Transit between ExpressRoute circuits</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td><em>Base hub</em>; one script calls an opnazure template that no longer exists</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-expressroute/tree/main/ipsec-over-er">IPsec over ExpressRoute</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td><em>Base hub</em>; no README</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Route Server, DNS and Gateway Load Balancer</h3><a id="user-content-route-server-dns-and-gateway-load-balancer" class="anchor" aria-label="Permalink: Route Server, DNS and Gateway Load Balancer" href="#route-server-dns-and-gateway-load-balancer"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Repo</th>
+<th align="center">Status</th>
+<th>Known issues</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/dmauser/azure-routeserver/tree/main/ars-sdwan-er">SD-WAN with Azure Route Server</a></td>
+<td>azure-routeserver</td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td><em>Base hub</em></td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-dns-private-resolver/tree/main/adr-fw-lab">DNS Private Resolver behind firewalls</a></td>
+<td>azure-dns-private-resolver</td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>No README</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-dns-private-resolver/tree/main/adr-vnet-udr-scenario">DNS Private Resolver with VNet UDRs</a></td>
+<td>azure-dns-private-resolver</td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>No README</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/azure-gateway-lb">Gateway Load Balancer with an OPNsense HA pair</a></td>
+<td>azure-gateway-lb</td>
+<td align="center">✅</td>
+<td><strong>In the catalog.</strong> Deployed end to end in December 2026 (<a href="https://github.com/dmauser/azure-gateway-lb/pull/9" data-hovercard-type="pull_request" data-hovercard-url="/dmauser/azure-gateway-lb/pull/9/hovercard">#9</a>). Major changes: turns off opnazure's GLB test app, which had opened the firewalls; always sets the OPNsense password; management only from your IP; <code>cleanup.sh</code>; README in the lab template. The web UI steps (Steps 3–4) weren't re-run</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Older labs (<a href="https://github.com/dmauser/Lab">dmauser/Lab</a>)</h3><a id="user-content-older-labs-dmauserlab" class="anchor" aria-label="Permalink: Older labs (dmauser/Lab)" href="#older-labs-dmauserlab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Lab</th>
+<th align="center">Status</th>
+<th>Known issues</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/dmauser/Lab/tree/master/RS-AA-OPNsense-ForceTunnel-ER">Forced tunneling through active/active OPNsense with Route Server (ExpressRoute)</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>Calls an opnazure template that no longer exists</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/Lab/tree/master/RS-AA-OPNsense-ForceTunnel-VPN">Forced tunneling through active/active OPNsense with Route Server (VPN)</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/Lab/tree/master/PLS-for-onprem-workloads-firewall">Private Link Service for on-premises workloads behind a firewall</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>Calls an opnazure template that no longer exists</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dmauser/Lab/tree/master/vWAN-spoke-vnet-sample-migration-script">Migrating a spoke VNet to a Virtual WAN hub</a></td>
+<td align="center"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>Sets <code>VpnGw1</code> directly</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">To bring one of these labs up to date, apply the same rules as the labs in this repository: deploy OPNsense from opnazure's <code>ARM/main.json</code> (<code>scenarioOption</code> <code>TwoNics</code> or <code>Active-Active</code>), drop the lab's own copy of the bootstrap script, pass <code>OpnSensePassword</code>, prompt for shared keys, and use <code>VpnGw1AZ</code> or higher. Then deploy it end to end and change its status here.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Before you start</h2><a id="user-content-before-you-start" class="anchor" aria-label="Permalink: Before you start" href="#before-you-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">You need these for every lab:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Azure subscription</strong></td>
+<td>Contributor on the subscription. The OPNsense template accepts the FreeBSD Marketplace image terms at subscription scope.</td>
+</tr>
+<tr>
+<td><strong>A shell</strong></td>
+<td>Bash: <a href="https://learn.microsoft.com/azure/cloud-shell/overview" rel="nofollow">Azure Cloud Shell</a> (nothing to install), Linux, macOS or WSL. PowerShell: Windows PowerShell 5.1 or PowerShell 7. Every lab ships each numbered script in both shells (<code>.sh</code> and <code>.ps1</code>).</td>
+</tr>
+<tr>
+<td><strong>Azure CLI</strong></td>
+<td><a href="https://learn.microsoft.com/cli/azure/install-azure-cli" rel="nofollow">Install</a>, then <code>az login</code> and <code>az account set --subscription "&lt;name-or-id&gt;"</code></td>
+</tr>
+<tr>
+<td><strong>Your public IP</strong></td>
+<td>Scripts allow the OPNsense web UI only from the IP that runs them. In Cloud Shell, set <code>mypip</code> in the script to the IP you browse from.</td>
+</tr>
+<tr>
+<td><strong>Basic knowledge</strong></td>
+<td>IP addressing and subnets, what a VNet is. Each lab explains the rest.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="git clone https://github.com/dmauser/azure-opnsense-labs.git
+cd azure-opnsense-labs/&lt;lab-folder&gt;
+chmod +x *.sh"><pre>git clone https://github.com/dmauser/azure-opnsense-labs.git
+<span class="pl-c1">cd</span> azure-opnsense-labs/<span class="pl-k">&lt;</span>lab-folder<span class="pl-k">&gt;</span>
+chmod +x <span class="pl-k">*</span>.sh</pre></div>
+<p dir="auto">Each lab's Prerequisites section ends with an environment check: run it before Step 1.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">How the labs are built</h2><a id="user-content-how-the-labs-are-built" class="anchor" aria-label="Permalink: How the labs are built" href="#how-the-labs-are-built"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><strong>OPNsense in Azure</strong> comes from <a href="https://github.com/dmauser/opnazure">dmauser/opnazure</a>. It starts a FreeBSD 15.1 Marketplace image and converts it to OPNsense 26.7, preconfigured for Azure (two NICs, gateways, Azure agent).</li>
+<li><strong>The Azure hub and spoke</strong> comes from <a href="https://github.com/dmauser/azure-hub-spoke-base-lab">dmauser/azure-hub-spoke-base-lab</a>.</li>
+<li><strong>Test VMs</strong> are plain Ubuntu. The labs don't install extra tools on them, because a VM behind OPNsense has no internet until you configure the firewall. Built-in tools such as <code>ping</code>, <code>tracepath</code> and <code>curl</code> cover the checkpoints.</li>
+<li><strong>Scripts</strong> are plain Azure CLI in bash, numbered in the order you run them, so you can read every command before you run it.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Cost and safety</h2><a id="user-content-cost-and-safety" class="anchor" aria-label="Permalink: Cost and safety" href="#cost-and-safety"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>Labs create <strong>billable resources</strong>. Each lab lists its hourly cost and ships a cleanup script. Run it as soon as you're done: VPN gateways and Bastion bill every hour, even when idle.</li>
+<li>No lab stores secrets in the repo. Scripts ask for passwords at run time, generate shared keys, and keep generated configs out of git.</li>
+<li>These are <strong>learning environments</strong>, not production designs. Each lab's README calls out what you'd change for production.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Repository layout</h2><a id="user-content-repository-layout" class="anchor" aria-label="Permalink: Repository layout" href="#repository-layout"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="azure-opnsense-labs/
+├── README.md               # you are here: catalog and shared prerequisites
+├── CONTRIBUTING.md         # required lab structure, script and security rules
+├── docs/
+│   └── lab-template.md     # starting point for every lab README
+├── opnsense-101/           # entry-level lab: routes, rules and NAT
+├── hs-vpn-aa/              # Active/Active VPN Gateway + BGP lab
+├── wireguard/              # WireGuard remote-access lab
+└── branch/                 # OPNsense pair behind an internal load balancer"><pre lang="text" class="notranslate"><code>azure-opnsense-labs/
+├── README.md               # you are here: catalog and shared prerequisites
+├── CONTRIBUTING.md         # required lab structure, script and security rules
+├── docs/
+│   └── lab-template.md     # starting point for every lab README
+├── opnsense-101/           # entry-level lab: routes, rules and NAT
+├── hs-vpn-aa/              # Active/Active VPN Gateway + BGP lab
+├── wireguard/              # WireGuard remote-access lab
+└── branch/                 # OPNsense pair behind an internal load balancer
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Contributing</h2><a id="user-content-contributing" class="anchor" aria-label="Permalink: Contributing" href="#contributing"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">New labs and fixes are welcome. Every lab follows the structure in <a href="CONTRIBUTING.md">CONTRIBUTING.md</a>, built from <a href="docs/lab-template.md">docs/lab-template.md</a>.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Further reading</h2><a id="user-content-further-reading" class="anchor" aria-label="Permalink: Further reading" href="#further-reading"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke" rel="nofollow">Hub-spoke network topology in Azure</a> (Azure Architecture Center)</li>
+<li><a href="https://learn.microsoft.com/azure/architecture/networking/guide/network-virtual-appliance-high-availability" rel="nofollow">Deploy highly available NVAs</a> (Azure Architecture Center)</li>
+<li><a href="https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-about-vpngateways" rel="nofollow">What is VPN Gateway?</a> (Microsoft Learn)</li>
+<li><a href="https://docs.opnsense.org/" rel="nofollow">OPNsense documentation</a></li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">License</h2><a id="user-content-license" class="anchor" aria-label="Permalink: License" href="#license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="LICENSE">MIT</a></p>
 </article></div>

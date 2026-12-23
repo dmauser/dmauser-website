@@ -1,7 +1,7 @@
 <div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Network Desk</h1><a id="user-content-network-desk" class="anchor" aria-label="Permalink: Network Desk" href="#network-desk"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
 <p dir="auto"><a href="LICENSE"><img src="https://camo.githubusercontent.com/f0cb8ba13592d31161791daf5df230b9e7c063b00e304ac5a2f0661e7e2c8a57/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c6963656e73652d4d49542d626c75652e737667" alt="License: MIT" data-canonical-src="https://img.shields.io/badge/License-MIT-blue.svg" style="max-width: 100%;"></a>
 <a href="https://nodejs.org/" rel="nofollow"><img src="https://camo.githubusercontent.com/b86241dd227f094d3fa9925edcb8de6276996ef867a68dbb6350d8a06df4f7c3/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6e6f64652d25334525334431382d627269676874677265656e2e737667" alt="Node.js &gt;= 18" data-canonical-src="https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg" style="max-width: 100%;"></a></p>
-<p dir="auto"><strong>Your cloud networking AI team for GitHub Copilot CLI.</strong> 20 specialist agents covering VNet design, firewalls (14 vendors), load balancing, DNS, private connectivity, IaC generation, container networking, CDN/edge, SASE/SSE, and more — routed automatically.</p>
+<p dir="auto"><strong>Your cloud networking AI team for GitHub Copilot CLI and Claude Code.</strong> 20 specialist agents covering VNet design, firewalls (14 vendors), load balancing, DNS, private connectivity, IaC generation, container networking, CDN/edge, SASE/SSE, and more — routed automatically.</p>
 <hr>
 <div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">📌 Table of Contents</h3><a id="user-content--table-of-contents" class="anchor" aria-label="Permalink: 📌 Table of Contents" href="#-table-of-contents"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
 <markdown-accessiblity-table><table>
@@ -31,7 +31,7 @@
 <tr>
 <td>📦</td>
 <td><a href="#installation">Installation</a></td>
-<td>6 ways to install (npx user-level, npx project-level, npm, Copilot prompt, manual, native plugin)</td>
+<td>7 ways to install (npx user-level, npx project-level, npm, Copilot prompt, manual, Copilot plugin, Claude Code plugin)</td>
 </tr>
 <tr>
 <td>🖥️</td>
@@ -88,15 +88,43 @@
 <hr>
 <div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Quick Start</h2><a id="user-content-quick-start" class="anchor" aria-label="Permalink: Quick Start" href="#quick-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
 <div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="npx github:dmauser/network-desk init"><pre>npx github:dmauser/network-desk init</pre></div>
-<p dir="auto">That's it. Launch Copilot CLI with experimental mode (<code>copilot --experimental</code>) in any repo and trigger the extension with <strong><code>@network-desk</code></strong> followed by what you need:</p>
+<p dir="auto">That's it for <strong>GitHub Copilot CLI</strong>. Launch it with experimental mode (<code>copilot --experimental</code>) in any repo and trigger the extension with <strong><code>@network-desk</code></strong> followed by what you need:</p>
 <div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk design a hub-spoke VNet topology for a 3-tier app across dev/staging/prod"><pre class="notranslate"><code>@network-desk design a hub-spoke VNet topology for a 3-tier app across dev/staging/prod
 </code></pre></div>
 <div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="@network-desk generate Palo Alto rules to allow HTTPS from my app subnet to a backend on port 8443"><pre class="notranslate"><code>@network-desk generate Palo Alto rules to allow HTTPS from my app subnet to a backend on port 8443
 </code></pre></div>
 <p dir="auto">The coordinator picks the right specialist automatically and responds in plain language — no tool names to remember.</p>
+<p dir="auto"><strong>Using Claude Code instead?</strong> Install the Claude plugin (see <a href="#option-g--install-as-a-claude-code-plugin">Option G</a>):</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="/plugin marketplace add dmauser/network-desk
+/plugin install network-desk@network-desk"><pre class="notranslate"><code>/plugin marketplace add dmauser/network-desk
+/plugin install network-desk@network-desk
+</code></pre></div>
 <div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">What is Network Desk?</h2><a id="user-content-what-is-network-desk" class="anchor" aria-label="Permalink: What is Network Desk?" href="#what-is-network-desk"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<p dir="auto">Network Desk gives you a coordinated team of network specialist agents through <a href="https://docs.github.com/copilot/concepts/agents/about-copilot-cli">GitHub Copilot CLI</a>. Describe what you need — VNet design, firewall rules, DNS troubleshooting, hybrid connectivity, IaC generation, container networking, SASE architecture — and the coordinator routes your request to the right specialist automatically.</p>
+<p dir="auto">Network Desk gives you a coordinated team of network specialist agents in <a href="https://docs.github.com/copilot/concepts/agents/about-copilot-cli">GitHub Copilot CLI</a> and <a href="https://docs.claude.com/en/docs/claude-code/overview" rel="nofollow">Claude Code</a>. Describe what you need — VNet design, firewall rules, DNS troubleshooting, hybrid connectivity, IaC generation, container networking, SASE architecture — and the coordinator routes your request to the right specialist automatically.</p>
 <p dir="auto">Each specialist operates within a defined area of domain expertise, supported by tailored guardrails and structured workflows. The coordinator is responsible for routing requests and orchestrating cross-domain interactions, eliminating the need for users to manage or select individual tools.</p>
+<p dir="auto"><strong>Supported hosts:</strong></p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Host</th>
+<th>Install as</th>
+<th>How it plugs in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GitHub Copilot CLI</td>
+<td>SDK extension (<a href="#option-a--user-level-install-recommended">Options A–E</a>) or Copilot plugin (<a href="#option-f--install-as-a-native-copilot-cli-plugin">Option F</a>)</td>
+<td><code>cn_*</code> tools + prompt-routing hooks, or a coordinator agent + skills</td>
+</tr>
+<tr>
+<td>Claude Code (CLI, desktop app, IDE extensions)</td>
+<td>Claude plugin (<a href="#option-g--install-as-a-claude-code-plugin">Option G</a>)</td>
+<td>Bundled MCP server with the same <code>cn_*</code> tools + a router skill</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">All forms are generated from one registry, so every host gets the same 20 specialists and skill depth.</p>
 <blockquote>
 <p dir="auto"><strong>Analysis only</strong> — Network Desk produces designs, configurations, IaC templates, and analysis for human review. It generates deployment code but does not execute deployments, modify live firewalls, or make changes to production networks.</p>
 </blockquote>
@@ -241,9 +269,9 @@
 <div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Installation</h2><a id="user-content-installation" class="anchor" aria-label="Permalink: Installation" href="#installation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
 <div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Prerequisites</h3><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
 <ul dir="auto">
-<li><a href="https://docs.github.com/copilot/concepts/agents/about-copilot-cli">GitHub Copilot CLI</a> installed and authenticated</li>
-<li><a href="https://nodejs.org/" rel="nofollow">Node.js 18+</a></li>
-<li><strong>Experimental mode</strong> (user-level install only) — enable with <code>copilot --experimental</code> or <code>/experimental</code> inside Copilot CLI. Not needed for project-level install (<code>init --project</code>)</li>
+<li><a href="https://docs.github.com/copilot/concepts/agents/about-copilot-cli">GitHub Copilot CLI</a> installed and authenticated (Options A–F), <strong>or</strong> <a href="https://docs.claude.com/en/docs/claude-code/overview" rel="nofollow">Claude Code</a> (Option G)</li>
+<li><a href="https://nodejs.org/" rel="nofollow">Node.js 18+</a> (also runs the Claude plugin's MCP server)</li>
+<li><strong>Experimental mode</strong> (Copilot user-level install only) — enable with <code>copilot --experimental</code> or <code>/experimental</code> inside Copilot CLI. Not needed for project-level install (<code>init --project</code>)</li>
 </ul>
 <div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option A — User-level install (recommended)</h3><a id="user-content-option-a--user-level-install-recommended" class="anchor" aria-label="Permalink: Option A — User-level install (recommended)" href="#option-a--user-level-install-recommended"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
 <p dir="auto">The fastest way to install globally. Extensions load in every repo but require <strong>experimental mode</strong>:</p>
@@ -386,6 +414,61 @@ copilot plugin list</pre></div>
 </tbody>
 </table></markdown-accessiblity-table>
 <p dir="auto">Both are generated from the same registry. The plugin bundle lives in <a href="plugins/network-desk/"><code>plugins/network-desk/</code></a>; regenerate it after registry changes with <code>network-desk plugin build</code>.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Option G — Install as a Claude Code plugin</h3><a id="user-content-option-g--install-as-a-claude-code-plugin" class="anchor" aria-label="Permalink: Option G — Install as a Claude Code plugin" href="#option-g--install-as-a-claude-code-plugin"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Network Desk also ships as a <strong>Claude Code plugin</strong> (works in the Claude Code CLI, the desktop app's Code tab, and IDE extensions). It bundles:</p>
+<ul dir="auto">
+<li>a <strong>zero-dependency MCP server</strong> (<code>network-desk</code>) exposing the same five tools as the Copilot extension — <code>cn_capabilities</code>, <code>cn_route</code>, <code>cn_role</code>, <code>cn_orchestrate</code>, <code>cn_skill</code> — over the same 20 specialists and their skill guides, and</li>
+<li>a <strong>router skill</strong> (<code>network-desk</code>) that tells Claude when and how to use them.</li>
+</ul>
+<p dir="auto">The only prerequisite is <strong>Node.js 18+ on PATH</strong> (the MCP server is plain Node, no <code>npm install</code>).</p>
+<p dir="auto"><strong>In Claude Code:</strong></p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="/plugin marketplace add dmauser/network-desk
+/plugin install network-desk@network-desk"><pre class="notranslate"><code>/plugin marketplace add dmauser/network-desk
+/plugin install network-desk@network-desk
+</code></pre></div>
+<p dir="auto"><strong>From a shell (via the CLI helper or the <code>claude</code> CLI):</strong></p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="npx github:dmauser/network-desk init --claude
+# or directly:
+claude plugin marketplace add dmauser/network-desk
+claude plugin install network-desk@network-desk"><pre>npx github:dmauser/network-desk init --claude
+<span class="pl-c"><span class="pl-c">#</span> or directly:</span>
+claude plugin marketplace add dmauser/network-desk
+claude plugin install network-desk@network-desk</pre></div>
+<p dir="auto">Restart Claude Code afterwards, then ask something like <em>"design a hub-spoke VNet for 3 spokes"</em> or <em>"what can Network Desk do?"</em>. To call it explicitly, type <code>/network-desk:ask</code> followed by your question. Check the server with <code>claude mcp list</code> (look for <code>plugin:network-desk:network-desk … ✔ Connected</code>).</p>
+<p dir="auto">For docs-MCP validation in Claude, add the per-cloud docs servers with <code>claude mcp add</code> (the specialists print the exact commands), e.g.:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="claude mcp add --transport http microsoft-learn https://learn.microsoft.com/api/mcp"><pre>claude mcp add --transport http microsoft-learn https://learn.microsoft.com/api/mcp</pre></div>
+<p dir="auto">Remove it with <code>network-desk uninstall --claude</code> (or <code>claude plugin uninstall network-desk@network-desk</code>). The plugin bundle lives in <a href="plugins/network-desk-claude/"><code>plugins/network-desk-claude/</code></a> and the marketplace manifest in <a href=".claude-plugin/marketplace.json"><code>.claude-plugin/marketplace.json</code></a>; both are regenerated by <code>network-desk plugin build</code>.</p>
+<p dir="auto"><strong>Which form should I use?</strong></p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th></th>
+<th>Copilot extension (<code>init</code>)</th>
+<th>Copilot plugin (<code>init --plugin</code>)</th>
+<th>Claude plugin (<code>init --claude</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host</td>
+<td>GitHub Copilot CLI</td>
+<td>GitHub Copilot CLI</td>
+<td>Claude Code</td>
+</tr>
+<tr>
+<td>Routing</td>
+<td>Deterministic regex hooks + <code>cn_*</code> tools</td>
+<td>LLM-driven via coordinator agent</td>
+<td>Router skill + MCP server instructions + <code>cn_*</code> tools</td>
+</tr>
+<tr>
+<td>Specialist depth</td>
+<td>Full</td>
+<td>Full</td>
+<td>Full</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
 <div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Verify installation</h3><a id="user-content-verify-installation" class="anchor" aria-label="Permalink: Verify installation" href="#verify-installation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
 <p dir="auto">After any install method, check that everything is in place:</p>
 <div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# If you used Option A or B:
@@ -393,12 +476,20 @@ npx github:dmauser/network-desk status
 
 # Or launch Copilot CLI and ask:
 copilot
-&gt; show me the network-desk capabilities"><pre><span class="pl-c"><span class="pl-c">#</span> If you used Option A or B:</span>
+&gt; show me the network-desk capabilities
+
+# Claude plugin (Option G): check the MCP server, then ask in Claude Code
+claude mcp list        # plugin:network-desk:network-desk … ✔ Connected
+&gt; what can Network Desk do?"><pre><span class="pl-c"><span class="pl-c">#</span> If you used Option A or B:</span>
 npx github:dmauser/network-desk status
 
 <span class="pl-c"><span class="pl-c">#</span> Or launch Copilot CLI and ask:</span>
 copilot
-<span class="pl-k">&gt;</span> show me the network-desk capabilities</pre></div>
+<span class="pl-k">&gt;</span> show me the network-desk capabilities
+
+<span class="pl-c"><span class="pl-c">#</span> Claude plugin (Option G): check the MCP server, then ask in Claude Code</span>
+claude mcp list        <span class="pl-c"><span class="pl-c">#</span> plugin:network-desk:network-desk … ✔ Connected</span>
+<span class="pl-k">&gt;</span> what can Network Desk do<span class="pl-k">?</span></pre></div>
 <p dir="auto">You should see all 20 specialists listed with their tools.</p>
 <div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Updating</h3><a id="user-content-updating" class="anchor" aria-label="Permalink: Updating" href="#updating"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
 <p dir="auto">The extension automatically checks GitHub for a newer version on each session start (throttled to once every 24h, fully non-blocking, never blocks load). When an update is available, you'll see a one-line <code>network-desk: update available — installed X.Y.Z, latest A.B.C</code> notice in the session log.</p>
@@ -419,6 +510,7 @@ npx github:dmauser/network-desk init --project   <span class="pl-c"><span class=
 npm install -g github:dmauser/network-desk
 network-desk update</pre></div>
 <p dir="auto"><strong>Opt out of auto-check.</strong> Set the environment variable <code>NETWORK_DESK_NO_UPDATE_CHECK=1</code> to disable the periodic GitHub poll entirely.</p>
+<p dir="auto">For the <strong>Claude plugin</strong>, <code>network-desk update</code> runs <code>claude plugin marketplace update network-desk</code> and <code>claude plugin update network-desk@network-desk</code>. Inside Claude Code you can also use <code>/plugin</code> to update it. The Claude plugin does not run its own update check.</p>
 <p dir="auto">Each install records its version in <code>&lt;install-dir&gt;/.install-meta.json</code>, and <code>network-desk status</code> will display it alongside the install date.</p>
 <p dir="auto">See <a href="CHANGELOG.md">CHANGELOG.md</a> for what's new in each release.</p>
 <div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Uninstall</h3><a id="user-content-uninstall" class="anchor" aria-label="Permalink: Uninstall" href="#uninstall"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
@@ -437,8 +529,9 @@ npx github:dmauser/network-desk uninstall
 rm -rf <span class="pl-k">~</span>/.copilot/extensions/network-desk
 <span class="pl-c"><span class="pl-c">#</span> Windows (PowerShell)</span>
 Remove-Item -Recurse -Force <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$env</span>:USERPROFILE\.copilot\extensions\network-desk<span class="pl-pds">"</span></span></pre></div>
+<p dir="auto">Plugins: <code>network-desk uninstall --plugin</code> (Copilot) · <code>network-desk uninstall --claude</code> (Claude, or <code>/plugin uninstall network-desk@network-desk</code> inside Claude Code).</p>
 <div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">CLI Reference</h2><a id="user-content-cli-reference" class="anchor" aria-label="Permalink: CLI Reference" href="#cli-reference"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<p dir="auto">The <code>network-desk</code> CLI manages installation of the Copilot extensions. You can run it via <code>npx</code> or install it globally.</p>
+<p dir="auto">The <code>network-desk</code> CLI manages installation of the Copilot extension and the Copilot/Claude plugins. You can run it via <code>npx</code> or install it globally.</p>
 <markdown-accessiblity-table><table>
 <thead>
 <tr>
@@ -460,8 +553,12 @@ Remove-Item -Recurse -Force <span class="pl-s"><span class="pl-pds">"</span><spa
 <td>Install as a native Copilot CLI plugin (registers a local marketplace, then installs)</td>
 </tr>
 <tr>
+<td><code>network-desk init --claude</code></td>
+<td>Install as a Claude Code plugin (registers the marketplace, then <code>claude plugin install</code>)</td>
+</tr>
+<tr>
 <td><code>network-desk plugin build</code></td>
-<td>(Re)generate the plugin bundle in <code>plugins/network-desk/</code> from the registry source</td>
+<td>(Re)generate the Copilot (<code>plugins/network-desk/</code>) and Claude (<code>plugins/network-desk-claude/</code>) bundles from the registry source</td>
 </tr>
 <tr>
 <td><code>network-desk update</code></td>
@@ -480,6 +577,10 @@ Remove-Item -Recurse -Force <span class="pl-s"><span class="pl-pds">"</span><spa
 <td>Remove the installed Copilot CLI plugin</td>
 </tr>
 <tr>
+<td><code>network-desk uninstall --claude</code></td>
+<td>Remove the installed Claude Code plugin</td>
+</tr>
+<tr>
 <td><code>network-desk --version</code></td>
 <td>Print the installed CLI version</td>
 </tr>
@@ -489,7 +590,7 @@ Remove-Item -Recurse -Force <span class="pl-s"><span class="pl-pds">"</span><spa
 </tr>
 </tbody>
 </table></markdown-accessiblity-table>
-<p dir="auto">The extension also performs an <strong>automatic update check</strong> against GitHub once every 24 hours when a Copilot session starts, and prints a one-line notice if a newer version is available. Set <code>NETWORK_DESK_NO_UPDATE_CHECK=1</code> to disable. This is the extension's only outbound network request — see <a href="#privacy">Privacy</a> / <a href="PRIVACY.md">PRIVACY.md</a>.</p>
+<p dir="auto">The Copilot extension also performs an <strong>automatic update check</strong> against GitHub once every 24 hours when a Copilot session starts, and prints a one-line notice if a newer version is available. Set <code>NETWORK_DESK_NO_UPDATE_CHECK=1</code> to disable. This is the extension's only outbound network request — see <a href="#privacy">Privacy</a> / <a href="PRIVACY.md">PRIVACY.md</a>.</p>
 <div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">How It Works</h2><a id="user-content-how-it-works" class="anchor" aria-label="Permalink: How It Works" href="#how-it-works"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
 <p dir="auto">Trigger the extension with <strong><code>@network-desk</code></strong> anywhere in your prompt — or just ask a networking question. The coordinator announces itself at session start, auto-detects networking intent (even without the <code>@</code> mention), picks the right specialist(s), loads their role and skills behind the scenes via the registered tools, and replies in natural language. Each routing hint is shown once per specialist per session to keep the conversation clean.</p>
 <div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="You: @network-desk design a hub-spoke VNet with Azure Firewall and
@@ -525,6 +626,7 @@ Remove-Item -Recurse -Force <span class="pl-s"><span class="pl-pds">"</span><spa
    stitches the answer together in plain language.
 </code></pre></div>
 <p dir="auto">You never need to call individual tools — just describe what you need after <code>@network-desk</code> and the coordinator handles the rest.</p>
+<p dir="auto"><strong>In Claude Code</strong> there is no <code>@network-desk</code> mention or prompt hook. The bundled <code>network-desk</code> skill and the MCP server's instructions tell Claude to call <code>cn_route</code> → <code>cn_role</code> → <code>cn_orchestrate</code> → <code>cn_skill</code> whenever you ask a cloud-networking question. Just ask, e.g. <em>"design a hub-spoke VNet with Azure Firewall"</em>, or name it explicitly (<em>"use Network Desk to …"</em>).</p>
 <div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Validation-first: per-cloud documentation MCP</h2><a id="user-content-validation-first-per-cloud-documentation-mcp" class="anchor" aria-label="Permalink: Validation-first: per-cloud documentation MCP" href="#validation-first-per-cloud-documentation-mcp"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
 <p dir="auto">Network Desk treats an <strong>official documentation MCP server</strong> as its <strong>primary source of truth for each cloud</strong>. When the relevant server is configured, specialists validate every networking fact — service SKUs/tiers, limits &amp; quotas, regional availability, feature support, pricing dimensions, and API/CLI/IaC syntax &amp; versions — against current docs <strong>before</strong> stating it, treat the docs MCP as authoritative (if it contradicts built-in knowledge, <strong>the docs MCP wins</strong>), and cite the exact doc URL(s).</p>
 <markdown-accessiblity-table><table>
@@ -557,7 +659,7 @@ Remove-Item -Recurse -Force <span class="pl-s"><span class="pl-pds">"</span><spa
 </tr>
 </tbody>
 </table></markdown-accessiblity-table>
-<p dir="auto">Add the servers with <code>copilot mcp add</code> (or run <code>/mcp</code> inside a Copilot CLI session and follow the wizard):</p>
+<p dir="auto">Add the servers with <code>copilot mcp add</code> (or run <code>/mcp</code> inside a Copilot CLI session and follow the wizard). <strong>Using Claude Code?</strong> Use <code>claude mcp add</code> with the same arguments; see the Claude block below.</p>
 <div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Azure — Microsoft Learn (hosted HTTP)
 copilot mcp add --transport http microsoft-learn https://learn.microsoft.com/api/mcp
 
@@ -577,11 +679,19 @@ copilot mcp add aws-docs --env FASTMCP_LOG_LEVEL=ERROR --env AWS_DOCUMENTATION_P
 <span class="pl-c"><span class="pl-c">#</span>   Pass the key in the X-goog-api-key header (NOT Authorization: Bearer, NOT ?key=).</span>
 copilot mcp add --transport http gcp-docs https://developerknowledge.googleapis.com/mcp --header <span class="pl-s"><span class="pl-pds">"</span>X-goog-api-key: YOUR_API_KEY<span class="pl-pds">"</span></span>
 <span class="pl-c"><span class="pl-c">#</span>   Prefer the /mcp wizard or JSON config? See "Configuring the GCP documentation MCP" below.</span></pre></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Claude Code equivalents
+claude mcp add --transport http microsoft-learn https://learn.microsoft.com/api/mcp
+claude mcp add aws-docs -e FASTMCP_LOG_LEVEL=ERROR -e AWS_DOCUMENTATION_PARTITION=aws -- uvx awslabs.aws-documentation-mcp-server@latest
+claude mcp add --transport http gcp-docs https://developerknowledge.googleapis.com/mcp --header &quot;X-goog-api-key: YOUR_API_KEY&quot;"><pre><span class="pl-c"><span class="pl-c">#</span> Claude Code equivalents</span>
+claude mcp add --transport http microsoft-learn https://learn.microsoft.com/api/mcp
+claude mcp add aws-docs -e FASTMCP_LOG_LEVEL=ERROR -e AWS_DOCUMENTATION_PARTITION=aws -- uvx awslabs.aws-documentation-mcp-server@latest
+claude mcp add --transport http gcp-docs https://developerknowledge.googleapis.com/mcp --header <span class="pl-s"><span class="pl-pds">"</span>X-goog-api-key: YOUR_API_KEY<span class="pl-pds">"</span></span></pre></div>
+<p dir="auto">In Claude, the specialists' <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> unverified banners print these <code>claude mcp add</code> commands instead of the <code>copilot</code> ones.</p>
 <p dir="auto">If a cloud's docs MCP is <strong>not</strong> configured, Network Desk still works, but that cloud's answers run in a clearly-labelled <strong>unverified</strong> mode: the response is prepended with a <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> warning banner, numeric specs and limits are marked <em>indicative, unverified</em>, and the matching setup command above is included. This guarantees you can always tell whether an answer was docs-MCP-validated (with URLs) or produced from built-in knowledge alone.</p>
 <p dir="auto"><strong>Scope:</strong> Each docs MCP covers its own cloud only. For the <strong>14 firewall vendors</strong>, there is no docs MCP — Network Desk validates against the official vendor documentation and keeps its standard <em>"Analysis only — verify against vendor documentation before applying."</em> guardrail.</p>
-<p dir="auto">This is a <strong>per-user</strong> Copilot CLI setting — it is configured at the CLI level, not by this extension. It is shared across all your sessions and repos, and uninstalling Network Desk does not change it. Network Desk never edits your MCP configuration; you add or remove the server yourself.</p>
+<p dir="auto">This is a <strong>per-user</strong> setting of your CLI (Copilot CLI or Claude Code), not of Network Desk. It is shared across all your sessions and repos, and uninstalling Network Desk does not change it. Network Desk never edits your MCP configuration; you add or remove the server yourself.</p>
 <div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Configuring the GCP documentation MCP (Developer Knowledge MCP)</h3><a id="user-content-configuring-the-gcp-documentation-mcp-developer-knowledge-mcp" class="anchor" aria-label="Permalink: Configuring the GCP documentation MCP (Developer Knowledge MCP)" href="#configuring-the-gcp-documentation-mcp-developer-knowledge-mcp"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<p dir="auto">GCP's docs MCP (Google's <a href="https://developers.google.com/knowledge/mcp" rel="nofollow">Developer Knowledge MCP</a>, <code>developerknowledge.googleapis.com</code>) requires an auth header, so it is registered via the <code>/mcp</code> wizard or a JSON config block rather than a one-line <code>copilot mcp add</code>. Register it under the <strong>exact name <code>gcp-docs</code></strong> (the identifier Network Desk looks for); until it is present, GCP answers run in <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> <strong>unverified</strong> mode.</p>
+<p dir="auto">GCP's docs MCP (Google's <a href="https://developers.google.com/knowledge/mcp" rel="nofollow">Developer Knowledge MCP</a>, <code>developerknowledge.googleapis.com</code>) requires an auth header, so it is registered via the <code>/mcp</code> wizard or a JSON config block rather than a bare one-line <code>copilot mcp add</code> / <code>claude mcp add</code> (both accept a <code>--header</code> flag). Register it under the <strong>exact name <code>gcp-docs</code></strong> (the identifier Network Desk looks for); until it is present, GCP answers run in <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> <strong>unverified</strong> mode.</p>
 <blockquote>
 <p dir="auto"><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> <strong>Auth gotcha:</strong> the API key goes in the <strong><code>X-goog-api-key</code></strong> request header — <strong>not</strong> <code>Authorization: Bearer</code> and <strong>not</strong> a <code>?key=</code> query param. A <code>401 "missing OAuth2 credential"</code> means the wrong scheme.</p>
 </blockquote>
@@ -778,9 +888,20 @@ copilot mcp add --transport http gcp-docs https://developerknowledge.googleapis.
 ├── package.json                           # npm package config (name, bin, engines)
 ├── bin/
 │   └── cli.mjs                            # CLI installer (init, uninstall, status)
+├── tests/                                 # node --test suite (npm test)
+├── .claude-plugin/marketplace.json        # Claude Code marketplace (generated)
+├── .github/plugin/marketplace.json        # Copilot CLI marketplace (generated)
+├── plugins/
+│   ├── network-desk/                      # Copilot CLI plugin bundle (generated)
+│   └── network-desk-claude/               # Claude Code plugin bundle (generated)
 └── extensions/
     └── network-desk/
-        ├── extension.mjs                  # Router: @network-desk mention trigger + auto-routing hook
+        ├── registry.mjs                   # REGISTRY — single source of truth for specialists/skills/routing
+        ├── toolkit.mjs                    # Shared cn_* tool definitions + context notes (host-neutral)
+        ├── extension.mjs                  # Copilot CLI adapter: joinSession, mention trigger + auto-routing hooks
+        ├── mcp-server.mjs                 # Claude adapter: zero-dependency stdio MCP server
+        ├── scripts/                       # build-plugin.mjs (Copilot) · build-claude-plugin.mjs (Claude)
+        ├── renderers/                     # Python report renderers (HTML/PDF/DOCX/XLSX)
         └── specialists/
             ├── vnet-architect/
             │   ├── agents/
@@ -1072,9 +1193,20 @@ copilot mcp add --transport http gcp-docs https://developerknowledge.googleapis.
 ├── package.json                           # npm package config (name, bin, engines)
 ├── bin/
 │   └── cli.mjs                            # CLI installer (init, uninstall, status)
+├── tests/                                 # node --test suite (npm test)
+├── .claude-plugin/marketplace.json        # Claude Code marketplace (generated)
+├── .github/plugin/marketplace.json        # Copilot CLI marketplace (generated)
+├── plugins/
+│   ├── network-desk/                      # Copilot CLI plugin bundle (generated)
+│   └── network-desk-claude/               # Claude Code plugin bundle (generated)
 └── extensions/
     └── network-desk/
-        ├── extension.mjs                  # Router: @network-desk mention trigger + auto-routing hook
+        ├── registry.mjs                   # REGISTRY — single source of truth for specialists/skills/routing
+        ├── toolkit.mjs                    # Shared cn_* tool definitions + context notes (host-neutral)
+        ├── extension.mjs                  # Copilot CLI adapter: joinSession, mention trigger + auto-routing hooks
+        ├── mcp-server.mjs                 # Claude adapter: zero-dependency stdio MCP server
+        ├── scripts/                       # build-plugin.mjs (Copilot) · build-claude-plugin.mjs (Claude)
+        ├── renderers/                     # Python report renderers (HTML/PDF/DOCX/XLSX)
         └── specialists/
             ├── vnet-architect/
             │   ├── agents/
@@ -1362,7 +1494,7 @@ copilot mcp add --transport http gcp-docs https://developerknowledge.googleapis.
                         └── xlsx-workbook/
                             └── SKILL.md
 </code></pre></div>
-<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Installed extension structure</h3><a id="user-content-installed-extension-structure" class="anchor" aria-label="Permalink: Installed extension structure" href="#installed-extension-structure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Installed structure</h3><a id="user-content-installed-structure" class="anchor" aria-label="Permalink: Installed structure" href="#installed-structure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
 <p dir="auto">After running <code>network-desk init</code>, the installed layout mirrors the <code>extensions/network-desk/</code> tree above:</p>
 <div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="~/.copilot/extensions/network-desk/
 ├── extension.mjs                          # Router + auto-routing hook
@@ -1371,6 +1503,17 @@ copilot mcp add --transport http gcp-docs https://developerknowledge.googleapis.
 ├── extension.mjs                          # Router + auto-routing hook
 └── specialists/                           # All 20 specialist directories
     └── (same structure as above)
+</code></pre></div>
+<p dir="auto">The Claude plugin installs into Claude Code's plugin cache with this layout (from <a href="plugins/network-desk-claude/"><code>plugins/network-desk-claude/</code></a>):</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="network-desk-claude/
+├── .claude-plugin/plugin.json             # Plugin manifest
+├── .mcp.json                              # Launches runtime/mcp-server.mjs with node
+├── skills/ask/SKILL.md                   # Router skill (/network-desk:ask)
+└── runtime/                               # registry.mjs, toolkit.mjs, mcp-server.mjs, renderers/, specialists/"><pre class="notranslate"><code>network-desk-claude/
+├── .claude-plugin/plugin.json             # Plugin manifest
+├── .mcp.json                              # Launches runtime/mcp-server.mjs with node
+├── skills/ask/SKILL.md                   # Router skill (/network-desk:ask)
+└── runtime/                               # registry.mjs, toolkit.mjs, mcp-server.mjs, renderers/, specialists/
 </code></pre></div>
 <div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Specialist directory conventions</h3><a id="user-content-specialist-directory-conventions" class="anchor" aria-label="Permalink: Specialist directory conventions" href="#specialist-directory-conventions"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
 <p dir="auto">All specialists follow a standard layout:</p>
@@ -1431,13 +1574,25 @@ copilot mcp add --transport http gcp-docs https://developerknowledge.googleapis.
 <td>Version mismatch after update</td>
 <td>Run <code>network-desk status</code> — compare CLI version vs installed version</td>
 </tr>
+<tr>
+<td><strong>Claude:</strong> <code>cn_*</code> tools missing / Claude says Network Desk isn't available</td>
+<td>Run <code>claude mcp list</code>; <code>plugin:network-desk:network-desk</code> must show ✔ Connected. If it fails, make sure <code>node --version</code> is 18+ and on PATH, then restart Claude Code</td>
+</tr>
+<tr>
+<td><strong>Claude:</strong> plugin not listed</td>
+<td><code>claude plugin list</code>; reinstall with <code>network-desk init --claude</code> or <code>/plugin install network-desk@network-desk</code></td>
+</tr>
+<tr>
+<td><strong>Claude:</strong> answers carry the <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> unverified banner</td>
+<td>Add that cloud's docs MCP with <code>claude mcp add</code> (see <a href="#validation-first-per-cloud-documentation-mcp">Validation-first</a>)</td>
+</tr>
 </tbody>
 </table></markdown-accessiblity-table>
 <div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Privacy</h2><a id="user-content-privacy" class="anchor" aria-label="Permalink: Privacy" href="#privacy"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<p dir="auto">Network Desk is a <strong>local, read-only</strong> extension. It collects <strong>no telemetry</strong> and never
-transmits your prompts, code, or generated files. Its only outbound request is an optional
+<p dir="auto">Network Desk is <strong>local and read-only</strong> in every form. It collects <strong>no telemetry</strong> and never
+transmits your prompts, code, or generated files. The Copilot extension's only outbound request is an optional
 once-per-24-hours version check against GitHub, which you can disable with
-<code>NETWORK_DESK_NO_UPDATE_CHECK=1</code>.</p>
+<code>NETWORK_DESK_NO_UPDATE_CHECK=1</code>. The Claude plugin's MCP server makes <strong>no</strong> network requests.</p>
 <p dir="auto">See <a href="PRIVACY.md">PRIVACY.md</a> for full details on what data is accessed, what leaves your
 machine, the local files written, and your controls.</p>
 <div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">License</h2><a id="user-content-license" class="anchor" aria-label="Permalink: License" href="#license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>

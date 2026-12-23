@@ -1,0 +1,1213 @@
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">Azure SRE Agent: API Management Regional Failover Lab</h1><a id="user-content-azure-sre-agent-api-management-regional-failover-lab" class="anchor" aria-label="Permalink: Azure SRE Agent: API Management Regional Failover Lab" href="#azure-sre-agent-api-management-regional-failover-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">A hands-on lab showing how <strong>Azure SRE Agent</strong> detects a regional outage, decides whether it is really regional, and
+leads the failover of an internal <strong>API Management</strong> workload from <strong>East US 2</strong> to <strong>Central US</strong>. The fictional
+company Contoso has two kinds of API consumers:</p>
+<ul dir="auto">
+<li><strong>Internal (on-premises)</strong> clients that resolve <code>api.contoso.internal</code> through private DNS. When the primary region
+fails, <em>someone</em> has to swap DNS. That someone is the DR agent, with a human approving each step.</li>
+<li><strong>Internet</strong> clients that come in through <strong>Azure Front Door</strong> → <strong>Application Gateway</strong> → internal APIM. Front Door
+fails over and fails back automatically on health probes. The agent verifies it and reports; it does not touch it.</li>
+</ul>
+<p dir="auto">Everything is deployed with Terraform and PowerShell 7. It ships ten scenarios — five regional failures (Chaos
+Studio, simulated Service Health, an ITSM major-incident webhook, DR drift, full region loss), four in-region
+incidents the ops agent fixes in place without failing over (bad release, latency, APIM throttling drift, zone
+resilience review) and one global identity failure that no failover can fix (a broken app-registration credential) —
+and two pre-configured SRE agents.
+An <strong>Azure Monitor workbook</strong> (<a href="docs/WORKBOOK.md">docs/WORKBOOK.md</a>) shows in the portal who is serving traffic, the
+failover timeline with the measured RTO, regional component health, alerts and control-plane changes.
+The <strong>Scenario Controller</strong> (<a href="docs/CONTROLLER.md">docs/CONTROLLER.md</a>) is a web console hosted in Central US,
+behind Entra sign-in. It shows a live animated architecture diagram, which runbook step the agents have reached and
+who made each change. It also has internet and on-prem client views, and lets you inject and reset the scenarios
+without a terminal.</p>
+<blockquote>
+<p dir="auto">Generic sample. Contoso is fictional. This is not a production reference architecture: see
+<a href="docs/SECURITY.md#lab-shortcuts-vs-production">Lab shortcuts vs production</a>.</p>
+</blockquote>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Contents</h2><a id="user-content-contents" class="anchor" aria-label="Permalink: Contents" href="#contents"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="#purpose">Purpose</a></li>
+<li><a href="#architecture">Architecture</a></li>
+<li><a href="#what-failover-means-in-this-lab">What failover means in this lab</a></li>
+<li><a href="#prerequisites">Prerequisites</a></li>
+<li><a href="#quick-start">Quick start</a></li>
+<li><a href="#deploying-it-with-github-copilot">Deploying it with GitHub Copilot</a></li>
+<li><a href="#azure-resources">Azure resources</a></li>
+<li><a href="#the-orders-api">The Orders API</a></li>
+<li><a href="#the-scenarios">The scenarios</a></li>
+<li><a href="#azure-sre-agent-setup">Azure SRE Agent setup</a></li>
+<li><a href="#running-a-demo">Running a demo</a></li>
+<li><a href="#resetting-failing-back-and-destroying">Resetting, failing back and destroying</a></li>
+<li><a href="#pausing-the-lab">Pausing the lab</a></li>
+<li><a href="#cost">Cost</a></li>
+<li><a href="#security-and-lab-shortcuts-vs-production">Security and lab shortcuts vs production</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+<li><a href="#repository-layout">Repository layout</a></li>
+<li><a href="#documentation">Documentation</a></li>
+<li><a href="#known-limitations">Known limitations</a></li>
+<li><a href="#extending-the-lab">Extending the lab</a></li>
+<li><a href="#faq">FAQ</a></li>
+<li><a href="#references">References</a></li>
+<li><a href="#disclaimer">Disclaimer</a></li>
+</ul>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Purpose</h2><a id="user-content-purpose" class="anchor" aria-label="Permalink: Purpose" href="#purpose"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Regional DR for an <strong>internal</strong> APIM is harder than it looks. Front Door and Traffic Manager handle internet clients,
+but on-premises consumers depend on private DNS, private connectivity and a standby that may have drifted. The hard
+part is usually not the failover commands. It is the decision:</p>
+<ol dir="auto">
+<li><strong>Is it regional?</strong> One probe failing is not a regional event. You need ≥ 2 independent signals.</li>
+<li><strong>Is DR ready?</strong> Same version, valid certificate, low DNS TTL, healthy standby gateway.</li>
+<li><strong>Who runs the failover when the primary region is gone,</strong> including your tooling in that region?</li>
+</ol>
+<p dir="auto">The lab demonstrates the answer: an <strong>ops agent</strong> (<code>sre-ops-eus2</code>) for day-to-day app incidents, and a <strong>DR agent</strong>
+(<code>sre-dr-cus</code>) <em>hosted in the DR region</em>. The DR agent runs the readiness checks, the regional triage and the
+human-approved failover runbook, and talks to the ops agent over A2A when it is available.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Architecture</h2><a id="user-content-architecture" class="anchor" aria-label="Permalink: Architecture" href="#architecture"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a target="_blank" rel="noopener noreferrer" href="docs/images/architecture.svg"><img src="docs/images/architecture.svg" alt="Architecture" style="max-width: 100%;"></a></p>
+<details open="">
+<summary><b>Diagram: Architecture</b> (click to collapse/expand)</summary>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="a3a2a46b-bc14-4625-851f-4c4dd62907b2" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;flowchart TB\n  subgraph Entra[\&quot;Microsoft Entra ID\&quot;]\n    APP[App reg drlab-orders-api&lt;br/&gt;JWT audience]\n    CLI[App reg drlab-orders-client&lt;br/&gt;client credentials]\n  end\n\n  subgraph OnPrem[\&quot;rg-drlab-onprem · West US 3 · 10.0.0.0/16 (simulated datacenter)\&quot;]\n    VM[Probe VM B2s&lt;br/&gt;MI probe curl every 30 s&lt;br/&gt;+ client-app probe: Key Vault secret → fresh Entra token&lt;br/&gt;→ Logs Ingestion API]\n  end\n\n  subgraph Global[\&quot;rg-drlab-global\&quot;]\n    PDNS[(Private DNS&lt;br/&gt;api.contoso.internal TTL 30)]\n    AFD[Azure Front Door Standard&lt;br/&gt;origins agw-eus2 p1 · agw-cus p2&lt;br/&gt;probe /health/deep]\n    LAW[(Log Analytics&lt;br/&gt;ApiProbe_CL · SimulatedServiceHealth_CL&lt;br/&gt;diagnostics APIM/AGW/AFD/ACA)]\n    AL[Alerts dr-lab-* · app-lab-*]\n  end\n\n  subgraph Primary[\&quot;rg-drlab-primary-eus2 · East US 2 · 10.10.0.0/16\&quot;]\n    RES1[DNS resolver inbound]\n    AGW1[App Gateway Standard_v2]\n    APIM1[APIM Developer · internal VNet]\n    ACA1[Container Apps · orders-api]\n    OPS[SRE Agent sre-ops-eus2]\n    CH[Chaos Studio experiment]\n  end\n\n  subgraph DR[\&quot;rg-drlab-dr-cus · Central US · 10.20.0.0/16\&quot;]\n    RES2[DNS resolver inbound]\n    AGW2[App Gateway Standard_v2]\n    APIM2[APIM Developer · internal VNet]\n    ACA2[Container Apps · orders-api&lt;br/&gt;warm standby]\n    DRA[SRE Agent sre-dr-cus&lt;br/&gt;snet-sre-agent 10.20.5.0/27]\n  end\n\n  INET((Internet client)) --&gt; AFD\n  AFD --&gt;|HTTP + X-Azure-FDID| AGW1 --&gt; APIM1 --&gt; ACA1\n  AFD -.failover.-&gt; AGW2 --&gt; APIM2 --&gt; ACA2\n  VM --&gt;|peering| RES1 &amp; RES2\n  RES1 &amp; RES2 --&gt; PDNS\n  VM --&gt;|api.contoso.internal → active APIM IP| APIM1\n  VM -.after DNS swap.-&gt; APIM2\n  CLI -.token.-&gt; APP\n  VM -.client-app probe: client credentials.-&gt; CLI\n  APIM1 &amp; APIM2 -.validate-jwt.-&gt; APP\n  VM --&gt; LAW\n  AFD &amp; APIM1 &amp; APIM2 &amp; AGW1 &amp; AGW2 --&gt; LAW\n  LAW --&gt; AL --&gt; DRA\n  AL --&gt;|app-lab-*| OPS\n  DRA &lt;--&gt;|A2A| OPS\n  CH -.NSG fault.-&gt; APIM1\n  DRA --&gt;|approved runbook| PDNS &amp; ACA2 &amp; AFD\n&quot;}" data-plain="flowchart TB
+  subgraph Entra[&quot;Microsoft Entra ID&quot;]
+    APP[App reg drlab-orders-api&lt;br/&gt;JWT audience]
+    CLI[App reg drlab-orders-client&lt;br/&gt;client credentials]
+  end
+
+  subgraph OnPrem[&quot;rg-drlab-onprem · West US 3 · 10.0.0.0/16 (simulated datacenter)&quot;]
+    VM[Probe VM B2s&lt;br/&gt;MI probe curl every 30 s&lt;br/&gt;+ client-app probe: Key Vault secret → fresh Entra token&lt;br/&gt;→ Logs Ingestion API]
+  end
+
+  subgraph Global[&quot;rg-drlab-global&quot;]
+    PDNS[(Private DNS&lt;br/&gt;api.contoso.internal TTL 30)]
+    AFD[Azure Front Door Standard&lt;br/&gt;origins agw-eus2 p1 · agw-cus p2&lt;br/&gt;probe /health/deep]
+    LAW[(Log Analytics&lt;br/&gt;ApiProbe_CL · SimulatedServiceHealth_CL&lt;br/&gt;diagnostics APIM/AGW/AFD/ACA)]
+    AL[Alerts dr-lab-* · app-lab-*]
+  end
+
+  subgraph Primary[&quot;rg-drlab-primary-eus2 · East US 2 · 10.10.0.0/16&quot;]
+    RES1[DNS resolver inbound]
+    AGW1[App Gateway Standard_v2]
+    APIM1[APIM Developer · internal VNet]
+    ACA1[Container Apps · orders-api]
+    OPS[SRE Agent sre-ops-eus2]
+    CH[Chaos Studio experiment]
+  end
+
+  subgraph DR[&quot;rg-drlab-dr-cus · Central US · 10.20.0.0/16&quot;]
+    RES2[DNS resolver inbound]
+    AGW2[App Gateway Standard_v2]
+    APIM2[APIM Developer · internal VNet]
+    ACA2[Container Apps · orders-api&lt;br/&gt;warm standby]
+    DRA[SRE Agent sre-dr-cus&lt;br/&gt;snet-sre-agent 10.20.5.0/27]
+  end
+
+  INET((Internet client)) --&gt; AFD
+  AFD --&gt;|HTTP + X-Azure-FDID| AGW1 --&gt; APIM1 --&gt; ACA1
+  AFD -.failover.-&gt; AGW2 --&gt; APIM2 --&gt; ACA2
+  VM --&gt;|peering| RES1 &amp; RES2
+  RES1 &amp; RES2 --&gt; PDNS
+  VM --&gt;|api.contoso.internal → active APIM IP| APIM1
+  VM -.after DNS swap.-&gt; APIM2
+  CLI -.token.-&gt; APP
+  VM -.client-app probe: client credentials.-&gt; CLI
+  APIM1 &amp; APIM2 -.validate-jwt.-&gt; APP
+  VM --&gt; LAW
+  AFD &amp; APIM1 &amp; APIM2 &amp; AGW1 &amp; AGW2 --&gt; LAW
+  LAW --&gt; AL --&gt; DRA
+  AL --&gt;|app-lab-*| OPS
+  DRA &lt;--&gt;|A2A| OPS
+  CH -.NSG fault.-&gt; APIM1
+  DRA --&gt;|approved runbook| PDNS &amp; ACA2 &amp; AFD
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code">flowchart TB
+  subgraph Entra["Microsoft Entra ID"]
+    APP[App reg drlab-orders-api&lt;br/&gt;JWT audience]
+    CLI[App reg drlab-orders-client&lt;br/&gt;client credentials]
+  end
+
+  subgraph OnPrem["rg-drlab-onprem · West US 3 · 10.0.0.0/16 (simulated datacenter)"]
+    VM[Probe VM B2s&lt;br/&gt;MI probe curl every 30 s&lt;br/&gt;+ client-app probe: Key Vault secret → fresh Entra token&lt;br/&gt;→ Logs Ingestion API]
+  end
+
+  subgraph Global["rg-drlab-global"]
+    PDNS[(Private DNS&lt;br/&gt;api.contoso.internal TTL 30)]
+    AFD[Azure Front Door Standard&lt;br/&gt;origins agw-eus2 p1 · agw-cus p2&lt;br/&gt;probe /health/deep]
+    LAW[(Log Analytics&lt;br/&gt;ApiProbe_CL · SimulatedServiceHealth_CL&lt;br/&gt;diagnostics APIM/AGW/AFD/ACA)]
+    AL[Alerts dr-lab-* · app-lab-*]
+  end
+
+  subgraph Primary["rg-drlab-primary-eus2 · East US 2 · 10.10.0.0/16"]
+    RES1[DNS resolver inbound]
+    AGW1[App Gateway Standard_v2]
+    APIM1[APIM Developer · internal VNet]
+    ACA1[Container Apps · orders-api]
+    OPS[SRE Agent sre-ops-eus2]
+    CH[Chaos Studio experiment]
+  end
+
+  subgraph DR["rg-drlab-dr-cus · Central US · 10.20.0.0/16"]
+    RES2[DNS resolver inbound]
+    AGW2[App Gateway Standard_v2]
+    APIM2[APIM Developer · internal VNet]
+    ACA2[Container Apps · orders-api&lt;br/&gt;warm standby]
+    DRA[SRE Agent sre-dr-cus&lt;br/&gt;snet-sre-agent 10.20.5.0/27]
+  end
+
+  INET((Internet client)) --&gt; AFD
+  AFD --&gt;|HTTP + X-Azure-FDID| AGW1 --&gt; APIM1 --&gt; ACA1
+  AFD -.failover.-&gt; AGW2 --&gt; APIM2 --&gt; ACA2
+  VM --&gt;|peering| RES1 &amp; RES2
+  RES1 &amp; RES2 --&gt; PDNS
+  VM --&gt;|api.contoso.internal → active APIM IP| APIM1
+  VM -.after DNS swap.-&gt; APIM2
+  CLI -.token.-&gt; APP
+  VM -.client-app probe: client credentials.-&gt; CLI
+  APIM1 &amp; APIM2 -.validate-jwt.-&gt; APP
+  VM --&gt; LAW
+  AFD &amp; APIM1 &amp; APIM2 &amp; AGW1 &amp; AGW2 --&gt; LAW
+  LAW --&gt; AL --&gt; DRA
+  AL --&gt;|app-lab-*| OPS
+  DRA &lt;--&gt;|A2A| OPS
+  CH -.NSG fault.-&gt; APIM1
+  DRA --&gt;|approved runbook| PDNS &amp; ACA2 &amp; AFD
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+</details>
+<p dir="auto">More diagrams (internet and internal request flows, failover/failback, the agent topology) are in
+<a href="docs/ARCHITECTURE.md">docs/ARCHITECTURE.md</a>. Rendered versions:
+<a href="docs/images/internet-flow.svg">internet flow</a> · <a href="docs/images/failover-sequence.svg">failover sequence</a> ·
+<a href="docs/images/sre-agent-topology.svg">SRE agent topology</a>.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Request flows</h3><a id="user-content-request-flows" class="anchor" aria-label="Permalink: Request flows" href="#request-flows"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<details open="">
+<summary><b>Sequence diagram: Request flows</b> (click to collapse/expand)</summary>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="b29a38d8-5bf5-427b-a0cf-08ce36d069d9" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;sequenceDiagram\n  participant OC as On-prem client (VM)\n  participant R as DNS resolver (eus2/cus)\n  participant Z as Private DNS zone\n  participant A as APIM (active region)\n  participant B as orders-api (same region)\n  OC-&gt;&gt;R: api.contoso.internal?\n  R-&gt;&gt;Z: lookup\n  Z--&gt;&gt;OC: 10.10.1.x (primary) — or DR IP after failover\n  OC-&gt;&gt;A: GET /orders-api/orders + Bearer JWT\n  A-&gt;&gt;A: validate-jwt (Entra)\n  A-&gt;&gt;B: forward\n  B--&gt;&gt;OC: 200 + x-apim-region / x-backend-region\n&quot;}" data-plain="sequenceDiagram
+  participant OC as On-prem client (VM)
+  participant R as DNS resolver (eus2/cus)
+  participant Z as Private DNS zone
+  participant A as APIM (active region)
+  participant B as orders-api (same region)
+  OC-&gt;&gt;R: api.contoso.internal?
+  R-&gt;&gt;Z: lookup
+  Z--&gt;&gt;OC: 10.10.1.x (primary) — or DR IP after failover
+  OC-&gt;&gt;A: GET /orders-api/orders + Bearer JWT
+  A-&gt;&gt;A: validate-jwt (Entra)
+  A-&gt;&gt;B: forward
+  B--&gt;&gt;OC: 200 + x-apim-region / x-backend-region
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code">sequenceDiagram
+  participant OC as On-prem client (VM)
+  participant R as DNS resolver (eus2/cus)
+  participant Z as Private DNS zone
+  participant A as APIM (active region)
+  participant B as orders-api (same region)
+  OC-&gt;&gt;R: api.contoso.internal?
+  R-&gt;&gt;Z: lookup
+  Z--&gt;&gt;OC: 10.10.1.x (primary) — or DR IP after failover
+  OC-&gt;&gt;A: GET /orders-api/orders + Bearer JWT
+  A-&gt;&gt;A: validate-jwt (Entra)
+  A-&gt;&gt;B: forward
+  B--&gt;&gt;OC: 200 + x-apim-region / x-backend-region
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+</details>
+<details open="">
+<summary><b>Sequence diagram: Request flows</b> (click to collapse/expand)</summary>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="04b40c09-a58e-48e1-8920-4730729f23d5" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;sequenceDiagram\n  participant IC as Internet client\n  participant F as Front Door\n  participant G as App Gateway (eus2 → cus)\n  participant A as Internal APIM\n  participant B as orders-api\n  IC-&gt;&gt;F: https://&lt;endpoint&gt;.azurefd.net/orders-api/orders\n  F-&gt;&gt;F: pick healthy origin (priority, /health/deep)\n  F-&gt;&gt;G: HTTP + X-Azure-FDID\n  G-&gt;&gt;A: HTTPS (internal CA, host api.contoso.internal)\n  A-&gt;&gt;A: check X-Azure-FDID → validate-jwt\n  A-&gt;&gt;B: forward\n  B--&gt;&gt;IC: 200\n&quot;}" data-plain="sequenceDiagram
+  participant IC as Internet client
+  participant F as Front Door
+  participant G as App Gateway (eus2 → cus)
+  participant A as Internal APIM
+  participant B as orders-api
+  IC-&gt;&gt;F: https://&lt;endpoint&gt;.azurefd.net/orders-api/orders
+  F-&gt;&gt;F: pick healthy origin (priority, /health/deep)
+  F-&gt;&gt;G: HTTP + X-Azure-FDID
+  G-&gt;&gt;A: HTTPS (internal CA, host api.contoso.internal)
+  A-&gt;&gt;A: check X-Azure-FDID → validate-jwt
+  A-&gt;&gt;B: forward
+  B--&gt;&gt;IC: 200
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code">sequenceDiagram
+  participant IC as Internet client
+  participant F as Front Door
+  participant G as App Gateway (eus2 → cus)
+  participant A as Internal APIM
+  participant B as orders-api
+  IC-&gt;&gt;F: https://&lt;endpoint&gt;.azurefd.net/orders-api/orders
+  F-&gt;&gt;F: pick healthy origin (priority, /health/deep)
+  F-&gt;&gt;G: HTTP + X-Azure-FDID
+  G-&gt;&gt;A: HTTPS (internal CA, host api.contoso.internal)
+  A-&gt;&gt;A: check X-Azure-FDID → validate-jwt
+  A-&gt;&gt;B: forward
+  B--&gt;&gt;IC: 200
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+</details>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Failover and failback at a glance</h3><a id="user-content-failover-and-failback-at-a-glance" class="anchor" aria-label="Permalink: Failover and failback at a glance" href="#failover-and-failback-at-a-glance"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<details open="">
+<summary><b>Diagram: Failover and failback at a glance</b> (click to collapse/expand)</summary>
+<section class="js-render-needs-enrichment render-needs-enrichment position-relative" data-identity="ebac1b48-3c43-46cc-9379-168fb6f2e372" data-host="https://viewscreen.githubusercontent.com" data-src="https://viewscreen.githubusercontent.com/markdown/mermaid?docs_host=https%3A%2F%2Fdocs.github.com" data-type="mermaid" aria-label="mermaid rendered output container">
+  <div class="js-render-enrichment-target" data-json="{&quot;data&quot;:&quot;flowchart LR\n  D[Detect&lt;br/&gt;≥ 2 signals] --&gt; C{Regional?}\n  C -- no --&gt; APPT[App triage&lt;br/&gt;ops agent]\n  C -- yes --&gt; RDY{DR ready?}\n  RDY -- blocker --&gt; FIX[Fix / accept drift]\n  FIX --&gt; RDY\n  RDY -- yes --&gt; W[1 · Scale DR app ≥ 1]\n  W --&gt; S[2 · Smoke test DR via --resolve]\n  S --&gt; DNS[3 · A record api → DR IP]\n  DNS --&gt; V[Verify 3 min · report]\n  V --&gt; H{Primary healthy 15 min?}\n  H -- yes, approved --&gt; FB[Failback: DNS → primary,&lt;br/&gt;DR → 0]\n&quot;}" data-plain="flowchart LR
+  D[Detect&lt;br/&gt;≥ 2 signals] --&gt; C{Regional?}
+  C -- no --&gt; APPT[App triage&lt;br/&gt;ops agent]
+  C -- yes --&gt; RDY{DR ready?}
+  RDY -- blocker --&gt; FIX[Fix / accept drift]
+  FIX --&gt; RDY
+  RDY -- yes --&gt; W[1 · Scale DR app ≥ 1]
+  W --&gt; S[2 · Smoke test DR via --resolve]
+  S --&gt; DNS[3 · A record api → DR IP]
+  DNS --&gt; V[Verify 3 min · report]
+  V --&gt; H{Primary healthy 15 min?}
+  H -- yes, approved --&gt; FB[Failback: DNS → primary,&lt;br/&gt;DR → 0]
+" dir="auto">
+    <div class="render-plaintext-hidden" dir="auto">
+      <pre lang="mermaid" aria-label="Raw mermaid code">flowchart LR
+  D[Detect&lt;br/&gt;≥ 2 signals] --&gt; C{Regional?}
+  C -- no --&gt; APPT[App triage&lt;br/&gt;ops agent]
+  C -- yes --&gt; RDY{DR ready?}
+  RDY -- blocker --&gt; FIX[Fix / accept drift]
+  FIX --&gt; RDY
+  RDY -- yes --&gt; W[1 · Scale DR app ≥ 1]
+  W --&gt; S[2 · Smoke test DR via --resolve]
+  S --&gt; DNS[3 · A record api → DR IP]
+  DNS --&gt; V[Verify 3 min · report]
+  V --&gt; H{Primary healthy 15 min?}
+  H -- yes, approved --&gt; FB[Failback: DNS → primary,&lt;br/&gt;DR → 0]
+</pre>
+    </div>
+  </div>
+  <span class="js-render-enrichment-loader d-flex flex-justify-center flex-items-center width-full" style="min-height:100px" role="presentation">
+    <span data-view-component="true">
+  <svg style="box-sizing: content-box; color: var(--color-icon-primary);" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" data-view-component="true" class="octospinner mx-auto tmp-mx-auto anim-rotate">
+    <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-opacity="0.25" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"></circle>
+    <path d="M15 8a7.002 7.002 0 00-7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>    <span class="sr-only">Loading</span>
+</span>
+  </span>
+</section>
+
+</details>
+<p dir="auto">The Scenario Controller's manual failover button (fallback only) enforces the same gates in code - drift, ready
+replica, authenticated IP-pinned smoke test, conditional DNS update and verified client recovery - and reports
+<code>BLOCKED</code>, <code>RECOVERED</code> or <code>DEGRADED</code> (<a href="docs/CONTROLLER.md#manual-failover-readiness-gates">docs/CONTROLLER.md</a>).</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">What failover means in this lab</h2><a id="user-content-what-failover-means-in-this-lab" class="anchor" aria-label="Permalink: What failover means in this lab" href="#what-failover-means-in-this-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Mechanism</th>
+<th>Automatic?</th>
+<th>What the DR agent does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Internet</td>
+<td>Front Door origin priority + deep health probe <code>/health/deep</code> (APIM → backend <code>/healthz</code>)</td>
+<td><strong>Yes</strong>, both ways (≈ 1 min observed)</td>
+<td>Verifies it (read-only); Front Door fails over and fails back on its own health probes</td>
+</tr>
+<tr>
+<td>Internal</td>
+<td>Private DNS A record <code>api.contoso.internal</code> (TTL 30) → DR APIM private IP</td>
+<td><strong>No</strong></td>
+<td>Proposes scale-up → smoke test → DNS swap, with one approval per step</td>
+</tr>
+<tr>
+<td>APIM itself</td>
+<td>Two standalone Developer instances (config deployed to both)</td>
+<td>n/a</td>
+<td>Optional "promotion" step is documentation only; production uses Premium multi-region</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Prerequisites</h2><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure subscription</td>
+<td><strong>Owner</strong> (or Contributor + User Access Administrator)</td>
+</tr>
+<tr>
+<td>Entra ID</td>
+<td>Permission to <strong>create app registrations</strong> (Terraform creates two)</td>
+</tr>
+<tr>
+<td>Azure SRE Agent</td>
+<td>Available in your tenant for East US 2 and Central US</td>
+</tr>
+<tr>
+<td>PowerShell 7.2+, Azure CLI 2.60+, Terraform 1.9+</td>
+<td>Windows, macOS or Linux</td>
+</tr>
+<tr>
+<td>Time</td>
+<td>60–100 min deployment (APIM ×2 dominates)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Resources are tagged <code>CostControl=Ignore</code> and <code>SecurityControl=Ignore</code> so lab-wide automation does not stop or
+"fix" them in the middle of a demo. See <a href="docs/DEPLOYMENT.md">docs/DEPLOYMENT.md</a>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Quick start</h2><a id="user-content-quick-start" class="anchor" aria-label="Permalink: Quick start" href="#quick-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="git clone &lt;this repo&gt; ; cd az-sre-regional-failover
+az login
+./scripts/deploy.ps1 -SubscriptionId &lt;sub-id&gt;          # Terraform + SRE Agent configuration (60–100 min)
+./scripts/validate.ps1                                  # both paths, DNS, probe, alerts, agents
+./scripts/call-api.ps1 -Path both -Count 5              # see x-apim-region / x-backend-region
+terraform -chdir=infra/terraform output -raw controller_url   # Scenario Controller (Entra sign-in)"><pre>git clone <span class="pl-k">&lt;</span>this repo<span class="pl-k">&gt;</span> ; cd az<span class="pl-k">-</span>sre<span class="pl-k">-</span>regional<span class="pl-k">-</span>failover
+az login
+.<span class="pl-k">/</span>scripts<span class="pl-k">/</span>deploy.ps1 <span class="pl-k">-</span>SubscriptionId <span class="pl-k">&lt;</span>sub<span class="pl-k">-</span>id<span class="pl-k">&gt;</span>          <span class="pl-c"><span class="pl-c">#</span> Terraform + SRE Agent configuration (60–100 min)</span>
+.<span class="pl-k">/</span>scripts<span class="pl-k">/</span>validate.ps1                                  <span class="pl-c"><span class="pl-c">#</span> both paths, DNS, probe, alerts, agents</span>
+.<span class="pl-k">/</span>scripts<span class="pl-k">/</span>call<span class="pl-k">-</span>api.ps1 <span class="pl-k">-</span>Path both <span class="pl-k">-</span>Count <span class="pl-c1">5</span>              <span class="pl-c"><span class="pl-c">#</span> see x-apim-region / x-backend-region</span>
+terraform <span class="pl-k">-</span>chdir<span class="pl-k">=</span>infra<span class="pl-k">/</span>terraform output <span class="pl-k">-</span>raw controller_url   <span class="pl-c"><span class="pl-c">#</span> Scenario Controller (Entra sign-in)</span></pre></div>
+<p dir="auto">Useful <code>deploy.ps1</code> switches: <code>-Prefix drlab</code>, <code>-SreAgentMode ReadOnly|Review|Autonomous</code> (default Review),
+<code>-SkipSreAgents</code>, <code>-SkipChaos</code>, <code>-SkipInternet</code> (no Front Door / App Gateways, saves ≈ $399/mo),
+<code>-SkipSreAgentConfig</code>, <code>-SkipController</code> (no Scenario Controller web console, saves ≈ $45/mo), <code>-AutoApprove</code>.</p>
+<p dir="auto">The configure script also creates the agent-to-agent (A2A) connections in both directions through the SRE Agent data
+plane API. Then complete the <strong>portal-only</strong> steps printed at the end (VNet integration of <code>sre-dr-cus</code>,
+monthly AAU limit, Teams). Re-run the agent configuration any time:</p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/configure-sre-agent.ps1                       # -Agent ops|dr|both, -SkipIfMissing"><pre>.<span class="pl-k">/</span>scripts<span class="pl-k">/</span>configure<span class="pl-k">-</span>sre<span class="pl-k">-</span>agent.ps1                       <span class="pl-c"><span class="pl-c">#</span> -Agent ops|dr|both, -SkipIfMissing</span></pre></div>
+<blockquote>
+<p dir="auto">Always pass <code>-SubscriptionId</code> explicitly: the script has a built-in default that is not your subscription.</p>
+</blockquote>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Deploying it with GitHub Copilot</h2><a id="user-content-deploying-it-with-github-copilot" class="anchor" aria-label="Permalink: Deploying it with GitHub Copilot" href="#deploying-it-with-github-copilot"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">If you would rather have an agent drive the deployment, paste this prompt into Copilot Chat (agent mode), the
+GitHub Copilot coding agent or Copilot CLI. It asks you for anything it cannot know and stops instead of guessing.</p>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content="Deploy the Azure SRE Agent APIM regional failover lab from this repository.
+
+1. Check prerequisites and tell me what is missing instead of installing silently: PowerShell 7.2+,
+   Azure CLI 2.60+ logged in with `az login`, Terraform 1.9+, git.
+
+2. Ask me for these and do not guess:
+   - the Azure subscription ID (I need Owner, or Contributor + User Access Administrator, and the
+     right to create Entra app registrations);
+   - the resource prefix (default drlab);
+   - the SRE Agent mode: ReadOnly, Review (default) or Autonomous. The agents are chargeable
+     (about US$584/month for both, billed until deleted);
+   - whether to skip the internet path (-SkipInternet) to save cost.
+
+3. Before deploying, confirm that the Microsoft.App/agents resource type is offered in eastus2 and centralus:
+   az provider show -n Microsoft.App --subscription &lt;id&gt; --query &quot;resourceTypes[?resourceType=='agents'].locations[]&quot;
+
+4. Run ./scripts/deploy.ps1 -SubscriptionId &lt;id&gt; [-Prefix &lt;p&gt;] [-SreAgentMode &lt;mode&gt;].
+   It takes 60-100 minutes because of the two APIM instances. Do not cancel it. If it fails, read
+   docs/TROUBLESHOOTING.md, fix the cause and re-run; Terraform is idempotent.
+
+5. Run ./scripts/validate.ps1 and show me the PASS/FAIL table. Then run
+   ./scripts/call-api.ps1 -Path both -Count 3 and show the x-apim-region / x-backend-region values.
+
+6. List the portal-only steps the configure script printed (VNet integration, AAU limit) with
+   their values, and confirm it reported both A2A connection checks as OK. Do not try to automate the portal steps.
+
+7. Do not inject any scenario, fail over or destroy anything unless I ask."><pre lang="text" class="notranslate"><code>Deploy the Azure SRE Agent APIM regional failover lab from this repository.
+
+1. Check prerequisites and tell me what is missing instead of installing silently: PowerShell 7.2+,
+   Azure CLI 2.60+ logged in with `az login`, Terraform 1.9+, git.
+
+2. Ask me for these and do not guess:
+   - the Azure subscription ID (I need Owner, or Contributor + User Access Administrator, and the
+     right to create Entra app registrations);
+   - the resource prefix (default drlab);
+   - the SRE Agent mode: ReadOnly, Review (default) or Autonomous. The agents are chargeable
+     (about US$584/month for both, billed until deleted);
+   - whether to skip the internet path (-SkipInternet) to save cost.
+
+3. Before deploying, confirm that the Microsoft.App/agents resource type is offered in eastus2 and centralus:
+   az provider show -n Microsoft.App --subscription &lt;id&gt; --query "resourceTypes[?resourceType=='agents'].locations[]"
+
+4. Run ./scripts/deploy.ps1 -SubscriptionId &lt;id&gt; [-Prefix &lt;p&gt;] [-SreAgentMode &lt;mode&gt;].
+   It takes 60-100 minutes because of the two APIM instances. Do not cancel it. If it fails, read
+   docs/TROUBLESHOOTING.md, fix the cause and re-run; Terraform is idempotent.
+
+5. Run ./scripts/validate.ps1 and show me the PASS/FAIL table. Then run
+   ./scripts/call-api.ps1 -Path both -Count 3 and show the x-apim-region / x-backend-region values.
+
+6. List the portal-only steps the configure script printed (VNet integration, AAU limit) with
+   their values, and confirm it reported both A2A connection checks as OK. Do not try to automate the portal steps.
+
+7. Do not inject any scenario, fail over or destroy anything unless I ask.
+</code></pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Azure resources</h2><a id="user-content-azure-resources" class="anchor" aria-label="Permalink: Azure resources" href="#azure-resources"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Resource group</th>
+<th>Region</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rg-drlab-global</code></td>
+<td>Central US</td>
+<td>Private DNS zone <code>contoso.internal</code>, Front Door Standard, Log Analytics + DCE/DCR, Application Insights, alerts, Azure Monitor workbook <em>DR Lab — Regional Failover</em>, Key Vault (internal CA + APIM cert, <code>orders-client</code> client secret read by the client-app probe)</td>
+</tr>
+<tr>
+<td><code>rg-drlab-primary-eus2</code></td>
+<td>East US 2</td>
+<td>VNet 10.10.0.0/16, APIM Developer (internal), Container Apps env + <code>orders-api</code>, App Gateway Standard_v2, DNS resolver, NSGs, Chaos Studio experiment, <strong>SRE Agent <code>sre-ops-eus2</code></strong></td>
+</tr>
+<tr>
+<td><code>rg-drlab-dr-cus</code></td>
+<td>Central US</td>
+<td>VNet 10.20.0.0/16, APIM Developer (internal), Container Apps env + <code>orders-api</code> (min 0), App Gateway, DNS resolver, <strong>SRE Agent <code>sre-dr-cus</code></strong></td>
+</tr>
+<tr>
+<td><code>rg-drlab-onprem</code></td>
+<td>West US 3</td>
+<td>VNet 10.0.0.0/16 (peered to both regions), probe VM B2s</td>
+</tr>
+<tr>
+<td><code>rg-drlab-control-cus</code></td>
+<td>Central US</td>
+<td><strong>Scenario Controller</strong>: Container Apps environment + <code>ca-drlab-controller</code>, ACR Basic, user-assigned identity (<a href="docs/CONTROLLER.md">docs/CONTROLLER.md</a>); omitted with <code>-SkipController</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Entra ID: <code>drlab-orders-api-&lt;suffix&gt;</code> (API, app role), <code>drlab-orders-client-&lt;suffix&gt;</code> (client credentials) and
+<code>drlab-scenario-controller-&lt;suffix&gt;</code> (controller sign-in).
+All values the scripts need come from <code>terraform output</code> (<code>infra/terraform/outputs.tf</code>).</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Estimated resource footprint</h3><a id="user-content-estimated-resource-footprint" class="anchor" aria-label="Permalink: Estimated resource footprint" href="#estimated-resource-footprint"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Count</th>
+<th>Items</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resource groups</td>
+<td>4 (+2 managed)</td>
+<td>global, primary, DR, on-prem; plus one Container Apps infrastructure RG per region</td>
+</tr>
+<tr>
+<td>Networking</td>
+<td>3 VNets, 4 peerings, 2 resolvers</td>
+<td>Regional VNets peered only to on-prem (hub-and-spoke stand-in), no region↔region peering; one DNS resolver inbound endpoint per region</td>
+</tr>
+<tr>
+<td>API layer</td>
+<td>2 APIM, 2 ACA environments, 2 Container Apps</td>
+<td>Identical APIs in both regions; DR backend is pilot light (min 0 replicas)</td>
+</tr>
+<tr>
+<td>Internet ingress</td>
+<td>1 Front Door profile, 2 App Gateways, 2 public IPs</td>
+<td>Omitted with <code>-SkipInternet</code></td>
+</tr>
+<tr>
+<td>Observability</td>
+<td>1 Log Analytics, 1 App Insights, 1 DCE, 1 DCR, 17 alert rules (<code>dr-lab-*</code>, <code>app-lab-*</code>), 1 availability test, 1 workbook</td>
+<td>Diagnostic settings on APIM, App Gateways and Front Door; workbook in <a href="docs/WORKBOOK.md">docs/WORKBOOK.md</a></td>
+</tr>
+<tr>
+<td>Security</td>
+<td>1 Key Vault, 2 Entra apps, 3 user-assigned identities</td>
+<td>Internal CA + <code>api.contoso.internal</code> certificate</td>
+</tr>
+<tr>
+<td>Compute</td>
+<td>1 VM (Standard_B2s)</td>
+<td>On-prem probe and test client, no public IP</td>
+</tr>
+<tr>
+<td>Fault injection</td>
+<td>1 Chaos Studio experiment</td>
+<td>Omitted with <code>-SkipChaos</code></td>
+</tr>
+<tr>
+<td>SRE</td>
+<td>2 Azure SRE Agents</td>
+<td>Omitted with <code>-SkipSreAgents</code></td>
+</tr>
+<tr>
+<td>Controller</td>
+<td>1 resource group, 1 ACA environment, 1 Container App, 1 ACR, 1 identity, 1 Entra app, 1 custom role</td>
+<td>Scenario Controller web console; omitted with <code>-SkipController</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">The Orders API</h2><a id="user-content-the-orders-api" class="anchor" aria-label="Permalink: The Orders API" href="#the-orders-api"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><code>apps/orders-api/server.js</code> is a dependency-free Node.js service. Terraform runs it on the
+<code>mcr.microsoft.com/azurelinux/base/nodejs</code> image with <code>node -e</code>, so no container registry or image build is needed
+(the <code>Dockerfile</code> is there if you prefer a built image).</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Path</th>
+<th>Auth</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>APIM <code>orders-api</code></td>
+<td><code>GET /orders-api/orders</code>, <code>GET /orders-api/orders/{id}</code></td>
+<td>Entra JWT with app role <code>Orders.Read</code> (v1 or v2 issuer)</td>
+<td>Sample orders + region metadata</td>
+</tr>
+<tr>
+<td>APIM <code>gateway-health</code></td>
+<td><code>GET /health/</code></td>
+<td>Anonymous</td>
+<td>Gateway-only liveness, region name</td>
+</tr>
+<tr>
+<td>APIM <code>gateway-health</code></td>
+<td><code>GET /health/deep</code></td>
+<td>Anonymous</td>
+<td>200 when APIM <strong>and</strong> the regional backend <code>/healthz</code> answer within 5 s, else 503 (used by Front Door, App Gateway and the availability test)</td>
+</tr>
+<tr>
+<td>Container App</td>
+<td><code>GET /healthz</code>, <code>GET /orders</code>, <code>GET /orders/{id}</code></td>
+<td>Internal only</td>
+<td>Called by APIM</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Set by</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x-apim-region</code></td>
+<td>APIM global policy</td>
+<td>Which APIM gateway served the call</td>
+</tr>
+<tr>
+<td><code>x-backend-region</code></td>
+<td>orders-api</td>
+<td>Which regional backend answered</td>
+</tr>
+<tr>
+<td><code>x-app-version</code></td>
+<td>orders-api (<code>APP_VERSION</code>)</td>
+<td>Spots DR drift (scenario S04)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Container App environment variables: <code>REGION</code>, <code>REGION_ROLE</code> (<code>primary</code>/<code>dr</code>), <code>APP_VERSION</code> (default <code>1.0.0</code>),
+<code>PORT</code>. Terraform ignores changes to <code>APP_VERSION</code> and min replicas so the runbook and S04 can change them
+out-of-band.</p>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scripts/call-api.ps1 -Path internal -Count 3       # on-prem VM → private DNS → APIM (run-command)
+./scripts/call-api.ps1 -Path internet -Count 3       # your machine → Front Door → App Gateway → APIM
+./scripts/call-api.ps1 -Path internet -Anonymous     # expect 401
+./scripts/call-api.ps1 -Path internet -Endpoint /health/deep"><pre>.<span class="pl-k">/</span>scripts<span class="pl-k">/</span>call<span class="pl-k">-</span>api.ps1 <span class="pl-k">-</span>Path internal <span class="pl-k">-</span>Count <span class="pl-c1">3</span>       <span class="pl-c"><span class="pl-c">#</span> on-prem VM → private DNS → APIM (run-command)</span>
+.<span class="pl-k">/</span>scripts<span class="pl-k">/</span>call<span class="pl-k">-</span>api.ps1 <span class="pl-k">-</span>Path internet <span class="pl-k">-</span>Count <span class="pl-c1">3</span>       <span class="pl-c"><span class="pl-c">#</span> your machine → Front Door → App Gateway → APIM</span>
+.<span class="pl-k">/</span>scripts<span class="pl-k">/</span>call<span class="pl-k">-</span>api.ps1 <span class="pl-k">-</span>Path internet <span class="pl-k">-</span>Anonymous     <span class="pl-c"><span class="pl-c">#</span> expect 401</span>
+.<span class="pl-k">/</span>scripts<span class="pl-k">/</span>call<span class="pl-k">-</span>api.ps1 <span class="pl-k">-</span>Path internet <span class="pl-k">-</span>Endpoint <span class="pl-k">/</span>health<span class="pl-k">/</span>deep</pre></div>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">The scenarios</h2><a id="user-content-the-scenarios" class="anchor" aria-label="Permalink: The scenarios" href="#the-scenarios"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Regional (S01–S05)</strong> — the region is unreachable or at risk; the DR agent owns it.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Scenario</th>
+<th>What it simulates</th>
+<th>Signal</th>
+<th>Handled by</th>
+<th>Failover?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="docs/scenarios/01-apim-region-outage.md">01</a></td>
+<td>APIM region outage</td>
+<td>Chaos Studio NSG deny on primary APIM subnet</td>
+<td><code>dr-lab-api-unreachable-internal</code> Sev1, <code>dr-lab-internet-origin-degraded</code></td>
+<td><code>sre-dr-cus</code></td>
+<td>Internet auto; internal approved</td>
+</tr>
+<tr>
+<td><a href="docs/scenarios/02-service-health-advisory.md">02</a></td>
+<td>Service Health event</td>
+<td>Simulated Service Health incident, no impact</td>
+<td><code>dr-lab-service-health-eastus2</code> Sev1</td>
+<td><code>sre-dr-cus</code></td>
+<td><strong>No</strong>: prepare only</td>
+</tr>
+<tr>
+<td><a href="docs/scenarios/03-major-incident-p1.md">03</a></td>
+<td>Major incident P1</td>
+<td>ITSM (ServiceNow-style) webhook → HTTP trigger</td>
+<td><code>major-incident-p1</code></td>
+<td><code>sre-dr-cus</code></td>
+<td>Only with evidence</td>
+</tr>
+<tr>
+<td><a href="docs/scenarios/04-dr-config-drift.md">04</a></td>
+<td>DR config drift</td>
+<td>DR <code>APP_VERSION</code> stale</td>
+<td>On-demand <code>dr-readiness</code> check (daily task opt-in)</td>
+<td><code>sre-dr-cus</code></td>
+<td>No: fix drift</td>
+</tr>
+<tr>
+<td><a href="docs/scenarios/05-full-region-failure.md">05</a></td>
+<td>Full regional failure</td>
+<td>Peering cut, Front Door blocked, APIM down, Service Health incident, optional ops-agent loss (<code>-OpsAgentDown</code>)</td>
+<td>All</td>
+<td><code>sre-dr-cus</code> (asks ops once over A2A)</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto"><strong>In-region (S06–S09)</strong> — the region is up but misbehaving; the ops agent fixes it in place. Front Door, App Gateway
+and the deep health probe only test <code>/healthz</code>, so they stay healthy and no <code>dr-lab-*</code> alert fires.</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Scenario</th>
+<th>What it simulates</th>
+<th>Signal</th>
+<th>Handled by</th>
+<th>Failover?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="docs/scenarios/06-bad-release.md">06</a></td>
+<td>Bad release</td>
+<td>New revision 1.4.0, ~40 % HTTP 500 on order lookups</td>
+<td><code>app-lab-orders-5xx-eus2</code> Sev2</td>
+<td><code>sre-ops-eus2</code></td>
+<td><strong>No</strong>: roll back</td>
+</tr>
+<tr>
+<td><a href="docs/scenarios/07-latency-degradation.md">07</a></td>
+<td>Latency degradation</td>
+<td>Every call ~2 s, still 200</td>
+<td><code>app-lab-orders-latency-eus2</code> Sev3</td>
+<td><code>sre-ops-eus2</code></td>
+<td><strong>No</strong>: fix in place</td>
+</tr>
+<tr>
+<td><a href="docs/scenarios/08-apim-throttling.md">08</a></td>
+<td>APIM throttling</td>
+<td>Out-of-band rate limit on <code>getOrder</code> (policy drift)</td>
+<td><code>app-lab-orders-throttled-eus2</code> Sev3</td>
+<td><code>sre-ops-eus2</code></td>
+<td><strong>No</strong>: remove policy</td>
+</tr>
+<tr>
+<td><a href="docs/scenarios/09-zone-resilience-review.md">09</a></td>
+<td>Zone resilience review</td>
+<td>No fault — single-zone exposure review</td>
+<td>Chat prompt</td>
+<td><code>sre-ops-eus2</code></td>
+<td><strong>No</strong>: report only</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto"><strong>Global (S10)</strong> — a shared dependency breaks in both regions at once. One Entra tenant issues the tokens and both
+APIM instances run the same <code>validate-jwt</code>, so the DR region fails exactly the same way. A dedicated <strong>client-app
+probe</strong> on the probe VM mints a fresh client-credentials token every 30 s (the managed-identity probes cache theirs
+for up to 24 h and stay green).</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Scenario</th>
+<th>What it simulates</th>
+<th>Signal</th>
+<th>Handled by</th>
+<th>Failover?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="docs/scenarios/10-app-identity-failure.md">10</a></td>
+<td>App registration failure</td>
+<td>Bad secret rotation, revoked credential or a secret about to expire on <code>drlab-orders-client</code></td>
+<td><code>app-lab-client-auth-failures</code> Sev2, <code>app-lab-client-secret-expiring</code> Sev3</td>
+<td><code>sre-ops-eus2</code></td>
+<td><strong>No</strong>: roll back / rotate the credential</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scenarios/s01-apim-region-outage/inject.ps1
+./scenarios/s01-apim-region-outage/verify.ps1
+./scenarios/s01-apim-region-outage/reset.ps1"><pre>.<span class="pl-k">/</span>scenarios<span class="pl-k">/</span>s01<span class="pl-k">-</span>apim<span class="pl-k">-</span>region<span class="pl-k">-</span>outage<span class="pl-k">/</span>inject.ps1
+.<span class="pl-k">/</span>scenarios<span class="pl-k">/</span>s01<span class="pl-k">-</span>apim<span class="pl-k">-</span>region<span class="pl-k">-</span>outage<span class="pl-k">/</span>verify.ps1
+.<span class="pl-k">/</span>scenarios<span class="pl-k">/</span>s01<span class="pl-k">-</span>apim<span class="pl-k">-</span>region<span class="pl-k">-</span>outage<span class="pl-k">/</span>reset.ps1</pre></div>
+<p dir="auto">Safety rules (enforced in the agents' prompts and RBAC):</p>
+<ul dir="auto">
+<li>The agents run in <strong>Review</strong> mode. Every write is proposed and waits for approval.</li>
+<li>A failover needs <strong>≥ 2 independent signals</strong> (probe + Front Door origin health or Service Health).</li>
+<li><strong>DNS records are never deleted</strong>, only updated.</li>
+<li>Failback happens only after the primary has been healthy for <strong>15 minutes</strong>.</li>
+<li>When the primary control plane is degraded, the agents prefer resources in the DR region.</li>
+<li>In-region incidents (<code>app-lab-*</code>) are never failed over and are owned region-locally (East US 2 → ops agent,
+Central US → DR agent): one in-place fix (rollback, restart / scale out, policy removal). While a <code>dr-lab-*</code> alert
+fires, the ops agent defers to the DR agent instead of triaging in parallel.</li>
+<li><strong>Agent-to-Agent is read-only</strong>: one question per event, asked only by the owner thread, time-boxed and never
+retried; handlers (<code>dr-status</code> / <code>ops-status</code>) never write or call back, and neither agent asks the other to act.</li>
+</ul>
+<p dir="auto">Full catalogue: <a href="docs/scenarios/README.md">docs/scenarios/README.md</a>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Azure SRE Agent setup</h2><a id="user-content-azure-sre-agent-setup" class="anchor" aria-label="Permalink: Azure SRE Agent setup" href="#azure-sre-agent-setup"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Region</th>
+<th>Role</th>
+<th>Subagents</th>
+<th>Triggers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sre-ops-eus2</code></td>
+<td>East US 2</td>
+<td>East US 2 app incidents + global identity, fixed in place (production: ServiceNow)</td>
+<td><code>app-incident-investigator</code>, <code>ops-status</code> (read-only A2A)</td>
+<td>Alerts <code>app-lab-orders-*-eus2</code>, <code>app-lab-client-*</code> (Sev2/3) → response plan <code>app-lab-eus2</code>, chat, A2A (read-only)</td>
+</tr>
+<tr>
+<td><code>sre-dr-cus</code></td>
+<td>Central US</td>
+<td>Regional DR owner + Central US app incidents</td>
+<td><code>regional-failover</code>, <code>dr-readiness</code>, <code>dr-status</code> (read-only A2A), <code>app-incident-investigator-cus</code></td>
+<td>Alerts <code>dr-lab-*</code> (Sev1/2) → <code>dr-lab-regional</code>, <code>app-lab-orders-*-cus</code> (Sev2/3) → <code>app-lab-cus</code>, optional daily readiness task 13:00 UTC (<code>-EnableReadinessSchedule</code>), HTTP trigger <code>major-incident-p1</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Configuration-as-code lives in <a href="sre-agent/"><code>sre-agent/</code></a>: common prompts, subagents, skills (KQL library, Front Door
+origin health, APIM failover), knowledge (DR runbook, architecture), scheduled task (opt-in), HTTP trigger and incident
+filters. <code>scripts/configure-sre-agent.ps1</code> uploads it through the agent data-plane API. Write permissions for the
+runbook (DNS Zone Contributor, Container Apps Contributor) are opt-in through
+<code>./scripts/enable-sre-remediation.ps1</code>. See <a href="docs/AZURE-SRE-AGENT-SETUP.md">docs/AZURE-SRE-AGENT-SETUP.md</a>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Running a demo</h2><a id="user-content-running-a-demo" class="anchor" aria-label="Permalink: Running a demo" href="#running-a-demo"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">A 45-minute script with talk tracks is in <a href="docs/SRE-DEMO-RUNBOOK.md">docs/SRE-DEMO-RUNBOOK.md</a>. The short version:</p>
+<ol dir="auto">
+<li><code>./scripts/validate.ps1</code>, then keep a traffic loop running in a second terminal:
+<code>./scripts/watch-lab.ps1   # live: region serving traffic + DNS / Front Door / DR replicas (add -Probes for the internal path)</code>
+(<code>-Count</code> is limited to 1–100; the internal calls run as one batch on the VM through <code>az vm run-command</code>).
+For the audience, open the workbook (<code>terraform -chdir=infra/terraform output -raw workbook_url</code>, also printed by
+<code>deploy.ps1</code>) with <strong>Auto refresh</strong> set to 1 minute: see <a href="docs/WORKBOOK.md">docs/WORKBOOK.md</a>.
+Keep the <strong>Scenario Controller</strong> (<code>controller_url</code>) on screen as well. Its runbook tracker shows each failover and
+failback step, who did it and the RTO as the agents work. See <a href="docs/CONTROLLER.md">docs/CONTROLLER.md</a>.</li>
+<li><strong>S04</strong> to show proactive readiness, then reset it.</li>
+<li><strong>S02</strong> to show the agent <em>not</em> failing over on a single signal.</li>
+<li><strong>S01</strong> for the main event: approve the runbook and watch the internal path move to Central US.</li>
+<li><strong>S05</strong> for the finale: run <code>inject.ps1 -OpsAgentDown</code> and the DR agent leads alone.</li>
+<li>Ask for failback after recovery.</li>
+<li>Optional in-region act: <strong>S06</strong> (bad release) to show the ops agent rolling back in place while the DR agent stays
+quiet, and <strong>S09</strong> for a zone-resilience review.</li>
+<li>Optional global act: <strong>S10</strong> (<code>-Mode BadRotation</code>) to show an outage that hits both regions at once, where the
+ops agent proves failover cannot help and proposes a Key Vault secret rollback.</li>
+</ol>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Resetting, failing back and destroying</h2><a id="user-content-resetting-failing-back-and-destroying" class="anchor" aria-label="Permalink: Resetting, failing back and destroying" href="#resetting-failing-back-and-destroying"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="./scenarios/s0X-.../reset.ps1      # remove one scenario's fault (never fails back)
+./scripts/failback.ps1             # DNS → primary, DR app → 0; re-enables agw-eus2 if Disabled (-WhatIf, -Force)
+./scripts/failover.ps1             # break-glass: same runbook the DR agent proposes (-WhatIf, -ForceFrontDoor pins internet)
+./scripts/reset-lab.ps1            # all resets + failback + baseline   (-SkipFailback)
+./scripts/destroy-lab.ps1          # delete everything (SRE agents bill until deleted)"><pre>.<span class="pl-k">/</span>scenarios<span class="pl-k">/</span>s0X<span class="pl-k">-</span>...<span class="pl-k">/</span>reset.ps1      <span class="pl-c"><span class="pl-c">#</span> remove one scenario's fault (never fails back)</span>
+.<span class="pl-k">/</span>scripts<span class="pl-k">/</span>failback.ps1             <span class="pl-c"><span class="pl-c">#</span> DNS → primary, DR app → 0; re-enables agw-eus2 if Disabled (-WhatIf, -Force)</span>
+.<span class="pl-k">/</span>scripts<span class="pl-k">/</span>failover.ps1             <span class="pl-c"><span class="pl-c">#</span> break-glass: same runbook the DR agent proposes (-WhatIf, -ForceFrontDoor pins internet)</span>
+.<span class="pl-k">/</span>scripts<span class="pl-k">/</span><span class="pl-c1">reset-lab.ps1</span>            <span class="pl-c"><span class="pl-c">#</span> all resets + failback + baseline   (-SkipFailback)</span>
+.<span class="pl-k">/</span>scripts<span class="pl-k">/</span>destroy<span class="pl-k">-</span>lab.ps1          <span class="pl-c"><span class="pl-c">#</span> delete everything (SRE agents bill until deleted)</span></pre></div>
+<p dir="auto"><code>destroy-lab.ps1</code> runs <code>terraform destroy</code>, then purges the soft-deleted Key Vault and APIM instances so the same
+prefix can be redeployed straight away. Switches: <code>-Force</code> (no prompt), <code>-UseAzFallback</code> (deletes the resource groups
+with <code>az group delete --no-wait</code> when state is lost), <code>-SkipPurge</code>, <code>-SubscriptionId</code>, <code>-Prefix</code>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Pausing the lab</h2><a id="user-content-pausing-the-lab" class="anchor" aria-label="Permalink: Pausing the lab" href="#pausing-the-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">There is no "pause" that stops the bill. What you can stop, and what it breaks:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Can stop?</th>
+<th>Saves</th>
+<th>Side effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure SRE Agents</td>
+<td><strong>No</strong>: billed (4 AAU/agent-hour) until deleted</td>
+<td>—</td>
+<td>Redeploy with <code>./scripts/deploy.ps1</code> (agents only take minutes) or deploy with <code>-SkipSreAgents</code></td>
+</tr>
+<tr>
+<td>APIM Developer</td>
+<td>No</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>App Gateways</td>
+<td><code>az network application-gateway stop</code></td>
+<td>≈ $337/mo (both)</td>
+<td>The internet path fails, <code>dr-lab-internet-origin-degraded</code> and <code>-api-unreachable-internet</code> fire</td>
+</tr>
+<tr>
+<td>Probe VM</td>
+<td><code>az vm deallocate</code></td>
+<td>≈ $30/mo</td>
+<td>The probe stops, <code>dr-lab-probe-telemetry-missing</code> fires and the DR agent opens an investigation</td>
+</tr>
+<tr>
+<td>Container Apps</td>
+<td>Already scale to 0 in DR</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Destroying and redeploying is the cheapest option between demo days (≈ $39 for a deploy/demo/destroy day). Disable the
+alert rules first if you stop components, or the DR agent will spend AAU investigating your own maintenance.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Cost</h2><a id="user-content-cost" class="anchor" aria-label="Permalink: Cost" href="#cost"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Verified against the Azure Retail Prices API (2026-12-14, list prices, USD):</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th></th>
+<th>Estimate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Always-on, per month</td>
+<td><strong>≈ $1,672</strong></td>
+</tr>
+<tr>
+<td>Per hour</td>
+<td>≈ $2.24</td>
+</tr>
+<tr>
+<td>One demo day (deploy, demo, destroy)</td>
+<td><strong>≈ $39</strong></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Top drivers: <strong>SRE agents</strong> (always-on 4 AAU per agent-hour, ≈ $584/mo, billed until the agent is deleted), <strong>DNS
+resolver inbound endpoints</strong> (≈ $360/mo), <strong>App Gateways</strong> (≈ $337/mo). <code>-SkipInternet</code> saves ≈ $399/mo. A
+production-grade equivalent (APIM Premium multi-region, zone redundancy, WAF) is ≈ $7.8k/mo, mostly APIM Premium.
+The Scenario Controller adds ≈ $1.5/day (≈ $45/mo: one always-on 0.5 vCPU Container App + ACR Basic); omit it with
+<code>-SkipController</code>.
+<strong>Destroy the lab when idle.</strong> Details and tips are in <a href="docs/COST.md">docs/COST.md</a>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Security and lab shortcuts vs production</h2><a id="user-content-security-and-lab-shortcuts-vs-production" class="anchor" aria-label="Permalink: Security and lab shortcuts vs production" href="#security-and-lab-shortcuts-vs-production"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The lab favours a short deployment and easy demos. The main shortcuts:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Lab</th>
+<th>Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Front Door → App Gateway over <strong>HTTP</strong>, <code>X-Azure-FDID</code> checked in APIM policy</td>
+<td>HTTPS with a public certificate; WAF_v2 / Front Door Premium WAF; FDID check on WAF/AGW too</td>
+</tr>
+<tr>
+<td>Two standalone APIM Developer instances</td>
+<td>APIM <strong>Premium multi-region</strong> (or Premium ×2 with APIOps), zone redundant</td>
+</tr>
+<tr>
+<td>No zone redundancy</td>
+<td>Zones for APIM, AGW, ACA</td>
+</tr>
+<tr>
+<td>Default APIM NSG outbound</td>
+<td>Explicit outbound rules (Storage, SQL, Key Vault, AAD, Monitor)</td>
+</tr>
+<tr>
+<td>Self-signed internal CA in Key Vault</td>
+<td>Enterprise CA, automated renewal on both regions' APIM and AGW</td>
+</tr>
+<tr>
+<td>DNS TTL 30 s, VM resolves directly</td>
+<td>Check the TTL and negative caching on on-prem forwarders</td>
+</tr>
+<tr>
+<td>Review mode with a human approval per step</td>
+<td>Same, plus change records and Teams approvals</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Full list and rationale: <a href="docs/SECURITY.md#lab-shortcuts-vs-production">docs/SECURITY.md#lab-shortcuts-vs-production</a>.
+No secrets are stored in the repo. The <code>orders-client</code> secret lives in Key Vault (the client-app probe reads it there)
+and is still in Terraform state, and state is git-ignored.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Troubleshooting</h2><a id="user-content-troubleshooting" class="anchor" aria-label="Permalink: Troubleshooting" href="#troubleshooting"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">See <a href="docs/TROUBLESHOOTING.md">docs/TROUBLESHOOTING.md</a>: APIM deployment timeouts, probe telemetry missing,
+Front Door 403 with healthy origins (FDID), Front Door not failing over or returning too early (10-min restore
+delay), DNS still resolving the old IP, agents not receiving alerts, HTTP trigger creation, empty diagnostic tables,
+S10 client-app probe rows without <code>AuthStage</code>.</p>
+<hr>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Repository layout</h2><a id="user-content-repository-layout" class="anchor" aria-label="Permalink: Repository layout" href="#repository-layout"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="snippet-clipboard-content notranslate position-relative overflow-auto" data-snippet-clipboard-copy-content=".
+├── apps/orders-api/            Node.js sample API (Dockerfile, OpenAPI, /healthz)
+├── apps/scenario-controller/   Scenario Controller web console (React + Vite UI, Express + TypeScript API, Dockerfile)
+├── infra/terraform/            All infrastructure (APIM, ACA, AGW, AFD, DNS, monitoring, chaos, SRE agents)
+│   ├── controller.tf           Scenario Controller: Container App, ACR, identity + RBAC, Entra sign-in
+│   └── files/workbook.json     Azure Monitor workbook template (deployed by workbook.tf)
+├── scripts/
+│   ├── deploy.ps1              Deploy + configure
+│   ├── deploy-controller.ps1   Build the controller image in ACR and roll it out (called by deploy.ps1)
+│   ├── configure-sre-agent.ps1 Upload sre-agent/ config to both agents
+│   ├── validate.ps1, call-api.ps1, watch-lab.ps1
+│   ├── failover.ps1, failback.ps1, reset-lab.ps1, destroy-lab.ps1
+│   ├── enable-sre-remediation.ps1, simulate-major-incident.ps1
+│   ├── ask-agent.ps1           Chat with an SRE Agent from the terminal (start/continue/cancel threads)
+│   ├── sre-approvals.ps1       List what an incident thread is waiting for (pending approvals)
+│   └── lib/                    Shared helpers (common.ps1, runbook.ps1)
+├── scenarios/                  s01…s10: inject / verify / reset (+ _common, incl. the load.sh traffic generator)
+├── sre-agent/                  Agent configuration as code
+│   ├── common-prompts/  subagents/  skills/  knowledge/
+│   ├── scheduled-tasks/  http-triggers/  incident-filters.json
+└── docs/                       Architecture, deployment, agent setup, demo runbook, troubleshooting,
+                                security, cost, scenarios/, images/"><pre lang="text" class="notranslate"><code>.
+├── apps/orders-api/            Node.js sample API (Dockerfile, OpenAPI, /healthz)
+├── apps/scenario-controller/   Scenario Controller web console (React + Vite UI, Express + TypeScript API, Dockerfile)
+├── infra/terraform/            All infrastructure (APIM, ACA, AGW, AFD, DNS, monitoring, chaos, SRE agents)
+│   ├── controller.tf           Scenario Controller: Container App, ACR, identity + RBAC, Entra sign-in
+│   └── files/workbook.json     Azure Monitor workbook template (deployed by workbook.tf)
+├── scripts/
+│   ├── deploy.ps1              Deploy + configure
+│   ├── deploy-controller.ps1   Build the controller image in ACR and roll it out (called by deploy.ps1)
+│   ├── configure-sre-agent.ps1 Upload sre-agent/ config to both agents
+│   ├── validate.ps1, call-api.ps1, watch-lab.ps1
+│   ├── failover.ps1, failback.ps1, reset-lab.ps1, destroy-lab.ps1
+│   ├── enable-sre-remediation.ps1, simulate-major-incident.ps1
+│   ├── ask-agent.ps1           Chat with an SRE Agent from the terminal (start/continue/cancel threads)
+│   ├── sre-approvals.ps1       List what an incident thread is waiting for (pending approvals)
+│   └── lib/                    Shared helpers (common.ps1, runbook.ps1)
+├── scenarios/                  s01…s10: inject / verify / reset (+ _common, incl. the load.sh traffic generator)
+├── sre-agent/                  Agent configuration as code
+│   ├── common-prompts/  subagents/  skills/  knowledge/
+│   ├── scheduled-tasks/  http-triggers/  incident-filters.json
+└── docs/                       Architecture, deployment, agent setup, demo runbook, troubleshooting,
+                                security, cost, scenarios/, images/
+</code></pre></div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Documentation</h2><a id="user-content-documentation" class="anchor" aria-label="Permalink: Documentation" href="#documentation"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Document</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="docs/README.md">docs/README.md</a></td>
+<td>Documentation index and reading order</td>
+</tr>
+<tr>
+<td><a href="docs/ARCHITECTURE.md">ARCHITECTURE.md</a></td>
+<td>Topology, request flows, failover/failback design, agent placement, alerts, design decisions</td>
+</tr>
+<tr>
+<td><a href="docs/DEPLOYMENT.md">DEPLOYMENT.md</a></td>
+<td>Prerequisites, options, timing, regions, CI/CD, cleanup</td>
+</tr>
+<tr>
+<td><a href="docs/AZURE-SRE-AGENT-SETUP.md">AZURE-SRE-AGENT-SETUP.md</a></td>
+<td>Two agents, roles, A2A, VNet integration, HTTP trigger, remediation opt-in</td>
+</tr>
+<tr>
+<td><a href="docs/SRE-DEMO-RUNBOOK.md">SRE-DEMO-RUNBOOK.md</a></td>
+<td>45-minute demo script with talk tracks</td>
+</tr>
+<tr>
+<td><a href="docs/WORKBOOK.md">WORKBOOK.md</a></td>
+<td>Azure Monitor workbook: who serves traffic, failover timeline and RTO, every query explained</td>
+</tr>
+<tr>
+<td><a href="docs/CONTROLLER.md">CONTROLLER.md</a></td>
+<td>Scenario Controller web console: live diagram, runbook progress, client views, scenario buttons, sign-in, RBAC, cost</td>
+</tr>
+<tr>
+<td><a href="docs/scenarios/README.md">scenarios/</a></td>
+<td>Per-scenario walkthroughs</td>
+</tr>
+<tr>
+<td><a href="docs/TROUBLESHOOTING.md">TROUBLESHOOTING.md</a></td>
+<td>Known problems and fixes</td>
+</tr>
+<tr>
+<td><a href="docs/SECURITY.md">SECURITY.md</a></td>
+<td>Threat model, identities, lab shortcuts vs production</td>
+</tr>
+<tr>
+<td><a href="docs/COST.md">COST.md</a></td>
+<td>Monthly estimate, drivers, minimising cost</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Known limitations</h2><a id="user-content-known-limitations" class="anchor" aria-label="Permalink: Known limitations" href="#known-limitations"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>APIM Developer has no SLA and no multi-region support. The "promotion" step is illustrative.</li>
+<li>Service Health events are simulated in a custom table. The real Service Health activity log alert
+(<code>dr-lab-real-service-health</code>, all services in East US 2 / Central US / Global) is deployed but informational.</li>
+<li>Some SRE Agent features (VNet integration, monthly AAU limit, Teams) are portal-only. A2A connections are
+configured through the preview portal's <code>/api/v2/a2a/*</code> data-plane API, which is not a documented contract. The HTTP
+trigger API schema is not documented, so the configure script tries it best effort and prints portal steps on
+failure.</li>
+<li>The on-prem datacenter is an Azure VNet. Peering stands in for ExpressRoute/VPN.</li>
+<li>APIM takes 45–90 min to deploy, so plan the demo day around it.</li>
+<li><strong>Certificate renewal (about month 11).</strong> The Key Vault certificate auto-renews 30 days before its 12-month
+expiry with a new key. App Gateway trusted roots and the VM CA bundle pin the current certificate, so after renewal
+both regions' internet path and the internal probe fail TLS until you re-run <code>terraform apply</code>. A lab that lives
+that long should be redeployed. See <a href="docs/SECURITY.md">SECURITY.md</a>.</li>
+<li><strong>OpenAPI <code>servers</code>.</strong> <code>apps/orders-api/openapi.yaml</code> lists <code>https://api.contoso.internal/orders-api</code>. Terraform
+overrides it with <code>service_url</code> (the regional Container App), but a manual re-import without <code>service_url</code> would
+make APIM call itself. Always set the backend URL when importing.</li>
+<li><strong>Probe token guard.</strong> <code>probe.sh</code> does not stop when IMDS returns no token, so a managed identity hiccup produces
+<code>401</code> rows that count as non-200 and can trip the Sev1 internal alert. The agents check status codes before
+proposing a failover (<code>401</code> is not a regional signal). The same IMDS token cache (up to 24 h) is why the
+managed-identity probes cannot see an app-registration failure; S10 adds a separate client-app probe
+(<code>client-probe.sh</code>) that requests a fresh client-credentials token on every run.</li>
+<li><strong>Front Door Standard, no WAF; HTTP between Front Door and App Gateway.</strong> Acceptable for a lab with the
+<code>X-Azure-FDID</code> check; production uses Premium + WAF and HTTPS end to end (<a href="docs/SECURITY.md#lab-shortcuts-vs-production">SECURITY.md</a>).</li>
+<li><code>call-api.ps1 -Count</code> is capped at 100 calls per run; use <code>watch-lab.ps1</code> for continuous monitoring.</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Extending the lab</h2><a id="user-content-extending-the-lab" class="anchor" aria-label="Permalink: Extending the lab" href="#extending-the-lab"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Idea</th>
+<th>Where to start</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Real ITSM integration</td>
+<td>Point a ServiceNow business rule at the <code>major-incident-p1</code> trigger (<a href="docs/AZURE-SRE-AGENT-SETUP.md#5-http-trigger-p1-major-incident">setup §5</a>) and wire <code>sre-ops-eus2</code> to ServiceNow incidents</td>
+</tr>
+<tr>
+<td>APIM Premium multi-region</td>
+<td>Set <code>apim_sku_primary = "Premium_1"</code>, add a regional gateway, and change the runbook from DNS swap to gateway routing</td>
+</tr>
+<tr>
+<td>WAF</td>
+<td><code>agw_sku = "WAF_v2"</code> (Detection mode, OWASP 3.2) or <code>frontdoor_sku = "Premium_AzureFrontDoor"</code></td>
+</tr>
+<tr>
+<td>More scenarios</td>
+<td>Copy a <code>scenarios/s0X-*</code> folder (inject / verify / reset using <code>scenarios/_common</code>), add a page under <code>docs/scenarios/</code></td>
+</tr>
+<tr>
+<td>New agent skills</td>
+<td>Add a markdown file to <code>sre-agent/skills/</code>, list it in <code>configure-sre-agent.ps1</code>, re-run the script</td>
+</tr>
+<tr>
+<td>Autonomous mode</td>
+<td><code>-SreAgentMode Autonomous</code> plus <code>enable-sre-remediation.ps1</code>, only after rehearsing in Review mode</td>
+</tr>
+<tr>
+<td>A third region</td>
+<td><code>local.regions</code> in <code>infra/terraform/main.tf</code> is keyed <code>primary</code> / <code>dr</code>; a second DR region means a new key plus origin priority, DNS and alert changes</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">FAQ</h2><a id="user-content-faq" class="anchor" aria-label="Permalink: FAQ" href="#faq"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Why not just let Traffic Manager or Front Door fail over the internal clients too?</strong>
+On-prem clients resolve a private name to a private IP. Global load balancers do not serve private IPs, so private DNS
+is the switch and someone has to flip it. That decision is the point of the lab.</p>
+<p dir="auto"><strong>Why is the DR agent in Central US and not East US 2?</strong>
+The tool that runs the failover must survive the failure. In S05 the ops agent in East US 2 is gone; the DR agent
+still runs the whole runbook.</p>
+<p dir="auto"><strong>Will the agent fail over by itself?</strong>
+Not by default. Agents run in <strong>Review</strong> mode with read-only RBAC: they investigate and propose, and each write needs
+your approval and the opt-in roles from <code>enable-sre-remediation.ps1</code>.</p>
+<p dir="auto"><strong>Why does the agent refuse to fail over in S02?</strong>
+One signal (Service Health) without impact on the probe is not enough. The safety rules require ≥ 2 independent
+signals.</p>
+<p dir="auto"><strong>Why doesn't the runbook disable <code>agw-eus2</code> in Front Door?</strong>
+Health-probe routing fails over and fails back in about a minute. Disabling an origin is a configuration change that
+took about 12 minutes to reach the edge in the 2026-12-16 rehearsal: it caused a flap and kept internet traffic on DR
+about 28 minutes after the primary healed. The trade-off: after recovery, internet clients can return to East US 2
+before internal DNS is failed back. That is harmless for this stateless API. For region-pinned writable data, pin
+deliberately with <code>./scripts/failover.ps1 -ForceFrontDoor</code> and expect a 3–20 minute delay each way.</p>
+<p dir="auto"><strong>Can I use my own API instead of orders-api?</strong>
+Yes. Change <code>app_image</code> and the APIM API definition. Keep a <code>/healthz</code> endpoint (or change the <code>/health/deep</code>
+policy) so Front Door and App Gateway still see backend health.</p>
+<p dir="auto"><strong>Can I deploy only the internal path?</strong>
+Yes: <code>./scripts/deploy.ps1 -SubscriptionId &lt;id&gt; -SkipInternet</code>. Scenarios still work; Front Door checks are skipped.</p>
+<p dir="auto"><strong>Does the lab store any secret in git?</strong>
+No. <code>terraform.tfvars</code>, state and <code>.lab-state.json</code> are generated locally and git-ignored. Check before you commit.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">References</h2><a id="user-content-references" class="anchor" aria-label="Permalink: References" href="#references"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li><a href="https://learn.microsoft.com/azure/sre-agent/" rel="nofollow">Azure SRE Agent documentation</a></li>
+<li><a href="https://learn.microsoft.com/azure/api-management/api-management-howto-deploy-multi-region" rel="nofollow">API Management multi-region deployment</a></li>
+<li><a href="https://learn.microsoft.com/azure/api-management/api-management-using-with-internal-vnet" rel="nofollow">API Management in an internal virtual network</a></li>
+<li><a href="https://learn.microsoft.com/azure/frontdoor/health-probes" rel="nofollow">Front Door health probes</a> and <a href="https://learn.microsoft.com/azure/frontdoor/routing-methods" rel="nofollow">origin traffic routing</a></li>
+<li><a href="https://learn.microsoft.com/azure/dns/dns-private-resolver-overview" rel="nofollow">Azure DNS Private Resolver</a></li>
+<li><a href="https://learn.microsoft.com/azure/chaos-studio/chaos-studio-overview" rel="nofollow">Azure Chaos Studio</a></li>
+<li><a href="https://learn.microsoft.com/azure/service-health/alerts-activity-log-service-notifications-portal" rel="nofollow">Service Health alerts</a></li>
+<li><a href="https://learn.microsoft.com/azure/reliability/reliability-api-management" rel="nofollow">Reliability in API Management</a></li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Disclaimer</h2><a id="user-content-disclaimer" class="anchor" aria-label="Permalink: Disclaimer" href="#disclaimer"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">This is a sample for learning and demonstration. It is not a supported Microsoft product, and it is provided "as
+is" without warranty. Contoso and all names are fictional. You are responsible for the costs and the security of
+anything you deploy. Review <a href="docs/SECURITY.md">SECURITY.md</a> and <a href="docs/COST.md">COST.md</a> first.</p>
+</article></div>

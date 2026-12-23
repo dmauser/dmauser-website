@@ -1,189 +1,764 @@
-<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">OPNsense Firewall on FreeBSD VM</h1><a id="user-content-opnsense-firewall-on-freebsd-vm" class="anchor" aria-label="Permalink: OPNsense Firewall on FreeBSD VM" href="#opnsense-firewall-on-freebsd-vm"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<markdown-accessiblity-table><table>
-<thead>
-<tr>
-<th>CI Name</th>
-<th>Actions Workflow</th>
-<th>CI Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>BicepBuild</td>
-<td><a href="./.github/workflows/bicepBuild.yml">bicepBuild.yml</a></td>
-<td><a href="https://github.com/dmauser/opnazure/actions/workflows/bicepBuild.yml"><img src="https://github.com/dmauser/opnazure/actions/workflows/bicepBuild.yml/badge.svg?branch=dev" alt="bicepBuildCI" style="max-width: 100%;"></a></td>
-</tr>
-<tr>
-<td>Deployment Checker - Active Active</td>
-<td><a href="./.github/workflows/deploymentChecker-active-active.yml">deploymentChecker-active-active.yml</a></td>
-<td><a href="https://github.com/dmauser/opnazure/actions/workflows/deploymentChecker-active-active.yml"><img src="https://github.com/dmauser/opnazure/actions/workflows/deploymentChecker-active-active.yml/badge.svg?branch=master" alt="deploymentCheckeractiveactiveactiveCI" style="max-width: 100%;"></a></td>
-</tr>
-<tr>
-<td>Deployment Checker - two nics</td>
-<td><a href="./.github/workflows/deploymentChecker-two-nics.yml">deploymentChecker-two-nics.yml</a></td>
-<td><a href="https://github.com/dmauser/opnazure/actions/workflows/deploymentChecker-two-nics.yml"><img src="https://github.com/dmauser/opnazure/actions/workflows/deploymentChecker-two-nics.yml/badge.svg?branch=master" alt="deploymentCheckertwonicsCI" style="max-width: 100%;"></a></td>
-</tr>
-<tr>
-<td>Deployment Checker - new vnet Active Active</td>
-<td><a href="./.github/workflows/deploymentChecker-newvnet-active-active.yml">deploymentChecker-newvnet-active-active.yml</a></td>
-<td><a href="https://github.com/dmauser/opnazure/actions/workflows/deploymentChecker-active-active.yml"><img src="https://github.com/dmauser/opnazure/actions/workflows/deploymentChecker-active-active.yml/badge.svg?branch=master" alt="deploymentCheckeractivenewvnetactiveactiveCI" style="max-width: 100%;"></a></td>
-</tr>
-<tr>
-<td>Deployment Checker - new vnet two nics</td>
-<td><a href="./.github/workflows/deploymentChecker-two-nics.yml">deploymentChecker-newvnet-two-nics.yml</a></td>
-<td><a href="https://github.com/dmauser/opnazure/actions/workflows/deploymentChecker-newvnet-two-nics.yml"><img src="https://github.com/dmauser/opnazure/actions/workflows/deploymentChecker-newvnet-two-nics.yml/badge.svg?branch=master" alt="deploymentCheckernewvnettwonicsCI" style="max-width: 100%;"></a></td>
-</tr>
-</tbody>
-</table></markdown-accessiblity-table>
-<p dir="auto"><strong>Deployment Wizard</strong></p>
+<div id="readme" class="md" data-path="README.md"><article class="markdown-body entry-content container-lg" itemprop="text"><div align="center" dir="auto">
+<div class="markdown-heading" dir="auto"><h1 class="heading-element" dir="auto">OPNsense Firewall on Azure</h1><a id="user-content-opnsense-firewall-on-azure" class="anchor" aria-label="Permalink: OPNsense Firewall on Azure" href="#opnsense-firewall-on-azure"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><strong>Deploy an OPNsense firewall, or an active-active HA pair, into your Azure VNet in one click.</strong></p>
+<p dir="auto"><a href="https://docs.opnsense.org/releases.html" rel="nofollow"><img src="https://camo.githubusercontent.com/f849d36397005328b56f2f6f78220b122860df320a092681b191953b62239b70/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4f504e73656e73652d32362e372d4534344132303f6c6f676f3d6f706e73656e7365266c6f676f436f6c6f723d7768697465" alt="OPNsense" data-canonical-src="https://img.shields.io/badge/OPNsense-26.7-E44A20?logo=opnsense&amp;logoColor=white" style="max-width: 100%;"></a>
+<a href="https://www.freebsd.org/releases/" rel="nofollow"><img src="https://camo.githubusercontent.com/93e15addd414950a45fe878686110d24115d156ff60a70470bddd1b671081d8c/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f467265654253442d31352e312d4142324232383f6c6f676f3d66726565627364266c6f676f436f6c6f723d7768697465" alt="FreeBSD" data-canonical-src="https://img.shields.io/badge/FreeBSD-15.1-AB2B28?logo=freebsd&amp;logoColor=white" style="max-width: 100%;"></a>
+<a href="bicep/main.bicep"><img src="https://camo.githubusercontent.com/266cee28e0f8ebe74e613d8acd1a400d503fb357c87968fbfcfcd71ee2ce621f/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4961432d42696365702d3030373844343f6c6f676f3d6d6963726f736f6674617a757265266c6f676f436f6c6f723d7768697465" alt="Bicep" data-canonical-src="https://img.shields.io/badge/IaC-Bicep-0078D4?logo=microsoftazure&amp;logoColor=white" style="max-width: 100%;"></a>
+<a href="LICENSE"><img src="https://camo.githubusercontent.com/c23127b34e5bdde22436e60aa41ec5fd4410967d31caefaa1ab8227d2af8dfe0/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c6963656e73652d4d49542d677265656e2e737667" alt="License: MIT" data-canonical-src="https://img.shields.io/badge/License-MIT-green.svg" style="max-width: 100%;"></a>
+<br>
+<a href="https://github.com/dmauser/opnazure/actions/workflows/bicepBuild.yml"><img src="https://github.com/dmauser/opnazure/actions/workflows/bicepBuild.yml/badge.svg?branch=dev" alt="BicepBuild" style="max-width: 100%;"></a>
+<a href="https://github.com/dmauser/opnazure/actions/workflows/weeklyDeploymentTest.yml"><img src="https://github.com/dmauser/opnazure/actions/workflows/weeklyDeploymentTest.yml/badge.svg?branch=master" alt="Weekly Deployment Test" style="max-width: 100%;"></a>
+<a href="https://github.com/dmauser/opnazure/actions/workflows/releaseCheck.yml"><img src="https://github.com/dmauser/opnazure/actions/workflows/releaseCheck.yml/badge.svg?branch=master" alt="Release Check" style="max-width: 100%;"></a></p>
 <p dir="auto"><a href="https://portal.azure.com/#create/Microsoft.Template/uri/https%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2Fopnazure%2Fmaster%2FARM%2Fmain.json%3F/uiFormDefinitionUri/https%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2Fopnazure%2Fmaster%2Fbicep%2FuiFormDefinition.json" rel="nofollow"><img src="https://raw.githubusercontent.com/Azure/azure-quickstart-templates/master/1-CONTRIBUTION-GUIDE/images/deploytoazure.svg?sanitize=true" alt="Deploy To Azure" style="max-width: 100%;"></a></p>
-<p dir="auto">The template allows you to deploy an OPNsense Firewall VM using the opnsense-bootsrtap installation method. It creates an FreeBSD VM, does a silent install of OPNsense using a modified version of opnsense-bootstrap.sh with the settings provided.</p>
-<p dir="auto">OPNSense is based in FreeBSD what is the official OS image publisher in Azure. This template deploys a FreeBSD 14.1 VM and installs OPNSense using the opnsense-bootstrap installation method. For the first deployment in an Azure Subscription it's <em><strong>required to accept the legal terms</strong></em> of the Offer with PublisherId: 'thefreebsdfoundation', OfferId: 'freebsd-14_1'.</p>
-<p dir="auto">You can accept it using either Azure CLI or Azure PowerShell as follow:</p>
-<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az vm image terms accept --urn thefreebsdfoundation:freebsd-14_1:14_1-release-amd64-gen2-zfs:14.1.0 -o none"><pre>az vm image terms accept --urn thefreebsdfoundation:freebsd-14_1:14_1-release-amd64-gen2-zfs:14.1.0 -o none</pre></div>
-<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="Get-AzMarketplaceTerms -Publisher 'thefreebsdfoundation' -Product 'freebsd-14_1' -Name '14_1-release-amd64-gen2-zfs' -OfferType 'latest' | Set-AzMarketplaceTerms -Accept"><pre><span class="pl-c1">Get-AzMarketplaceTerms</span> <span class="pl-k">-</span>Publisher <span class="pl-s"><span class="pl-pds">'</span>thefreebsdfoundation<span class="pl-pds">'</span></span> <span class="pl-k">-</span>Product <span class="pl-s"><span class="pl-pds">'</span>freebsd-14_1<span class="pl-pds">'</span></span> <span class="pl-k">-</span>Name <span class="pl-s"><span class="pl-pds">'</span>14_1-release-amd64-gen2-zfs<span class="pl-pds">'</span></span> <span class="pl-k">-</span>OfferType <span class="pl-s"><span class="pl-pds">'</span>latest<span class="pl-pds">'</span></span> <span class="pl-k">|</span> <span class="pl-c1">Set-AzMarketplaceTerms</span> <span class="pl-k">-</span>Accept</pre></div>
-<p dir="auto">The login credentials are set during the installation process to:</p>
-<ul dir="auto">
-<li>Username: root</li>
-<li>Password: opnsense (lowercase)</li>
-</ul>
-<p dir="auto">*** <strong>Please</strong> *** Change <em>default password!!!</em> (In case of using Active-Active scenario the password must be changed in both Firewalls and under High availability settings)</p>
-<p dir="auto">After deployment, you can go to <a href="https://PublicIP" rel="nofollow">https://PublicIP</a>, then input the user and password, to configure the OPNsense firewall.
-In case of Active-Active the URL should be <a href="https://PublicIP:50443" rel="nofollow">https://PublicIP:50443</a> for Primary server and <a href="https://PublicIP:50444" rel="nofollow">https://PublicIP:50444</a> for Secondary server.</p>
-<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Updates</h2><a id="user-content-updates" class="anchor" aria-label="Permalink: Updates" href="#updates"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">March-2026</h2><a id="user-content-march-2026" class="anchor" aria-label="Permalink: March-2026" href="#march-2026"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<ul dir="auto">
-<li>OPNSense 26.1 as default version.</li>
-<li>Azure Linux Agent updated to 2.15.0.1.</li>
-<li>Fixed issue <a href="https://github.com/dmauser/opnazure/issues/69" data-hovercard-type="issue" data-hovercard-url="/dmauser/opnazure/issues/69/hovercard">#69</a>: Cannot select existing VNet in the deployment wizard.</li>
-<li>Added WAN and LAN interfaces to the dashboard.</li>
-</ul>
-<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">March-2025</h2><a id="user-content-march-2025" class="anchor" aria-label="Permalink: March-2025" href="#march-2025"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<ul dir="auto">
-<li>OPNSense 25.1 as default version</li>
-<li>Azure Linux Agent to 2.12.0.4</li>
-</ul>
-<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Aug-2024</h2><a id="user-content-aug-2024" class="anchor" aria-label="Permalink: Aug-2024" href="#aug-2024"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<ul dir="auto">
-<li>Updated FreeBSD to 14.1.</li>
-<li>Fixed a bug to deploy in a existing VNet.</li>
-</ul>
-<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">July-2024</h2><a id="user-content-july-2024" class="anchor" aria-label="Permalink: July-2024" href="#july-2024"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<ul dir="auto">
-<li>Added <a href="https://learn.microsoft.com/en-us/troubleshoot/azure/virtual-machines/windows/serial-console-overview#access-serial-console-for-virtual-machines-via-azure-portal" rel="nofollow">Serial Console</a> support.</li>
-<li>FRR plugin for OPNsense is now installed by default.</li>
-</ul>
-<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">May-2024</h2><a id="user-content-may-2024" class="anchor" aria-label="Permalink: May-2024" href="#may-2024"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<ul dir="auto">
-<li>OPNSense 24.1 as default version.</li>
-<li>Fixed deployment issues.</li>
-</ul>
-<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Nov-2023</h2><a id="user-content-nov-2023" class="anchor" aria-label="Permalink: Nov-2023" href="#nov-2023"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<ul dir="auto">
-<li>Added support to OPNsense 23.7 (set as default version)</li>
-<li>Removed Single NIC scenario support (due to lack of usage for the scenario).</li>
-<li>Added a configurable option for WAAgent version and changed the default for the latest version.</li>
-<li>Miscellaneous fixes and improvements:
-<ul dir="auto">
-<li>Updated all Bicep API Versions.</li>
-<li>Fixed some lint warning due to Bicep recent updates.</li>
-</ul>
-</li>
-</ul>
-<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Feb-2023</h2><a id="user-content-feb-2023" class="anchor" aria-label="Permalink: Feb-2023" href="#feb-2023"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<ul dir="auto">
-<li>Added support to OPNsense 23.1</li>
-<li>Added support to select versions (22.7, 23.1)</li>
-</ul>
-<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">October-2022</h2><a id="user-content-october-2022" class="anchor" aria-label="Permalink: October-2022" href="#october-2022"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<ul dir="auto">
-<li>Updated FreeBSD to 13.1</li>
-<li>Updated OPNSense to 22.7</li>
-<li>Updated Azure Linux Agent to 2.8.0</li>
-<li>Updated Python symbolic link to 3.9</li>
-</ul>
-<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">April-2022</h2><a id="user-content-april-2022" class="anchor" aria-label="Permalink: April-2022" href="#april-2022"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<ul dir="auto">
-<li>Updated FreeBSD 13 and OPNSense 22.1</li>
-<li>Added support for Floating IPs in External Load Balance Rules to allow Port Forwarding without causing assymetric issues.</li>
-<li>Enabled session Sync between Firewalls.</li>
-<li>Add Virtual IP of the External Load Balancer to support Floating Rules.</li>
-<li>Add support for a Windows Management VM in a management network.</li>
-<li>Create a new simplified deployment wizard.</li>
-<li>Bicep template refactory to support the new UI deployment wizard.</li>
-</ul>
-<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Nov-2021</h3><a id="user-content-nov-2021" class="anchor" aria-label="Permalink: Nov-2021" href="#nov-2021"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<ul dir="auto">
-<li>Added Active-Active deployment option (using Azure Internal and External Loadbalancer and OPNsense HA settings).</li>
-<li>Templates are now auto-generated under the folder ARM from a Bicep template using Github Actions.</li>
-</ul>
+<p dir="auto"><a href="#quick-start">Quick start</a> · <a href="#architecture">Architecture</a> · <a href="#parameters">Parameters</a> · <a href="#after-deployment">After deployment</a> · <a href="#troubleshooting">Troubleshooting</a> · <a href="#development">Development</a> · <a href="#changelog">Changelog</a> · <a href="#hands-on-labs">Hands-on labs</a></p>
+</div>
+<hr>
 <div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Overview</h2><a id="user-content-overview" class="anchor" aria-label="Permalink: Overview" href="#overview"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<p dir="auto">This OPNsense solution is installed in FreeBSD 12.0 (Azure Image).
-Here is what you will see when you deploy this Template:</p>
-<p dir="auto">There are 2 different deployment scenarios:</p>
+<p dir="auto">This template creates a FreeBSD 15.1 VM from the Azure Marketplace and converts it in place to <strong>OPNsense 26.7</strong> with a silent, slightly modified run of <a href="https://github.com/opnsense/update">opnsense-bootstrap</a>. The firewall comes up preconfigured for Azure: interfaces, gateway, load balancer health probes, the Azure Linux Agent and, for the HA pair, CARP, state sync and configuration sync.</p>
+<p dir="auto"><strong>Highlights</strong></p>
 <ul dir="auto">
-<li>
-<p dir="auto">Active-Active:</p>
-<ol dir="auto">
-<li>VNET with Two Subnets and OPNsense VM with two NICs.</li>
-<li>VNET Address space is: 10.0.0.0/16 (suggested Address space, you may change that).</li>
-<li>External NIC named Untrusted Linked to Untrusted-Subnet (10.0.0.0/24).</li>
-<li>Internal NIC named Trusted Linked to Trusted-Subnet (10.0.1.0/24).</li>
-<li>It creates a NSG named OPN-NSG which allows incoming SSH and HTTPS. Same NSG is associated to both Subnets.</li>
-<li>Active-Active a Internal and External loadbalancer will be created.</li>
-<li>Two OPNsense firewalls will be created.</li>
-<li>OPNsense will be configured to allow loadbalancer probe connection.</li>
-<li>OPNsense HA settings will be configured to sync rules changed between both Firewalls.</li>
-<li>Option to deploy Windows management VM. (This option requires a management subnet to be created)</li>
-</ol>
-</li>
-<li>
-<p dir="auto">TwoNics:</p>
-<ol dir="auto">
-<li>VNET with Two Subnets and OPNsense VM with two NICs.</li>
-<li>VNET Address space is: 10.0.0.0/16 (suggested Address space, you may change that).</li>
-<li>External NIC named Untrusted Linked to Untrusted-Subnet (10.0.0.0/24).</li>
-<li>Internal NIC named Trusted Linked to Trusted-Subnet (10.0.1.0/24).</li>
-<li>It creates a NSG named OPN-NSG which allows incoming SSH and HTTPS. Same NSG is associated to both Subnets.</li>
-<li>Option to deploy Windows management VM. (This option requires a management subnet to be created)</li>
-</ol>
-</li>
+<li>🔥 <strong>Three scenarios:</strong> a single firewall (<em>TwoNics</em>), an <em>Active-Active</em> pair behind Azure Standard load balancers with OPNsense HA preconfigured, or an HA pair behind an Azure <strong>Gateway Load Balancer</strong> (<em>GatewayLoadBalancer</em>, VXLAN bump-in-the-wire).</li>
+<li>🌐 <strong>New or existing VNet</strong>, with an optional Windows 11 management VM.</li>
+<li>🔑 <strong>Your own root password</strong> at deployment time, hashed with bcrypt on the VM. It is also the HA sync password.</li>
+<li>📜 <strong>Marketplace terms handled for you:</strong> the deployment accepts the FreeBSD image terms in your subscription (opt-out available).</li>
+<li>🩺 <strong>Fails loudly:</strong> a download, configuration or bootstrap error fails the deployment instead of leaving a half-configured VM. Boot diagnostics and Serial Console are enabled.</li>
+<li>✅ <strong>Tested every week:</strong> every scenario is deployed and logged in to by an automated test.</li>
 </ul>
-<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Design</h2><a id="user-content-design" class="anchor" aria-label="Permalink: Design" href="#design"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-alert markdown-alert-tip" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-light-bulb mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path></svg>Tip</p><p dir="auto">New to OPNsense on Azure? The <a href="https://github.com/dmauser/azure-opnsense-labs">azure-opnsense-labs</a> repository has step-by-step <a href="#hands-on-labs">hands-on labs</a> built on this template.</p>
+</div>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Quick start</h2><a id="user-content-quick-start" class="anchor" aria-label="Permalink: Quick start" href="#quick-start"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Azure portal</h3><a id="user-content-azure-portal" class="anchor" aria-label="Permalink: Azure portal" href="#azure-portal"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>Click <strong>Deploy to Azure</strong> above.</li>
+<li><strong>Basics:</strong> pick the region and the scenario (<em>Two NICs</em>, <em>Active-Active</em> or <em>Gateway Load Balancer</em>); each shows what it deploys.</li>
+<li><strong>Firewall:</strong> VM name, <a href="#sizing-zones-and-spot">size, disk type, accelerated networking</a>, availability zones or Spot, and the <strong>OPNsense root password</strong>.</li>
+<li><strong>Add-ons:</strong> the Gateway LB <a href="#glb-test-app">test application</a> (on by default) or the Windows management VM.</li>
+<li><strong>Networking:</strong> a new or existing VNet and subnets, the public IP (new, existing, or none for TwoNics: then a <a href="#no-public-ip">jump box</a> is needed for the WebGUI), and your <strong>management source IP</strong>.</li>
+<li><strong>Advanced</strong> (script URL, agent version: leave the defaults) and <strong>Tags</strong>, then create.</li>
+<li>After about 10 minutes (TwoNics) or 20 minutes (Active-Active, GatewayLoadBalancer), open the WebGUI URL from the deployment outputs and sign in as <code>root</code>. With the GatewayLoadBalancer test app, also open <code>glbTestAppUrl</code>.</li>
+</ol>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Azure CLI</h3><a id="user-content-azure-cli" class="anchor" aria-label="Permalink: Azure CLI" href="#azure-cli"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az group create -n opnsense-rg -l eastus
+
+# TwoNics, new VNet
+az deployment group create -g opnsense-rg -f bicep/main.bicep -p bicep/main.parameters.json \
+  -p scenarioOption=TwoNics OpnSensePassword='&lt;your password&gt;' ManagementSourceIP=&lt;your public IP&gt;/32
+
+# Active-Active in an existing VNet
+az deployment group create -g opnsense-rg -f bicep/main.bicep -p bicep/main.parameters.json \
+  -p scenarioOption=Active-Active existingvirtualNetwork=existing virtualNetworkName=&lt;vnet&gt; \
+     existingUntrustedSubnetName=&lt;untrusted subnet&gt; existingTrustedSubnetName=&lt;trusted subnet&gt; \
+     OpnSensePassword='&lt;your password&gt;'
+
+# Gateway Load Balancer pair, new VNet, with the test app (add DeployGLBTestApp=false to skip it)
+az deployment group create -g opnsense-rg -f bicep/main.bicep -p bicep/main.parameters.json \
+  -p scenarioOption=GatewayLoadBalancer OpnSensePassword='&lt;your password&gt;'
+
+# WebGUI URL(s) and the next-hop IP for your route tables
+# (GatewayLoadBalancer: gatewayLoadBalancerFrontendId to chain your load balancer to, glbTestAppUrl)
+az deployment group show -g opnsense-rg -n main --query properties.outputs"><pre>az group create -n opnsense-rg -l eastus
+
+<span class="pl-c"><span class="pl-c">#</span> TwoNics, new VNet</span>
+az deployment group create -g opnsense-rg -f bicep/main.bicep -p bicep/main.parameters.json \
+  -p scenarioOption=TwoNics OpnSensePassword=<span class="pl-s"><span class="pl-pds">'</span>&lt;your password&gt;<span class="pl-pds">'</span></span> ManagementSourceIP=<span class="pl-k">&lt;</span>your public IP<span class="pl-k">&gt;</span>/32
+
+<span class="pl-c"><span class="pl-c">#</span> Active-Active in an existing VNet</span>
+az deployment group create -g opnsense-rg -f bicep/main.bicep -p bicep/main.parameters.json \
+  -p scenarioOption=Active-Active existingvirtualNetwork=existing virtualNetworkName=<span class="pl-k">&lt;</span>vnet<span class="pl-k">&gt;</span> \
+     existingUntrustedSubnetName=<span class="pl-k">&lt;</span>untrusted subnet<span class="pl-k">&gt;</span> existingTrustedSubnetName=<span class="pl-k">&lt;</span>trusted subnet<span class="pl-k">&gt;</span> \
+     OpnSensePassword=<span class="pl-s"><span class="pl-pds">'</span>&lt;your password&gt;<span class="pl-pds">'</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> Gateway Load Balancer pair, new VNet, with the test app (add DeployGLBTestApp=false to skip it)</span>
+az deployment group create -g opnsense-rg -f bicep/main.bicep -p bicep/main.parameters.json \
+  -p scenarioOption=GatewayLoadBalancer OpnSensePassword=<span class="pl-s"><span class="pl-pds">'</span>&lt;your password&gt;<span class="pl-pds">'</span></span>
+
+<span class="pl-c"><span class="pl-c">#</span> WebGUI URL(s) and the next-hop IP for your route tables</span>
+<span class="pl-c"><span class="pl-c">#</span> (GatewayLoadBalancer: gatewayLoadBalancerFrontendId to chain your load balancer to, glbTestAppUrl)</span>
+az deployment group show -g opnsense-rg -n main --query properties.outputs</pre></div>
+<p dir="auto">The compiled template <a href="ARM/main.json"><code>ARM/main.json</code></a> takes the same parameters.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Prerequisites</h2><a id="user-content-prerequisites" class="anchor" aria-label="Permalink: Prerequisites" href="#prerequisites"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
 <markdown-accessiblity-table><table>
 <thead>
 <tr>
-<th>Design of two Nic deployment</th>
-<th>Design of Active-Active deployment</th>
+<th>Requirement</th>
+<th>Details</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a target="_blank" rel="noopener noreferrer" href="./images/two-nics.png"><img src="./images/two-nics.png" alt="opnsense design" style="max-width: 100%;"></a></td>
-<td><a target="_blank" rel="noopener noreferrer" href="./images/active-active.png"><img src="./images/active-active.png" alt="opnsense design" style="max-width: 100%;"></a></td>
+<td><strong>Permissions</strong></td>
+<td>Contributor on the target resource group. To let the deployment accept the FreeBSD image terms (the default), also the right to deploy at subscription scope, for example Contributor on the subscription.</td>
+</tr>
+<tr>
+<td><strong>FreeBSD image terms</strong></td>
+<td>The image (publisher <code>freebsd</code>, offer <code>freebsd-15_1</code>, plan <code>15_1-release-amd64-gen2-zfs</code>) has terms that must be accepted once per subscription. <code>AcceptFreeBSDTerms=true</code> (default) does it for you; see below to do it manually.</td>
+</tr>
+<tr>
+<td><strong>vCPU quota</strong></td>
+<td>2 vCPUs per firewall with the default <code>Standard_B2s</code> (4 for Active-Active and GatewayLoadBalancer), plus 4 for the optional Windows VM (<code>Standard_B4ms</code>) or 1 for the GatewayLoadBalancer test app (<code>Standard_B1s</code>).</td>
 </tr>
 </tbody>
 </table></markdown-accessiblity-table>
-<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Deployment</h2><a id="user-content-deployment" class="anchor" aria-label="Permalink: Deployment" href="#deployment"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<p dir="auto">Here are few considerations to deploy this solution correctly:</p>
+<details>
+<summary><b>Accept the FreeBSD image terms manually</b> (when you only have resource group access)</summary>
+<p dir="auto">Set <code>AcceptFreeBSDTerms</code> to <code>false</code> and have someone with subscription access run one of:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az vm image terms accept --urn freebsd:freebsd-15_1:15_1-release-amd64-gen2-zfs:15.1.0 -o none"><pre>az vm image terms accept --urn freebsd:freebsd-15_1:15_1-release-amd64-gen2-zfs:15.1.0 -o none</pre></div>
+<div class="highlight highlight-source-powershell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="Get-AzMarketplaceTerms -Publisher 'freebsd' -Product 'freebsd-15_1' -Name '15_1-release-amd64-gen2-zfs' -OfferType 'latest' | Set-AzMarketplaceTerms -Accept"><pre><span class="pl-c1">Get-AzMarketplaceTerms</span> <span class="pl-k">-</span>Publisher <span class="pl-s"><span class="pl-pds">'</span>freebsd<span class="pl-pds">'</span></span> <span class="pl-k">-</span>Product <span class="pl-s"><span class="pl-pds">'</span>freebsd-15_1<span class="pl-pds">'</span></span> <span class="pl-k">-</span>Name <span class="pl-s"><span class="pl-pds">'</span>15_1-release-amd64-gen2-zfs<span class="pl-pds">'</span></span> <span class="pl-k">-</span>OfferType <span class="pl-s"><span class="pl-pds">'</span>latest<span class="pl-pds">'</span></span> <span class="pl-k">|</span> <span class="pl-c1">Set-AzMarketplaceTerms</span> <span class="pl-k">-</span>Accept</pre></div>
+</details>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Architecture</h2><a id="user-content-architecture" class="anchor" aria-label="Permalink: Architecture" href="#architecture"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th></th>
+<th>TwoNics</th>
+<th>Active-Active</th>
+<th>GatewayLoadBalancer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Firewalls</strong></td>
+<td>1</td>
+<td>2 (Primary and Secondary) with CARP, pfsync and XMLRPC config sync</td>
+<td>2 (Primary and Secondary) with XMLRPC config sync</td>
+</tr>
+<tr>
+<td><strong>Load balancers</strong></td>
+<td>none</td>
+<td>Standard external load balancer (public IP) and internal HA-ports load balancer</td>
+<td>Standard external load balancer (management NAT and outbound SNAT only) and a Gateway load balancer in the trusted subnet</td>
+</tr>
+<tr>
+<td><strong>WebGUI</strong></td>
+<td><code>https://&lt;public IP&gt;</code></td>
+<td>Primary <code>https://&lt;public IP&gt;:50443</code>, Secondary <code>https://&lt;public IP&gt;:50444</code></td>
+<td>Same as Active-Active</td>
+</tr>
+<tr>
+<td><strong>Next hop for your UDRs</strong></td>
+<td>Trusted NIC of the firewall</td>
+<td>Internal load balancer frontend IP</td>
+<td>none: chain your Standard load balancer frontend (or VM public IP) to <code>gatewayLoadBalancerFrontendId</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<markdown-accessiblity-table><table>
+<tbody><tr>
+<th width="50%">TwoNics</th>
+<th width="50%">Active-Active</th>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="images/two-nics.png"><img src="images/two-nics.png" alt="TwoNics architecture: one OPNsense VM with an untrusted NIC behind a public IP and a trusted NIC that is the next hop for workloads" style="max-width: 100%;"></a></td>
+<td><a target="_blank" rel="noopener noreferrer" href="images/active-active.png"><img src="images/active-active.png" alt="Active-Active architecture: two OPNsense VMs behind an external Standard load balancer and an internal HA-ports load balancer, with HA sync between them" style="max-width: 100%;"></a></td>
+</tr>
+<tr>
+<td align="center"><a href="https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2Fopnazure%2Fmaster%2Fimages%2Ftwo-nics.drawio" rel="nofollow">Open in draw.io</a> · <a href="images/two-nics.drawio">source</a></td>
+<td align="center"><a href="https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2Fopnazure%2Fmaster%2Fimages%2Factive-active.drawio" rel="nofollow">Open in draw.io</a> · <a href="images/active-active.drawio">source</a></td>
+</tr>
+<tr>
+<th colspan="2">GatewayLoadBalancer</th>
+</tr>
+<tr>
+<td colspan="2"><a target="_blank" rel="noopener noreferrer" href="images/gateway-lb.png"><img src="images/gateway-lb.png" alt="GatewayLoadBalancer architecture: your application's public load balancer is chained to an Azure Gateway Load Balancer, which sends every packet in VXLAN through one of two OPNsense VMs; an external load balancer provides management access and outbound SNAT" style="max-width: 100%;"></a></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><a href="https://app.diagrams.net/#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fdmauser%2Fopnazure%2Fmaster%2Fimages%2Fgateway-lb.drawio" rel="nofollow">Open in draw.io</a> · <a href="images/gateway-lb.drawio">source</a></td>
+</tr>
+</tbody></table></markdown-accessiblity-table>
+<p dir="auto"><strong>All scenarios</strong></p>
 <ul dir="auto">
-<li>When you deploy this template, it will leave only TCP 22 listening to Internet while OPNsense gets installed.</li>
-<li>To monitor the installation process during the template deployment you can just probe the port 22 on OPNsense VM public IP (psping or tcping).</li>
-<li>When port is down which means OPNsense is installed and VM will get restarted automatically. At this point you will have only TCP 443.</li>
+<li>Use a new VNet (default <code>10.0.0.0/16</code>, with <code>Untrusted-Subnet</code> <code>10.0.0.0/24</code> and <code>Trusted-Subnet</code> <code>10.0.1.0/24</code>) or your existing VNet and subnets.</li>
+<li>Give each firewall an untrusted NIC (WAN) and a trusted NIC (LAN), both with IP forwarding.</li>
+<li>Attach an NSG named <code>&lt;VM name&gt;-NSG</code> to every NIC. It allows all traffic (filtering is done by OPNsense), except that with <code>ManagementSourceIP</code> set, the WebGUI (TCP 443) and SSH (TCP 22) only accept that source from the internet.</li>
+<li>Can add a Windows 11 management VM in its own subnet, with its own public IP, optionally routed through the firewall (TwoNics and Active-Active only). See <a href="#windows-management-vm">Windows management VM</a>.</li>
 </ul>
-<p dir="auto"><strong>Note</strong>: It takes about 10 min to complete the whole process when VM is created and a new VM CustomScript is started to install OPNsense.</p>
-<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Usage</h2><a id="user-content-usage" class="anchor" aria-label="Permalink: Usage" href="#usage"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-alert markdown-alert-warning" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-alert mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p><p dir="auto">With the default <code>ManagementSourceIP</code> of <code>*</code>, the WebGUI and the optional Windows VM's RDP (TCP 3389, on its own public IP) are reachable from <strong>any</strong> source. Set <code>ManagementSourceIP</code> to your public IP (for example <code>203.0.113.10/32</code>) to restrict them.</p>
+</div>
+<p dir="auto"><a id="user-content-windows-management-vm"></a>
+<strong>Windows management VM</strong> (<code>DeployWindows</code>, TwoNics and Active-Active): <code>&lt;VM name&gt;-WinVM</code> gets its own public IP for RDP, so it works as an out-of-band jump box. The template also creates the route table <code>&lt;VM name&gt;-WinVM-RouteTable</code> with a <code>0.0.0.0/0</code> route to the firewall (TwoNics: the trusted NIC; Active-Active: the internal load balancer).</p>
 <ul dir="auto">
-<li>First access can be done using <a href="HTTPS://PublicIP." rel="nofollow">HTTPS://PublicIP.</a> Please ignore SSL/TLS errors and proceed. In case of Active-Active the URL should be <a href="https://PublicIP:50443" rel="nofollow">https://PublicIP:50443</a> for Primary server and <a href="https://PublicIP:50444" rel="nofollow">https://PublicIP:50444</a> for Secondary server.</li>
-<li>Your first login is going to be username "root" and password "opnsense" (<strong>PLEASE change your password right the way</strong>).</li>
-<li>To access SSH you can either deploy a Jumpbox VM on Trusted Subnet or create a Firewall Rule to allow SSH to Internet.</li>
-<li>To send traffic to the OPNsense you need to create UDR 0.0.0.0 and set IP of trusted NIC IP (10.0.1.4) as next hop. Associate that NVA to Trusted-Subnet.</li>
-<li><strong>Note:</strong> It is necessary to create appropriate Firewall rules inside OPNsense to desired traffic to work properly.</li>
+<li><strong>Default:</strong> the route table is <strong>not attached</strong>. The VM reaches the internet through its own public IP, and RDP to it works from <code>ManagementSourceIP</code> (any source with <code>*</code>). To attach it later, run the command in the <code>windowsVmRouting</code> output (<code>az network vnet subnet update … --route-table</code>); with a new VNet, a redeploy of the template without the option detaches it again.</li>
+<li><strong><code>WindowsVMRouteThroughFirewall=true</code></strong> (portal: <em>Route the Windows VM's internet traffic through the firewall</em>): the route table is attached to the Windows subnet, so the VM's internet traffic leaves through OPNsense. The rest of this list applies to that option.</li>
+<li><strong>RDP needs <code>ManagementSourceIP</code>.</strong> The route table also gets a route <code>management</code> that sends traffic to <code>ManagementSourceIP</code> straight to the internet, so RDP to the VM's public IP works from that source. With the default <code>*</code> there is no such route: the RDP replies would go through the firewall, which drops them, so RDP to the public IP does not work. Then reach the VM through <a href="https://learn.microsoft.com/azure/bastion/bastion-overview" rel="nofollow">Azure Bastion</a> (the Developer SKU is free and needs no subnet), an inbound DNAT through the firewalls, or redeploy with <code>ManagementSourceIP</code> set. Traffic from the VM to <code>ManagementSourceIP</code> bypasses the firewall.</li>
+<li><strong>Existing VNet:</strong> the template attaches its route table to <code>existingWindowsSubnet</code> and keeps the subnet's other settings (prefix, NSG, delegations, service endpoints, NAT gateway). An NSG on that subnet must allow RDP from <code>ManagementSourceIP</code> too: the template only adds the rule to the VM's NIC NSG. Every VM in that subnet then sends its internet traffic to the firewall, so use a subnet of its own. A subnet that already has a route table keeps it: then add a <code>0.0.0.0/0</code> route to the <code>trustedNextHopIP</code> output yourself (the <code>windowsVmRouting</code> output says which case applies).</li>
 </ul>
-<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Roadmap</h2><a id="user-content-roadmap" class="anchor" aria-label="Permalink: Roadmap" href="#roadmap"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<p dir="auto">Build custom deployment form</p>
-<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Feedbacks</h2><a id="user-content-feedbacks" class="anchor" aria-label="Permalink: Feedbacks" href="#feedbacks"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<p dir="auto">Please use Github <a href="https://github.com/dmauser/opnazure/issues">issues tab</a> to provide feedback.</p>
+<p dir="auto"><strong>Active-Active details:</strong> OPNsense answers the load balancers' health probes (TCP 443), the external load balancer's public IP is configured as a virtual IP on the loopback interface for floating-IP rules, and the external load balancer has an example floating-IP rule for TCP 3389 plus an outbound SNAT rule for both firewalls. The firewalls NAT outbound traffic from the trusted subnet and the Windows VM subnet; for other subnets behind them (spokes), add a LAN pass rule, an outbound NAT rule (<strong>Firewall › NAT › Source NAT</strong>, interface WAN, translation <em>Interface address</em>) and a static route to the subnet through <code>LAN_GW</code> (<strong>System › Routes › Configuration</strong>).</p>
+<p dir="auto"><strong>GatewayLoadBalancer details:</strong> the <a href="https://learn.microsoft.com/azure/load-balancer/gateway-overview" rel="nofollow">Gateway Load Balancer</a> sends every packet for a chained frontend through one of the firewalls in VXLAN, and the firewall sends it back to the Gateway LB, which delivers it. Inbound and return traffic of a flow use the same firewall.</p>
+<ul dir="auto">
+<li>
+<p dir="auto">Fixed addresses in the trusted subnet: Gateway LB frontend at the 4th address (<code>10.0.1.4</code> in a <code>/24</code>), Primary at the 5th (<code>.5</code>), Secondary at the 6th (<code>.6</code>). In an existing subnet these must be free.</p>
+</li>
+<li>
+<p dir="auto">Gateway LB backend pool with two tunnel interfaces: <em>Internal</em> VNI 800 / UDP 10800 and <em>External</em> VNI 801 / UDP 10801, an HA-ports rule and a TCP 443 health probe.</p>
+</li>
+<li>
+<p dir="auto">On each firewall: <code>vxlan0</code> (VNI 800, interface <strong>glbint</strong>) and <code>vxlan1</code> (VNI 801, <strong>glbext</strong>) from its trusted NIC IP to the Gateway LB frontend, bridged in <code>bridge0</code>. Both NICs run at MTU 4000 so the 1550-byte VXLAN packets of full 1500-byte frames fit; the VXLAN and bridge interfaces stay at 1500. A boot hook (<code>/usr/local/etc/rc.syshook.d/start/25-glb-vxlan</code>) re-asserts this at every boot.</p>
+</li>
+<li>
+<p dir="auto"><strong>Firewall rules.</strong> OPNsense filters on the bridge members: traffic from the internet to your service enters on <strong>glbext</strong>, the replies from your backend on <strong>glbint</strong>. Without the test app nothing passes until you add rules; with it, the two rules below let TCP 80 through. For your own service, add rules the same way, for example for a web server: pass TCP 80 in on <em>glbext</em>, pass any in on <em>glbint</em>. Make the changes on the Primary and sync them (<em>System › High Availability › Status › Synchronize</em>).</p>
+</li>
+<li>
+<p dir="auto">To put your own application behind the firewalls, chain its Standard load balancer frontend (or a VM's Standard public IP) after deployment, from the consumer side (another resource group or subscription is fine):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="GLB=$(az deployment group show -g opnsense-rg -n main --query properties.outputs.gatewayLoadBalancerFrontendId.value -o tsv)
+az network lb frontend-ip update -g &lt;consumer rg&gt; --lb-name &lt;consumer Standard LB&gt; -n &lt;frontend&gt; --gateway-lb &quot;$GLB&quot;"><pre>GLB=<span class="pl-s"><span class="pl-pds">$(</span>az deployment group show -g opnsense-rg -n main --query properties.outputs.gatewayLoadBalancerFrontendId.value -o tsv<span class="pl-pds">)</span></span>
+az network lb frontend-ip update -g <span class="pl-k">&lt;</span>consumer rg<span class="pl-k">&gt;</span> --lb-name <span class="pl-k">&lt;</span>consumer Standard LB<span class="pl-k">&gt;</span> -n <span class="pl-k">&lt;</span>frontend<span class="pl-k">&gt;</span> --gateway-lb <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$GLB</span><span class="pl-pds">"</span></span></pre></div>
+</li>
+<li>
+<p dir="auto"><strong>Outbound from your application.</strong> A VM behind a Standard public load balancer and without a public IP has no internet access unless that load balancer has an outbound rule (or SNAT on its load balancing rule) on the frontend chained to the Gateway LB. With one, outbound traffic leaves through the chained frontend and is inspected too: it arrives on <strong>glbint</strong>, so OPNsense needs a glbint pass rule for it, as inbound needs glbext. The <a href="#glb-test-app">test app</a> includes such an outbound rule.</p>
+</li>
+</ul>
+<p dir="auto"><a id="user-content-glb-test-app"></a><strong>GatewayLoadBalancer test app</strong> (<code>DeployGLBTestApp</code>, on by default; the portal checkbox <em>Deploy a test application chained to the Gateway Load Balancer</em>): a ready-made consumer that shows traffic passing through the firewalls.</p>
+<ul dir="auto">
+<li>
+<p dir="auto"><strong>What it deploys</strong>, in the same resource group: VNet <code>OPNsense-GLB-TestApp-VNET</code> (address space <code>GLBTestAppVnetAddress</code>, default <code>10.100.0.0/16</code>; the app subnet is its first /24, or the whole VNet when it is a /24 or smaller. It is not peered, so it can't clash with your networks), an NSG that allows only TCP 80 from the internet, Ubuntu 24.04 VM <code>OPNsense-GLB-TestApp-VM</code> (<code>Standard_B1s</code>, no public IP, no SSH exposed) running a small web page, and Standard public load balancer <code>OPNsense-GLB-TestApp-LB</code> whose frontend is <strong>chained to the Gateway LB</strong>.</p>
+</li>
+<li>
+<p dir="auto"><strong>Firewall rules it adds</strong> on both firewalls: <em>GLB test app: allow HTTP from the internet (glbext)</em> (pass TCP 80 in on glbext) and <em>GLB test app: allow traffic from the application side (glbint)</em> (pass any in on glbint). Without the test app they are not created, and the firewalls start with default deny.</p>
+</li>
+<li>
+<p dir="auto"><strong>Try it:</strong> open the <code>glbTestAppUrl</code> output (<code>http://&lt;test app public IP&gt;/</code>). The page says which VM served it; each request went through one of the firewalls in VXLAN. To see the packets, run <em>Interfaces › Diagnostics › Packet Capture</em> on <code>vxlan1</code> and <code>vxlan0</code>: each request shows up on vxlan1 (glbext), then vxlan0 (glbint).</p>
+</li>
+<li>
+<p dir="auto"><strong>Remove it later:</strong> delete the two rules on the Primary and synchronize (the firewalls go back to default deny), then delete the <code>OPNsense-GLB-TestApp-*</code> resources. Deleting the test app's load balancer first is the clean way: it removes the chain.</p>
+</li>
+<li>
+<p dir="auto"><strong>Sign in to the test VM:</strong> user <code>azureuser</code>, password = your <code>OpnSensePassword</code> when Azure accepts it as a Linux password (at least 3 of: lowercase, uppercase, digit, special character). With the default <code>opnsense</code>, or another password that doesn't qualify, the VM gets a random password instead and the deployment still succeeds; the <code>glbTestAppLogin</code> output says which one it got. The VM has no public IP and its NSG allows only TCP 80, so sign in through:</p>
+<ul dir="auto">
+<li><strong>Serial Console</strong> (no extra resources): portal › <code>OPNsense-GLB-TestApp-VM</code> › <em>Help</em> › <em>Serial console</em>, or <code>az serial-console connect -g &lt;rg&gt; -n OPNsense-GLB-TestApp-VM</code> (needs the <code>serial-console</code> CLI extension). Boot diagnostics is already enabled.</li>
+<li><strong>Azure Bastion</strong>: add an <code>AzureBastionSubnet</code> (/26 or larger) to <code>OPNsense-GLB-TestApp-VNET</code> and deploy Bastion there; with a VNet of /24 or smaller there is no room, so pick a larger <code>GLBTestAppVnetAddress</code>.</li>
+<li><strong>Run Command</strong>, to run a command without signing in: <code>az vm run-command invoke -g &lt;rg&gt; -n OPNsense-GLB-TestApp-VM --command-id RunShellScript --scripts "systemctl status testapp"</code>.</li>
+<li>To set or reset the password: <code>az vm user update -g &lt;rg&gt; -n OPNsense-GLB-TestApp-VM -u azureuser -p &lt;new password&gt;</code>.</li>
+</ul>
+<p dir="auto">The VM reaches the internet through an outbound rule on its load balancer, from the test app's public IP. That traffic goes through the firewalls too (in on glbint, allowed by the glbint rule), so <code>apt</code> works while that rule is in place.</p>
+</li>
+<li>
+<p dir="auto"><strong>Its address space:</strong> set <em>Test application VNet address space</em> in the portal (shown under the checkbox), or pass <code>GLBTestAppVnetAddress=&lt;CIDR&gt;</code> (/8 to /29). The firewall rules don't depend on it.</p>
+</li>
+<li>
+<p dir="auto"><strong>Opt out:</strong> uncheck the box in the portal, or pass <code>DeployGLBTestApp=false</code>. The firewall pair is deployed alone, with no rules, ready for your own application.</p>
+</li>
+</ul>
+<p dir="auto"><a id="user-content-no-public-ip"></a></p>
+<p dir="auto"><a id="user-content-resource-names"></a></p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Resource names and tags</h3><a id="user-content-resource-names-and-tags" class="anchor" aria-label="Permalink: Resource names and tags" href="#resource-names-and-tags"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Every resource name starts with the firewall VM name (<code>virtualMachineName</code>, <code>OPNsense</code> by default in the portal), so several deployments can share a resource group. With <code>OPNsense</code>:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Firewall VMs</td>
+<td><code>OPNsense</code> (TwoNics), <code>OPNsense-Primary</code> / <code>OPNsense-Secondary</code> (HA pairs)</td>
+</tr>
+<tr>
+<td>Firewall NICs</td>
+<td><code>&lt;VM&gt;-Untrusted-NIC</code>, <code>&lt;VM&gt;-Trusted-NIC</code></td>
+</tr>
+<tr>
+<td>Firewall NSG and public IP</td>
+<td><code>OPNsense-NSG</code>, <code>OPNsense-PublicIP</code> (<code>OPNsense-SetupPublicIP</code> with <code>setupOnly</code>)</td>
+</tr>
+<tr>
+<td>Load balancers</td>
+<td><code>OPNsense-External-LB</code>, <code>OPNsense-Internal-LB</code> (Active-Active), <code>OPNsense-Gateway-LB</code> (GatewayLoadBalancer)</td>
+</tr>
+<tr>
+<td>Windows management VM</td>
+<td><code>OPNsense-WinVM</code> (computer name <code>win11-mgmt</code>), with <code>-NIC</code>, <code>-NSG</code>, <code>-PublicIP</code>, and the route table <code>OPNsense-WinVM-RouteTable</code></td>
+</tr>
+<tr>
+<td>GatewayLoadBalancer test app</td>
+<td><code>OPNsense-GLB-TestApp-VNET</code>, <code>-VM</code> (host name <code>glb-testapp-vm</code>), <code>-LB</code>, <code>-NSG</code>, <code>-PublicIP</code>, <code>-NIC</code></td>
+</tr>
+<tr>
+<td>VNet</td>
+<td><code>OPN-VNET</code> (<code>virtualNetworkName</code>), with <code>Untrusted-Subnet</code>, <code>Trusted-Subnet</code> and <code>Windows-VM-Subnet</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Inside the load balancers: the backend pools are <code>OPNsense</code>, the health probes <code>HTTPS</code> (TCP 443), the WebGUI NAT rules <code>Primary-WebGUI</code> (50443) and <code>Secondary-WebGUI</code> (50444), the outbound rule <code>Outbound-OPNsense</code>, the HA-ports rules <code>HA-Ports-Rule</code>, and the external LB's example floating-IP rule <code>Example-FloatingIP-TCP3389</code>.</p>
+<p dir="auto">Every resource is tagged <code>deployedBy: opnazure</code> and <code>scenario: &lt;TwoNics | Active-Active | GatewayLoadBalancer&gt;</code>, so <code>az resource list --tag deployedBy=opnazure</code> finds them. <code>Tags</code> and the portal's Tags step add your own tags, and can override these two.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Firewall without a public IP (TwoNics)</h3><a id="user-content-firewall-without-a-public-ip-twonics" class="anchor" aria-label="Permalink: Firewall without a public IP (TwoNics)" href="#firewall-without-a-public-ip-twonics"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The setup downloads OPNsense and its packages from the internet, so the firewall needs outbound internet access while it is installed. Two options leave it without a public IP afterwards:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th><code>PublicIPOption</code></th>
+<th>During setup</th>
+<th>After deployment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setupOnly</code> (wizard: <em>None</em> + <em>Temporary public IP</em>, recommended)</td>
+<td>A public IP (<code>&lt;virtualMachineName&gt;-SetupPublicIP</code>) on the untrusted NIC</td>
+<td>Detached from the firewall. It stays in the resource group, and is billed, until you delete it: run the command in the <code>setupPublicIPDeleteCommand</code> output</td>
+</tr>
+<tr>
+<td><code>none</code> (wizard: <em>None</em> + <em>I provide outbound access</em>)</td>
+<td>No public IP: the untrusted subnet must already reach the internet (a NAT gateway, or a route to a firewall that allows it), or the setup cannot download OPNsense and the deployment fails</td>
+<td>No public IP</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-alert markdown-alert-important" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-report mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Important</p><p dir="auto"><strong>You need a jump box.</strong> Without a public IP the WebGUI and SSH are reachable only from inside the VNet (or a peered one), at the untrusted NIC's private IP: the deployment output <code>opnSenseWebGuiAccess</code> (portal: the deployment's <strong>Outputs</strong>) gives the address to open. Use a VM there, reached through <a href="https://learn.microsoft.com/azure/bastion/bastion-overview" rel="nofollow">Azure Bastion</a>, a VPN or its own public IP. The Windows management VM add-on (<code>DeployWindows</code>) works as one: RDP to its public IP (with <code>WindowsVMRouteThroughFirewall</code>, only from <code>ManagementSourceIP</code>: see <a href="#windows-management-vm">Windows management VM</a>), then open the address from <code>opnSenseWebGuiAccess</code>.</p>
+</div>
+<p dir="auto">After the setup the firewall still needs outbound internet access for OPNsense updates. With <code>setupOnly</code> in a VNet the template creates, it gets Azure's implicit <a href="https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access" rel="nofollow">default outbound access</a> (tested: the firmware update check works). Microsoft is retiring that access for new VNets, and existing VNets may have private subnets, so for production give the untrusted subnet an explicit outbound method such as a <a href="https://learn.microsoft.com/azure/nat-gateway/nat-overview" rel="nofollow">NAT gateway</a>.</p>
+<p dir="auto">Active-Active and GatewayLoadBalancer always need a public IP, for the external load balancer.</p>
+<p dir="auto"><a id="user-content-sizing-zones-and-spot"></a><strong>Sizing, zones and Spot:</strong></p>
+<ul dir="auto">
+<li><strong>VM size</strong> (<code>virtualMachineSize</code>, portal <em>Virtual machine size</em>): any x64 size that supports Generation 2 VMs works; the portal lists the recommended ones first and hides ARM64 and Generation 1-only sizes, which the FreeBSD image can't run on. The default <code>Standard_B2s</code> is the cheapest for labs. B-series v1 retires in 2028: <code>Standard_B2s_v2</code> or <code>Standard_B2as_v2</code> are the newer burstable sizes, and D-series sizes (<code>Standard_D2as_v5</code>, <code>Standard_D4as_v5</code>, …) give steady throughput for production. Check your vCPU quota for the size family.</li>
+<li><strong>Availability zones</strong> (<code>UseAvailabilityZones</code>, portal checkbox <em>Place the OPNsense VMs in availability zones</em>): TwoNics goes to zone 1; in Active-Active and GatewayLoadBalancer the Primary goes to zone 1 and the Secondary to zone 2, so a zone failure leaves one firewall running and the load balancers move traffic to it. The OPNsense public IP is created zone-redundant; the Standard load balancers are zone-redundant either way. The region and the size must support zones (<code>az vm list-skus -l &lt;region&gt; --size &lt;size&gt; --query "[].locationInfo[].zones"</code>). It is set at creation: an existing deployment can't be moved into zones by redeploying.</li>
+<li><strong>Spot VMs</strong> (<code>UseSpotInstances</code>, portal checkbox <em>Use Azure Spot VMs for OPNsense</em>): the OPNsense VMs are created as Spot VMs with eviction policy <em>Deallocate</em> and no price cap, so they cost much less but Azure can stop them whenever it needs the capacity, both HA members included. Start them again from the portal or with <code>az vm start</code>. Spot doesn't support B-series sizes, so a B-series <code>virtualMachineSize</code> is replaced by <code>Standard_D2as_v5</code> (the <code>firewallVmSize</code> output shows the size used). Only some subscription types offer Spot (Enterprise Agreement, pay-as-you-go, sponsored, CSP) and it uses the separate <em>Low-priority vCPUs</em> quota. On other subscriptions (for example Visual Studio / MSDN) Azure refuses every Spot size with a misleading <code>SkuNotAvailable</code> ... <em>Capacity Restrictions</em> error: deploy without Spot there. The same error on a supported subscription means there is no Spot capacity for that size in the region right now: pick another size or region. Prices and eviction rates per size: portal › <em>Virtual machines</em> › <em>Create</em> › <em>Azure Spot instance</em> › <em>See historical pricing and eviction rates</em>. The Windows VM and the GatewayLoadBalancer test app stay regular VMs.</li>
+</ul>
+<p dir="auto"><strong>How it is installed:</strong> after the VM is created, a Custom Script extension downloads <a href="scripts/configureopnsense.sh"><code>scripts/configureopnsense.sh</code></a>, which writes the OPNsense configuration, runs opnsense-bootstrap and installs the Azure Linux Agent. The opnsense-bootstrap script and the Azure Linux Agent source are pinned to a tested version and checked against a SHA-256 before they run; OPNsense packages are verified by <code>pkg</code> with the OPNsense signing keys. The deployment finishes when the script is done; the VM reboots into OPNsense about a minute later.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Parameters</h2><a id="user-content-parameters" class="anchor" aria-label="Permalink: Parameters" href="#parameters"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The most important parameters of <a href="bicep/main.bicep"><code>bicep/main.bicep</code></a>:</p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scenarioOption</code></td>
+<td><code>TwoNics</code></td>
+<td><code>TwoNics</code>, <code>Active-Active</code> or <code>GatewayLoadBalancer</code></td>
+</tr>
+<tr>
+<td><code>virtualMachineName</code></td>
+<td><em>(required)</em></td>
+<td>Firewall VM name. Active-Active and GatewayLoadBalancer append <code>-Primary</code> and <code>-Secondary</code></td>
+</tr>
+<tr>
+<td><code>virtualMachineSize</code></td>
+<td><code>Standard_B2s</code></td>
+<td>Any x64 size with Generation 2 support and 2 NICs (every current x64 size qualifies); the portal hides ARM64 and Generation 1-only sizes. B-series for labs, D-series (for example <code>Standard_D2as_v5</code>, <code>Standard_D4as_v5</code>) for steady throughput. See <a href="#sizing-zones-and-spot">Sizing, zones and Spot</a></td>
+</tr>
+<tr>
+<td><code>UseAvailabilityZones</code></td>
+<td><code>false</code></td>
+<td>Put the OPNsense VMs in <a href="#sizing-zones-and-spot">availability zones</a>: TwoNics zone 1; HA pairs Primary zone 1, Secondary zone 2. The OPNsense public IP becomes zone-redundant</td>
+</tr>
+<tr>
+<td><code>OsDiskType</code></td>
+<td><code>Premium_LRS</code></td>
+<td>OPNsense OS disk: <code>Premium_LRS</code>, <code>StandardSSD_LRS</code> or <code>Standard_LRS</code>. Premium needs a size with premium storage (an <code>s</code> in the name)</td>
+</tr>
+<tr>
+<td><code>EnableAcceleratedNetworking</code></td>
+<td><code>false</code></td>
+<td>Accelerated networking (SR-IOV) on both OPNsense NICs. Needs a size with <strong>4 or more vCPUs</strong> that supports it (for example <code>Standard_D4as_v5</code>): 2 vCPU sizes allow it on only one NIC, so the deployment fails, and B-series v1 doesn't support it. On MANA hosts (Intel v6 sizes such as <code>Standard_D4s_v6</code>) the firewall uses Azure's synthetic interface instead: see <a href="#known-limitations">Known limitations</a></td>
+</tr>
+<tr>
+<td><code>PublicIPOption</code></td>
+<td><code>new</code></td>
+<td>OPNsense public IP: <code>new</code>, <code>existing</code> (set <code>existingPublicIPId</code>: Standard, static, unused, same region), or for TwoNics only <code>setupOnly</code> (a public IP for the setup, detached afterwards) or <code>none</code> (you provide outbound access). Without a public IP you need a <strong>jump box</strong> to reach the WebGUI: see <a href="#no-public-ip">Firewall without a public IP</a></td>
+</tr>
+<tr>
+<td><code>PublicIPName</code>, <code>existingPublicIPId</code></td>
+<td></td>
+<td>Name of a new public IP (default <code>&lt;virtualMachineName&gt;-PublicIP</code>), or the resource ID of an existing one</td>
+</tr>
+<tr>
+<td><code>Tags</code>, <code>TagsByResource</code></td>
+<td><code>{}</code></td>
+<td>Tags for every resource the template creates; <code>TagsByResource</code> (what the portal's <em>Tags</em> step sends) sets them per resource type and wins over <code>Tags</code></td>
+</tr>
+<tr>
+<td><code>UseSpotInstances</code></td>
+<td><code>false</code></td>
+<td>Deploy the OPNsense VMs as <a href="#sizing-zones-and-spot">Azure Spot VMs</a> (labs and tests only: they can be evicted). A B-series size is replaced by <code>Standard_D2as_v5</code></td>
+</tr>
+<tr>
+<td><code>OpnSensePassword</code></td>
+<td><code>opnsense</code></td>
+<td>Root password for the WebGUI and SSH (8–72 characters). In Active-Active and GatewayLoadBalancer it is also the HA sync password, and the <a href="#glb-test-app">GLB test VM</a>'s <code>azureuser</code> password when it has 3 of lowercase, uppercase, digit and special character. Secure: not recorded in the deployment's parameters</td>
+</tr>
+<tr>
+<td><code>ManagementSourceIP</code></td>
+<td><code>*</code></td>
+<td>Public IP or CIDR allowed to reach the WebGUI (TCP 443) and SSH (TCP 22) from the internet, and RDP to the Windows VM. <code>*</code> allows any source. With <code>WindowsVMRouteThroughFirewall</code>, traffic from the Windows VM to it is routed straight to the internet so that RDP works (<a href="#windows-management-vm">why</a>); with <code>*</code> RDP to the Windows VM's public IP then does not work. If you publish your own service on TCP 443 or 22 through the firewall, keep <code>*</code> or add an NSG rule for it</td>
+</tr>
+<tr>
+<td><code>OpnVersion</code></td>
+<td><code>26.7</code></td>
+<td>OPNsense series to install. Must be 26.7 or later (<a href="#known-limitations">why</a>)</td>
+</tr>
+<tr>
+<td><code>AcceptFreeBSDTerms</code></td>
+<td><code>true</code></td>
+<td>Accept the FreeBSD image terms during deployment (needs subscription-scope rights)</td>
+</tr>
+<tr>
+<td><code>existingvirtualNetwork</code></td>
+<td><code>new</code></td>
+<td><code>new</code> or <code>existing</code></td>
+</tr>
+<tr>
+<td><code>virtualNetworkName</code>, <code>VNETAddress</code>, <code>UntrustedSubnetCIDR</code>, <code>TrustedSubnetCIDR</code></td>
+<td><code>OPN-VNET</code>, <code>10.0.0.0/16</code>, <code>10.0.0.0/24</code>, <code>10.0.1.0/24</code></td>
+<td>New VNet settings</td>
+</tr>
+<tr>
+<td><code>existingUntrustedSubnetName</code>, <code>existingTrustedSubnetName</code></td>
+<td></td>
+<td>Subnet names when using an existing VNet</td>
+</tr>
+<tr>
+<td><code>DeployWindows</code></td>
+<td><code>false</code></td>
+<td>Deploy the optional Windows 11 management VM (ignored with GatewayLoadBalancer)</td>
+</tr>
+<tr>
+<td><code>WindowsVMRouteThroughFirewall</code></td>
+<td><code>false</code></td>
+<td><code>DeployWindows</code>: attach the Windows VM's route table to its subnet, so its internet traffic goes through the firewall. RDP to its public IP then works only from <code>ManagementSourceIP</code> (<a href="#windows-management-vm">details</a>)</td>
+</tr>
+<tr>
+<td><code>DeployGLBTestApp</code></td>
+<td><code>true</code></td>
+<td>GatewayLoadBalancer only: deploy the <a href="#glb-test-app">test app</a> chained to the Gateway LB and add firewall rules that let TCP 80 reach it. <code>false</code> = firewall pair only, default deny</td>
+</tr>
+<tr>
+<td><code>GLBTestAppVnetAddress</code></td>
+<td><code>10.100.0.0/16</code></td>
+<td>GatewayLoadBalancer with <code>DeployGLBTestApp</code>: test app VNet address space (/8 to /29); the app subnet is its first /24, or the whole VNet when smaller</td>
+</tr>
+<tr>
+<td><code>WinUsername</code>, <code>WinPassword</code></td>
+<td></td>
+<td>Windows VM admin credentials (required when <code>DeployWindows</code> is <code>true</code>)</td>
+</tr>
+<tr>
+<td><code>DeployWindowsSubnet</code></td>
+<td><code>10.0.2.0/24</code></td>
+<td>Windows VM subnet prefix (new VNet)</td>
+</tr>
+<tr>
+<td><code>existingWindowsSubnet</code></td>
+<td></td>
+<td>Windows VM subnet name (existing VNet). With <code>WindowsVMRouteThroughFirewall</code> the deployment attaches its route table to this subnet unless it already has one</td>
+</tr>
+<tr>
+<td><code>OpnScriptURI</code></td>
+<td><code>master</code> branch <code>scripts/</code> URL</td>
+<td>Where the VM downloads the setup script and config files. Must end with <code>/</code></td>
+</tr>
+<tr>
+<td><code>OpnConfigURI</code></td>
+<td></td>
+<td>Where the VM downloads the config XML templates instead (<code>config.xml</code> for TwoNics, <code>config-active-active-primary.xml</code>/<code>-secondary.xml</code>, the GLB ones). Use it to ship your own OPNsense config, for example extra static routes or IPsec, while keeping this template's setup script. The files keep the placeholders and the default root password hash of the ones in <code>scripts/</code>. Empty = <code>OpnScriptURI</code></td>
+</tr>
+<tr>
+<td><code>WALinuxVersion</code></td>
+<td><code>2.15.0.1</code></td>
+<td>Azure Linux Agent version installed on OPNsense. Versions without a pinned checksum in the script install unverified, with a warning in the log</td>
+</tr>
+<tr>
+<td><code>EnableRunCommand</code></td>
+<td><code>true</code></td>
+<td>Set up <a href="#run-command">Azure Run Command</a> on the firewalls: turns on FreeBSD's Linux binary compatibility (the Run Command extension is a Linux program) and adds two GNU-compatible wrappers (<code>date</code>, <code>readlink</code>) for the agent. <code>false</code> = no Linux compatibility layer on the firewall; the VM agent still runs and reports <em>Ready</em></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto"><strong>Outputs</strong></p>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Output</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>publicIPAddress</code></td>
+<td>Public IP of the firewall (TwoNics) or of the external load balancer (Active-Active, GatewayLoadBalancer)</td>
+</tr>
+<tr>
+<td><code>opnSenseWebGuiUrls</code></td>
+<td>WebGUI URL(s)</td>
+</tr>
+<tr>
+<td><code>opnSenseWebGuiAccess</code></td>
+<td>How to open the WebGUI, in one sentence (with no public IP: the private address to open from a jump box)</td>
+</tr>
+<tr>
+<td><code>securityReminders</code></td>
+<td>What still needs securing: the default <code>opnsense</code> password, or a WebGUI open to the internet (<code>ManagementSourceIP=*</code>). Empty when there is nothing</td>
+</tr>
+<tr>
+<td><code>setupPublicIPDeleteCommand</code></td>
+<td><code>PublicIPOption=setupOnly</code>: command that deletes the detached setup public IP</td>
+</tr>
+<tr>
+<td><code>trustedNextHopIP</code></td>
+<td>IP to use as next hop in your route tables (empty for GatewayLoadBalancer)</td>
+</tr>
+<tr>
+<td><code>windowsVmRouting</code></td>
+<td><code>DeployWindows</code>: whether the Windows VM goes through the firewall or its own public IP, whether RDP to its public IP works, and the command to attach the route table by hand</td>
+</tr>
+<tr>
+<td><code>gatewayLoadBalancerFrontendId</code></td>
+<td>GatewayLoadBalancer: frontend IP configuration ID to chain your load balancer or public IP to</td>
+</tr>
+<tr>
+<td><code>gatewayLoadBalancerFrontendIP</code></td>
+<td>GatewayLoadBalancer: Gateway LB frontend IP (VXLAN remote endpoint)</td>
+</tr>
+<tr>
+<td><code>glbTestAppUrl</code></td>
+<td>GatewayLoadBalancer with <code>DeployGLBTestApp</code>: URL of the test app, served through the firewalls</td>
+</tr>
+<tr>
+<td><code>firewallVmSize</code></td>
+<td>Size the OPNsense VMs were deployed with (differs from <code>virtualMachineSize</code> when Spot replaced a B-series size)</td>
+</tr>
+<tr>
+<td><code>glbTestAppLogin</code></td>
+<td>GatewayLoadBalancer with <code>DeployGLBTestApp</code>: <a href="#glb-test-app">how to sign in</a> to the test VM (<code>azureuser</code>, and whether it got the OPNsense password or a random one)</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">After deployment</h2><a id="user-content-after-deployment" class="anchor" aria-label="Permalink: After deployment" href="#after-deployment"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ol dir="auto">
+<li>Open the WebGUI URL from the outputs and accept the self-signed certificate warning.</li>
+<li>Sign in as <code>root</code> with your <code>OpnSensePassword</code>.</li>
+<li>Route traffic through the firewall: create a route table with <code>0.0.0.0/0</code> (or your prefixes), next hop type <em>Virtual appliance</em>, next hop address <code>trustedNextHopIP</code>, and associate it with your workload subnets.</li>
+<li>Create the firewall rules you need. Only management and load balancer probe rules are preconfigured.</li>
+<li>SSH is not exposed to the internet: use a VM in the trusted network (or the optional Windows VM), or add a firewall rule.</li>
+</ol>
+<div class="markdown-alert markdown-alert-important" dir="auto"><p class="markdown-alert-title" dir="auto"><svg data-component="Octicon" class="octicon octicon-report mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Important</p><p dir="auto">If you kept the default password <code>opnsense</code>, change it right away. In Active-Active, change it on <strong>both</strong> firewalls and under <strong>System › High Availability › Settings</strong> on the Primary, so config sync keeps working.</p>
+</div>
+<p dir="auto">If the custom password cannot be applied during installation, the script keeps <code>opnsense</code> for both the root account and the HA sync settings, so the pair keeps syncing, and logs a warning in the extension output.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Run Command</h3><a id="user-content-run-command" class="anchor" aria-label="Permalink: Run Command" href="#run-command"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The Azure VM agent keeps running under OPNsense, so the VMs report <em>Ready</em> and you can run shell commands on a firewall as root without signing in or opening SSH, from the CLI or the portal (<strong>Operations › Run command › RunShellScript</strong>). This needs <code>EnableRunCommand=true</code> (the default):</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az vm run-command invoke -g opnsense-rg -n &lt;vm name&gt; --command-id RunShellScript --scripts &quot;opnsense-version&quot;"><pre>az vm run-command invoke -g opnsense-rg -n <span class="pl-k">&lt;</span>vm name<span class="pl-k">&gt;</span> --command-id RunShellScript --scripts <span class="pl-s"><span class="pl-pds">"</span>opnsense-version<span class="pl-pds">"</span></span></pre></div>
+<ul dir="auto">
+<li>Expect about 30 to 60 seconds per command; one command at a time per VM (a second one fails with <code>Conflict</code>).</li>
+<li>Commands run as root, with OPNsense's tools available (<code>configctl</code>, <code>pfctl</code>, <code>opnsense-version</code>). Use it for diagnostics or recovery, for example <code>configctl webgui restart</code>, or a packet capture with <code>tcpdump -c 20 -ni hn1</code>.</li>
+<li>Anyone with <code>Microsoft.Compute/virtualMachines/runCommand/action</code> on the VM (for example <em>Virtual Machine Contributor</em>) can run commands as root on the firewall. Restrict that role like SSH access.</li>
+<li>Only Run Command is tested. Other VM extensions are not supported on OPNsense; in particular the Custom Script extension can't run again after the setup (OPNsense's Python is too new for it).</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Troubleshooting</h2><a id="user-content-troubleshooting" class="anchor" aria-label="Permalink: Troubleshooting" href="#troubleshooting"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause and fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OSProvisioningTimedOut</code></td>
+<td>On first boot the FreeBSD image installs pending updates before it reports to Azure; an old image has too many. Use a current image (the template does).</td>
+</tr>
+<tr>
+<td><code>MarketplacePurchaseEligibilityFailed</code> or other image-terms errors</td>
+<td>The FreeBSD terms are not accepted in the subscription. Keep <code>AcceptFreeBSDTerms=true</code> or <a href="#prerequisites">accept them manually</a>.</td>
+</tr>
+<tr>
+<td>Authorization errors on <code>freebsd-terms-*</code> deployments</td>
+<td>No subscription-scope rights. Set <code>AcceptFreeBSDTerms=false</code> and have the terms accepted by someone who has them.</td>
+</tr>
+<tr>
+<td>Custom Script extension failed</td>
+<td>The setup script stops on a failed download, a missing argument, a leftover placeholder or a failed bootstrap. Read its message (below).</td>
+</tr>
+<tr>
+<td>Extension fails with <code>Checksum mismatch</code></td>
+<td>An upstream file changed at its pinned version (rare; GitHub regenerated an archive, or a tampered download). Open an <a href="https://github.com/dmauser/opnazure/issues">issue</a>; don't remove the check.</td>
+</tr>
+<tr>
+<td>Extension fails with <code>No module named 'imp'</code></td>
+<td>The FreeBSD image ships Python 3.12 or newer, which the extension can't run on. See <a href="#custom-script-extension-broken">Custom Script extension broken</a>.</td>
+</tr>
+<tr>
+<td>WebGUI not answering right after the deployment</td>
+<td>The VM reboots into OPNsense about a minute after the deployment ends. Wait a few minutes.</td>
+</tr>
+<tr>
+<td>VM agent <em>Not Ready</em> or "VM Agent is unresponsive"</td>
+<td>Normal for the first minutes after the reboot into OPNsense. If it stays that way, the firewall was deployed with an older template; Run Command and extensions don't work on it. Check the agent on the console with <code>configctl waagent status</code>.</td>
+</tr>
+<tr>
+<td><code>az vm run-command</code> fails with <code>Exec format error</code> (exit 126)</td>
+<td>The firewall was deployed with <code>EnableRunCommand=false</code> (or an older template), so it can't run the Linux Run Command extension. Redeploy with <code>EnableRunCommand=true</code>.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="# Setup script output
+az vm get-instance-view -g opnsense-rg -n &lt;vm name&gt; --query &quot;instanceView.extensions[0].statuses[0].message&quot; -o tsv
+
+# Boot log (or use Serial Console in the portal)
+az vm boot-diagnostics get-boot-log -g opnsense-rg -n &lt;vm name&gt;"><pre><span class="pl-c"><span class="pl-c">#</span> Setup script output</span>
+az vm get-instance-view -g opnsense-rg -n <span class="pl-k">&lt;</span>vm name<span class="pl-k">&gt;</span> --query <span class="pl-s"><span class="pl-pds">"</span>instanceView.extensions[0].statuses[0].message<span class="pl-pds">"</span></span> -o tsv
+
+<span class="pl-c"><span class="pl-c">#</span> Boot log (or use Serial Console in the portal)</span>
+az vm boot-diagnostics get-boot-log -g opnsense-rg -n <span class="pl-k">&lt;</span>vm name<span class="pl-k">&gt;</span></pre></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Custom Script extension broken</h3><a id="user-content-custom-script-extension-broken" class="anchor" aria-label="Permalink: Custom Script extension broken" href="#custom-script-extension-broken"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The template always deploys the <code>latest</code> version of the FreeBSD 15.1 image. If a new image version ships Python 3.12 or newer, the Custom Script extension fails before the setup script runs (<code>ModuleNotFoundError: No module named 'imp'</code>) and every deployment fails. The weekly deployment test then opens an issue labeled <code>weekly-test-failure</code> that says so; check the <a href="https://github.com/dmauser/opnazure/issues?q=label%3Aweekly-test-failure">issues</a> first.</p>
+<p dir="auto"><strong>Workaround: run the setup script by hand.</strong> A failed deployment leaves the FreeBSD VMs in place, so you can install OPNsense on them over SSH:</p>
+<ol dir="auto">
+<li>
+<p dir="auto">Deploy as usual, adding <code>TempPassword='&lt;a password you choose&gt;'</code>. This is the password of the temporary <code>azureuser</code> account (normally random).</p>
+</li>
+<li>
+<p dir="auto">SSH to each FreeBSD VM as <code>azureuser</code> with that password. TwoNics: the firewall's public IP. Active-Active: the firewalls have no public IP of their own, so connect from a VM in the VNet (for example the Windows VM).</p>
+</li>
+<li>
+<p dir="auto">Run the script as root with the same arguments the extension would pass:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="URI=https://raw.githubusercontent.com/dmauser/opnazure/master/scripts/
+PW_B64=$(printf '%s' '&lt;your OpnSensePassword&gt;' | openssl base64 -A)
+fetch -q &quot;${URI}configureopnsense.sh&quot;
+# TwoNics. &lt;trusted gateway&gt; is the trusted subnet's first host, e.g. 10.0.1.1.
+# &lt;windows subnet&gt; is the Windows VM subnet prefix, or 1.1.1.1/32 without one.
+sudo sh configureopnsense.sh &quot;$URI&quot; &quot;26.7&quot; &quot;2.15.0.1&quot; &quot;TwoNics&quot; &quot;&lt;trusted gateway&gt;&quot; &quot;&lt;windows subnet&gt;&quot; &quot;&quot; &quot;&quot; &quot;$PW_B64&quot;"><pre>URI=https://raw.githubusercontent.com/dmauser/opnazure/master/scripts/
+PW_B64=<span class="pl-s"><span class="pl-pds">$(</span>printf <span class="pl-s"><span class="pl-pds">'</span>%s<span class="pl-pds">'</span></span> <span class="pl-s"><span class="pl-pds">'</span>&lt;your OpnSensePassword&gt;<span class="pl-pds">'</span></span> <span class="pl-k">|</span> openssl base64 -A<span class="pl-pds">)</span></span>
+fetch -q <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">${URI}</span>configureopnsense.sh<span class="pl-pds">"</span></span>
+<span class="pl-c"><span class="pl-c">#</span> TwoNics. &lt;trusted gateway&gt; is the trusted subnet's first host, e.g. 10.0.1.1.</span>
+<span class="pl-c"><span class="pl-c">#</span> &lt;windows subnet&gt; is the Windows VM subnet prefix, or 1.1.1.1/32 without one.</span>
+sudo sh configureopnsense.sh <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$URI</span><span class="pl-pds">"</span></span> <span class="pl-s"><span class="pl-pds">"</span>26.7<span class="pl-pds">"</span></span> <span class="pl-s"><span class="pl-pds">"</span>2.15.0.1<span class="pl-pds">"</span></span> <span class="pl-s"><span class="pl-pds">"</span>TwoNics<span class="pl-pds">"</span></span> <span class="pl-s"><span class="pl-pds">"</span>&lt;trusted gateway&gt;<span class="pl-pds">"</span></span> <span class="pl-s"><span class="pl-pds">"</span>&lt;windows subnet&gt;<span class="pl-pds">"</span></span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-pds">"</span></span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-pds">"</span></span> <span class="pl-s"><span class="pl-pds">"</span><span class="pl-smi">$PW_B64</span><span class="pl-pds">"</span></span></pre></div>
+<p dir="auto">For Active-Active, run it on the Secondary first with role <code>Secondary</code> (arguments 7 and 8 empty), then on the Primary with role <code>Primary</code>, the external load balancer's public IP as argument 7 and the Secondary's trusted NIC IP as argument 8.</p>
+<p dir="auto">For GatewayLoadBalancer, use roles <code>GLB-Secondary</code> / <code>GLB-Primary</code>, the Secondary's trusted IP as argument 8 (Primary only), and append three arguments: the firewall's own trusted NIC IP, the Gateway LB frontend IP, and <code>1</code> to add the test app's firewall rules (<code>0</code> for none).</p>
+<p dir="auto">To skip the <a href="#run-command">Run Command</a> setup (<code>EnableRunCommand=false</code>), append <code>0</code> as argument 14. Pass empty arguments (<code>""</code>) for any of 10 to 13 you don't use.</p>
+</li>
+<li>
+<p dir="auto">The VM reboots into OPNsense about a minute after the script ends.</p>
+</li>
+</ol>
+<p dir="auto"><strong>Maintainers:</strong> pin the last working image version in <code>bicep/modules/VM/opnsense.bicep</code> (<code>version: 'latest'</code>; list versions with <code>az vm image list --publisher freebsd --offer freebsd-15_1 --sku 15_1-release-amd64-gen2-zfs --all</code>), or move to an image that still ships Python 3.11, until Microsoft fixes the extension.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Known limitations</h3><a id="user-content-known-limitations" class="anchor" aria-label="Permalink: Known limitations" href="#known-limitations"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul dir="auto">
+<li>
+<p dir="auto"><strong>OPNsense 26.7 or later only.</strong> opnsense-bootstrap only installs an OPNsense series on the FreeBSD major version it is built on. 26.7 is built on FreeBSD 15; 26.1 and older (FreeBSD 14) can't be deployed with current Azure images.</p>
+</li>
+<li>
+<p dir="auto"><strong>Custom Script extension 1.x.</strong> FreeBSD only supports the legacy <code>CustomScriptForLinux</code> 1.x extension, which does not run on Python 3.12 or later. FreeBSD 15.1 ships Python 3.11, so this works today; a future image with a newer Python will break deployments until Microsoft updates the extension. The weekly test watches for this; see <a href="#custom-script-extension-broken">Custom Script extension broken</a>.</p>
+</li>
+<li>
+<p dir="auto">The Azure Linux Agent is built from source (<code>WALinuxVersion</code>) because OPNsense does not ship it.</p>
+</li>
+<li>
+<p dir="auto">Run Command is the only VM extension that works after the setup, and only with <code>EnableRunCommand=true</code>. See <a href="#run-command">Run Command</a>.</p>
+</li>
+<li>
+<p dir="auto"><strong>No MANA acceleration yet.</strong> Some Azure hosts use the Microsoft Azure Network Adapter (<a href="https://learn.microsoft.com/azure/virtual-network/accelerated-networking-mana-overview" rel="nofollow">MANA</a>): always for Intel v6 sizes such as <code>Standard_D4s_v6</code>, and depending on the host for other sizes such as Intel v5. On those hosts, FreeBSD's MANA driver crashes OPNsense 26.7.9 and later at every boot (<a href="https://github.com/opnsense/src/issues/375" data-hovercard-type="issue" data-hovercard-url="/opnsense/src/issues/375/hovercard">opnsense/src#375</a>, tracked in <a href="https://github.com/dmauser/opnazure/issues/122" data-hovercard-type="issue" data-hovercard-url="/dmauser/opnazure/issues/122/hovercard">#122</a>). New deployments keep that driver from loading (<code>devmatch_blocklist="if_mana"</code> in <code>/etc/rc.conf</code>). On a MANA host the firewall then works through Azure's synthetic network interface, which Azure serves at near line rate. Mellanox hosts (for example AMD sizes such as <code>Standard_D4as_v5</code> and <code>Standard_D4as_v6</code>) use full accelerated networking.</p>
+<p dir="auto"><strong>Firewalls deployed before 2026-12-22</strong> don't have that setting. They boot-loop on a MANA host after updating to OPNsense 26.7.9 or later, even with accelerated networking turned off. Before you update, keep the driver from attaching in either of these ways, then reboot:</p>
+<ul dir="auto">
+<li><strong>Shell</strong> (console or SSH, option 8): <code>sysrc devmatch_blocklist+=" if_mana"</code>. This is the same setting new deployments get, and it's tested on OPNsense.</li>
+<li><strong>WebGUI:</strong> <strong>System &gt; Settings &gt; Tunables</strong>, add <code>hint.mana.0.disabled</code> with value <code>1</code>. This is tested on FreeBSD 15.1 but not yet on OPNsense.</li>
+</ul>
+<p dir="auto">A firewall that is already boot-looping can be recovered in either of these ways (not tested here):</p>
+<ul dir="auto">
+<li>Stop (deallocate) and start the VM until Azure places it on a Mellanox host, then apply the setting.</li>
+<li>From the <a href="https://learn.microsoft.com/troubleshoot/azure/virtual-machines/serial-console-overview" rel="nofollow">serial console</a>, choose <strong>Escape to loader prompt</strong> in the boot menu, enter <code>set hint.mana.0.disabled=1</code>, then <code>boot</code>, then apply the setting.</li>
+</ul>
+</li>
+</ul>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Development</h2><a id="user-content-development" class="anchor" aria-label="Permalink: Development" href="#development"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Repository layout</h3><a id="user-content-repository-layout" class="anchor" aria-label="Permalink: Repository layout" href="#repository-layout"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="bicep"><code>bicep/</code></a></td>
+<td>Source template (<code>main.bicep</code>), modules, parameters and the portal wizard (<code>uiFormDefinition.json</code>)</td>
+</tr>
+<tr>
+<td><a href="ARM"><code>ARM/</code></a></td>
+<td>Compiled template used by the Deploy to Azure button. <strong>Generated by CI, don't edit</strong></td>
+</tr>
+<tr>
+<td><a href="scripts"><code>scripts/</code></a></td>
+<td><code>configureopnsense.sh</code> and the OPNsense <code>config*.xml</code> templates, downloaded by the VM at install time</td>
+</tr>
+<tr>
+<td><a href="images"><code>images/</code></a></td>
+<td>Architecture diagrams (draw.io sources and PNGs)</td>
+</tr>
+<tr>
+<td><a href=".github/workflows"><code>.github/workflows/</code></a></td>
+<td>CI: Bicep build, deployment tests, release check</td>
+</tr>
+<tr>
+<td><a href=".claude/skills"><code>.claude/skills/</code></a></td>
+<td>Claude Code skills: <code>test-deployment</code>, <code>new-opnsense-release</code></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Work on the <code>dev</code> branch and open pull requests into <code>master</code>. On push to <code>dev</code>, CI compiles <code>bicep/</code> into <code>ARM/</code>.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">Testing changes from a branch</h3><a id="user-content-testing-changes-from-a-branch" class="anchor" aria-label="Permalink: Testing changes from a branch" href="#testing-changes-from-a-branch"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">The VM downloads its script and configuration files from <code>OpnScriptURI</code> (by default the <code>master</code> branch), not from the template. To test changes, push them and point <code>OpnScriptURI</code> at your branch:</p>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto" data-snippet-clipboard-copy-content="az deployment group create -g opnsense-test -f bicep/main.bicep -p bicep/main.parameters.json \
+  -p OpnScriptURI=https://raw.githubusercontent.com/dmauser/opnazure/&lt;branch&gt;/scripts/"><pre>az deployment group create -g opnsense-test -f bicep/main.bicep -p bicep/main.parameters.json \
+  -p OpnScriptURI=https://raw.githubusercontent.com/dmauser/opnazure/<span class="pl-k">&lt;</span>branch<span class="pl-k">&gt;</span>/scripts/</pre></div>
+<p dir="auto">Or run the <a href=".github/workflows/deploymentChecker.yml">Deployment Checker</a> on the branch (<code>dev</code>, <code>master</code> or a pull request can sign in to Azure), which does this for every scenario.</p>
+<div class="markdown-heading" dir="auto"><h3 class="heading-element" dir="auto">CI workflows</h3><a id="user-content-ci-workflows" class="anchor" aria-label="Permalink: CI workflows" href="#ci-workflows"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<markdown-accessiblity-table><table>
+<thead>
+<tr>
+<th>Workflow</th>
+<th>Runs</th>
+<th>What it does</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href=".github/workflows/bicepBuild.yml">BicepBuild</a></td>
+<td>Push to <code>dev</code> (<code>bicep/</code>)</td>
+<td>Compiles Bicep into <code>ARM/</code> and commits it</td>
+<td><a href="https://github.com/dmauser/opnazure/actions/workflows/bicepBuild.yml"><img src="https://github.com/dmauser/opnazure/actions/workflows/bicepBuild.yml/badge.svg?branch=dev" alt="BicepBuild" style="max-width: 100%;"></a></td>
+</tr>
+<tr>
+<td><a href=".github/workflows/weeklyDeploymentTest.yml">Weekly Deployment Test</a></td>
+<td>Tuesdays 23:00 UTC, <code>master</code></td>
+<td>Deploys all six combinations (TwoNics, Active-Active, GatewayLoadBalancer × new/existing VNet) from <code>ARM/main.json</code>, checks the root login on every firewall and that <code>opnsense</code> is rejected, checks the VM agent and Run Command on every firewall, checks the Gateway LB, deletes everything</td>
+<td><a href="https://github.com/dmauser/opnazure/actions/workflows/weeklyDeploymentTest.yml"><img src="https://github.com/dmauser/opnazure/actions/workflows/weeklyDeploymentTest.yml/badge.svg?branch=master" alt="Weekly Deployment Test" style="max-width: 100%;"></a></td>
+</tr>
+<tr>
+<td><a href=".github/workflows/releaseCheck.yml">Release Check</a></td>
+<td>1st of the month, <code>master</code></td>
+<td>Opens an issue when a newer OPNsense series or FreeBSD image is available</td>
+<td><a href="https://github.com/dmauser/opnazure/actions/workflows/releaseCheck.yml"><img src="https://github.com/dmauser/opnazure/actions/workflows/releaseCheck.yml/badge.svg?branch=master" alt="Release Check" style="max-width: 100%;"></a></td>
+</tr>
+<tr>
+<td><a href=".github/workflows/deploymentChecker.yml">Deployment Checker</a></td>
+<td>Manual, any branch</td>
+<td>Same tests as the weekly test, but deploys <code>bicep/main.bicep</code> with the scripts of the branch it runs on; pick a scenario and VNet mode or run all six, and whether to test with <code>EnableRunCommand</code> (default) or without</td>
+<td><a href="https://github.com/dmauser/opnazure/actions/workflows/deploymentChecker.yml"><img src="https://github.com/dmauser/opnazure/actions/workflows/deploymentChecker.yml/badge.svg?branch=dev" alt="Deployment Checker" style="max-width: 100%;"></a></td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p dir="auto">Both deployment tests run <a href=".github/workflows/deployment-test.yml"><code>deployment-test.yml</code></a> once per scenario and VNet mode (at most 4 at a time): deploy, wait for OPNsense, log in to every firewall with a random password, check that <code>opnsense</code> is rejected, check that every firewall's VM agent is <em>Ready</em> and (with <code>EnableRunCommand</code>) that <code>az vm run-command</code> returns <code>opnsense-version</code>, check the Gateway LB is set up, delete the resource group. Templates without <code>EnableRunCommand</code> (an <code>ARM/main.json</code> not yet regenerated) skip the agent and Run Command check. Run the checker on a branch with <code>gh workflow run deploymentChecker.yml --ref &lt;branch&gt; -f scenario=all -f vnet=both</code> (add <code>-f run-command=false</code> to test without Run Command). All workflows sign in to Azure with <strong>GitHub OIDC</strong> (no stored password): repository secrets <code>AZURE_CLIENT_ID</code>, <code>AZURE_TENANT_ID</code> and <code>AZURE_SUBSCRIPTION_ID</code> of an Entra app with federated credentials for this repository and Contributor on the test subscription.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Changelog</h2><a id="user-content-changelog" class="anchor" aria-label="Permalink: Changelog" href="#changelog"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">What changed in each release: <a href="CHANGELOG.md">CHANGELOG.md</a>. Latest: <strong>2026.12</strong> (OPNsense 26.7 on FreeBSD 15.1, the GatewayLoadBalancer scenario, availability zones, Spot, public IP choices, Azure Run Command, a redesigned portal wizard, resource names and tags that identify each deployment, an option to route the Windows management VM through the firewall, and fixes for boot loops on MANA hosts and Active-Active outbound NAT).</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Hands-on labs</h2><a id="user-content-hands-on-labs" class="anchor" aria-label="Permalink: Hands-on labs" href="#hands-on-labs"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="https://github.com/dmauser/azure-opnsense-labs">azure-opnsense-labs</a> is a set of guided, learn-by-doing labs that deploy OPNsense with this template and walk through real Azure networking scenarios, for example:</p>
+<ul dir="auto">
+<li>an active/active Azure VPN Gateway with BGP to an OPNsense branch over IPsec;</li>
+<li>WireGuard remote access to Azure;</li>
+<li>an OPNsense pair behind an internal load balancer.</li>
+</ul>
+<p dir="auto">Each lab has scripts, a checkpoint after every step, troubleshooting tips and a cleanup script. See its <a href="https://github.com/dmauser/azure-opnsense-labs#readme">lab catalog</a> for the full list, including OPNsense labs in other repositories.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Feedback and contributions</h2><a id="user-content-feedback-and-contributions" class="anchor" aria-label="Permalink: Feedback and contributions" href="#feedback-and-contributions"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto">Found a bug or have an idea? Open an <a href="https://github.com/dmauser/opnazure/issues">issue</a>. Pull requests are welcome: please target the <code>dev</code> branch.</p>
 <div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">Credits</h2><a id="user-content-credits" class="anchor" aria-label="Permalink: Credits" href="#credits"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
-<p dir="auto">Thanks for direct feedbacks and contributions from: Adam Torkar, Brian Wurzbacher, <a href="https://github.com/welasco">Victor Santana</a> and Brady Sondreal, and many others shown on this repository as contributors.</p>
+<p dir="auto">Thanks for direct feedback and contributions from Adam Torkar, Brian Wurzbacher, <a href="https://github.com/welasco">Victor Santana</a>, Brady Sondreal, and the many others shown as contributors to this repository.</p>
+<div class="markdown-heading" dir="auto"><h2 class="heading-element" dir="auto">License</h2><a id="user-content-license" class="anchor" aria-label="Permalink: License" href="#license"><svg data-component="Octicon" class="octicon octicon-link" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p dir="auto"><a href="LICENSE">MIT</a>. OPNsense® is a registered trademark of Deciso B.V.; FreeBSD® is a registered trademark of The FreeBSD Foundation. This project is not affiliated with or endorsed by either.</p>
 </article></div>

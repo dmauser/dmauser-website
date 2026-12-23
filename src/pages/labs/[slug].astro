@@ -167,7 +167,7 @@ const facts: [string, string][] = [
 .toc .wrap { display: flex; gap: 4px; overflow-x: auto; padding-block: 10px; scrollbar-width: none; }
 .toc a { flex: none; padding: 8px 14px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 14px; color: var(--soft); transition: background-color .15s ease, color .15s ease; }
 .toc a:hover { background: var(--bg2); color: var(--ink); }
-.grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; padding: 30px 0 60px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; padding-block: 30px 60px; }
 .body section { margin-bottom: 56px; scroll-margin-top: 140px; }
 .body section > h2 { font-size: clamp(26px, 3vw, 34px); font-weight: 800; margin-bottom: 8px; }
 .body .sub { color: var(--soft); margin: 0 0 20px; max-width: 62ch; }
@@ -217,6 +217,8 @@ ol.steps > li::before { content: counter(s); width: 36px; height: 36px; border-r
 .readme > :first-child, .readme .markdown-heading:first-child h1 { margin-top: 0; }
 .readme a { color: var(--link); }
 .readme img { border-radius: 10px; background: #fff; }
+.readme .chart { margin: 1em 0; padding: 16px; overflow-x: auto; border-radius: 12px; background: var(--bg2); box-shadow: inset 0 0 0 1px var(--line); }
+.readme .chart svg { display: block; margin: 0 auto; height: auto; }
 .readme a.anchor, .readme .octicon { display: none; }
 .readme code { font: 13.5px var(--mono); background: rgba(147, 166, 195, .14); padding: 2px 6px; border-radius: 6px; }
 .readme pre { color: #e6ecf6; background: var(--code-bg); padding: 14px 16px; border-radius: 12px; overflow-x: auto; box-shadow: inset 0 0 0 1px var(--line); }
@@ -253,6 +255,30 @@ const scheme = () => document.querySelectorAll<HTMLSourceElement>('.readme sourc
 });
 scheme();
 window.addEventListener('themechange', scheme);
+
+// GitHub leaves Mermaid diagrams as source code for its own viewer to draw, so draw them here.
+// The library loads only on pages that have one. If a diagram can't be drawn, its source stays visible.
+const charts = [...document.querySelectorAll<HTMLElement>('.readme section[data-type="mermaid"]')].flatMap((el) => {
+  try { return [{ el, src: JSON.parse(el.querySelector<HTMLElement>('[data-json]')!.dataset.json!).data as string }]; } catch { return []; }
+});
+let round = 0;
+async function drawCharts() {
+  const run = ++round;
+  const { default: mermaid } = await import('mermaid');
+  await document.fonts.ready;
+  const dark = document.documentElement.dataset.theme !== 'light';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: dark ? 'dark' : 'default', suppressErrorRendering: true });
+  for (const [i, { el, src }] of charts.entries()) {
+    try {
+      const { svg } = await mermaid.render(`chart-${run}-${i}`, src);
+      if (run !== round) return; // the theme changed again while drawing
+      el.innerHTML = svg;
+      el.classList.add('chart');
+      el.setAttribute('aria-label', 'Diagram');
+    } catch (e) { console.warn('Mermaid diagram not drawn', e); }
+  }
+}
+if (charts.length) { drawCharts(); window.addEventListener('themechange', drawCharts); }
 
 // Hide README images whose files no longer exist (retired badge services and similar).
 document.querySelectorAll<HTMLImageElement>('.readme img').forEach((img) => {

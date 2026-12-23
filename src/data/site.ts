@@ -104,7 +104,9 @@ export const TITLES: Record<string, string> = {
 // Edited one-liners that replace the GitHub description wherever a lab appears.
 export const SUMMARIES: Record<string, string> = {
   'network-desk': '20 AI agents for GitHub Copilot CLI that design, review and document cloud networks on Azure, AWS and Google Cloud.',
-  opnazure: 'Deploy an OPNsense firewall on Azure as a single VM or an active-active pair, in a new or existing virtual network.',
+  opnazure: 'Deploy OPNsense 26.7 on Azure as a single firewall, an active-active pair, or a pair behind a Gateway Load Balancer.',
+  'azure-opnsense-labs': 'Learn Azure networking by doing: hands-on labs with OPNsense, from your first firewall to WireGuard, high availability and BGP.',
+  'azure-gateway-lb': 'Put two OPNsense firewalls in front of an app with Azure Gateway Load Balancer, then test failover, IDS/IPS and MTU.',
   'AzureVM-Router': 'A Linux or Windows VM with IP forwarding turned on, ready to act as a router or NVA in your Azure labs.',
   AzDnsSecurityPolicyLab: 'A lab to try Azure DNS Security Policy: block, allow or log the DNS queries your virtual networks make.',
   'azure-vnet-encryption': 'Turn on Azure Virtual Network encryption, then confirm the traffic is encrypted with Traffic Analytics.',
@@ -153,6 +155,6 @@ export const ROUTES = [
   { id: 'aws', t: 'Azure to AWS, privately', lab: 'azure-aws-interconnect-lab', d: 'multi', legs: [['wus2', 'aws']], p: 'VM-to-VM traffic over AWS Interconnect multicloud, built at minimum cost.' },
   { id: 'gcp', t: 'Azure to Google Cloud', lab: 'azure-gcp-interconnect-lab', d: 'multi', legs: [['eus', 'gcp']], p: 'Private connectivity over Google Cross-Cloud Interconnect.' },
   { id: 'pl', t: 'Private Link across regions', lab: 'PrivateLink', d: 'private', legs: [['jpe', 'sea']], p: 'Reach a service in another region through a private endpoint, with DNS that resolves correctly.' },
-  { id: 'fw', t: 'Firewall in the path', lab: 'opnazure', d: 'routing', legs: [['scus', 'eus']], p: 'An OPNsense firewall on Azure, single or active-active, deployed from one template.' },
+  { id: 'fw', t: 'Firewall in the path', lab: 'opnazure', d: 'routing', legs: [['scus', 'eus']], p: 'An OPNsense firewall on Azure, single, active-active or behind a Gateway Load Balancer, deployed from one template.' },
   { id: 'vpn', t: 'Branch VPN with NAT', lab: 'azure-vpn-s2s-nat', d: 'hybrid', legs: [['sao', 'scus']], p: 'Site-to-site VPN that survives overlapping address ranges.' },
 ];

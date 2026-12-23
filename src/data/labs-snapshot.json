@@ -1,6 +1,6 @@
 {
- "savedAt": "2026-12-10T23:12:27.796Z",
- "publicRepos": 63,
+ "savedAt": "2026-12-23T02:09:48.298Z",
+ "publicRepos": 64,
  "followers": 669,
  "repos": [
   {
@@ -11,7 +11,7 @@
    "language": "HTML",
    "topics": [],
    "license": null,
-   "pushed_at": "2026-12-10T23:10:47Z",
+   "pushed_at": "2026-12-23T02:03:42Z",
    "created_at": "2026-12-10T22:21:33Z",
    "default_branch": "main",
    "html_url": "https://github.com/dmauser/dmauser-website",
@@ -20,17 +20,131 @@
    "archived": false
   },
   {
-   "name": "azure-gcp-interconnect-lab",
-   "description": "Minimum-cost lab proving private VM-to-VM connectivity between Azure and GCP over a Google Cloud Partner Cross-Cloud Interconnect transport paired with an Azure Multicloud Interconnect ExpressRoute circuit. Terraform + guided PowerShell/bash setup.",
-   "stargazers_count": 0,
-   "forks_count": 0,
-   "language": "Shell",
+   "name": "opnazure",
+   "description": "This template allows you to deploy an OPNsense Firewall Azure VM using the opnsense-bootsrtap installation method",
+   "stargazers_count": 185,
+   "forks_count": 85,
+   "language": "Bicep",
+   "topics": [
+    "azure",
+    "opnsense-firewall"
+   ],
+   "license": {
+    "spdx_id": "MIT"
+   },
+   "pushed_at": "2026-12-23T01:46:58Z",
+   "created_at": "2019-04-22T21:34:52Z",
+   "default_branch": "master",
+   "html_url": "https://github.com/dmauser/opnazure",
+   "homepage": "",
+   "fork": false,
+   "archived": false
+  },
+  {
+   "name": "azure-opnsense-labs",
+   "description": "Templates and Labs with OPNSense",
+   "stargazers_count": 1,
+   "forks_count": 1,
+   "language": "PowerShell",
+   "topics": [],
+   "license": {
+    "spdx_id": "MIT"
+   },
+   "pushed_at": "2026-12-22T20:09:43Z",
+   "created_at": "2023-05-15T17:29:20Z",
+   "default_branch": "main",
+   "html_url": "https://github.com/dmauser/azure-opnsense-labs",
+   "homepage": null,
+   "fork": false,
+   "archived": false
+  },
+  {
+   "name": "dmauser",
+   "description": null,
+   "stargazers_count": 17,
+   "forks_count": 4,
+   "language": null,
    "topics": [],
    "license": null,
-   "pushed_at": "2026-12-10T22:21:36Z",
-   "created_at": "2026-12-10T19:19:27Z",
+   "pushed_at": "2026-12-22T14:30:20Z",
+   "created_at": "2021-11-04T22:17:15Z",
    "default_branch": "main",
-   "html_url": "https://github.com/dmauser/azure-gcp-interconnect-lab",
+   "html_url": "https://github.com/dmauser/dmauser",
+   "homepage": null,
+   "fork": false,
+   "archived": false
+  },
+  {
+   "name": "azure-gateway-lb",
+   "description": "Azure Gateway Load Balancer using OPNSense Firewalls in HA",
+   "stargazers_count": 26,
+   "forks_count": 10,
+   "language": "Shell",
+   "topics": [],
+   "license": {
+    "spdx_id": "MIT"
+   },
+   "pushed_at": "2026-12-22T01:59:03Z",
+   "created_at": "2021-11-15T14:41:23Z",
+   "default_branch": "main",
+   "html_url": "https://github.com/dmauser/azure-gateway-lb",
+   "homepage": "",
+   "fork": false,
+   "archived": false
+  },
+  {
+   "name": "azure-hub-spoke-base-lab",
+   "description": null,
+   "stargazers_count": 7,
+   "forks_count": 6,
+   "language": null,
+   "topics": [],
+   "license": {
+    "spdx_id": "MIT"
+   },
+   "pushed_at": "2026-12-21T23:56:23Z",
+   "created_at": "2021-12-07T02:10:41Z",
+   "default_branch": "main",
+   "html_url": "https://github.com/dmauser/azure-hub-spoke-base-lab",
+   "homepage": null,
+   "fork": false,
+   "archived": false
+  },
+  {
+   "name": "azure-virtualwan",
+   "description": "Azure Virtual WAN articles and LABs",
+   "stargazers_count": 60,
+   "forks_count": 27,
+   "language": "Shell",
+   "topics": [
+    "azure",
+    "networking",
+    "virtual",
+    "wan"
+   ],
+   "license": {
+    "spdx_id": "MIT"
+   },
+   "pushed_at": "2026-12-21T19:22:32Z",
+   "created_at": "2022-04-16T15:46:52Z",
+   "default_branch": "main",
+   "html_url": "https://github.com/dmauser/azure-virtualwan",
+   "homepage": "",
+   "fork": false,
+   "archived": false
+  },
+  {
+   "name": "azure-sre-agent-dr-lab",
+   "description": "Azure SRE Agent demo lab: APIM regional failover (East US 2 -> Central US) with Front Door, App Gateway, Entra ID and Chaos Studio",
+   "stargazers_count": 0,
+   "forks_count": 0,
+   "language": "TypeScript",
+   "topics": [],
+   "license": null,
+   "pushed_at": "2026-12-18T05:23:57Z",
+   "created_at": "2026-12-14T19:33:32Z",
+   "default_branch": "main",
+   "html_url": "https://github.com/dmauser/azure-sre-agent-dr-lab",
    "homepage": null,
    "fork": false,
    "archived": false
@@ -45,7 +159,7 @@
    "license": {
     "spdx_id": "Apache-2.0"
    },
-   "pushed_at": "2026-12-10T21:35:45Z",
+   "pushed_at": "2026-12-17T03:35:44Z",
    "created_at": "2026-06-14T14:35:53Z",
    "default_branch": "main",
    "html_url": "https://github.com/dmauser/financial-services",
@@ -54,17 +168,35 @@
    "archived": false
   },
   {
-   "name": "dmauser",
-   "description": null,
-   "stargazers_count": 17,
-   "forks_count": 4,
-   "language": null,
+   "name": "network-desk",
+   "description": "Network Desk - GitHub Copilot CLI extension pack: 20 specialist AI agents for cloud networking (Azure/AWS/GCP), firewalls (14 vendors), and report generation",
+   "stargazers_count": 13,
+   "forks_count": 6,
+   "language": "JavaScript",
+   "topics": [],
+   "license": {
+    "spdx_id": "MIT"
+   },
+   "pushed_at": "2026-12-11T23:11:26Z",
+   "created_at": "2026-05-12T22:14:56Z",
+   "default_branch": "master",
+   "html_url": "https://github.com/dmauser/network-desk",
+   "homepage": null,
+   "fork": false,
+   "archived": false
+  },
+  {
+   "name": "azure-gcp-interconnect-lab",
+   "description": "Minimum-cost lab proving private VM-to-VM connectivity between Azure and GCP over a Google Cloud Partner Cross-Cloud Interconnect transport paired with an Azure Multicloud Interconnect ExpressRoute circuit. Terraform + guided PowerShell/bash setup.",
+   "stargazers_count": 0,
+   "forks_count": 0,
+   "language": "HCL",
    "topics": [],
    "license": null,
-   "pushed_at": "2026-12-10T14:10:55Z",
-   "created_at": "2021-11-04T22:17:15Z",
+   "pushed_at": "2026-12-11T17:42:17Z",
+   "created_at": "2026-12-10T19:19:27Z",
    "default_branch": "main",
-   "html_url": "https://github.com/dmauser/dmauser",
+   "html_url": "https://github.com/dmauser/azure-gcp-interconnect-lab",
    "homepage": null,
    "fork": false,
    "archived": false
@@ -94,10 +226,26 @@
    "license": {
     "spdx_id": "MIT"
    },
-   "pushed_at": "2026-12-10T00:12:20Z",
+   "pushed_at": "2026-12-11T17:29:33Z",
    "created_at": "2026-05-26T00:27:38Z",
    "default_branch": "master",
    "html_url": "https://github.com/dmauser/money-desk",
+   "homepage": null,
+   "fork": false,
+   "archived": false
+  },
+  {
+   "name": "azure-aws-interconnect-lab",
+   "description": "Minimum-cost lab proving private VM-to-VM connectivity between Azure and AWS over an AWS Interconnect - multicloud link paired with an Azure Multicloud Interconnect ExpressRoute circuit. Terraform + guided PowerShell/bash setup.",
+   "stargazers_count": 0,
+   "forks_count": 0,
+   "language": "Shell",
+   "topics": [],
+   "license": null,
+   "pushed_at": "2026-12-11T02:56:46Z",
+   "created_at": "2026-09-17T22:29:12Z",
+   "default_branch": "main",
+   "html_url": "https://github.com/dmauser/azure-aws-interconnect-lab",
    "homepage": null,
    "fork": false,
    "archived": false
@@ -124,7 +272,7 @@
    "name": "az-sre-dtrace-snow",
    "description": null,
    "stargazers_count": 0,
-   "forks_count": 0,
+   "forks_count": 1,
    "language": "TypeScript",
    "topics": [],
    "license": {
@@ -134,24 +282,6 @@
    "created_at": "2026-10-29T16:27:05Z",
    "default_branch": "main",
    "html_url": "https://github.com/dmauser/az-sre-dtrace-snow",
-   "homepage": null,
-   "fork": false,
-   "archived": false
-  },
-  {
-   "name": "network-desk",
-   "description": "Network Desk - GitHub Copilot CLI extension pack: 20 specialist AI agents for cloud networking (Azure/AWS/GCP), firewalls (14 vendors), and report generation",
-   "stargazers_count": 13,
-   "forks_count": 6,
-   "language": "Python",
-   "topics": [],
-   "license": {
-    "spdx_id": "MIT"
-   },
-   "pushed_at": "2026-10-28T15:29:33Z",
-   "created_at": "2026-05-12T22:14:56Z",
-   "default_branch": "master",
-   "html_url": "https://github.com/dmauser/network-desk",
    "homepage": null,
    "fork": false,
    "archived": false
@@ -188,45 +318,6 @@
    "html_url": "https://github.com/dmauser/azure_arc",
    "homepage": "https://aka.ms/ArcJumpstart",
    "fork": true,
-   "archived": false
-  },
-  {
-   "name": "azure-virtualwan",
-   "description": "Azure Virtual WAN articles and LABs",
-   "stargazers_count": 60,
-   "forks_count": 27,
-   "language": "Shell",
-   "topics": [
-    "azure",
-    "networking",
-    "virtual",
-    "wan"
-   ],
-   "license": {
-    "spdx_id": "MIT"
-   },
-   "pushed_at": "2026-10-06T15:04:35Z",
-   "created_at": "2022-04-16T15:46:52Z",
-   "default_branch": "main",
-   "html_url": "https://github.com/dmauser/azure-virtualwan",
-   "homepage": "",
-   "fork": false,
-   "archived": false
-  },
-  {
-   "name": "azure-aws-interconnect-lab",
-   "description": "Minimum-cost lab proving private VM-to-VM connectivity between Azure and AWS over an AWS Interconnect - multicloud link paired with an Azure Multicloud Interconnect ExpressRoute circuit. Terraform + guided PowerShell/bash setup.",
-   "stargazers_count": 0,
-   "forks_count": 0,
-   "language": "Shell",
-   "topics": [],
-   "license": null,
-   "pushed_at": "2026-09-19T15:11:57Z",
-   "created_at": "2026-09-17T22:29:12Z",
-   "default_branch": "main",
-   "html_url": "https://github.com/dmauser/azure-aws-interconnect-lab",
-   "homepage": null,
-   "fork": false,
    "archived": false
   },
   {
@@ -417,24 +508,6 @@
    "archived": false
   },
   {
-   "name": "azure-gateway-lb",
-   "description": "Azure Gateway Load Balancer using OPNSense Firewalls in HA",
-   "stargazers_count": 26,
-   "forks_count": 10,
-   "language": "Bicep",
-   "topics": [],
-   "license": {
-    "spdx_id": "MIT"
-   },
-   "pushed_at": "2026-05-10T21:04:01Z",
-   "created_at": "2021-11-15T14:41:23Z",
-   "default_branch": "main",
-   "html_url": "https://github.com/dmauser/azure-gateway-lb",
-   "homepage": "",
-   "fork": false,
-   "archived": false
-  },
-  {
    "name": "AzDnsSecurityPolicyLab",
    "description": "A PoC/ Lab for Azure DNS Security Policy",
    "stargazers_count": 0,
@@ -487,27 +560,6 @@
    "archived": false
   },
   {
-   "name": "opnazure",
-   "description": "This template allows you to deploy an OPNsense Firewall Azure VM using the opnsense-bootsrtap installation method",
-   "stargazers_count": 185,
-   "forks_count": 85,
-   "language": "Bicep",
-   "topics": [
-    "azure",
-    "opnsense-firewall"
-   ],
-   "license": {
-    "spdx_id": "MIT"
-   },
-   "pushed_at": "2026-04-21T02:19:03Z",
-   "created_at": "2019-04-22T21:34:52Z",
-   "default_branch": "master",
-   "html_url": "https://github.com/dmauser/opnazure",
-   "homepage": "",
-   "fork": false,
-   "archived": false
-  },
-  {
    "name": "AgentsFoundryNetworking",
    "description": null,
    "stargazers_count": 0,
@@ -555,24 +607,6 @@
    "created_at": "2026-03-10T21:37:59Z",
    "default_branch": "main",
    "html_url": "https://github.com/dmauser/azure-er-scalablegw",
-   "homepage": null,
-   "fork": false,
-   "archived": false
-  },
-  {
-   "name": "azure-opnsense-labs",
-   "description": "Templates and Labs with OPNSense",
-   "stargazers_count": 1,
-   "forks_count": 1,
-   "language": "Shell",
-   "topics": [],
-   "license": {
-    "spdx_id": "MIT"
-   },
-   "pushed_at": "2026-03-13T02:25:43Z",
-   "created_at": "2023-05-15T17:29:20Z",
-   "default_branch": "main",
-   "html_url": "https://github.com/dmauser/azure-opnsense-labs",
    "homepage": null,
    "fork": false,
    "archived": false
@@ -805,24 +839,6 @@
    "created_at": "2021-09-07T21:51:04Z",
    "default_branch": "main",
    "html_url": "https://github.com/dmauser/azure-vm-net-tools",
-   "homepage": null,
-   "fork": false,
-   "archived": false
-  },
-  {
-   "name": "azure-hub-spoke-base-lab",
-   "description": null,
-   "stargazers_count": 7,
-   "forks_count": 6,
-   "language": null,
-   "topics": [],
-   "license": {
-    "spdx_id": "MIT"
-   },
-   "pushed_at": "2025-04-05T01:26:48Z",
-   "created_at": "2021-12-07T02:10:41Z",
-   "default_branch": "main",
-   "html_url": "https://github.com/dmauser/azure-hub-spoke-base-lab",
    "homepage": null,
    "fork": false,
    "archived": false
@@ -1487,7 +1503,7 @@
   {
    "name": "PS-Network-Capture",
    "description": "Network Capture via Powershell",
-   "stargazers_count": 9,
+   "stargazers_count": 10,
    "forks_count": 8,
    "language": "PowerShell",
    "topics": [],

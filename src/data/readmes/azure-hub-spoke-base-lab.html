@@ -56,7 +56,7 @@ JsonOnPrem={\&quot;name\&quot;:\&quot;$OnPremName\&quot;,\&quot;addressSpacePref
 az group create --name $rg --location $location
 az deployment group create --name RSERVPNTransitLab-$location --resource-group $rg \
 --template-uri https://raw.githubusercontent.com/dmauser/Lab/master/RS-ER-VPN-Gateway-Transit/azuredeploy.json \
---parameters VmAdminUsername=$VMAdminUsername gatewaySku=VpnGw1 vpnGatewayGeneration=Generation1 sharedKey=$sharedkey ExpressRouteEnvironmentName=$ERenvironmentName expressRouteCircuitID=$ERResourceID UseAutorizationKey=$UseAutorizationKey UseAutorizationKey=$UseAutorizationKey Onprem=$JsonOnPrem Azure=$JsonAzure \
+--parameters VmAdminUsername=$VMAdminUsername gatewaySku=VpnGw1AZ vpnGatewayGeneration=Generation1 sharedKey=$sharedkey ExpressRouteEnvironmentName=$ERenvironmentName expressRouteCircuitID=$ERResourceID UseAutorizationKey=$UseAutorizationKey UseAutorizationKey=$UseAutorizationKey Onprem=$JsonOnPrem Azure=$JsonAzure \
 --no-wait"><pre><span class="pl-c"><span class="pl-c">#</span># CLI deploy example deploying using a different VNET address space (Azure and On-premises)</span>
 <span class="pl-c"><span class="pl-c">#</span>Variables</span>
 rg=lab-azure-lab <span class="pl-c"><span class="pl-c">#</span>Define your resource group</span>
@@ -98,6 +98,6 @@ JsonOnPrem={<span class="pl-cce">\"</span>name<span class="pl-cce">\"</span>:<sp
 az group create --name <span class="pl-smi">$rg</span> --location <span class="pl-smi">$location</span>
 az deployment group create --name RSERVPNTransitLab-<span class="pl-smi">$location</span> --resource-group <span class="pl-smi">$rg</span> \
 --template-uri https://raw.githubusercontent.com/dmauser/Lab/master/RS-ER-VPN-Gateway-Transit/azuredeploy.json \
---parameters VmAdminUsername=<span class="pl-smi">$VMAdminUsername</span> gatewaySku=VpnGw1 vpnGatewayGeneration=Generation1 sharedKey=<span class="pl-smi">$sharedkey</span> ExpressRouteEnvironmentName=<span class="pl-smi">$ERenvironmentName</span> expressRouteCircuitID=<span class="pl-smi">$ERResourceID</span> UseAutorizationKey=<span class="pl-smi">$UseAutorizationKey</span> UseAutorizationKey=<span class="pl-smi">$UseAutorizationKey</span> Onprem=<span class="pl-smi">$JsonOnPrem</span> Azure=<span class="pl-smi">$JsonAzure</span> \
+--parameters VmAdminUsername=<span class="pl-smi">$VMAdminUsername</span> gatewaySku=VpnGw1AZ vpnGatewayGeneration=Generation1 sharedKey=<span class="pl-smi">$sharedkey</span> ExpressRouteEnvironmentName=<span class="pl-smi">$ERenvironmentName</span> expressRouteCircuitID=<span class="pl-smi">$ERResourceID</span> UseAutorizationKey=<span class="pl-smi">$UseAutorizationKey</span> UseAutorizationKey=<span class="pl-smi">$UseAutorizationKey</span> Onprem=<span class="pl-smi">$JsonOnPrem</span> Azure=<span class="pl-smi">$JsonAzure</span> \
 --no-wait</pre></div>
 </article></div>
